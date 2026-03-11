@@ -1,0 +1,11 @@
+The following files have been resolved:
+   org.springframework.boot:spring-boot-starter-data-jpa:jar:4.0.3:compile[36m -- module spring.boot.starter.data.jpa[0;1m [auto][m
+   org.springframework.boot:spring-boot-starter-validation:jar:4.0.3:compile[36m -- module spring.boot.starter.validation[0;1m [auto][m
+   org.springframework.boot:spring-boot-starter-webmvc:jar:4.0.3:compile[36m -- module spring.boot.starter.webmvc[0;1m [auto][m
+   org.springframework.boot:spring-boot-devtools:jar:4.0.3:runtime (optional)[36m -- module spring.boot.devtools[0;1m [auto][m
+   org.projectlombok:lombok:jar:1.18.42:compile (optional)[36m -- module lombok[m
+   org.springframework.boot:spring-boot-starter-data-jpa-test:jar:4.0.3:test[36m -- module spring.boot.starter.data.jpa.test[0;1m [auto][m
+   org.springframework.boot:spring-boot-starter-validation-test:jar:4.0.3:test[36m -- module spring.boot.starter.validation.test[0;1m [auto][m
+   org.springframework.boot:spring-boot-starter-webmvc-test:jar:4.0.3:test[36m -- module spring.boot.starter.webmvc.test[0;1m [auto][m
+   com.h2database:h2:jar:2.4.240:test[36m -- module com.h2database[0;1m [auto][m
+
