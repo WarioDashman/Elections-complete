@@ -100,6 +100,32 @@ class PollingStation {
   + setMunicipality(municipality : Municipality)
 }
 
+class Candidate {
+    - id : Long
+    - shortCode : String
+    - firstName : String
+    - lastName : String
+    - gender : String
+    - locality : String
+    - party : Party
+    + Candidate()
+    + Candidate(id : Long, shortCode : String, firstName : String, lastName : String, gender : String, locality : String, party : Party)
+    + getId() Long
+    + setId(id : Long)
+    + getShortCode() String
+    + setShortCode(shortCode : String)
+    + getFirstName() String
+    + setFirstName(firstName : String)
+    + getLastName() String
+    + setLastName(lastName : String)
+    + getGender() String
+    + setGender(gender : String)
+    + getLocality() String
+    + setLocallity(locality : String)
+    + getParty() Party
+    + setParty(party : Party)
+}
+
 %% Inheritance
 Constituency --|> VotesLocation
 Municipality --|> VotesLocation
@@ -108,5 +134,6 @@ PollingStation ..> Municipality
 Municipality ..> Constituency
 VotesLocation ..> Election
 Party ..> Election
+Candidate ..> Party
 
 ```
