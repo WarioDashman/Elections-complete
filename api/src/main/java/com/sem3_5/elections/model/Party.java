@@ -1,0 +1,35 @@
+package com.sem3_5.elections.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
+ */
+public class Party {
+    private final String name;
+    private final List<Candidate> candidates = new ArrayList<>();
+
+    public Party(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public boolean addCandidate(Candidate candidate) {
+        // Currently we only check the last name in order to prevent any duplicates
+        // TODO use the proper Java way to get rid of duplicates.
+        for (Candidate c : candidates) {
+            if (c.getLastName().equals(candidate.getLastName())) {
+                return false;
+            }
+        }
+        return candidates.add(candidate);
+    }
+
+    public List<Candidate> getCandidates() {
+        return candidates;
+    }
+}
