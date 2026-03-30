@@ -10,6 +10,8 @@ public class Party {
     private final String name;
     private final List<Candidate> candidates = new ArrayList<>();
 
+    private final Map<String, Integer> votesPerConstituency = new HashMap<>();
+
     public Party(String name) {
         this.name = name;
     }
@@ -31,5 +33,13 @@ public class Party {
 
     public List<Candidate> getCandidates() {
         return candidates;
+    }
+
+    public void addVotes(String constituencyId, int votes) {
+        votesPerConstituency.merge(constituencyId, votes, Integer::sum);
+    }
+
+    public Map<String, Integer> getVotesPerConstituency() {
+        return votesPerConstituency;
     }
 }

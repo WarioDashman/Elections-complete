@@ -48,3 +48,6 @@ Thumbs.db
 
 # MS-office files
 ~$*.*
+
+# XML-Haarlem
+api/src/main/resources/TK2023-Partial
