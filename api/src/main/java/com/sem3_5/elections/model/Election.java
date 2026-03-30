@@ -43,7 +43,7 @@ public class Election {
         this.electionDate = electionDate;
     }
 
-    @JsonIgnore
+    // @JsonIgnore
     public List<Party> getParties() {
         return parties;
     }
