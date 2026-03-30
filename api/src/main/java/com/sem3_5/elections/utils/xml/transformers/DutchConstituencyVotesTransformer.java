@@ -1,6 +1,7 @@
 package com.sem3_5.elections.utils.xml.transformers;
 
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
 import java.util.Map;
