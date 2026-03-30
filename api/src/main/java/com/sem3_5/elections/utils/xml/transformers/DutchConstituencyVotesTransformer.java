@@ -1,6 +1,7 @@
 package com.sem3_5.elections.utils.xml.transformers;
 
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
 import java.util.Map;
@@ -23,24 +24,20 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer {
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        String constituencyId = electionData.get("contestId");
-        String partyName = electionData.get("partyName");
-        int votes = Integer.parseInt(electionData.get("validVotes"));
+        System.out.printf("%s party votes: %s\n", aggregated ? "Constituency" : "Municipality", electionData);
 
-        Party party;
-        try {
-            party = election.getParty(partyName);
-        } catch (Exception e) {
-            party = new Party(partyName);
-            election.addParty(party);
+        for (String party : electionData.keySet()) {
+            String value = electionData.get(party);
+            int votes = 0;
+            if (value != null && !value.isEmpty()) {
+                try {
+                    votes = Integer.parseInt(value);
+                } catch (NumberFormatException e) {
+                    System.err.printf("Invalid number for party %s: %s\n", party, value);
+                }
+            }
+            System.out.printf("Party: %s, Votes: %d\n", party, votes);
         }
-
-        party.addVotes(constituencyId, votes);
-
-        System.out.printf("%s party votes: %s -> %d\n",
-                aggregated ? "Constituency" : "Municipality",
-                partyName,
-                votes);
     }
 
     @Override
