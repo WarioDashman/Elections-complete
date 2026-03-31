@@ -24,20 +24,27 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer {
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("%s party votes: %s\n", aggregated ? "Constituency" : "Municipality", electionData);
 
-        for (String party : electionData.keySet()) {
-            String value = electionData.get(party);
-            int votes = 0;
-            if (value != null && !value.isEmpty()) {
-                try {
-                    votes = Integer.parseInt(value);
-                } catch (NumberFormatException e) {
-                    System.err.printf("Invalid number for party %s: %s\n", party, value);
-                }
-            }
-            System.out.printf("Party: %s, Votes: %d\n", party, votes);
+        if (!aggregated) return;
+
+        System.out.println("DATA: " + electionData);
+
+        String constituency = electionData.get("ContestName");
+        String party = electionData.get("RegisteredName");
+        String votesStr = electionData.get("ValidVotes");
+
+        if (constituency == null || party == null || votesStr == null) {
+            return;
         }
+
+        int votes = 0;
+        try {
+            votes = Integer.parseInt(votesStr);
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid votes: " + votesStr);
+        }
+
+        election.addConstituencyVotes(constituency, party, votes);
     }
 
     @Override
