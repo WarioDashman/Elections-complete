@@ -1,13 +1,12 @@
 <template>
   <div>
     <h1>{{ election?.name }} - Kieskring stemmen</h1>
+
     <div v-if="election">
-      <div v-for="(votes, constituency) in election.constituencyVotes" :key="constituency">
-        <h3>{{ constituency }}</h3>
-        <p>{{ votesAsString(votes) }}</p>
-      </div>
+      <pre>{{ election }}</pre>
     </div>
-    <p v-else>Loading...</p>
+
+    <div v-else>Loading...</div>
   </div>
 </template>
 
@@ -18,31 +17,19 @@ const election = ref(null);
 
 onMounted(async () => {
   try {
-    const response = await fetch("http://localhost:8081/elections/TK2023", {
-      method: "POST"
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    const response = await fetch(
+      "http://localhost:8081/elections/TK2023?folderName=TK2023-Partial",
+      {
+        method: "POST"
+      }
+    );
+
     const data = await response.json();
+    console.log("BACKEND DATA:", data);
     election.value = data;
+
   } catch (err) {
     console.error("Failed to load election results:", err);
   }
 });
-
-function votesAsString(votes) {
-  return Object.entries(votes)
-    .map(([party, count]) => `${party}: ${count}`)
-    .join(", ");
-}
 </script>
-
-<style scoped>
-h3 {
-  margin-top: 1rem;
-}
-p {
-  font-family: monospace;
-}
-</style>
