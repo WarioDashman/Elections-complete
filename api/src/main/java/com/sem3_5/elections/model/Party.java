@@ -1,7 +1,9 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
@@ -9,6 +11,8 @@ import java.util.List;
 public class Party {
     private final String name;
     private final List<Candidate> candidates = new ArrayList<>();
+
+    private final Map<String, Integer> votesPerConstituency = new HashMap<>();
 
     public Party(String name) {
         this.name = name;
@@ -31,5 +35,13 @@ public class Party {
 
     public List<Candidate> getCandidates() {
         return candidates;
+    }
+
+    public void addVotes(String constituencyId, int votes) {
+        votesPerConstituency.merge(constituencyId, votes, Integer::sum);
+    }
+
+    public Map<String, Integer> getVotesPerConstituency() {
+        return votesPerConstituency;
     }
 }
