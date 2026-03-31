@@ -3,9 +3,8 @@ package com.sem3_5.elections.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
+
 
 /**
  * This will hold the information for one specific election.<br/>
@@ -18,6 +17,8 @@ public class Election {
     private String name;
     private LocalDate electionDate;
     private final List<Party> parties = new ArrayList<>();
+
+    private final Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
 
     public Election(String id) {
         this.id = id;
@@ -62,6 +63,15 @@ public class Election {
         throw new NoSuchElementException("No party with id " + partyId);
     }
 
+    public Map<String, Map<String, Integer>> getConstituencyVotes() {
+        return constituencyVotes;
+    }
+
+    public void addConstituencyVotes(String constituency, String party, int votes) {
+        constituencyVotes
+                .computeIfAbsent(constituency, k -> new HashMap<>())
+                .put(party, votes);
+    }
     @Override
     public String toString() {
         return "You have to create a proper election model yourself!";
