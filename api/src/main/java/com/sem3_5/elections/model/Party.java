@@ -21,6 +21,7 @@ import lombok.Setter;
 @Setter
 public class Party {
     private String name;
+    private String electionId;
     private List<Candidate> candidates = new ArrayList<>();
 
     private Map<String, Integer> votesPerConstituency = new HashMap<>();
