@@ -2,23 +2,21 @@ package com.sem3_5.elections.model;
 
 import java.util.Objects;
 
+import jakarta.persistence.Entity;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 /**
  * Currently a very minimal set of information is being tracked for each candidate.
  */
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
 public class Candidate {
-    private final String firstName;
-    private final String lastName;
-
-    public Candidate(String firstName, String lastName) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
+    private String firstName;
+    private String lastName;
 }
