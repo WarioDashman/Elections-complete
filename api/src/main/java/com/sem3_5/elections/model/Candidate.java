@@ -1,7 +1,5 @@
 package com.sem3_5.elections.model;
 
-import java.util.Objects;
-
 import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
