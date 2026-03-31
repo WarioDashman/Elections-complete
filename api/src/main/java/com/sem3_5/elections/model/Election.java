@@ -1,8 +1,8 @@
 package com.sem3_5.elections.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,11 +26,15 @@ import java.util.*;
 @Setter
 @ToString
 public class Election {
+    @Id
     private String id;
     private String name;
     private LocalDate electionDate;
+
+    @Transient
     private List<Party> parties = new ArrayList<>();
 
+    @Transient
     private Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
 
     // @JsonIgnore

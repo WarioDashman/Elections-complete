@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,10 +20,12 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Party {
+    @Id
     private String id;
     private String name;
     private String electionId;
 
+    @Transient
     private Map<String, Integer> votesPerConstituency = new HashMap<>();
 
     public void addVotes(String constituencyId, int votes) {
