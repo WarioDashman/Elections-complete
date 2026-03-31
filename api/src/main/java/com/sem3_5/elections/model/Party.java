@@ -20,22 +20,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Party {
+    private String id;
     private String name;
     private String electionId;
-    private List<Candidate> candidates = new ArrayList<>();
 
     private Map<String, Integer> votesPerConstituency = new HashMap<>();
-
-    public boolean addCandidate(Candidate candidate) {
-        // Currently we only check the last name in order to prevent any duplicates
-        // TODO use the proper Java way to get rid of duplicates.
-        for (Candidate c : candidates) {
-            if (c.getLastName().equals(candidate.getLastName())) {
-                return false;
-            }
-        }
-        return candidates.add(candidate);
-    }
 
     public void addVotes(String constituencyId, int votes) {
         votesPerConstituency.merge(constituencyId, votes, Integer::sum);

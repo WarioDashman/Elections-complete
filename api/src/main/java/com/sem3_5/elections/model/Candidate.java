@@ -17,6 +17,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Candidate {
+    private String id;
+    private String partyId;
     private String firstName;
     private String lastName;
 }
