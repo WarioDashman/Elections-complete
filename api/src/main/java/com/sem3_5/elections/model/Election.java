@@ -2,6 +2,13 @@ package com.sem3_5.elections.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Entity;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
 import java.time.LocalDate;
 import java.util.*;
 
@@ -12,37 +19,19 @@ import java.util.*;
  * Beside an ID, the election date and a list containing all the parties involved in this election, there
  * is a lot of data, directly or indirectly, missing!
  */
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@ToString
 public class Election {
-    private final String id;
+    private String id;
     private String name;
     private LocalDate electionDate;
-    private final List<Party> parties = new ArrayList<>();
+    private List<Party> parties = new ArrayList<>();
 
-    private final Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
-
-    public Election(String id) {
-        this.id = id;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public LocalDate getElectionDate() {
-        return electionDate;
-    }
-
-    public void setElectionDate(LocalDate electionDate) {
-        this.electionDate = electionDate;
-    }
+    private Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
 
     // @JsonIgnore
     public List<Party> getParties() {
@@ -63,17 +52,9 @@ public class Election {
         throw new NoSuchElementException("No party with id " + partyId);
     }
 
-    public Map<String, Map<String, Integer>> getConstituencyVotes() {
-        return constituencyVotes;
-    }
-
     public void addConstituencyVotes(String constituency, String party, int votes) {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
                 .put(party, votes);
-    }
-    @Override
-    public String toString() {
-        return "You have to create a proper election model yourself!";
     }
 }
