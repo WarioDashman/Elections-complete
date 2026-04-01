@@ -1,6 +1,7 @@
 package com.sem3_5.elections.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,8 @@ import jakarta.persistence.*;
 @Setter
 public class Candidate {
     @Id
+    private Long id;
+    private String partyId;
     private String firstName;
     private String lastName;
     private boolean elected;

@@ -1,10 +1,15 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,15 +27,23 @@ import jakarta.persistence.*;
 @Setter
 public class Party {
     @Id
+    private String id;
     private String name;
     private String electionId;
-    private boolean elected;
-    @OneToMany
-    private List<Candidate> candidates = new ArrayList<>();
+
+    @OneToMany(mappedBy = "partyId")
+    private Map<String, Candidate> candidates = new HashMap<>();
+
     @Transient
     private Map<String, Integer> votesPerConstituency = new HashMap<>();
 
     public void addVotes(String constituencyId, int votes) {
         votesPerConstituency.merge(constituencyId, votes, Integer::sum);
     }
+
+   public void addCandidate(Candidate candidate) {
+        candidates.put(candidate.getId().toString(), candidate);
+    }
+
+
 }
