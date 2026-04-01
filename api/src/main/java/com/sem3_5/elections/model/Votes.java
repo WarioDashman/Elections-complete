@@ -15,8 +15,6 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-@EqualsAndHashCode(exclude = {"party", "candidate"})
-@ToString(exclude = {"party", "candidate"})
 public class Votes {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,9 +37,15 @@ public class Votes {
     @NotNull(message = "Candidate is required")
     private Candidate candidate;
 
-    @PositiveOrZero(message = "Valid votes must be zero or positive")
-    private Long validVotes = 0L;
+    @PositiveOrZero(message = "Blank votes must be zero or positive")
+    private Long blankVotes = 0L;
 
     @PositiveOrZero(message = "Invalid votes must be zero or positive")
     private Long invalidVotes = 0L;
+
+    @PositiveOrZero(message = "Cast votes must be zero or positive")
+    private Long cast = 0L;
+
+    @PositiveOrZero(message = "Total counted must be zero or positive")
+    private Long totalCounted = 0L;
 }
