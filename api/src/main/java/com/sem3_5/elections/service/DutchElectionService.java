@@ -39,7 +39,7 @@ public class DutchElectionService {
             return election;
         }
 
-        election = new Election(electionId);
+        election = new Election();
         // TODO This lengthy construction of the parser should be replaced with a fitting design pattern!
         //  And refactoring the constructor while your at it is also a good idea.
         DutchElectionParser electionParser = new DutchElectionParser(
