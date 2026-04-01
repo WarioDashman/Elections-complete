@@ -36,7 +36,11 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         try {
             currentParty = election.getParty(partyName);
         } catch (NoSuchElementException e) {
-            currentParty = new Party(partyName, election.getId(), null, null);
+            currentParty = new Party();
+            currentParty.setId(partyName);
+            currentParty.setName(partyName);
+            currentParty.setElectionId(election.getId());
+
             election.addParty(currentParty);
         }
 
@@ -51,12 +55,13 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
         String firstName = electionData.get("FirstName");
         String lastName = electionData.get("LastName");
+        String candidateIdStr = electionData.get("CandidateIdentifier-Id");
 
-        // Candidate candidate = new Candidate(firstName, lastName);
+        Long candidateId = Long.parseLong(candidateIdStr);
+        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName);
+        currentParty.addCandidate(candidate);
 
-        // if (currentParty != null) {
-        //     currentParty.addCandidate(candidate);
-        // }
+
     }
 }
 

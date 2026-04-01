@@ -1,8 +1,13 @@
 package com.sem3_5.elections.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -15,36 +20,16 @@ import java.util.*;
  * is a lot of data, directly or indirectly, missing!
  */
 public class Election {
-    private final String id;
+    @Id
+    private String id;
     private String name;
     private LocalDate electionDate;
-    private final List<Party> parties = new ArrayList<>();
 
-    private final Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
+    @Transient
+    private List<Party> parties = new ArrayList<>();
 
-    public Election(String id) {
-        this.id = id;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public LocalDate getElectionDate() {
-        return electionDate;
-    }
-
-    public void setElectionDate(LocalDate electionDate) {
-        this.electionDate = electionDate;
-    }
+    @Transient
+    private Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
 
     // @JsonIgnore
     public List<Party> getParties() {

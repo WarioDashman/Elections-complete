@@ -44,7 +44,10 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
     public void registerParty(Map<String, String> electionData) {
         System.out.println("Party: " + electionData);
 
-        Party party = new Party(electionData.get(REGISTERED_APPELLATION), election.getId(), null, null);
+        Party party = new Party();
+        party.setId(electionData.get(REGISTERED_APPELLATION));
+        party.setName(electionData.get(REGISTERED_APPELLATION));
+        party.setElectionId(election.getId());
         election.addParty(party);
     }
 }
