@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -19,6 +18,11 @@ import java.util.*;
  * Beside an ID, the election date and a list containing all the parties involved in this election, there
  * is a lot of data, directly or indirectly, missing!
  */
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
 public class Election {
     @Id
     private String id;
