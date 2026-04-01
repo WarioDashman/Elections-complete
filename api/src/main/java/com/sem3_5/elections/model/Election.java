@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -24,7 +23,6 @@ import java.util.*;
 @NoArgsConstructor
 @Getter
 @Setter
-@ToString
 public class Election {
     @Id
     private String id;
@@ -56,9 +54,17 @@ public class Election {
         throw new NoSuchElementException("No party with id " + partyId);
     }
 
+    public Map<String, Map<String, Integer>> getConstituencyVotes() {
+        return constituencyVotes;
+    }
+
     public void addConstituencyVotes(String constituency, String party, int votes) {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
                 .put(party, votes);
+    }
+    @Override
+    public String toString() {
+        return "You have to create a proper election model yourself!";
     }
 }

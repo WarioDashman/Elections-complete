@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.*;
+import com.sem3_5.elections.repository.MunicipalityRepository;
 import com.sem3_5.elections.utils.PathUtils;
 import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
@@ -23,6 +24,11 @@ import java.util.Map;
 @Service
 public class DutchElectionService {
     private final Map<String, Election> elections = new HashMap<>();
+    private final MunicipalityRepository municipalityRepository;
+
+    public DutchElectionService(MunicipalityRepository municipalityRepository) {
+        this.municipalityRepository = municipalityRepository;
+    }
 
     public Collection<Election> getElections() {
         return elections.values();
@@ -48,7 +54,7 @@ public class DutchElectionService {
                 new DutchResultTransformer(election),
                 new DutchNationalVotesTransformer(election),
                 new DutchConstituencyVotesTransformer(election),
-                new DutchMunicipalityVotesTransformer(election)
+                new DutchMunicipalityVotesTransformer(election, municipalityRepository)
         );
 
         try {
