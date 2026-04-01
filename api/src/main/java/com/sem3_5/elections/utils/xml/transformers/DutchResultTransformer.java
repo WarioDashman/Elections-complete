@@ -37,23 +37,23 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
 
     @Override
     public void registerCandidateVotes(boolean aggregated, Map<String, String> electionData) {
-        // System.out.printf("National candidate result: %s\n", electionData);
+        System.out.printf("National candidate result: %s\n", electionData);
 
-        String firstName = electionData.get(FIRST_NAME);
-        String lastName = electionData.get(LAST_NAME);
+        // String firstName = electionData.get(FIRST_NAME);
+        // String lastName = electionData.get(LAST_NAME);
 
-        Candidate candidate = election.getCandidateByFirstNameAndLastName(firstName, lastName);
+        // Candidate candidate = election.getCandidateByFirstNameAndLastName(firstName, lastName);
 
-        if (candidate == null) {
-            return;
-        }
+        // if (candidate == null) {
+        //     return;
+        // }
 
 
-        String elected = electionData.get(ELECTED);
-        String ranking = electionData.get(RANKING);
+        // String elected = electionData.get(ELECTED);
+        // String ranking = electionData.get(RANKING);
 
-        candidate.setElected(elected == "yes" ? true : false);
-        candidate.setRanking(Integer.parseInt(ranking));
+        // candidate.setElected(elected == "yes" ? true : false);
+        // candidate.setRanking(Integer.parseInt(ranking));
     }
 
     @Override

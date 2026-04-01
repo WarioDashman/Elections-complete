@@ -54,11 +54,11 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String elected = electionData.get("Elected");
         String ranking = electionData.get("Ranking");
 
-        Candidate candidate = new Candidate(firstName, lastName, elected == "yes" ? true : false, Integer.parseInt(ranking));
+        // Candidate candidate = new Candidate(firstName, lastName, elected == "yes" ? true : false, Integer.parseInt(ranking));
 
-        if (currentParty != null) {
-            currentParty.addCandidate(candidate);
-        }
+        // if (currentParty != null) {
+        //     currentParty.addCandidate(candidate);
+        // }
     }
 }
 

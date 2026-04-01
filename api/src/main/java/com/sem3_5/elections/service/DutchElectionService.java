@@ -27,9 +27,10 @@ public class DutchElectionService {
     public Collection<Election> getElections() {
         return elections.values();
     }
+    
 
-    public Election getElection(String electionIid) {
-        return elections.get(electionIid);
+    public Election getElection(String electionId) {
+        return elections.get(electionId);
     }
 
     public Election readResults(String electionId, String folderName) {
@@ -39,9 +40,7 @@ public class DutchElectionService {
             return election;
         }
 
-        election = new Election(electionId, null, null, null, null);
-        // TODO This lengthy construction of the parser should be replaced with a fitting design pattern!
-        //  And refactoring the constructor while your at it is also a good idea.
+        election = new Election(electionId);
         DutchElectionParser electionParser = new DutchElectionParser(
                 new DutchDefinitionTransformer(election),
                 new DutchCandidatesListTransformer(election),
@@ -63,10 +62,9 @@ public class DutchElectionService {
 
             return election;
         } catch (IOException | XMLStreamException | NullPointerException | ParserConfigurationException | SAXException e) {
-            // FIXME You should do here some proper error handling! The code below is NOT how you handle errors properly!
             System.err.println("Failed to process the election results!");
             e.printStackTrace();
-            return null;
+            throw new RuntimeException("Failed to process election results", e);
         }
     }
 
