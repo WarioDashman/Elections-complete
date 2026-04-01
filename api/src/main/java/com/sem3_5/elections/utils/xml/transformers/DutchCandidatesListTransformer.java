@@ -28,7 +28,6 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
     @Override
     public void registerParty(Map<String, String> electionData) {
-        System.out.println("Registering party: " + electionData);
 
 
         String partyName = electionData.get("RegisteredName");
@@ -51,7 +50,6 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
     @Override
     public void registerCandidate(Map<String, String> electionData) {
-        System.out.println("Registering candidate: " + electionData);
 
         String firstName = electionData.get("FirstName");
         String lastName = electionData.get("LastName");
