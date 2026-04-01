@@ -52,7 +52,7 @@ public class PartyController {
      * @param partyId the id of the party that is requested.
      * @return the party with the specified id for the specified election, or null if there is no such party or election.
      */
-    @GetMapping("parties/{partyId}")
+    @GetMapping("{electionId}/{partyId}")
     public Party getParty(@PathVariable String electionId, @PathVariable String partyId) {
         return electionService.getElection(electionId).getParty(partyId);
     }

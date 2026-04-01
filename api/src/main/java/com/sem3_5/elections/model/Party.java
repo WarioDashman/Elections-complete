@@ -14,7 +14,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import jakarta.persistence.*;
 
 /**
  * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
@@ -30,6 +29,7 @@ public class Party {
     private String id;
     private String name;
     private String electionId;
+    private boolean elected;
 
     @OneToMany(mappedBy = "partyId")
     private Map<String, Candidate> candidates = new HashMap<>();

@@ -58,7 +58,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String candidateIdStr = electionData.get("CandidateIdentifier-Id");
 
         Long candidateId = Long.parseLong(candidateIdStr);
-        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName);
+        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0);
         currentParty.addCandidate(candidate);
 
 
