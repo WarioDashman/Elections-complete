@@ -11,6 +11,7 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.*;
+import jakarta.persistence.*;
 
 
 /**
@@ -26,11 +27,13 @@ import java.util.*;
 @Setter
 @ToString
 public class Election {
+    @Id
     private String id;
     private String name;
     private LocalDate electionDate;
+    @OneToMany
     private List<Party> parties = new ArrayList<>();
-
+    @Transient
     private Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
 
     // @JsonIgnore
@@ -56,5 +59,39 @@ public class Election {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
                 .put(party, votes);
+    }
+
+    public Candidate getCandidateByFirstNameAndLastName(String firstName, String lastName) {
+        if (firstName == null || lastName == null) return null;
+
+        String normalizedInputFirst = normalizeString(firstName);
+        String normalizedInputLast = normalizeString(lastName);
+
+        for (Party party : parties) {
+            for (Candidate candidate : party.getCandidates()) {
+                String normalizedCandidateFirst = normalizeString(candidate.getFirstName());
+                String normalizedCandidateLast = normalizeString(candidate.getLastName());
+
+                if (normalizedCandidateFirst.equalsIgnoreCase(normalizedInputFirst)
+                        && normalizedCandidateLast.equalsIgnoreCase(normalizedInputLast)) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String normalizeString(String input) {
+        if (input == null) return "";
+
+        String normalized = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFD);
+
+        normalized = normalized.replaceAll("\\p{M}", "");
+
+        normalized = normalized.replaceAll("[^\\p{IsAlphabetic}]", "");
+
+        normalized = normalized.toLowerCase().trim();
+
+        return normalized;
     }
 }

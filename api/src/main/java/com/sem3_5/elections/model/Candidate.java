@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.persistence.*;
 
 /**
  * Currently a very minimal set of information is being tracked for each candidate.
@@ -15,8 +16,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Candidate {
-    private String id;
-    private String partyId;
+    @Id
     private String firstName;
     private String lastName;
+    private boolean elected;
+    private int ranking;
 }
