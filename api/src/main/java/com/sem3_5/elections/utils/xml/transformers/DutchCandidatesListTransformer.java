@@ -40,7 +40,6 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
             currentParty.setId(partyName);
             currentParty.setName(partyName);
             currentParty.setElectionId(election.getId());
-            currentParty.addCandidate(new Candidate());
 
             election.addParty(currentParty);
         }
@@ -56,8 +55,11 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
         String firstName = electionData.get("FirstName");
         String lastName = electionData.get("LastName");
+        String candidateIdStr = electionData.get("CandidateIdentifier-Id");
 
-        Candidate candidate = new Candidate(null, currentParty.getId(), firstName, lastName);
+        Long candidateId = Long.parseLong(candidateIdStr);
+        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName);
+        currentParty.addCandidate(candidate);
 
 
     }
