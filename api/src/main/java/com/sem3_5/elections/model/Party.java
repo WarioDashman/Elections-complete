@@ -45,5 +45,9 @@ public class Party {
         candidates.put(candidate.getId().toString(), candidate);
     }
 
+    public List<Candidate> getCandidates() {
+        return new ArrayList<>(this.candidates.values());
+    }
+
 
 }

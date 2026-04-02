@@ -3,6 +3,7 @@ package com.sem3_5.elections.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
+
  
 import java.time.LocalDate;
 import java.util.*;
@@ -36,6 +37,40 @@ public class Election {
  
     public String getName() {
         return name;
+    }
+
+        public Candidate getCandidateByFirstNameAndLastName(String firstName, String lastName) {
+        if (firstName == null || lastName == null) return null;
+
+        String normalizedInputFirst = normalizeString(firstName);
+        String normalizedInputLast = normalizeString(lastName);
+
+        for (Party party : parties) {
+            for (Candidate candidate : party.getCandidates()) {
+                String normalizedCandidateFirst = normalizeString(candidate.getFirstName());
+                String normalizedCandidateLast = normalizeString(candidate.getLastName());
+
+                if (normalizedCandidateFirst.equalsIgnoreCase(normalizedInputFirst)
+                        && normalizedCandidateLast.equalsIgnoreCase(normalizedInputLast)) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String normalizeString(String input) {
+        if (input == null) return "";
+
+        String normalized = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFD);
+
+        normalized = normalized.replaceAll("\\p{M}", "");
+
+        normalized = normalized.replaceAll("[^\\p{IsAlphabetic}]", "");
+
+        normalized = normalized.toLowerCase().trim();
+
+        return normalized;
     }
  
     public void setName(String name) {

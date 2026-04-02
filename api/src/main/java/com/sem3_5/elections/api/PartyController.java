@@ -35,6 +35,8 @@ public class PartyController {
     public List<Party> getParties(@PathVariable String electionId) {
         Election election = electionService.getElection(electionId);
 
+
+
         if (election == null) {
             election = electionService.readResults(electionId, electionId);
         }

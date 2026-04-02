@@ -1,5 +1,4 @@
 package com.sem3_5.elections.utils.xml.transformers;
-
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
@@ -27,33 +26,40 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        // System.out.printf("National party result: %s\n", electionData);
-
         Party party = election.getParty(electionData.get(REGISTERED_NAME));
-        String elected = electionData.get(ELECTED);
 
-        party.setElected(elected == "yes" ? true : false);
+        if (party == null) {
+            // System.out.println("Party NOT FOUND: " + electionData.get(REGISTERED_NAME));
+            return;
+        }
+
+        String elected = electionData.get(ELECTED);
+        party.setElected("yes".equalsIgnoreCase(elected));
     }
 
     @Override
     public void registerCandidateVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("National candidate result: %s\n", electionData);
+        String firstName = electionData.get(FIRST_NAME);
+        String lastName = electionData.get(LAST_NAME);
 
-        // String firstName = electionData.get(FIRST_NAME);
-        // String lastName = electionData.get(LAST_NAME);
+        Candidate candidate = election.getCandidateByFirstNameAndLastName(
+            firstName != null ? firstName.trim() : null,
+            lastName != null ? lastName.trim() : null
+        );
 
-        // Candidate candidate = election.getCandidateByFirstNameAndLastName(firstName, lastName);
+        if (candidate == null) {
+            // System.out.println("Candidate NOT FOUND: " + firstName + " " + lastName);
+            return;
+        }
 
-        // if (candidate == null) {
-        //     return;
-        // }
+        String elected = electionData.get(ELECTED);
+        String ranking = electionData.get(RANKING);
 
+        candidate.setElected("yes".equalsIgnoreCase(elected));
 
-        // String elected = electionData.get(ELECTED);
-        // String ranking = electionData.get(RANKING);
-
-        // candidate.setElected(elected == "yes" ? true : false);
-        // candidate.setRanking(Integer.parseInt(ranking));
+        if (ranking != null && !ranking.isEmpty()) {
+            candidate.setRanking(Integer.parseInt(ranking));
+        }
     }
 
     @Override
