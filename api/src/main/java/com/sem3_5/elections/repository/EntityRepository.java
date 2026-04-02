@@ -1,26 +1,26 @@
 package com.sem3_5.elections.repository;
- 
+
 import java.util.List;
- 
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
- 
+
 /**
-* A generic repository class for managing entities.
-*
-* @param <Entity> The type of entity this repository manages.
-*/
+ * A generic repository class for managing entities.
+ *
+ * @param <Entity> The type of entity this repository manages.
+ */
 @Transactional
 public abstract class EntityRepository<Entity> {
     /** The entity manager */
     @PersistenceContext
     protected EntityManager entityManager;
- 
+
     /** The entity class */
     private Class<Entity> entityClass;
- 
+
     /**
      * Constructor initializing the repository for a specific entity class.
      *
@@ -29,7 +29,7 @@ public abstract class EntityRepository<Entity> {
     protected EntityRepository(Class<Entity> entityClass) {
         this.entityClass = entityClass;
     }
- 
+
     /**
      * Retrieve all entities.
      *
@@ -37,12 +37,12 @@ public abstract class EntityRepository<Entity> {
      */
     public List<Entity> findAll() {
         String queryString = String.format("SELECT e FROM %s e", entityClass.getSimpleName());
- 
+
         TypedQuery<Entity> query = entityManager.createQuery(queryString, entityClass);
- 
+
         return query.getResultList();
     }
- 
+
     /**
      * Find an entity by its unique identifier.
      *
@@ -52,7 +52,7 @@ public abstract class EntityRepository<Entity> {
     public Entity findById(String id) {
         return entityManager.find(entityClass, id);
     }
- 
+
     /**
      * Save an entity. If the entity already exists, it will be updated.
      *
@@ -62,7 +62,7 @@ public abstract class EntityRepository<Entity> {
     public Entity save(Entity entity) {
         return entityManager.merge(entity);
     }
- 
+
     /**
      * Delete an entity by its unique identifier.
      *
@@ -71,11 +71,11 @@ public abstract class EntityRepository<Entity> {
      */
     public Entity deleteById(String id) {
         Entity entity = findById(id);
- 
+
         if (entity != null) {
             entityManager.remove(entity);
         }
- 
+
         return entity;
     }
 }

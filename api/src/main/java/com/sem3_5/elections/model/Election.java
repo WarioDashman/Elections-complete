@@ -3,18 +3,26 @@ package com.sem3_5.elections.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
- 
 import java.time.LocalDate;
 import java.util.*;
  
  
 /**
-* This will hold the information for one specific election.<br/>
-* <b>This class is by no means production ready! You need to alter it extensively!</b><br/>
-* Beside an ID, the election date and a list containing all the parties involved in this election, there
-* is a lot of data, directly or indirectly, missing!
-*/
+ * This will hold the information for one specific election.<br/>
+ * <b>This class is by no means production ready! You need to alter it extensively!</b><br/>
+ * Beside an ID, the election date and a list containing all the parties involved in this election, there
+ * is a lot of data, directly or indirectly, missing!
+ */
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
 public class Election {
     @Id
     private final String id;
@@ -103,11 +111,11 @@ public class Election {
         // This should never occur!
         throw new NoSuchElementException("No party with id " + partyId);
     }
- 
+
     public Map<String, Map<String, Integer>> getConstituencyVotes() {
         return constituencyVotes;
     }
- 
+
     public void addConstituencyVotes(String constituency, String party, int votes) {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
