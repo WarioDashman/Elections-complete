@@ -18,7 +18,7 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("elections/{electionId}")
+@RequestMapping("elections/{electionId/votes}")
 public class VotesController {
     private final DutchElectionService electionService;
 
