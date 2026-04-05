@@ -1,7 +1,9 @@
 package com.sem3_5.elections.utils.xml.transformers;
 
+import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Municipality;
+import com.sem3_5.elections.repository.ConstituencyRepository;
 import com.sem3_5.elections.repository.MunicipalityRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
@@ -15,15 +17,19 @@ import java.util.Map;
 public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagAndAttributeNames {
     private final Election election;
     private final MunicipalityRepository municipalityRepository;
+    private final ConstituencyRepository constituencyRepository;
 
     /**
      * Creates a new transformer for handling the votes at the municipality level. It expects an instance of
      * Election that can be used for storing the results.
      * @param election the election in which the votes wil be stored.
+     * @param municipalityRepository the repository used to persist municipality data.
+     * @param constituencyRepository the repository used to look up constituency data.
      */
-    public DutchMunicipalityVotesTransformer(Election election, MunicipalityRepository municipalityRepository) {
+    public DutchMunicipalityVotesTransformer(Election election, MunicipalityRepository municipalityRepository, ConstituencyRepository constituencyRepository) {
         this.election = election;
         this.municipalityRepository = municipalityRepository;
+        this.constituencyRepository = constituencyRepository;
     }
 
     @Override
@@ -40,14 +46,19 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return; // polling station level, skip
 
+        String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
+        Constituency constituency = constituencyRepository
+                .findByElectionIdAndContestId(election.getId(), contestId)
+                .orElse(null);
+
         Municipality municipality = new Municipality();
         municipality.setElectionId(election.getId());
+        municipality.setConstituency(constituency);
         municipality.setName(electionData.get(AUTHORITY_IDENTIFIER));
         municipality.setCast(parseIntOrNull(electionData.get(CAST)));
         municipality.setTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
         municipality.setInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
         municipality.setBlankVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
-        System.out.println(municipality);
 
         municipalityRepository.save(municipality);
     }
@@ -60,5 +71,4 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             return null;
         }
     }
-
 }
