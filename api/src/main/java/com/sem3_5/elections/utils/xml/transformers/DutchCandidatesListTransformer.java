@@ -4,6 +4,7 @@ import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.utils.xml.CandidatesListTransformer;
+import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -12,7 +13,7 @@ import java.util.NoSuchElementException;
  * Just prints to content of electionData to the standard output.>br/>
  * <b>This class needs heavy modification!</b>
  */
-public class DutchCandidatesListTransformer implements CandidatesListTransformer {
+public class DutchCandidatesListTransformer implements CandidatesListTransformer, TagAndAttributeNames {
     private final Election election;
     private Party currentParty;
 
@@ -30,7 +31,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     public void registerParty(Map<String, String> electionData) {
 
 
-        String partyName = electionData.get("RegisteredName");
+        String partyName = electionData.get(REGISTERED_NAME);
 
         try {
             currentParty = election.getParty(partyName);
@@ -50,16 +51,17 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
     @Override
     public void registerCandidate(Map<String, String> electionData) {
+        if (currentParty == null) return;
 
-        String firstName = electionData.get("FirstName");
-        String lastName = electionData.get("LastName");
-        String candidateIdStr = electionData.get("CandidateIdentifier-Id");
+        String firstName = electionData.get(FIRST_NAME);
+        String lastName = electionData.get(LAST_NAME);
+        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
+
+        if (candidateIdStr == null) return;
 
         Long candidateId = Long.parseLong(candidateIdStr);
         Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName);
         currentParty.addCandidate(candidate);
-
-
     }
 }
 
