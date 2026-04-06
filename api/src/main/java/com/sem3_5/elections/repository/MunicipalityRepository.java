@@ -5,11 +5,22 @@ import org.springframework.stereotype.Repository;
 import com.sem3_5.elections.model.Municipality;
 
 import jakarta.transaction.Transactional;
+import java.util.Optional;
 
 @Repository
 @Transactional
 public class MunicipalityRepository extends EntityRepository<Municipality> {
     public MunicipalityRepository() {
         super(Municipality.class);
-    }   
+    }
+
+    public Optional<Municipality> findByElectionIdAndName(String electionId, String name) {
+        return entityManager.createQuery(
+                "SELECT m FROM Municipality m WHERE m.electionId = :electionId AND m.name = :name",
+                Municipality.class)
+                .setParameter("electionId", electionId)
+                .setParameter("name", name)
+                .getResultStream()
+                .findFirst();
+    }
 }

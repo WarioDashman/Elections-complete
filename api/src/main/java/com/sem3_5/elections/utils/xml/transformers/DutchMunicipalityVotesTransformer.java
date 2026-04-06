@@ -51,10 +51,15 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                 .findByElectionIdAndContestId(election.getId(), contestId)
                 .orElse(null);
 
+        String municipalityName = electionData.get(AUTHORITY_IDENTIFIER);
+        if (municipalityRepository.findByElectionIdAndName(election.getId(), municipalityName).isPresent()) {
+            return;
+        }
+
         Municipality municipality = new Municipality();
         municipality.setElectionId(election.getId());
         municipality.setConstituency(constituency);
-        municipality.setName(electionData.get(AUTHORITY_IDENTIFIER));
+        municipality.setName(municipalityName);
         municipality.setCast(parseIntOrNull(electionData.get(CAST)));
         municipality.setTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
         municipality.setInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
