@@ -19,18 +19,12 @@ public class ConstituencyService implements IConstituencyService {
     @Override
     public List<Constituency> getAllConstituencies() {
         List<Constituency> constituencies = constituencyRepository.findAll();
-        if (constituencies == null) {
-            return null;
-        }
         return constituencies;
     }
 
     @Override
     public Constituency getConstituencyById(String constituencyId) {
         Constituency constituency = constituencyRepository.findById(constituencyId);
-        if (constituency == null) {
-            return null;
-        }
         return constituency;
     }
 }
