@@ -12,17 +12,15 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
+import { getAllConstituencies } from "@/services/constituencyService";
 
 const election = ref(null);
 
 onMounted(async () => {
   try {
-    const response = await fetch("http://localhost:8081/constituencies");
-
-    const data = await response.json();
+    const data = await getAllConstituencies();
     console.log("BACKEND DATA:", data);
     election.value = data;
-
   } catch (err) {
     console.error("Failed to load constituency data:", err);
   }
