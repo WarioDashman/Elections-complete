@@ -17,19 +17,14 @@ const election = ref(null);
 
 onMounted(async () => {
   try {
-    const response = await fetch(
-      "http://localhost:8081/elections/TK2023?folderName=TK2023-Partial",
-      {
-        method: "POST"
-      }
-    );
+    const response = await fetch("http://localhost:8081/constituencies");
 
     const data = await response.json();
     console.log("BACKEND DATA:", data);
     election.value = data;
 
   } catch (err) {
-    console.error("Failed to load election results:", err);
+    console.error("Failed to load constituency data:", err);
   }
 });
 </script>
