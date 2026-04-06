@@ -4,8 +4,10 @@ import java.util.List;
  
 import org.springframework.stereotype.Service;
 
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.PartyRepository;
+import com.sem3_5.elections.repository.EntityRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -15,14 +17,13 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class PartyService implements IPartyService {
     private final PartyRepository partyRepository;
+    private final EntityRepository<Election> entityRepository;
  
     @Override
     public List<Party> getAllParties() {
         List<Party> parties = partyRepository.findAll();
-        if (parties == null) {
-            return null;
-        }
-        return parties;
+        Election election = entityRepository.findById(parties.get(0).getElectionId());
+        return election.getParties();
     }
  
     @Override

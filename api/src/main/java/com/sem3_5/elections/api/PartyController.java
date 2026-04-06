@@ -32,20 +32,8 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
-    public List<Party> getParties(@PathVariable String electionId) {
-        Election election = electionService.getElection(electionId);
-
-
-
-        if (election == null) {
-            election = electionService.readResults(electionId, electionId);
-        }
-
-        if (election == null) {
-            throw new RuntimeException("Election not found: " + electionId);
-        }
-
-        return election.getParties();
+    public List<Party> getAllParties() {
+        return partyService.getAllParties();
     }
 
     /**
