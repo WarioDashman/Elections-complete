@@ -3,6 +3,10 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
+import com.sem3_5.elections.service.IPartyService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,13 +19,11 @@ import java.util.List;
  * election id.
  */
 @RestController
-@RequestMapping("elections/{electionId}")
+@RequiredArgsConstructor
+@RequestMapping("/parties")
 public class PartyController {
+    private final IPartyService partyService;
     private final DutchElectionService electionService;
-
-    public PartyController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
 
     /**
      * Returns a list of all the parties involved in a specific election.
@@ -29,9 +31,19 @@ public class PartyController {
      * @return a list with all the parties for the specified election, or an empty list
      * in case there is no election with the specified id.
      */
-    @GetMapping("parties")
-    public List<Party> getParties(@PathVariable String electionId) {
-        Election election = electionService.getElection(electionId);
-        return election == null ? List.of() : election.getParties();
+    @GetMapping("{electionId}")
+    public List<Party> getAllParties() {
+        return partyService.getAllParties();
+    }
+
+    /**
+     * Returns the party with the specified id for a specific election.
+     * @param electionId the election-id for which the party is requested.
+     * @param partyId the id of the party that is requested.
+     * @return the party with the specified id for the specified election, or null if there is no such party or election.
+     */
+    @GetMapping("{electionId}/{partyId}")
+    public Party getParty(@PathVariable String electionId, @PathVariable String partyId) {
+        return electionService.getElection(electionId).getParty(partyId);
     }
 }

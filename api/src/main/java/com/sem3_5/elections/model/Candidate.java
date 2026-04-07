@@ -23,4 +23,6 @@ public class Candidate {
     private String partyId;
     private String firstName;
     private String lastName;
+    private boolean elected;
+    private int ranking;
 }

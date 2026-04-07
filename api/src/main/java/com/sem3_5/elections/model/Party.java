@@ -1,7 +1,9 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.Entity;
@@ -15,6 +17,7 @@ import lombok.Setter;
 /**
  * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
  */
+
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -25,6 +28,7 @@ public class Party {
     private String id;
     private String name;
     private String electionId;
+    private boolean elected;
 
     @Transient
     private Map<String, Candidate> candidates = new HashMap<>();
@@ -38,6 +42,10 @@ public class Party {
 
    public void addCandidate(Candidate candidate) {
         candidates.put(candidate.getId().toString(), candidate);
+    }
+
+    public List<Candidate> getCandidates() {
+        return new ArrayList<>(this.candidates.values());
     }
 
 

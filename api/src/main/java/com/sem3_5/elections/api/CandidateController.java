@@ -32,6 +32,6 @@ public class CandidateController {
     @GetMapping("parties/{partyId}/candidates")
     public List<Candidate> getParties(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
-        return election == null ? List.of() : election.getParty(partyId).getCandidates().values().stream().toList();
+        return election == null ? List.of() : election.getParty(partyId).getCandidates();
     }
 }

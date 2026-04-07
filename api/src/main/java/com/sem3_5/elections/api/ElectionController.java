@@ -34,7 +34,18 @@ public class ElectionController {
      */
     @GetMapping("{electionId}")
     public Election getElection(@PathVariable String electionId) {
-        return electionService.getElection(electionId);
+        Election election = electionService.getElection(electionId);
+
+        if (election == null) {
+            // Automatically load it if not present
+            election = electionService.readResults(electionId, electionId);
+        }
+
+        if (election == null) {
+            throw new RuntimeException("Election not found: " + electionId);
+        }
+
+        return election;
     }
 
     /**
