@@ -1,0 +1,13 @@
+package com.sem3_5.elections.repository;
+
+import com.sem3_5.elections.model.Election;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Repository;
+
+@Repository
+@Transactional
+public class ElectionRepository extends EntityRepository<Election> {
+    public ElectionRepository() {
+        super(Election.class);
+    }
+}
