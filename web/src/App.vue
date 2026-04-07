@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import ConstituencyVotes from './components/ConstituencyVotes.vue';
+import MunicipalityVotes from './components/MunicipalityVotes.vue';
 
 </script>
 
 <template>
   <h1>Election Results</h1>
+  <br>
   <ConstituencyVotes />
+  <MunicipalityVotes />
 </template>
 
 <style scoped>

@@ -1,6 +1,7 @@
 package com.sem3_5.elections.utils.xml.transformers;
 
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
 import java.util.Map;
@@ -9,7 +10,7 @@ import java.util.Map;
  * Just prints to content of electionData to the standard output.>br/>
  * <b>This class needs heavy modification!</b>
  */
-public class DutchNationalVotesTransformer implements VotesTransformer {
+public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAttributeNames {
     private final Election election;
 
     /**
@@ -23,7 +24,21 @@ public class DutchNationalVotesTransformer implements VotesTransformer {
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("%s party votes: %s\n", aggregated ? "National" : "Constituency", electionData);
+        if (!aggregated) return;
+
+        String party = electionData.get(REGISTERED_NAME);
+        String votesStr = electionData.get(VALID_VOTES);
+
+        if (party == null || votesStr == null) return;
+
+        int votes = 0;
+        try {
+            votes = Integer.parseInt(votesStr);
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid national votes: " + votesStr);
+        }
+
+        election.addConstituencyVotes("national", party, votes);
     }
 
     @Override

@@ -30,6 +30,7 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
         // This method is called many times, and we only want to add the information when it is missing, e.a.
         // only when started processing the XML files.
         if (election.getElectionDate() == null) {
+            election.setId(electionData.get(ELECTION_IDENTIFIER_ID));
             election.setName(electionData.get(ELECTION_NAME));
             election.setElectionDate(LocalDate.parse(electionData.get(ELECTION_DATE), DateTimeFormatter.ISO_LOCAL_DATE));
         }

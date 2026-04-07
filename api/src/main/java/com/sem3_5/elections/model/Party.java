@@ -6,7 +6,6 @@ import java.util.Map;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,7 +26,7 @@ public class Party {
     private String name;
     private String electionId;
 
-    @OneToMany(mappedBy = "partyId")
+    @Transient
     private Map<String, Candidate> candidates = new HashMap<>();
 
     @Transient
