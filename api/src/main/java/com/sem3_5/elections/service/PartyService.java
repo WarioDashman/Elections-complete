@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
+import com.sem3_5.elections.repository.ElectionRepository;
 import com.sem3_5.elections.repository.PartyRepository;
-import com.sem3_5.elections.repository.EntityRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class PartyService implements IPartyService {
     private final PartyRepository partyRepository;
-    private final EntityRepository<Election> entityRepository;
+    private final ElectionRepository entityRepository;
  
     @Override
     public List<Party> getAllParties() {
