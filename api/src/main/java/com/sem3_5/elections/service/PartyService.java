@@ -6,23 +6,20 @@ import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.repository.ElectionRepository;
-import com.sem3_5.elections.repository.PartyRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
- 
+
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class PartyService implements IPartyService {
-    private final PartyRepository partyRepository;
-    private final ElectionRepository entityRepository;
- 
+    private final DutchElectionService electionService;
+
     @Override
-    public List<Party> getAllParties() {
-        List<Party> parties = partyRepository.findAll();
-        Election election = entityRepository.findById(parties.get(0).getElectionId());
+    public List<Party> getAllParties(String electionId) {
+        Election election = electionService.getElection(electionId);
+        if (election == null) return List.of();
         return election.getParties();
     }
  
