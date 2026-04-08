@@ -30,9 +30,12 @@ public class Election {
 
     @Transient
     private final List<Party> parties = new ArrayList<>();
- 
+
     @Transient
     private final Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
+
+    @Transient
+    private final Map<String, Map<String, Integer>> municipalityVotes = new HashMap<>();
  
     public Election(String id) {
         this.id = id;
@@ -119,6 +122,28 @@ public class Election {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
                 .put(party, votes);
+    }
+
+    public Map<String, Map<String, Integer>> getMunicipalityVotes() {
+        return municipalityVotes;
+    }
+
+    public void addMunicipalityVotes(String municipality, String party, int votes) {
+        municipalityVotes
+                .computeIfAbsent(municipality, k -> new HashMap<>())
+                .put(party, votes);
+    }
+
+    public Candidate getCandidateByShortCode(String shortCode) {
+        if (shortCode == null) return null;
+        for (Party party : parties) {
+            for (Candidate candidate : party.getCandidates()) {
+                if (shortCode.equals(candidate.getShortCode())) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
     }
     @Override
     public String toString() {
