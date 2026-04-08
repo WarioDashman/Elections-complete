@@ -10,8 +10,9 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Just prints to content of electionData to the standard output.>br/>
- * <b>This class needs heavy modification!</b>
+ * Transforms candidate list data into the appropriate model classes.
+ * Handles party and candidate registration from the Kandidatenlijsten XML files,
+ * including storing the candidate's ShortCode for later vote lookups.
  */
 public class DutchCandidatesListTransformer implements CandidatesListTransformer, TagAndAttributeNames {
     private final Election election;
@@ -59,8 +60,9 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
         if (candidateIdStr == null) return;
 
+        String shortCode = electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE);
         Long candidateId = Long.parseLong(candidateIdStr);
-        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0);
+        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0, shortCode, 0);
         currentParty.addCandidate(candidate);
     }
 }
