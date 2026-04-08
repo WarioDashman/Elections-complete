@@ -1,7 +1,9 @@
 package com.sem3_5.elections.utils.xml.transformers;
 
+import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
+import com.sem3_5.elections.repository.ConstituencyRepository;
 import com.sem3_5.elections.utils.xml.DefinitionTransformer;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
@@ -10,25 +12,26 @@ import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 /**
- * Just prints to content of electionData to the standard output.>br/>
- * <b>This class needs heavy modification!</b>
+ * Transforms election structure data into the appropriate model classes.
+ * Handles the election metadata, region hierarchy (constituencies), and registered parties
+ * from the Verkiezingsdefinitie XML file.
  */
 public class DutchDefinitionTransformer implements DefinitionTransformer, TagAndAttributeNames {
     private final Election election;
+    private final ConstituencyRepository constituencyRepository;
 
     /**
      * Creates a new transformer for handling the structure of the constituencies, municipalities and the parties.
-     * It expects an instance of Election that can be used for storing the results.
-     * @param election the election in which the votes wil be stored.
+     * @param election the election in which the data will be stored.
+     * @param constituencyRepository the repository used to persist constituency data.
      */
-    public DutchDefinitionTransformer(Election election) {
+    public DutchDefinitionTransformer(Election election, ConstituencyRepository constituencyRepository) {
         this.election = election;
+        this.constituencyRepository = constituencyRepository;
     }
 
     @Override
     public void registerElection(Map<String, String> electionData) {
-        // This method is called many times, and we only want to add the information when it is missing, e.a.
-        // only when started processing the XML files.
         if (election.getElectionDate() == null) {
             election.setName(electionData.get(ELECTION_NAME));
             election.setElectionDate(LocalDate.parse(electionData.get(ELECTION_DATE), DateTimeFormatter.ISO_LOCAL_DATE));
@@ -37,13 +40,23 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
 
     @Override
     public void registerRegion(Map<String, String> electionData) {
-        System.out.println("Committee: " + electionData);
+        String category = electionData.get(REGION_REGION_CATEGORY);
+        if (!"KIESKRING".equals(category)) return;
+
+        String contestId = electionData.get(REGION_REGION_NUMBER);
+        if (contestId == null) return;
+
+        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) return;
+
+        Constituency constituency = new Constituency();
+        constituency.setContestId(contestId);
+        constituency.setElectionId(election.getId());
+        constituency.setName(electionData.get(REGION_NAME));
+        constituencyRepository.save(constituency);
     }
 
     @Override
     public void registerParty(Map<String, String> electionData) {
-        System.out.println("Party: " + electionData);
-
         Party party = new Party();
         party.setId(electionData.get(REGISTERED_APPELLATION));
         party.setName(electionData.get(REGISTERED_APPELLATION));
