@@ -1,10 +1,27 @@
 <template>
-  <div>
-    <h1>{{ election?.name }} - Kieskring stemmen</h1>
+  <div class="container">
+    <h1>Kieskring overzicht</h1>
 
-    <div v-if="election">
-      <pre>{{ election }}</pre>
-    </div>
+    <table v-if="election.length" class="table">
+      <thead>
+      <tr>
+        <th>Kieskring</th>
+        <th>Uitgebracht</th>
+        <th>Geteld</th>
+        <th>Ongeldig</th>
+        <th>Blanco</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr v-for="item in election" :key="item.id">
+        <td>{{ item.name }}</td>
+        <td>{{ item.cast ?? '-' }}</td>
+        <td>{{ item.totalCounted ?? '-' }}</td>
+        <td>{{ item.invalidVotes ?? '-' }}</td>
+        <td>{{ item.blankVotes ?? '-' }}</td>
+      </tr>
+      </tbody>
+    </table>
 
     <div v-else>Loading...</div>
   </div>
@@ -14,15 +31,45 @@
 import { ref, onMounted } from "vue";
 import { getAllConstituencies } from "@/services/constituencyService";
 
-const election = ref(null);
+type Constituency = {
+  id: number;
+  name: string;
+  cast: number | null;
+  totalCounted: number | null;
+  invalidVotes: number | null;
+  blankVotes: number | null;
+};
+
+const election = ref<Constituency[]>([]);
 
 onMounted(async () => {
   try {
     const data = await getAllConstituencies();
-    console.log("BACKEND DATA:", data);
+    console.log("DATA:", data);
     election.value = data;
   } catch (err) {
-    console.error("Failed to load constituency data:", err);
+    console.error(err);
   }
 });
 </script>
+
+<style>
+.container {
+  padding: 20px;
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table th,
+.table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.table th {
+  background-color: #f4f4f4;
+}
+</style>
