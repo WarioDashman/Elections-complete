@@ -24,5 +24,14 @@ onMounted(async () => {
   } catch (err) {
     console.error("Failed to load candidates:", err);
   }
+
+  try {
+    const data = await getCandidatesByParty("TK2023", "D66");
+    console.log("BACKEND DATA:", data);
+    candidates.value = data;
+  } catch (err) {
+    console.error("Failed to load candidates:", err);
+  }
+
 });
 </script>
