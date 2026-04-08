@@ -32,8 +32,8 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
-    public List<Party> getAllParties() {
-        return partyService.getAllParties();
+    public List<Party> getAllParties(@PathVariable String electionId) {
+        return partyService.getAllParties(electionId);
     }
 
     /**
