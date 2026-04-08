@@ -1,9 +1,8 @@
 package com.sem3_5.elections.model;
 
-import java.util.Objects;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,4 +24,8 @@ public class Candidate {
     private String lastName;
     private boolean elected;
     private int ranking;
+    private String shortCode;
+
+    @Transient
+    private int nationalVotes;
 }
