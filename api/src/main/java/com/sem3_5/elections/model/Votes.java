@@ -44,6 +44,7 @@ public class Votes {
     private Long invalidVotes = 0L;
 
     @PositiveOrZero(message = "Cast votes must be zero or positive")
+    @Column(name = "cast_count")
     private Long cast = 0L;
 
     @PositiveOrZero(message = "Total counted must be zero or positive")
