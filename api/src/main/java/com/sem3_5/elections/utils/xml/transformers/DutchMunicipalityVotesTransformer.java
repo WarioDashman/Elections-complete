@@ -11,13 +11,15 @@ import com.sem3_5.elections.utils.xml.VotesTransformer;
 import java.util.Map;
 
 /**
- * Just prints to content of electionData to the standard output.>br/>
- * <b>This class needs heavy modification!</b>
+ * Transforms municipality-level vote data into the appropriate model classes.
+ * Handles aggregated party votes per municipality and municipality metadata
+ * (cast, counted, rejected votes) from the Telling_gemeente XML files.
  */
 public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagAndAttributeNames {
     private final Election election;
     private final MunicipalityRepository municipalityRepository;
     private final ConstituencyRepository constituencyRepository;
+    private String currentMunicipalityName;
 
     /**
      * Creates a new transformer for handling the votes at the municipality level. It expects an instance of
@@ -34,17 +36,27 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("%s party votes: %s\n", aggregated ? "Municipality" : "Polling station", electionData);
+        if (!aggregated || currentMunicipalityName == null) return;
+
+        String party = electionData.get(REGISTERED_NAME);
+        String votesStr = electionData.get(VALID_VOTES);
+        if (party == null || votesStr == null) return;
+
+        try {
+            election.addMunicipalityVotes(currentMunicipalityName, party, Integer.parseInt(votesStr));
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid municipality votes for " + party + ": " + votesStr);
+        }
     }
 
     @Override
     public void registerCandidateVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("%s candidate votes: %s\n", aggregated ? "Municipality" : "Polling station", electionData);
+        // Candidate votes at municipality level are not stored at this time
     }
 
     @Override
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
-        if (!aggregated) return; // polling station level, skip
+        if (!aggregated) return;
 
         String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
         Constituency constituency = constituencyRepository
@@ -52,6 +64,8 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                 .orElse(null);
 
         String municipalityName = electionData.get(AUTHORITY_IDENTIFIER);
+        currentMunicipalityName = municipalityName;
+
         if (municipalityRepository.findByElectionIdAndName(election.getId(), municipalityName).isPresent()) {
             return;
         }
