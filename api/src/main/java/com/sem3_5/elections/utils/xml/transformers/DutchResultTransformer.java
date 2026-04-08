@@ -6,10 +6,12 @@ import com.sem3_5.elections.utils.xml.VotesTransformer;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
- * Just prints to content of electionData to the standard output.>br/>
- * <b>This class needs heavy modification!</b>
+ * Transforms election result data into the appropriate model classes.
+ * Handles elected status and ranking for parties and candidates
+ * from the Resultaat XML file.
  */
 public class DutchResultTransformer implements VotesTransformer, TagAndAttributeNames {
     private final Election election;
@@ -26,10 +28,10 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        Party party = election.getParty(electionData.get(REGISTERED_NAME));
-
-        if (party == null) {
-            // System.out.println("Party NOT FOUND: " + electionData.get(REGISTERED_NAME));
+        Party party;
+        try {
+            party = election.getParty(electionData.get(REGISTERED_NAME));
+        } catch (NoSuchElementException e) {
             return;
         }
 
