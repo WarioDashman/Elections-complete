@@ -58,14 +58,16 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         if (!aggregated) return;
 
         String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
-        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) {
-            return;
-        }
+        Constituency constituency = constituencyRepository
+                .findByElectionIdAndContestId(election.getId(), contestId)
+                .orElseGet(() -> {
+                    Constituency c = new Constituency();
+                    c.setContestId(contestId);
+                    c.setElectionId(election.getId());
+                    c.setName(electionData.get(CONTEST_NAME));
+                    return c;
+                });
 
-        Constituency constituency = new Constituency();
-        constituency.setContestId(contestId);
-        constituency.setElectionId(election.getId());
-        constituency.setName(electionData.get(CONTEST_NAME));
         constituency.setCast(parseIntOrNull(electionData.get(CAST)));
         constituency.setTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
         constituency.setInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
