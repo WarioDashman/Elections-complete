@@ -9,8 +9,9 @@ import com.sem3_5.elections.utils.xml.VotesTransformer;
 import java.util.Map;
 
 /**
- * Just prints to content of electionData to the standard output.>br/>
- * <b>This class needs heavy modification!</b>
+ * Transforms constituency-level vote data into the appropriate model classes.
+ * Handles aggregated party votes and constituency metadata (cast, counted, rejected votes)
+ * from the Telling_kieskring XML files.
  */
 public class DutchConstituencyVotesTransformer implements VotesTransformer, TagAndAttributeNames {
     private final Election election;
@@ -49,7 +50,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
     @Override
     public void registerCandidateVotes(boolean aggregated, Map<String, String> electionData) {
-        System.out.printf("%s candidate votes: %s\n", aggregated ? "Constituency" : "Municipality", electionData);
+        // Candidate votes at constituency level are not stored at this time
     }
 
     @Override
