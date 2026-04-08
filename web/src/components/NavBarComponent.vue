@@ -6,8 +6,6 @@ const goToLogin = () => router.push('/login');
 const goToRegister = () => router.push('/register');
 const goToHome = () => router.push('/');
 
-
-
 </script>
 
 <template>
@@ -32,9 +30,7 @@ const goToHome = () => router.push('/');
 .navbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: var(--color-surface);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+  justify-content: flex-end;
   margin-bottom: 1rem;
 }
 
