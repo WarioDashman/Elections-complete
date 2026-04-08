@@ -51,7 +51,7 @@ public class DutchElectionService {
 
         election = new Election(electionId);
         DutchElectionParser electionParser = new DutchElectionParser(
-                new DutchDefinitionTransformer(election),
+                new DutchDefinitionTransformer(election, constituencyRepository),
                 new DutchCandidatesListTransformer(election),
                 new DutchResultTransformer(election),
                 new DutchNationalVotesTransformer(election),
