@@ -32,11 +32,14 @@ const goToHome = () => router.push('/');
   align-items: center;
   justify-content: flex-end;
   margin-bottom: 1rem;
+  padding: 1rem;
+  background-color: #15365F;
+  border-bottom: 1px solid #ffff;
 }
 
 .nav-links {
   display: flex;
-  gap: 2px;
+  gap: 6rem;
 }
 
 .nav-links a {

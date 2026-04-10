@@ -30,8 +30,9 @@ const goToHome = () => router.push('/');
 .footer {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
+  justify-content: center;
+  padding: 3rem;
+  background-color: #15365F;
 }
 
 .footer-links {
