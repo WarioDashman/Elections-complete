@@ -3,7 +3,7 @@ import LoginPage from "./LoginPage.vue";
 import RegisterPage from "./RegisterPage.vue";
 import HomePage from "./HomePage.vue";
 
-const routes: RouteRecordRaw[] = [
+const routes = [
   { path: '/', name: 'Home', component: HomePage },
   { path: '/login', name: 'LoginPage', component: LoginPage },
   { path: '/register', name: 'RegisterPage', component: RegisterPage },
@@ -11,7 +11,7 @@ const routes: RouteRecordRaw[] = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes,
+  routes: routes as unknown as RouteRecordRaw[],
 });
 
 router.beforeEach(async (to, _from, next) => {
