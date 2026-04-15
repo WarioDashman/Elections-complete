@@ -48,5 +48,12 @@ public class Party {
         return new ArrayList<>(this.candidates.values());
     }
 
-
+    public Candidate getCandidateByListPosition(int position) {
+        for (Candidate candidate : candidates.values()) {
+            if (candidate.getListPosition() == position) {
+                return candidate;
+            }
+        }
+        return null;
+    }
 }
