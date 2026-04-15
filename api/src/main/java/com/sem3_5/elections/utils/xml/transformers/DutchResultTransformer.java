@@ -65,13 +65,20 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
 
         String elected = electionData.get(ELECTED);
         String ranking = electionData.get(RANKING);
+        String shortCode = electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE);
 
         candidate.setElected("yes".equalsIgnoreCase(elected));
 
         if (ranking != null && !ranking.isEmpty()) {
             candidate.setRanking(Integer.parseInt(ranking));
         }
-        candidateRepository.save(candidate); // save updated elected status and ranking to the database
+
+        // Set shortCode here as a fallback in case the national votes transformer didn't reach this candidate
+        if (shortCode != null && candidate.getShortCode() == null) {
+            candidate.setShortCode(shortCode);
+        }
+
+        candidateRepository.save(candidate);
     }
 
     @Override
