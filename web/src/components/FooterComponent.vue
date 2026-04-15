@@ -54,4 +54,20 @@ const goToHome = () => router.push('/');
   background-color: var(--color-primary-hover);
 }
 
+@media (max-width: 600px) {
+  .footer {
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .footer-links {
+    gap: 1rem;
+  }
+
+  .footer-links a {
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+}
+
 </style>

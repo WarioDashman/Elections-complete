@@ -5,6 +5,7 @@ const router = useRouter();
 const goToLogin = () => router.push('/login');
 const goToRegister = () => router.push('/register');
 const goToHome = () => router.push('/');
+const goToCompare = () => router.push('/compare');
 
 </script>
 
@@ -20,6 +21,9 @@ const goToHome = () => router.push('/');
         </RouterLink>
         <RouterLink to="/register"><button @click="goToRegister"></button>
           Register
+        </RouterLink>
+        <RouterLink to="/compare"><button @click="goToCompare"></button>
+          Compare
         </RouterLink>
       </div>
     </div>
@@ -54,6 +58,22 @@ const goToHome = () => router.push('/');
 .nav-links a:hover {
   color: var(--color-text-alt);
   background-color: var(--color-primary-hover);
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .nav-links {
+    gap: 1rem;
+  }
+
+  .nav-links a {
+    font-size: 14px;
+    padding: 4px 8px;
+  }
 }
 
 </style>
