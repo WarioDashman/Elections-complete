@@ -20,7 +20,6 @@ public class Votes {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Constituency ID is required")
     private String constituencyId;
 
     private String municipalityId;
