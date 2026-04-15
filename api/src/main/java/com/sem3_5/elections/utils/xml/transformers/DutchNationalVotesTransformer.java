@@ -2,13 +2,17 @@ package com.sem3_5.elections.utils.xml.transformers;
 
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.CandidateRepository;
+import com.sem3_5.elections.repository.ElectionRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * Transforms national-level vote data into the appropriate model classes.
@@ -19,26 +23,44 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
     private static final Logger log = LoggerFactory.getLogger(DutchNationalVotesTransformer.class);
     private final Election election;
     private final CandidateRepository candidateRepository;
+    private final ElectionRepository electionRepository;
+
+    // TotalVotes (aggregated) is processed before ReportingUnitVotes (non-aggregated).
+    // ShortCodes are not yet set on candidates when aggregated data arrives, so we store
+    // the votes here keyed by shortCode and apply them once we can match candidates.
+    private final Map<String, Integer> deferredNationalVotes = new HashMap<>();
+    private Party currentParty;
 
     /**
      * Creates a new transformer for handling the votes at the national level. It expects an instance of
      * Election that can be used for storing the results.
      * @param election the election in which the votes wil be stored.
      * @param candidateRepository the repository used to persist candidate data.
+     * @param electionRepository the repository used to persist national totals on the election.
      */
-    public DutchNationalVotesTransformer(Election election, CandidateRepository candidateRepository) {
+    public DutchNationalVotesTransformer(Election election, CandidateRepository candidateRepository, ElectionRepository electionRepository) {
         this.election = election;
         this.candidateRepository = candidateRepository;
+        this.electionRepository = electionRepository;
     }
 
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
+        // Track current party for both aggregated and non-aggregated so registerCandidateVotes
+        // can look up candidates by party + list position when shortCode is not yet set.
+        String partyName = electionData.get(REGISTERED_NAME);
+        if (partyName != null) {
+            try {
+                currentParty = election.getParty(partyName);
+            } catch (NoSuchElementException e) {
+                currentParty = null;
+            }
+        }
+
         if (!aggregated) return;
 
-        String party = electionData.get(REGISTERED_NAME);
         String votesStr = electionData.get(VALID_VOTES);
-
-        if (party == null || votesStr == null) return;
+        if (partyName == null || votesStr == null) return;
 
         int votes = 0;
         try {
@@ -47,30 +69,62 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             log.warn("Invalid national votes: {}", votesStr);
         }
 
-        election.addConstituencyVotes("national", party, votes);
+        election.addConstituencyVotes("national", partyName, votes);
     }
 
     @Override
     public void registerCandidateVotes(boolean aggregated, Map<String, String> electionData) {
-        if (!aggregated) return;
-
         String shortCode = electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE);
         String votesStr = electionData.get(VALID_VOTES);
-        if (shortCode == null || votesStr == null) return;
 
-        Candidate candidate = election.getCandidateByShortCode(shortCode);
-        if (candidate == null) return;
-
-        try {
-            candidate.setNationalVotes(Integer.parseInt(votesStr));
-            candidateRepository.save(candidate); // save updated votes to the database
-        } catch (NumberFormatException e) {
-            log.warn("Invalid national candidate votes for {}: {}", shortCode, votesStr);
+        if (aggregated) {
+            // TotalVotes: ShortCode is present but candidates don't have it set yet.
+            // Store votes for later so we can apply them once shortCodes are set.
+            if (shortCode != null && votesStr != null) {
+                Integer votes = parseIntOrNull(votesStr);
+                if (votes != null) deferredNationalVotes.put(shortCode, votes);
+            }
+            return;
         }
+
+        // ReportingUnitVotes: has both CandidateIdentifier Id and ShortCode.
+        // Use this to set the shortCode on the candidate and apply deferred national votes.
+        if (currentParty == null || shortCode == null) return;
+
+        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
+        Integer listPosition = parseIntOrNull(candidateIdStr);
+        if (listPosition == null) return;
+
+        Candidate candidate = currentParty.getCandidateByListPosition(listPosition);
+        if (candidate == null || candidate.getShortCode() != null) return; // already processed
+
+        candidate.setShortCode(shortCode);
+
+        Integer nationalVotes = deferredNationalVotes.get(shortCode);
+        if (nationalVotes != null) {
+            candidate.setNationalVotes(nationalVotes);
+        }
+
+        candidateRepository.save(candidate);
     }
 
     @Override
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
-        // National metadata (Cast, TotalCounted, etc.) is not stored at this time
+        if (!aggregated) return;
+
+        election.setNationalCast(parseIntOrNull(electionData.get(CAST)));
+        election.setNationalTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
+        election.setNationalBlankVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
+        election.setNationalInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
+        electionRepository.save(election);
+    }
+
+    private Integer parseIntOrNull(String value) {
+        if (value == null) return null;
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
