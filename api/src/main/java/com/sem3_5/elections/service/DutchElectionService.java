@@ -32,17 +32,20 @@ public class DutchElectionService {
     private final ElectionRepository electionRepository;
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
+    private final VotesRepository votesRepository;
 
     public DutchElectionService(MunicipalityRepository municipalityRepository,
                                 ConstituencyRepository constituencyRepository,
                                 ElectionRepository electionRepository,
                                 CandidateRepository candidateRepository,
-                                PartyRepository partyRepository) {
+                                PartyRepository partyRepository,
+                                VotesRepository votesRepository) {
         this.municipalityRepository = municipalityRepository;
         this.constituencyRepository = constituencyRepository;
         this.electionRepository = electionRepository;
         this.candidateRepository = candidateRepository;
         this.partyRepository = partyRepository;
+        this.votesRepository = votesRepository;
     }
 
     public Collection<Election> getElections() {
@@ -66,9 +69,9 @@ public class DutchElectionService {
                 new DutchDefinitionTransformer(election, constituencyRepository, electionRepository, partyRepository),
                 new DutchCandidatesListTransformer(election, candidateRepository, partyRepository),
                 new DutchResultTransformer(election, partyRepository, candidateRepository),
-                new DutchNationalVotesTransformer(election, candidateRepository),
-                new DutchConstituencyVotesTransformer(election, constituencyRepository),
-                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository)
+                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
+                new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
+                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, votesRepository)
         );
 
         try {
