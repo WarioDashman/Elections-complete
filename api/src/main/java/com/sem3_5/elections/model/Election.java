@@ -32,6 +32,12 @@ public class Election {
     private int numberOfSeats;         // total seats available, e.g. 150
     private int preferenceThreshold;   // votes needed for a preference seat, e.g. 25
 
+    // National-level vote totals from the Totaaltelling XML file
+    private Integer nationalCast;          // total ballots cast across the country
+    private Integer nationalTotalCounted;  // total valid + blank + invalid ballots counted
+    private Integer nationalBlankVotes;    // blank ballots (blanco)
+    private Integer nationalInvalidVotes;  // invalid ballots (ongeldig)
+
     @Transient
     private final List<Party> parties = new ArrayList<>();
 
