@@ -3,20 +3,28 @@ package com.sem3_5.elections.service;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.repository.CandidateRepository;
 
-import java.util.HashSet;
-import java.util.List;
+import org.springframework.stereotype.Service;
+
+import jakarta.transaction.Transactional;
+
+import java.util.LinkedHashSet;
 import java.util.Set;
 
-public class CandidateService {
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class CandidateService implements ICandidateService {
     private final CandidateRepository candidateRepository;
 
-    public Set<Candidate> getCandidates() {
-        Set<Candidate> candidates = candidateRepository.findAll();
-        return candidates;
+    @Override
+    public Set<Candidate> getAllCandidates() {
+        return new LinkedHashSet<>(candidateRepository.findAll());
     }
 
-    public Candidate getCandidateById(String candidateId) {
-        Candidate candidate = candidateRepository.findById(candidateId);
-        return candidate;
+    @Override
+    public Candidate getCandidateById(Long candidateId) {
+        return candidateRepository.findById(String.valueOf(candidateId));
     }
 }
