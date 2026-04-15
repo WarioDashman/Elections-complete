@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Elections from './components/Elections.vue';
-import Parties from './components/Parties.vue';
-import Candidates from './components/Candidates.vue';
+import Parties from './components/PartiesComponent.vue';
+import Candidates from './components/CandidatesComponent.vue';
 import ConstituencyVotes from './components/ConstituencyVotes.vue';
 import MunicipalityVotes from './components/MunicipalityVotes.vue';
 import Votes from './components/Votes.vue';

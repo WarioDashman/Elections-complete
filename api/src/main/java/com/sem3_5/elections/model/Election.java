@@ -114,6 +114,14 @@ public class Election {
         throw new NoSuchElementException("No party with id " + partyId);
     }
 
+    public List<Candidate> getCandidates() {
+        List<Candidate> allCandidates = new ArrayList<>();
+        for (Party party : parties) {
+            allCandidates.addAll(party.getCandidates());
+        }
+        return allCandidates;
+    }
+
     public Map<String, Map<String, Integer>> getConstituencyVotes() {
         return constituencyVotes;
     }

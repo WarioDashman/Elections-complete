@@ -1,12 +1,11 @@
 <template>
   <div>
     <h1>Partijen - TK2023</h1>
-
-    <div v-if="parties">
-      <pre>{{ parties }}</pre>
+    
+    <div v-for="party in parties" :key="party.id">
+      <strong>{{ party.name }}</strong>
     </div>
 
-    <div v-else>Loading...</div>
   </div>
 </template>
 

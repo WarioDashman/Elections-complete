@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import Elections from './components/Elections.vue';
-import Parties from './components/Parties.vue';
-import Candidates from './components/Candidates.vue';
+import Parties from './components/PartiesComponent.vue';
+import Candidates from './components/CandidatesComponent.vue';
 import NavBarComponent from './components/NavBarComponent.vue';
 import FooterComponent from './components/FooterComponent.vue';
 </script>
@@ -10,7 +9,6 @@ import FooterComponent from './components/FooterComponent.vue';
   <NavBarComponent />
   <h1>Vergelijk Resultaten</h1>
   <br>
-  <Elections />
   <Candidates />
   <Parties />
   <FooterComponent />
