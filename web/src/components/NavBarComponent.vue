@@ -3,7 +3,6 @@ import { useRouter, RouterLink } from 'vue-router';
 
 const router = useRouter();
 const goToLogin = () => router.push('/login');
-const goToRegister = () => router.push('/register');
 const goToHome = () => router.push('/');
 const goToCompare = () => router.push('/compare');
 
@@ -16,14 +15,11 @@ const goToCompare = () => router.push('/compare');
         <RouterLink to="/"><button @click="goToHome"></button>
           Home
         </RouterLink>
-        <RouterLink to="/login"><button @click="goToLogin"></button>
-          Login
-        </RouterLink>
-        <RouterLink to="/register"><button @click="goToRegister"></button>
-          Register
-        </RouterLink>
         <RouterLink to="/compare"><button @click="goToCompare"></button>
           Compare
+        </RouterLink>
+        <RouterLink to="/login"><button @click="goToLogin"></button>
+          Login
         </RouterLink>
       </div>
     </div>
