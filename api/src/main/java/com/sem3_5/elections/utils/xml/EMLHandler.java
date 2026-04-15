@@ -1,5 +1,7 @@
 package com.sem3_5.elections.utils.xml;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.helpers.DefaultHandler;
 
@@ -34,6 +36,7 @@ import java.util.*;
  * <i><b>NOTE: </b>There are some TODO's present that need fixing!</i>
  */
 public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(EMLHandler.class);
     // The tag-name is used for the key and the value is just the value of the tag, if any
     private static final Set<String> tagsWithoutAttributes = new HashSet<>();
     // The attributes will be combined with the tag-name and serve as the key for the map containing all the data.
@@ -196,8 +199,7 @@ public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
                 }
             });
         } else if (!tagsWithoutAttributes.contains(localName)) {
-            // TODO replace with proper usage of a logging framework or exceptions
-            System.err.println("Ignoring unknown start tag: " + localName);
+            log.warn("Ignoring unknown start tag: {}", localName);
         }
 
         // Post-processing
@@ -270,8 +272,7 @@ public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
                     }
             }
         } else {
-            // TODO replace with proper usage of a logging framework or exceptions
-            System.err.println("Ignoring unknown closing tag: " + localName);
+            log.warn("Ignoring unknown closing tag: {}", localName);
         }
 
         // Post-processing
@@ -326,8 +327,7 @@ public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
     private void validateAttributes(String localName, Attributes attributes, Set<String> knownAttributes) {
         for (int i = 0; i < attributes.getLength(); i++) {
             if (!knownAttributes.contains(attributes.getLocalName(i))) {
-                // TODO replace with proper usage of a logging framework or exceptions
-                System.err.printf("Tag %s has a unknown attribute: %s\n", localName, attributes.getLocalName(i));
+                log.warn("Tag {} has an unknown attribute: {}", localName, attributes.getLocalName(i));
             }
         }
     }
