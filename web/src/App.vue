@@ -6,18 +6,14 @@ import ConstituencyVotes from './components/ConstituencyVotes.vue';
 import MunicipalityVotes from './components/MunicipalityVotes.vue';
 import Votes from './components/Votes.vue';
 import VotingGuide from './components/VotingGuide.vue';
+import LandingPage from './components/LandingPage.vue';
+
 </script>
 
 <template>
   <h1>Election Results</h1>
   <br>
-  <Elections />
-  <Parties />
-  <Candidates />
-  <ConstituencyVotes />
-  <MunicipalityVotes />
-  <Votes />
-  <VotingGuide />
+  <LandingPage/>
 </template>
 
 <style scoped>
