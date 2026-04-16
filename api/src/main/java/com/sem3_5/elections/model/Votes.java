@@ -20,7 +20,6 @@ public class Votes {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Constituency ID is required")
     private String constituencyId;
 
     private String municipalityId;
@@ -32,21 +31,11 @@ public class Votes {
     @NotNull(message = "Party is required")
     private Party party;
 
+    // candidate is nullable because a Selection can be for a party (no specific candidate)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "candidate_id", nullable = false)
-    @NotNull(message = "Candidate is required")
+    @JoinColumn(name = "candidate_id")
     private Candidate candidate;
 
-    @PositiveOrZero(message = "Blank votes must be zero or positive")
-    private Long blankVotes = 0L;
-
-    @PositiveOrZero(message = "Invalid votes must be zero or positive")
-    private Long invalidVotes = 0L;
-
-    @PositiveOrZero(message = "Cast votes must be zero or positive")
-    @Column(name = "cast_count")
-    private Long cast = 0L;
-
-    @PositiveOrZero(message = "Total counted must be zero or positive")
-    private Long totalCounted = 0L;
+    @PositiveOrZero(message = "Valid votes must be zero or positive")
+    private Long validVotes = 0L;  // the actual vote count for this party or candidate selection
 }

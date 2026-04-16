@@ -25,8 +25,8 @@ import lombok.Setter;
 @Setter
 public class Party {
     @Id
-    private String id;
-    private String name;
+    private String id;           // the party name/appellation e.g. "VVD" — serves as the unique identifier
+    private int affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
     private String electionId;
     private boolean elected;
 
@@ -48,5 +48,12 @@ public class Party {
         return new ArrayList<>(this.candidates.values());
     }
 
-
+    public Candidate getCandidateByListPosition(int position) {
+        for (Candidate candidate : candidates.values()) {
+            if (candidate.getListPosition() == position) {
+                return candidate;
+            }
+        }
+        return null;
+    }
 }
