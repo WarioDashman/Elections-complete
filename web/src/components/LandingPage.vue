@@ -25,7 +25,7 @@
         <div>Form</div>
       </div>
 
-      <button @click="enterApp">Ga naar dashboard</button>
+      <button @click="enterApp">Ga naar interactieve kaart</button>
     </section>
 
   </div>
@@ -36,18 +36,20 @@ import { ref } from 'vue'
 
 const about = ref(null)
 
-const scrollTo = (section) => {
-  if (section === 'about') {
-    about.value.scrollIntoView({ behavior: 'smooth' })
-  }
+const scrollTo = () => {
+  about.value.scrollIntoView({ behavior: 'smooth' })
 }
 
 const enterApp = () => {
-  console.log("Dashboard pagina later")
+  console.log("Dashboard later")
 }
 </script>
 
 <style>
+html {
+  scroll-behavior: smooth;
+}
+
 .section {
   height: 100vh;
   display: flex;
@@ -58,24 +60,21 @@ const enterApp = () => {
   padding: 20px;
 }
 
-/* HERO */
 .hero {
-  background: #1e3a8a;
+  background: #15365F;
   color: white;
 }
 
-/* ABOUT */
 .about {
-  background: #f3f4f6;
-  color: #111;
+  background: #F0F0F7;
+  color: #15365F;
   max-width: 700px;
   margin: 0 auto;
 }
 
-/* FEATURES */
 .features {
-  background: #2563eb;
-  color: white;
+  background: white;
+  color: #15365F;
 }
 
 .points {
@@ -86,10 +85,14 @@ const enterApp = () => {
   margin: 8px 0;
 }
 
+
 button {
   margin-top: 20px;
   padding: 12px 24px;
   border: none;
   cursor: pointer;
+  background: #C3A456;
+  color: #15365F;
+  font-weight: bold;
 }
 </style>
