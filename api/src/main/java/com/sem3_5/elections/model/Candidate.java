@@ -27,7 +27,7 @@ public class Candidate {
     private String gender;       // "male" or "female"
     private String locality;     // candidate's qualifying address city, e.g. "Amsterdam"
     private boolean elected;
-    private int ranking;
+    private Long ranking;
     private String shortCode;
-    private int nationalVotes;
+    private Long nationalVotes;
 }

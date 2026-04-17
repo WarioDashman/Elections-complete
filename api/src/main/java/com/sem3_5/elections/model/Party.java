@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
@@ -24,9 +26,10 @@ import lombok.Setter;
 @Setter
 public class Party {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private int affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
+    private Long affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
     private String electionId;
     private boolean elected;
 
@@ -34,10 +37,10 @@ public class Party {
     private Map<String, Candidate> candidates = new HashMap<>();
 
     @Transient
-    private Map<String, Integer> votesPerConstituency = new HashMap<>();
+    private Map<String, Long> votesPerConstituency = new HashMap<>();
 
-    public void addVotes(String constituencyId, int votes) {
-        votesPerConstituency.merge(constituencyId, votes, Integer::sum);
+    public void addVotes(String constituencyId, Long votes) {
+        votesPerConstituency.merge(constituencyId, votes, Long::sum);
     }
 
    public void addCandidate(Candidate candidate) {

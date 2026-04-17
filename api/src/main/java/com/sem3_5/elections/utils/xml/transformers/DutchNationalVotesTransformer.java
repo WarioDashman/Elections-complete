@@ -28,7 +28,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
     // TotalVotes (aggregated) is processed before ReportingUnitVotes (non-aggregated).
     // ShortCodes are not yet set on candidates when aggregated data arrives, so we store
     // the votes here keyed by shortCode and apply them once we can match candidates.
-    private final Map<String, Integer> deferredNationalVotes = new HashMap<>();
+    private final Map<String, Long> deferredNationalVotes = new HashMap<>();
     private Party currentParty;
 
     /**
@@ -62,9 +62,9 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         String votesStr = electionData.get(VALID_VOTES);
         if (partyName == null || votesStr == null) return;
 
-        int votes = 0;
+        Long votes = null;
         try {
-            votes = Integer.parseInt(votesStr);
+            votes = parseLongOrNull(votesStr);
         } catch (NumberFormatException e) {
             log.warn("Invalid national votes: {}", votesStr);
         }
@@ -81,7 +81,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             // TotalVotes: ShortCode is present but candidates don't have it set yet.
             // Store votes for later so we can apply them once shortCodes are set.
             if (shortCode != null && votesStr != null) {
-                Integer votes = parseIntOrNull(votesStr);
+                Long votes = parseLongOrNull(votesStr);
                 if (votes != null) deferredNationalVotes.put(shortCode, votes);
             }
             return;
@@ -91,14 +91,14 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         // Use this to set the shortCode on the candidate and apply deferred national votes.
         if (currentParty == null || shortCode == null) return;
 
-        Long candidateId = Long.parseLong(electionData.get(CANDIDATE_IDENTIFIER_ID));
+        Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
 
         Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null || candidate.getShortCode() != null) return; // already processed
 
         candidate.setShortCode(shortCode);
 
-        Integer nationalVotes = deferredNationalVotes.get(shortCode);
+        Long nationalVotes = deferredNationalVotes.get(shortCode);
         if (nationalVotes != null) {
             candidate.setNationalVotes(nationalVotes);
         }
@@ -110,17 +110,17 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return;
 
-        election.setNationalCast(parseIntOrNull(electionData.get(CAST)));
-        election.setNationalTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
-        election.setNationalBlankVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
-        election.setNationalInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
+        election.setNationalCast(parseLongOrNull(electionData.get(CAST)));
+        election.setNationalTotalCounted(parseLongOrNull(electionData.get(TOTAL_COUNTED)));
+        election.setNationalBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
+        election.setNationalInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
         electionRepository.save(election);
     }
 
-    private Integer parseIntOrNull(String value) {
+    private Long parseLongOrNull(String value) {
         if (value == null) return null;
         try {
-            return Integer.parseInt(value);
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             return null;
         }

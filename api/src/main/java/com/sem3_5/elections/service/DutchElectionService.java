@@ -5,6 +5,9 @@ import com.sem3_5.elections.repository.*;
 import com.sem3_5.elections.utils.PathUtils;
 import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
+
+import jakarta.annotation.PostConstruct;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -46,6 +49,11 @@ public class DutchElectionService {
         this.candidateRepository = candidateRepository;
         this.partyRepository = partyRepository;
         this.votesRepository = votesRepository;
+    }
+
+    @PostConstruct
+    public void init() {
+        readResults("TK2023", "TK2023-Partial");
     }
 
     public Collection<Election> getElections() {
