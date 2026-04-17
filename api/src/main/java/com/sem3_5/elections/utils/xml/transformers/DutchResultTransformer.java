@@ -70,7 +70,7 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
         candidate.setElected("yes".equalsIgnoreCase(elected));
 
         if (ranking != null && !ranking.isEmpty()) {
-            candidate.setRanking(Integer.parseInt(ranking));
+            candidate.setRanking(parseLongOrNull(ranking));
         }
 
         // Set shortCode here as a fallback in case the national votes transformer didn't reach this candidate
@@ -84,6 +84,15 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
     @Override
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         // No implementation needed for result metadata
+    }
+
+    private Long parseLongOrNull(String value) {
+        if (value == null) return null;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
 
