@@ -91,11 +91,9 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         // Use this to set the shortCode on the candidate and apply deferred national votes.
         if (currentParty == null || shortCode == null) return;
 
-        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
-        Integer listPosition = parseIntOrNull(candidateIdStr);
-        if (listPosition == null) return;
+        Long candidateId = Long.parseLong(electionData.get(CANDIDATE_IDENTIFIER_ID));
 
-        Candidate candidate = currentParty.getCandidateByListPosition(listPosition);
+        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null || candidate.getShortCode() != null) return; // already processed
 
         candidate.setShortCode(shortCode);
