@@ -19,8 +19,8 @@ public class Candidate {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String partyId;
-    private int listPosition;    // position number on the party list in the XML, e.g. 1 = top of list
+    private Long partyId;
+    private Long listPosition;    // position number on the party list in the XML, e.g. 1 = top of list
     private String initials;     // e.g. "D." or "S.T.M."
     private String firstName;
     private String lastName;
