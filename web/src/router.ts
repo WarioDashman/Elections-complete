@@ -10,9 +10,9 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes: routes as unknown as RouteRecordRaw[],
-});
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: routes as RouteRecordRaw[],
+  });
 
 router.beforeEach(async (to, _from, next) => {
   const requiresAdmin = to.meta.requiresAdmin;
