@@ -32,7 +32,7 @@ public class VotesController {
      * @return 200 OK with vote map if election exists, 404 NOT_FOUND if election does not exist.
      */
     @GetMapping("votes")
-    public ResponseEntity<Map<String, Map<String, Integer>>> getVotes(@PathVariable String electionId) {
+    public ResponseEntity<Map<String, Map<String, Long>>> getVotes(@PathVariable String electionId) {
         log.debug("Fetching all votes for election: {}", electionId);
         Election election = electionService.getElection(electionId);
         
@@ -41,7 +41,7 @@ public class VotesController {
             return ResponseEntity.notFound().build();
         }
         
-        Map<String, Map<String, Integer>> votes = election.getConstituencyVotes();
+        Map<String, Map<String, Long>> votes = election.getConstituencyVotes();
         log.debug("Successfully retrieved votes for election: {} ({} constituencies)", electionId, votes.size());
         return ResponseEntity.ok(votes);
     }
@@ -53,7 +53,7 @@ public class VotesController {
      * @return 200 OK with vote map if found, 404 NOT_FOUND if election or constituency does not exist.
      */
     @GetMapping("constituencies/{constituencyId}/votes")
-    public ResponseEntity<Map<String, Integer>> getVotesByConstituency(
+    public ResponseEntity<Map<String, Long>> getVotesByConstituency(
             @PathVariable String electionId,
             @PathVariable String constituencyId) {
         log.debug("Fetching votes for constituency: {} in election: {}", constituencyId, electionId);
@@ -64,7 +64,7 @@ public class VotesController {
             return ResponseEntity.notFound().build();
         }
         
-        Map<String, Integer> constituencyVotes = election.getConstituencyVotes()
+        Map<String, Long> constituencyVotes = election.getConstituencyVotes()
                 .getOrDefault(constituencyId, null);
         
         if (constituencyVotes == null) {
