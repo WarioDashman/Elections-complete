@@ -62,7 +62,7 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
         String category = electionData.get(REGION_REGION_CATEGORY);
         if (!"KIESKRING".equals(category)) return;
 
-        String contestId = electionData.get(REGION_REGION_NUMBER);
+        Long contestId = Long.parseLong(electionData.get(REGION_REGION_NUMBER));
         if (contestId == null) return;
 
         if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) return;
@@ -77,7 +77,8 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
     @Override
     public void registerParty(Map<String, String> electionData) {
         Party party = new Party();
-        party.setId(electionData.get(REGISTERED_APPELLATION)); // id doubles as the display name
+        party.setId(Long.parseLong(electionData.get(AFFILIATION_IDENTIFIER_ID)));
+        party.setName(electionData.get(REGISTERED_APPELLATION)); // id doubles as the display name
         party.setElectionId(election.getId());
         partyRepository.save(party);
         election.addParty(party); // keep in-memory list in sync so other transformers can look up parties
