@@ -3,6 +3,7 @@ package com.sem3_5.elections.utils.xml.transformers;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
+import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.utils.xml.CandidatesListTransformer;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
@@ -16,6 +17,7 @@ import java.util.NoSuchElementException;
  */
 public class DutchCandidatesListTransformer implements CandidatesListTransformer, TagAndAttributeNames {
     private final Election election;
+    private final CandidateRepository candidateRepository;
     private Party currentParty;
 
 
@@ -24,13 +26,13 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
      * be used for storing the candidates lists.
      * @param election the election in which the candidate lists wil be stored.
      */
-    public DutchCandidatesListTransformer(Election election) {
+    public DutchCandidatesListTransformer(Election election, CandidateRepository candidateRepository) {
         this.election = election;
+        this.candidateRepository = candidateRepository;
     }
 
     @Override
     public void registerParty(Map<String, String> electionData) {
-
 
         String partyName = electionData.get(REGISTERED_NAME);
 
@@ -62,8 +64,14 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
         String shortCode = electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE);
         Long candidateId = Long.parseLong(candidateIdStr);
-        Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0, shortCode, 0);
-        currentParty.addCandidate(candidate);
+
+        if (candidateRepository.findById(candidateId).isEmpty()) {
+            Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0, shortCode, 0);
+            candidateRepository.save(candidate);
+            currentParty.addCandidate(candidate);
+        }
+
+
     }
 }
 

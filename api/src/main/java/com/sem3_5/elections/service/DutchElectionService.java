@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.*;
+import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 import com.sem3_5.elections.repository.MunicipalityRepository;
 import com.sem3_5.elections.utils.PathUtils;
@@ -27,10 +28,12 @@ public class DutchElectionService {
     private final Map<String, Election> elections = new HashMap<>();
     private final MunicipalityRepository municipalityRepository;
     private final ConstituencyRepository constituencyRepository;
+    private final CandidateRepository candidateRepository;
 
-    public DutchElectionService(MunicipalityRepository municipalityRepository, ConstituencyRepository constituencyRepository) {
+    public DutchElectionService(MunicipalityRepository municipalityRepository, ConstituencyRepository constituencyRepository, CandidateRepository candidateRepository) {
         this.municipalityRepository = municipalityRepository;
         this.constituencyRepository = constituencyRepository;
+        this.candidateRepository = candidateRepository;
     }
 
     public Collection<Election> getElections() {
@@ -52,7 +55,7 @@ public class DutchElectionService {
         election = new Election(electionId);
         DutchElectionParser electionParser = new DutchElectionParser(
                 new DutchDefinitionTransformer(election, constituencyRepository),
-                new DutchCandidatesListTransformer(election),
+                new DutchCandidatesListTransformer(election, candidateRepository),
                 new DutchResultTransformer(election),
                 new DutchNationalVotesTransformer(election),
                 new DutchConstituencyVotesTransformer(election, constituencyRepository),
