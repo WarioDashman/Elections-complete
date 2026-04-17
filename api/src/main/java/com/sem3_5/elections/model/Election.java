@@ -89,14 +89,13 @@ public class Election {
         parties.add(party);
     }
  
-    public Party getParty(String partyId) {
+    public Party getParty(String partyName) {
         for (Party party : parties) {
-            if (party.getId().equals(partyId)) {
+            if (partyName.equals(party.getName())) {
                 return party;
             }
         }
-        // This should never occur!
-        throw new NoSuchElementException("No party with id " + partyId);
+        throw new NoSuchElementException("No party with name " + partyName);
     }
 
     public void addConstituencyVotes(String constituency, String party, int votes) {
