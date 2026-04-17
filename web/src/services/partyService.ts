@@ -1,19 +1,9 @@
-const BASE_URL = "http://localhost:8081";
+import { get } from './api'
 
-export async function getAllParties(electionId: string) {
-  await fetch(`${BASE_URL}/elections/${electionId}?folderName=TK2023-Partial`, {
-    method: "POST"
-  });
-
-  const response = await fetch(`${BASE_URL}/parties/${electionId}`);
-  return response.json();
+export function getAllParties(electionId: string) {
+    return get<unknown[]>(`/parties/${electionId}`)
 }
 
-export async function getParty(electionId: string, partyId: string) {
-  await fetch(`${BASE_URL}/elections/${electionId}?folderName=TK2023-Partial`, {
-    method: "POST"
-  });
-
-  const response = await fetch(`${BASE_URL}/parties/${electionId}/${partyId}`);
-  return response.json();
+export function getParty(electionId: string, partyId: string) {
+    return get<unknown>(`/parties/${electionId}/${partyId}`)
 }
