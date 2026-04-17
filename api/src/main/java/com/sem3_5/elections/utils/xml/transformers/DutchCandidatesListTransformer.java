@@ -38,25 +38,26 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
     @Override
     public void registerParty(Map<String, String> electionData) {
-        Long partyId = Long.parseLong(electionData.get(AFFILIATION_IDENTIFIER_ID));
         String partyName = electionData.get(REGISTERED_NAME);
+        String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
 
         try {
             currentParty = election.getParty(partyName);
+            // Keep the same object reference so the candidates map remains intact
+            if (affiliationIdStr != null) {
+                currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
+                partyRepository.save(currentParty);
+            }
         } catch (NoSuchElementException e) {
-            // Party was not found in memory — create it as a fallback
             currentParty = new Party();
-            currentParty.setId(partyId);
             currentParty.setName(partyName);
             currentParty.setElectionId(election.getId());
+            if (affiliationIdStr != null) {
+                currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
+            }
+            // Use the returned entity so currentParty has its generated id set
+            currentParty = partyRepository.save(currentParty);
             election.addParty(currentParty);
-        }
-
-        // Set the numeric affiliationId that is used in the vote XML files to reference this party
-        String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
-        if (affiliationIdStr != null) {
-            currentParty.setAffiliationId(Integer.parseInt(affiliationIdStr));
-            partyRepository.save(currentParty); // persist the updated affiliationId
         }
     }
 
@@ -64,7 +65,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     public void registerCandidate(Map<String, String> electionData) {
         if (currentParty == null) return;
 
-        Long candidateId = Long.parseLong(electionData.get(CANDIDATE_IDENTIFIER_ID));
+        Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
         String gender = electionData.get(GENDER);
 
 
@@ -85,10 +86,10 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         currentParty.addCandidate(candidate); // still needed for in-memory lookups by other transformers
     }
 
-    private Integer parseIntOrNull(String value) {
+    private Long parseLongOrNull(String value) {
         if (value == null) return null;
         try {
-            return Integer.parseInt(value);
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             return null;
         }
