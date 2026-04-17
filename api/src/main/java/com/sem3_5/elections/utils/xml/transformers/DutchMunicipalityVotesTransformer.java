@@ -84,22 +84,19 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
         if (!aggregated || currentMunicipalityName == null || currentParty == null) return;
 
         // Municipality XML uses CandidateIdentifier Id (list position), not ShortCode.
-        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
+        Long candidateId = Long.parseLong(electionData.get(CANDIDATE_IDENTIFIER_ID));
         String votesStr = electionData.get(VALID_VOTES);
 
-        if (candidateIdStr == null || votesStr == null) return;
+        if (votesStr == null) return;
 
-        Integer listPosition = parseIntOrNull(candidateIdStr);
-        if (listPosition == null) return;
-
-        Candidate candidate = currentParty.getCandidateByListPosition(listPosition);
+        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null) return;
 
         Integer voteCount = parseIntOrNull(votesStr);
         if (voteCount == null) return;
 
         // Dedup: skip if this exact municipality+party+candidate combo was already saved
-        String key = currentMunicipalityName + ":" + currentParty.getId() + ":" + listPosition;
+        String key = currentMunicipalityName + ":" + currentParty.getId() + ":" + candidateId;
         if (savedCandidateVoteKeys.contains(key)) return;
         savedCandidateVoteKeys.add(key);
 
@@ -115,7 +112,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return;
 
-        String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
+        Long contestId = Long.parseLong(electionData.get(CONTEST_IDENTIFIER_ID));
         Constituency constituency = constituencyRepository
                 .findByElectionIdAndContestId(election.getId(), contestId)
                 .orElse(null);

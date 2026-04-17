@@ -27,7 +27,7 @@ public class Constituency {
     private Long id;
 
     @Column(name = "contest_id")
-    private String contestId;
+    private Long contestId;
 
     @Column(name = "election_id", nullable = false)
     private String electionId;

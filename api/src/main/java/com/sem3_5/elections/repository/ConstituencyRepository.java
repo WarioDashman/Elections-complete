@@ -14,7 +14,7 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
         super(Constituency.class);
     }
 
-    public Optional<Constituency> findByElectionIdAndContestId(String electionId, String contestId) {
+    public Optional<Constituency> findByElectionIdAndContestId(String electionId, Long contestId) {
         return entityManager.createQuery(
                 "SELECT c FROM Constituency c WHERE c.electionId = :electionId AND c.contestId = :contestId",
                 Constituency.class
