@@ -1,27 +1,10 @@
 <script setup lang="ts">
-import Elections from './components/Elections.vue';
-import Parties from './components/Parties.vue';
-import Candidates from './components/Candidates.vue';
-import ConstituencyVotes from './components/ConstituencyVotes.vue';
-import MunicipalityVotes from './components/MunicipalityVotes.vue';
-import Votes from './components/Votes.vue';
-import VotingGuide from './components/VotingGuide.vue';
-import NavBarComponent from './components/NavBarComponent.vue';
-import FooterComponent from './components/FooterComponent.vue';
+import Welcome from './components/Welcome.vue';
+
 </script>
 
 <template>
-  <NavBarComponent />
-  <h1>Election Results</h1>
-  <br>
-  <Elections />
-  <Parties />
-  <Candidates />
-  <ConstituencyVotes />
-  <MunicipalityVotes />
-  <Votes />
-  <VotingGuide />
-  <FooterComponent />
+<Welcome/>
 </template>
 
 <style scoped>
