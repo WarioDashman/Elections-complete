@@ -104,15 +104,15 @@ public class Election {
         parties.add(party);
     }
  
-    public Party getParty(String partyId) {
-        for (Party party : parties) {
-            if (party.getName().equals(partyId)) {
-                return party;
-            }
-        }
-        // This should never occur!
-        throw new NoSuchElementException("No party with id " + partyId);
-    }
+     public Party getParty(String partyId) {
+         for (Party party : parties) {
+             if (party.getId().equals(partyId)) {
+                 return party;
+             }
+         }
+         // This should never occur!
+         throw new NoSuchElementException("No party with id " + partyId);
+     }
 
     public Map<String, Map<String, Integer>> getConstituencyVotes() {
         return constituencyVotes;
