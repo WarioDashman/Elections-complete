@@ -9,6 +9,7 @@ import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 /**
  * Transforms candidate list data into the appropriate model classes.
@@ -63,13 +64,24 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         if (candidateIdStr == null) return;
 
         String shortCode = electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE);
-        Long candidateId = Long.parseLong(candidateIdStr);
-
-        if (candidateRepository.findById(candidateId).isEmpty()) {
-            Candidate candidate = new Candidate(candidateId, currentParty.getId(), firstName, lastName, false, 0, shortCode, 0);
-            candidateRepository.save(candidate);
-            currentParty.addCandidate(candidate);
+        Long candidateId;
+        try {
+            candidateId = Long.parseLong(candidateIdStr);
+        } catch (NumberFormatException e) {
+            // Ignore malformed ids so one bad row does not block the full import.
+            return;
         }
+
+        Optional<Candidate> existing = candidateRepository.findByPartyIdAndId(currentParty.getId(), candidateId);
+        Candidate candidate;
+        if (existing.isPresent()) {
+            candidate = existing.get();
+        } else {
+            candidate = new Candidate(null, candidateId, currentParty.getId(), firstName, lastName, false, 0, shortCode, 0);
+            candidateRepository.save(candidate);
+        }
+
+        currentParty.addCandidate(candidate);
 
 
     }

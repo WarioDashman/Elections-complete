@@ -34,6 +34,15 @@ public class CandidateRepository extends EntityRepository<Candidate> {
                 .getResultStream().findFirst();
     }
 
+    public Optional<Candidate> findByPartyIdAndId(String partyId, Long id){
+        return entityManager.createQuery(
+                        "SELECT c FROM Candidate c WHERE c.partyId = :partyId AND c.id = :id",
+                        Candidate.class)
+                .setParameter("partyId", partyId)
+                .setParameter("id", id)
+                .getResultStream().findFirst();
+    }
+
     public Candidate save(Candidate candidate){
         entityManager.persist(candidate);
         return candidate;
