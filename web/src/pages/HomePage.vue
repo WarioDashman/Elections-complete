@@ -8,20 +8,12 @@ import Votes from '../components/Votes.vue';
 import VotingGuide from '../components/VotingGuide.vue';
 import NavBarComponent from '../components/NavBarComponent.vue';
 import FooterComponent from '../components/FooterComponent.vue';
+import Map from '../components/MapComponent.vue';
+
 </script>
 
 <template>
-  <NavBarComponent />
-  <h1>Election Results</h1>
-  <br>
-  <Elections />
-  <Parties />
-  <Candidates />
-  <ConstituencyVotes />
-  <MunicipalityVotes />
-  <Votes />
-  <VotingGuide />
-  <FooterComponent />
+<Map/>
 </template>
 
 <style scoped>
