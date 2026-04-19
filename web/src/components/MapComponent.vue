@@ -4,22 +4,50 @@ import { onMounted, ref } from "vue";
 
 const mapContainer = ref(null);
 
-onMounted(async () => {
-  const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
+onMounted(() => {
+  const map = L.map(mapContainer.value!, {
+    zoomControl: false,
+    attributionControl: false
+  });
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png")
-    .addTo(map);
+  //Later opvullen met echte kieskringen!
+  const districts = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { name: "Kieskring A" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[[4.5, 52.0], [5.0, 52.0], [5.0, 52.5], [4.5, 52.5], [4.5, 52.0]]]
+        }
+      },
+      {
+        type: "Feature",
+        properties: { name: "Kieskring B" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[[5.0, 52.0], [5.5, 52.0], [5.5, 52.5], [5.0, 52.5], [5.0, 52.0]]]
+        }
+      }
+    ]
+  };
 
-  const res = await fetch("http://localhost:8080/api/src/main/resources/TK2023-Partial/Constituency/Telling_TK2023_kieskring_Haarlem-Partial.eml.xml");
-  const geojson = await res.json();
-
-  L.geoJSON(geojson, {
+  const layer = L.geoJSON(districts, {
+    style: {
+      color: "#222",
+      weight: 1,
+      fillColor: "#6366f1",
+      fillOpacity: 0.6
+    },
     onEachFeature: (feature, layer) => {
       layer.on("click", () => {
-        alert(`Geklikt op: ${feature.properties.name}`);
+        alert(feature.properties.name);
       });
     }
   }).addTo(map);
+
+  map.fitBounds(layer.getBounds());
 });
 </script>
 
@@ -30,5 +58,6 @@ onMounted(async () => {
 <style scoped>
 .map {
   height: 500px;
+  background: #f8fafc;
 }
 </style>
