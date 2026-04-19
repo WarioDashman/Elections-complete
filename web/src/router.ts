@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
-import LoginPage from "./LoginPage.vue";
-import RegisterPage from "./RegisterPage.vue";
-import HomePage from "./HomePage.vue";
+import LoginPage from "../src/Pages/LoginPage.vue";
+import RegisterPage from '../src/Pages/RegisterPage.vue'
+import HomePage from '../src/Pages/HomePage.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: HomePage },
