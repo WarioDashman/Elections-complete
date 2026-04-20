@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Candidates from '@/components/Candidates.vue'
+import Candidates from '@/components/Election/Candidates.vue'
 </script>
 
 <template>
