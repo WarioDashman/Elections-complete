@@ -3,12 +3,14 @@ import LoginPage from "@/views/LoginPage.vue";
 import RegisterPage from '@/views/RegisterPage.vue'
 import HomePage from '@/views/HomePage.vue'
 import PartyMenu from '@/views/PartyMenu.vue'
+import PartyDetail from '@/views/PartyDetail.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: HomePage },
   { path: '/login', name: 'LoginPage', component: LoginPage },
   { path: '/register', name: 'RegisterPage', component: RegisterPage },
   { path: '/partylist', name: 'PartyMenu', component: PartyMenu },
+  { path: '/parties/:id', name: 'PartyDetail', component: PartyDetail, props: true },
 ];
 
 const router = createRouter({
