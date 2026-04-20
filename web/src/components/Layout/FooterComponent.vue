@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { useRouter, RouterLink } from 'vue-router';
+import { useRouter, RouterLink } from 'vue-router'
 
-const router = useRouter();
-const goToLogin = () => router.push('/login');
-const goToRegister = () => router.push('/register');
-const goToHome = () => router.push('/');
-
+const router = useRouter()
+const goToLogin = () => router.push('/login')
+const goToRegister = () => router.push('/register')
+const goToHome = () => router.push('/')
+const goToPartymenu = () => router.push('/parties')
 </script>
 
 <template>
   <div class="footer">
     <div class="left-section">
       <div class="footer-links">
-        <RouterLink to="/"><button @click="goToHome"></button>
+        <RouterLink to="/"
+          ><button @click="goToHome"></button>
           Home
         </RouterLink>
-        <RouterLink to="/login"><button @click="goToLogin"></button>
+        <RouterLink to="/parties"
+          ><button @click="goToPartymenu"></button>
+          Parties
+        </RouterLink>
+        <RouterLink to="/login"
+          ><button @click="goToLogin"></button>
           Login
         </RouterLink>
-        <RouterLink to="/register"><button @click="goToRegister"></button>
+        <RouterLink to="/register"
+          ><button @click="goToRegister"></button>
           Register
         </RouterLink>
       </div>
@@ -32,7 +39,7 @@ const goToHome = () => router.push('/');
   align-items: center;
   justify-content: center;
   padding: 3rem;
-  background-color: #15365F;
+  background-color: #15365f;
 }
 
 .footer-links {
@@ -53,5 +60,4 @@ const goToHome = () => router.push('/');
   color: var(--color-text-alt);
   background-color: var(--color-primary-hover);
 }
-
 </style>
