@@ -1,11 +1,12 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.*;
-import com.sem3_5.elections.repository.ConstituencyRepository;
-import com.sem3_5.elections.repository.MunicipalityRepository;
+import com.sem3_5.elections.repository.*;
 import com.sem3_5.elections.utils.PathUtils;
 import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.xml.sax.SAXException;
 
@@ -24,13 +25,27 @@ import java.util.Map;
  */
 @Service
 public class DutchElectionService {
+    private static final Logger log = LoggerFactory.getLogger(DutchElectionService.class);
     private final Map<String, Election> elections = new HashMap<>();
     private final MunicipalityRepository municipalityRepository;
     private final ConstituencyRepository constituencyRepository;
+    private final ElectionRepository electionRepository;
+    private final CandidateRepository candidateRepository;
+    private final PartyRepository partyRepository;
+    private final VotesRepository votesRepository;
 
-    public DutchElectionService(MunicipalityRepository municipalityRepository, ConstituencyRepository constituencyRepository) {
+    public DutchElectionService(MunicipalityRepository municipalityRepository,
+                                ConstituencyRepository constituencyRepository,
+                                ElectionRepository electionRepository,
+                                CandidateRepository candidateRepository,
+                                PartyRepository partyRepository,
+                                VotesRepository votesRepository) {
         this.municipalityRepository = municipalityRepository;
         this.constituencyRepository = constituencyRepository;
+        this.electionRepository = electionRepository;
+        this.candidateRepository = candidateRepository;
+        this.partyRepository = partyRepository;
+        this.votesRepository = votesRepository;
     }
 
     public Collection<Election> getElections() {
@@ -51,28 +66,26 @@ public class DutchElectionService {
 
         election = new Election(electionId);
         DutchElectionParser electionParser = new DutchElectionParser(
-                new DutchDefinitionTransformer(election, constituencyRepository),
-                new DutchCandidatesListTransformer(election),
-                new DutchResultTransformer(election),
-                new DutchNationalVotesTransformer(election),
-                new DutchConstituencyVotesTransformer(election, constituencyRepository),
-                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository)
+                new DutchDefinitionTransformer(election, constituencyRepository, electionRepository, partyRepository),
+                new DutchCandidatesListTransformer(election, candidateRepository, partyRepository),
+                new DutchResultTransformer(election, partyRepository, candidateRepository),
+                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
+                new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
+                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, votesRepository)
         );
 
         try {
             // Assuming the election data is somewhere on the class-path it should be found.
             // Please note that you can also specify an absolute path to the folder!
             electionParser.parseResults(electionId, PathUtils.getResourcePath("/%s".formatted(folderName)));
-            // Do whatever you like to do
-            System.out.println("Dutch Election results: " + election);
+            log.info("Dutch Election results: {}", election);
             // Store the results for later usage, and this would also be a good time
             // to send the election information to a database for example.
             elections.put(electionId, election);
 
             return election;
         } catch (IOException | XMLStreamException | NullPointerException | ParserConfigurationException | SAXException e) {
-            System.err.println("Failed to process the election results!");
-            e.printStackTrace();
+            log.error("Failed to process the election results!", e);
             throw new RuntimeException("Failed to process election results", e);
         }
     }

@@ -1,6 +1,8 @@
 package com.sem3_5.elections.utils.xml;
 
 import com.sem3_5.elections.utils.PathUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -34,6 +36,7 @@ import java.util.Map;
  * <i><b>NOTE: </b>There are some TODO's present that need fixing!</i>
  */
 public class DutchElectionParser {
+    private static final Logger log = LoggerFactory.getLogger(DutchElectionParser.class);
     private final DefinitionTransformer definitionTransformer;
     private final CandidatesListTransformer candidatesListTransformer;
     private final VotesTransformer resultTransformer;
@@ -78,8 +81,7 @@ public class DutchElectionParser {
      * @throws XMLStreamException when a file has not the expected format.
      */
     public void parseResults(String electionId, String folderName) throws IOException, XMLStreamException, ParserConfigurationException, SAXException {
-        // TODO replace with proper usage of a logging framework
-        System.out.printf("Loading election data from %s\n", folderName);
+        log.info("Loading election data from {}", folderName);
         parseFiles(folderName, "Verkiezingsdefinitie_%s".formatted(electionId), new EMLHandler(definitionTransformer));
 
         parseFiles(folderName, "Kandidatenlijsten_%s".formatted(electionId), new EMLHandler(candidatesListTransformer));
@@ -95,8 +97,7 @@ public class DutchElectionParser {
         List<Path> files = PathUtils.findFilesToScan(folderName, fileFilter);
         files.sort(Comparator.comparing(Path::getFileName));
         for (Path electionFile : files) {
-            // TODO replace with proper usage of a logging framework
-            System.out.printf("Processing: %s\n", electionFile);
+            log.info("Processing: {}", electionFile);
             try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(electionFile.toString()), 64 * 1024)) {
                 SAXParserFactory factory = SAXParserFactory.newInstance();
                 factory.setNamespaceAware(true);
@@ -104,8 +105,7 @@ public class DutchElectionParser {
                 emlHandler.setFileName(electionFile.toString());
                 parser.parse(bis, emlHandler);
             }
-            // TODO replace with proper usage of a logging framework
-            System.out.printf("Processed: %s\n", electionFile);
+            log.info("Processed: {}", electionFile);
         }
     }
 }
