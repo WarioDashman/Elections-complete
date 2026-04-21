@@ -1,13 +1,23 @@
 import type { Forum } from '@/types'
-import { get, post, put, del } from './api'
-export function getAllForums() {
-    return get<Forum[]>('/forums')
+import api from './api'
+
+export interface ForumRequest {
+    title: string
+    description: string
+    userName: string
 }
 
-export function getForumById(id: string) {
-    return get<Forum>(`/forums/${id}`)
-}
+export const getAllForums = () =>
+    api.get<Forum[]>('/forums').then((r) => r.data)
 
-export function createForum(title: string, description: string, userName: string) {
-    return post<Forum>('/forums', { title, description, userName })
-}
+export const getForumById = (id: string) =>
+    api.get<Forum>(`/forums/${id}`).then((r) => r.data)
+
+export const createForum = (data: ForumRequest) =>
+    api.post<Forum>('/forums', data).then((r) => r.data)
+
+export const updateForum = (id: string, data: ForumRequest) =>
+    api.put<Forum>(`/forums/${id}`, data).then((r) => r.data)
+
+export const deleteForum = (id: string) =>
+    api.delete<Forum>(`/forums/${id}`).then((r) => r.data)
