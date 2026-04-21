@@ -1,6 +1,6 @@
 package com.sem3_5.elections.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
@@ -17,10 +17,10 @@ import java.io.IOException;
 import java.util.Enumeration;
 
 @Component
+@RequiredArgsConstructor
 public class JWTRequestFilter extends OncePerRequestFilter {
 
-    @Autowired
-    APIConfig apiConfig;
+    private final APIConfig apiConfig;
 
     @Override
     public void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
