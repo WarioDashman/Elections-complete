@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import L from "leaflet";
 import { onMounted, ref } from "vue";
-import gemeenten from "../assets/geoJSON/gemeenten.geojson";
 
 const mapContainer = ref(null);
 
-onMounted(() => {
+onMounted(async () => {
   const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
+
+  const res = await fetch("/src/assets/geoJSON/gemeenten.geojson");
+  const gemeenten = await res.json();
 
   const layer = L.geoJSON(gemeenten, {
     style: {
@@ -18,8 +20,7 @@ onMounted(() => {
 
     onEachFeature: (feature, layer) => {
       layer.on("click", () => {
-        console.log(feature.properties);
-        alert(feature.properties.statnaam || feature.properties.naam);
+        alert(feature.properties.statnaam);
       });
     }
   }).addTo(map);
