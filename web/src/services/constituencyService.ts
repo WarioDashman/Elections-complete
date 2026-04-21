@@ -1,5 +1,4 @@
-import { get } from './api'
+import api from './api'
 
-export function getAllConstituencies() {
-    return get<unknown[]>('/constituencies')
-}
+export const getAllConstituencies = () =>
+    api.get<unknown[]>('/constituencies').then((r) => r.data)
