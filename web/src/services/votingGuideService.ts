@@ -1,9 +1,7 @@
-import { get, post } from './api'
+import api from './api'
 
-export function getQuestions() {
-    return get<unknown[]>('/voting-guide/questions')
-}
+export const getQuestions = () =>
+    api.get<unknown[]>('/voting-guide/questions').then((r) => r.data)
 
-export function submitAnswers(answers: Record<number, string>) {
-    return post<unknown>('/voting-guide/results', answers)
-}
+export const submitAnswers = (answers: Record<number, string>) =>
+    api.post<unknown>('/voting-guide/results', answers).then((r) => r.data)
