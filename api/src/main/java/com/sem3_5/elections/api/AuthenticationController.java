@@ -1,14 +1,13 @@
 package com.sem3_5.elections.api;
 
-import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sem3_5.elections.config.APIConfig;
 import com.sem3_5.elections.exceptions.*;
 import com.sem3_5.elections.model.Account;
-import com.sem3_5.elections.repository.EntityRepository;
+import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.security.JWToken;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,14 +19,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/authentication")
 public class AuthenticationController {
 
-    @Autowired
-    APIConfig apiConfig;
-
-    @Autowired
-    private EntityRepository<Account> accountsRepo;
+    private final APIConfig apiConfig;
+    private final AccountRepository accountsRepo;
 
     @PostMapping(path = "/login")
     public ResponseEntity<Account> authenticateAccount(
