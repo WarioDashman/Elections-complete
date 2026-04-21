@@ -3,6 +3,7 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,13 +16,10 @@ import java.util.List;
  * for specific election based on the election id.
  */
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("elections/{electionId}")
 public class CandidateController {
     private final DutchElectionService electionService;
-
-    public CandidateController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
 
     /**
      * Returns all the unique candidates that are associated with a specific party for a specific election
