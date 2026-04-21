@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import FooterComponent from '../components/Layout/FooterComponent.vue'
 import NavBarComponent from '../components/Layout/NavBarComponent.vue'
 import PageTitle from '@/components/Layout/PageTitle.vue'
+import PartyCard from '@/components/Election/PartyCard.vue'
 
 type Party = {
   id: string
@@ -14,14 +15,11 @@ type Party = {
 const selectedCity = ref<string>('all')
 const sortBy = ref<'name'>('name')
 const query = ref<string>('')
-const onLogoError = (e: Event) => {
-  ;(e.target as HTMLImageElement).src = '/favicon.ico'
-}
 
 const parties = ref<Party[]>([
-  { id: 'd66', name: 'D66', logoUrl: 'web/public/D66.png' },
-  { id: 'vvd', name: 'VVD', logoUrl: '/web/public/VVD.jpg' },
-  { id: 'groenlinks', name: 'GroenLinks', logoUrl: '/web/public/GroenLinks.png' },
+  { id: 'd66', name: 'D66', logoUrl: '/D66.png' },
+  { id: 'vvd', name: 'VVD', logoUrl: '/VVD.jpg' },
+  { id: 'groenlinks', name: 'GroenLinks', logoUrl: '/Groenlinks.png' },
 ])
 
 const visibleParties = computed(() => {
@@ -51,12 +49,16 @@ const visibleParties = computed(() => {
   <NavBarComponent />
   <PageTitle title="Alle partijen" subTitle="kies een Partij" />
   <section class="party-grid">
-    <article v-for="party in visibleParties" :key="party.id" class="party-card">
-      <img :src="party.logoUrl" :alt="party.name" @error="onLogoError" />
-      <h3>{{ party.name }}</h3>
-    </article>
+    <PartyCard v-for="party in visibleParties" :key="party.id" :party="party" />
   </section>
   <FooterComponent />
 </template>
 
-<style scoped></style>
+<style scoped>
+.party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+</style>

@@ -1,29 +1,63 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-const router = useRouter()
-
 type Party = {
   id: string
   name: string
   logoUrl: string
 }
 
-defineProps<{
+const props = defineProps<{
   party: Party
 }>()
 
-function goToParty(id: string) {
-  router.push({ name: 'PartyDetail', params: { id } })
+const onLogoError = (event: Event) => {
+  ;(event.target as HTMLImageElement).src = '/favicon.ico'
 }
 </script>
 
 <template>
-  <button class="card" type="button">
+  <RouterLink class="card" :to="{ name: 'PartyDetail', params: { id: props.party.id } }">
     <div class="logoWrap">
-      <img class="logo" :src="party.logoUrl" :alt="party.name" />
+      <img class="logo" :src="props.party.logoUrl" :alt="props.party.name" @error="onLogoError" />
     </div>
-    <div class="name">{{ party.name }}</div>
-  </button>
+    <div class="name">{{ props.party.name }}</div>
+  </RouterLink>
 </template>
 
-<style scoped></style>
+<style scoped>
+.card {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #c7cbd1;
+  background: #f6f7f9;
+  text-decoration: none;
+  color: inherit;
+}
+
+.card:link,
+.card:visited {
+  color: #111827; /* keep same color after navigation state */
+} 
+
+.logoWrap {
+  min-height: 100px;
+  min-width: 50px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+}
+
+.logo {
+  max-width: 70%;
+  max-height: 70%;
+  object-fit: contain;
+}
+
+.name {
+  margin-top: 4px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+</style>
