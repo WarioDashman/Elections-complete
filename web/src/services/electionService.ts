@@ -1,16 +1,14 @@
-import { get, post } from './api'
+import api from './api'
 
-export function getAllElections() {
-    return get<unknown[]>('/elections')
-}
+export const getAllElections = () =>
+    api.get<unknown[]>('/elections').then((r) => r.data)
 
-export function getElection(electionId: string) {
-    return get<unknown>(`/elections/${electionId}`)
-}
+export const getElection = (electionId: string) =>
+    api.get<unknown>(`/elections/${electionId}`).then((r) => r.data)
 
-export function loadElection(electionId: string, folderName?: string) {
+export const loadElection = (electionId: string, folderName?: string) => {
     const path = folderName
         ? `/elections/${electionId}?folderName=${folderName}`
         : `/elections/${electionId}`
-    return post<unknown>(path)
+    return api.post<unknown>(path).then((r) => r.data)
 }
