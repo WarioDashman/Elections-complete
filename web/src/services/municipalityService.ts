@@ -1,5 +1,4 @@
-import { get } from './api'
+import api from './api'
 
-export function getAllMunicipalities() {
-    return get<unknown[]>('/municipalities')
-}
+export const getAllMunicipalities = () =>
+    api.get<unknown[]>('/municipalities').then((r) => r.data)
