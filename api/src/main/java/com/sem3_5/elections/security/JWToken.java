@@ -1,6 +1,6 @@
 package com.sem3_5.elections.security;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.sem3_5.elections.config.APIConfig;
@@ -31,7 +31,7 @@ public class JWToken {
     }
 
     public String encode(String issuer, String passphrase, int expiration) {
-        Key key = getKey(passphrase);
+        SecretKey key = getKey(passphrase);
 
         return Jwts.builder()
                 .subject(this.callName)
@@ -45,15 +45,15 @@ public class JWToken {
                 .compact();
     }
 
-    private static Key getKey(String passphrase) {
+    private static SecretKey getKey(String passphrase) {
         byte[] hmacKey = passphrase.getBytes(StandardCharsets.UTF_8);
-        return new SecretKeySpec(hmacKey, SignatureAlgorithm.HS512.getJcaName());
+        return new SecretKeySpec(hmacKey, "HmacSHA512");
     }
 
     public static JWToken decode(String token, String issuer, String passphrase)
             throws ExpiredJwtException, MalformedJwtException {
         // Validate the token string and extract the claims
-        Key key = getKey(passphrase);
+        SecretKey key = getKey(passphrase);
         Jws<Claims> jws = Jwts.parser()
                 .verifyWith(key)
                 .build()
