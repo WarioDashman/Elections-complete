@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import FooterComponent from './components/FooterComponent.vue';
-import NavBarComponent from './components/NavBarComponent.vue';
+import FooterComponent from '../components/FooterComponent.vue';
+import NavBarComponent from '../components/NavBarComponent.vue';
 </script>
 <template>
   <NavBarComponent />
