@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.service.IConstituencyService;
 
@@ -29,6 +30,12 @@ public class ConstituencyController {
 
     @GetMapping("/{constituencyId}")
     public ResponseEntity<Constituency> getConstituencyById(@PathVariable String constituencyId) {
-        return ResponseEntity.ok(constituencyService.getConstituencyById(constituencyId));
+        Constituency constituency = constituencyService.getConstituencyById(constituencyId);
+
+        if (constituency == null) {
+            throw new ResourceNotFoundException("Constituency not found: " + constituencyId);
+        }
+
+        return ResponseEntity.ok(constituency);
     }
 }
