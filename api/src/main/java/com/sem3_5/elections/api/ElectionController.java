@@ -1,8 +1,10 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -21,8 +23,8 @@ public class ElectionController {
      * @return per election the high-level data.
      */
     @GetMapping
-    public Collection<Election> getElections() {
-        return electionService.getElections();
+    public ResponseEntity<Collection<Election>> getElections() {
+        return ResponseEntity.ok(electionService.getElections());
     }
 
     /**
@@ -31,7 +33,7 @@ public class ElectionController {
      * @return the high-level data.
      */
     @GetMapping("{electionId}")
-    public Election getElection(@PathVariable String electionId) {
+    public ResponseEntity<Election> getElection(@PathVariable String electionId) {
         Election election = electionService.getElection(electionId);
 
         if (election == null) {
@@ -40,10 +42,10 @@ public class ElectionController {
         }
 
         if (election == null) {
-            throw new RuntimeException("Election not found: " + electionId);
+            throw new ResourceNotFoundException("Election not found: " + electionId);
         }
 
-        return election;
+        return ResponseEntity.ok(election);
     }
 
     /**
@@ -56,11 +58,15 @@ public class ElectionController {
      * <i>If you want to return something else please feel free to do so!</i>
      */
     @PostMapping("{electionId}")
-    public Election readResults(@PathVariable String electionId, @RequestParam(required = false) String folderName) {
-        if (folderName == null) {
-            return electionService.readResults(electionId, electionId);
-        } else {
-            return electionService.readResults(electionId, folderName);
+    public ResponseEntity<Election> readResults(@PathVariable String electionId, @RequestParam(required = false) String folderName) {
+        Election election = folderName == null
+                ? electionService.readResults(electionId, electionId)
+                : electionService.readResults(electionId, folderName);
+
+        if (election == null) {
+            throw new ResourceNotFoundException("Could not load election: " + electionId);
         }
+
+        return ResponseEntity.status(201).body(election);
     }
 }
