@@ -5,7 +5,7 @@ const router = useRouter();
 const goToLogin = () => router.push('/login');
 const goToRegister = () => router.push('/register');
 const goToHome = () => router.push('/');
-const goToPartymenu = () => router.push('/parties');
+const goToPartymenu = () => router.push('/partylist');
 
 </script>
 
@@ -16,7 +16,7 @@ const goToPartymenu = () => router.push('/parties');
         <RouterLink to="/"><button @click="goToHome"></button>
           Home
         </RouterLink>
-        <RouterLink to="/parties"><button @click="goToPartymenu"></button>
+        <RouterLink to="/partylist"><button @click="goToPartymenu"></button>
           Parties
         </RouterLink>
         <RouterLink to="/login"><button @click="goToLogin"></button>
