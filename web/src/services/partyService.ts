@@ -1,9 +1,7 @@
-import { get } from './api'
+import api from './api'
 
-export function getAllParties(electionId: string) {
-    return get<unknown[]>(`/parties/${electionId}`)
-}
+export const getAllParties = (electionId: string) =>
+    api.get<unknown[]>(`/parties/${electionId}`).then((r) => r.data)
 
-export function getParty(electionId: string, partyId: string) {
-    return get<unknown>(`/parties/${electionId}/${partyId}`)
-}
+export const getParty = (electionId: string, partyId: string) =>
+    api.get<unknown>(`/parties/${electionId}/${partyId}`).then((r) => r.data)
