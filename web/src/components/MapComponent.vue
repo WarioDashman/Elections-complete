@@ -10,26 +10,27 @@ onMounted(async () => {
 
   const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
 
+  map.on("click", () => {
+    console.log("MAP CLICK (achtergrond werkt)");
+  });
+
   console.log("Map created");
 
-  const url = "/gemeenten.geojson";
+  const url = "/gemeente.geojson";
   console.log("Fetching:", url);
 
   const res = await fetch(url);
-
   console.log("Fetch status:", res.status);
 
   const gemeenten = await res.json();
 
-  console.log("GeoJSON loaded:", gemeenten);
-  console.log("Features count:", gemeenten.features?.length);
+  console.log("GeoJSON loaded");
+  console.log("Feature count:", gemeenten.features?.length);
 
   const layer = L.geoJSON(gemeenten, {
     interactive: true,
 
-    style: (feature) => {
-      console.log(" styling feature:", feature?.properties?.statnaam);
-
+    style: (feature: any) => {
       return {
         color: "#333",
         weight: 1,
@@ -38,20 +39,31 @@ onMounted(async () => {
       };
     },
 
-    onEachFeature: (feature, layer) => {
-      console.log("Feature added:", feature.properties);
-
+    onEachFeature: (feature: any, layer: any) => {
       layer.options.interactive = true;
 
-      layer.on("click", (e) => {
-        console.log("CLICK EVENT FIRED");
-        console.log("Feature clicked:", feature.properties);
+      // 🖱️ CLICK
+      layer.on("click", (e: any) => {
+        console.log("CLICK EVENT");
+        console.log("Feature:", feature.properties);
 
         selected.value = feature.properties;
+
+        layer.setStyle({
+          fillOpacity: 0.8
+        });
       });
 
       layer.on("mouseover", () => {
-        console.log("Hover:", feature.properties.statnaam);
+        layer.setStyle({
+          fillOpacity: 0.7
+        });
+      });
+
+      layer.on("mouseout", () => {
+        layer.setStyle({
+          fillOpacity: 0.5
+        });
       });
     }
   }).addTo(map);
@@ -69,8 +81,9 @@ onMounted(async () => {
     <div ref="mapContainer" class="map"></div>
 
     <div class="sidebar">
-      <div v-if="selected && selected.statnaam">
+      <div v-if="selected?.statnaam">
         <h2>{{ selected.statnaam }}</h2>
+
         <p><strong>Code:</strong> {{ selected.statcode }}</p>
         <p><strong>Type:</strong> {{ selected.rubriek }}</p>
         <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
