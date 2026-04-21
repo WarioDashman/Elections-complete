@@ -71,7 +71,7 @@ h1 {
 
 .footer-midden a {
   text-decoration: none;
-  color: #000;
+  color: #fff;
   font-size: 18px;
   padding: 6px 12px;
   border-radius: 1rem;

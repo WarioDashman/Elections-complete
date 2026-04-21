@@ -2,6 +2,56 @@
 
 import NavBarComponent from '../components/NavBarComponent.vue';
 import FooterComponent from '../components/FooterComponent.vue';
+import { ref, onMounted } from "vue";
+import { getAllParties } from "@/services/partyService";
+import { getAllCandidates } from "@/services/candidateService";
+import { getAllConstituencies } from "@/services/constituencyService";
+import { getAllMunicipalities } from "@/services/municipalityService";
+
+const parties = ref(null);
+
+onMounted(async () => {
+  try {
+    const data = await getAllParties("TK2023");
+    parties.value = data;
+  } catch (err) {
+    console.error("Failed to load parties:", err);
+  }
+});
+
+const candidates = ref(null);
+
+onMounted(async () => {
+  try {
+    const data = await getAllCandidates("TK2023");
+    candidates.value = data;
+  } catch (err) {
+    console.error("Failed to load candidates:", err);
+  }
+});
+
+const constituencies = ref(null);
+
+onMounted(async () => {
+  try {
+    const data = await getAllConstituencies();
+    constituencies.value = data;
+  } catch (err) {
+    console.error("Failed to load constituencies:", err);
+  }
+});
+
+const municipalities = ref(null);
+
+onMounted(async () => {
+  try {
+    const data = await getAllMunicipalities();
+    console.log("BACKEND DATA:", data);
+    municipalities.value = data;
+  } catch (err) {
+    console.error("Failed to load municipality data:", err);
+  }
+});
 </script>
 
 <template>
@@ -17,10 +67,45 @@ import FooterComponent from '../components/FooterComponent.vue';
 
     <select>
       <option value="" disabled selected>Wat wil je vergelijken?</option>
-      <option value="dataset1">Kieskringen</option>
-      <option value="dataset2">Gemeenten</option>
-      <option value="dataset3">Stembureau's</option>
+      <option value="dataset1">Partijen</option>
+      <option value="dataset2">Kandidaten</option>
+      <option value="dataset3">Kieskringen</option>
+      <option value="dataset4">Gemeenten</option>
+      <option value="dataset5">Stembureau's</option>
     </select>
+  </div>
+
+  <div class="Resultbox">
+    <table class="table">
+      <thead>
+      <tr>
+        <th>Partijen</th>
+        <th>Kandidaten</th>
+        <th>Kieskringen</th>
+        <th>Gemeenten</th>
+      </tr>
+      </thead>
+      <tbody>
+    <tr v-for="party in parties" :key="party.id">
+      <td style="font-weight: bold;">{{ party.id }} - {{ party.votes }}</td>
+      <td>
+        <div v-for="candidate in party.candidates" :key="candidate.id">
+          {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes.toLocaleString() }} stemmen
+        </div>
+      </td>
+      <td>
+        <div v-for="constituency in constituencies" :key="constituency.id">
+          {{ constituency.name }} - {{ constituency.totalCounted}} stemmen
+        </div>
+      </td>
+      <td>
+        <div v-for="municipality in municipalities" :key="municipality.id">
+          {{ municipality.name }} - {{ municipality.totalCounted.toLocaleString()}} stemmen
+        </div>
+      </td>
+    </tr>
+      </tbody>
+    </table>
   </div>
 
   <FooterComponent />
@@ -40,6 +125,26 @@ header {
   justify-content: center;
   gap: 20px;
   margin-top: 20px;
+}
+
+.Resultbox {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  margin-top: 30px;
+}
+
+.row-parties, .row-candidates {
+  border: 1px solid #ccc;
+}
+
+table {
+  border-collapse: collapse;
+  width: 80%;
+}
+
+.table th {
+  background-color: #000;
 }
 
 </style>
