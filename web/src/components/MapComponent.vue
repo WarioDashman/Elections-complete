@@ -1,48 +1,25 @@
 <script setup lang="ts">
 import L from "leaflet";
 import { onMounted, ref } from "vue";
+import gemeenten from "../assets/geoJSON/gemeenten.geojson";
 
 const mapContainer = ref(null);
 
 onMounted(() => {
-  const map = L.map(mapContainer.value!, {
-    zoomControl: false,
-    attributionControl: false
-  });
+  const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
 
-  //Later opvullen met echte kieskringen!
-  const districts = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: { name: "Kieskring A" },
-        geometry: {
-          type: "Polygon",
-          coordinates: [[[4.5, 52.0], [5.0, 52.0], [5.0, 52.5], [4.5, 52.5], [4.5, 52.0]]]
-        }
-      },
-      {
-        type: "Feature",
-        properties: { name: "Kieskring B" },
-        geometry: {
-          type: "Polygon",
-          coordinates: [[[5.0, 52.0], [5.5, 52.0], [5.5, 52.5], [5.0, 52.5], [5.0, 52.0]]]
-        }
-      }
-    ]
-  };
-
-  const layer = L.geoJSON(districts, {
+  const layer = L.geoJSON(gemeenten, {
     style: {
-      color: "#222",
+      color: "#333",
       weight: 1,
-      fillColor: "#6366f1",
-      fillOpacity: 0.6
+      fillColor: "#4f46e5",
+      fillOpacity: 0.5
     },
+
     onEachFeature: (feature, layer) => {
       layer.on("click", () => {
-        alert(feature.properties.name);
+        console.log(feature.properties);
+        alert(feature.properties.statnaam || feature.properties.naam);
       });
     }
   }).addTo(map);
@@ -57,7 +34,7 @@ onMounted(() => {
 
 <style scoped>
 .map {
-  height: 500px;
-  background: #f8fafc;
+  height: 600px;
+  width: 100%;
 }
 </style>
