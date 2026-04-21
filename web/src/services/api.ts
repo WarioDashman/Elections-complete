@@ -1,31 +1,15 @@
-export const BASE_URL = 'http://localhost:8081'
+import axios from 'axios'
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const response = await fetch(`${BASE_URL}${path}`, options)
-    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
-    return response.json() as Promise<T>
-}
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8081',
+    headers: { 'Content-Type': 'application/json' },
+})
 
-export function get<T>(path: string): Promise<T> {
-    return request<T>(path)
-}
+// Attach JWT token to every request if present
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token')
+    if (token) config.headers.Authorization = `Bearer ${token}`
+    return config
+})
 
-export function post<T>(path: string, body?: unknown): Promise<T> {
-    return request<T>(path, {
-        method: 'POST',
-        headers: body ? { 'Content-Type': 'application/json' } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-    })
-}
-
-export function put<T>(path: string, body?: unknown): Promise<T> {
-    return request<T>(path, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-    })
-}
-
-export function del<T>(path: string): Promise<T> {
-    return request<T>(path, { method: 'DELETE' })
-}
+export default api
