@@ -18,8 +18,8 @@ public class AccountsController {
     private final IAccountService accountService;
 
     @GetMapping(path = "", produces = "application/json")
-    public List<Account> getAllAccounts() {
-        return accountService.getAllAccounts();
+    public ResponseEntity<List<Account>> getAllAccounts() {
+        return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
     @GetMapping(path = "{id}", produces = "application/json")
@@ -34,7 +34,7 @@ public class AccountsController {
     }
 
     @DeleteMapping(path = "{id}")
-    public Account deleteOneAccount(@PathVariable() String id,
+    public ResponseEntity<Account> deleteOneAccount(@PathVariable() String id,
        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
 
         if (jwtInfo == null || !jwtInfo.isAdmin()) {
@@ -47,6 +47,6 @@ public class AccountsController {
             throw new ResourceNotFoundException("Cannot delete an account with id="+id);
         }
 
-        return account;
+        return ResponseEntity.ok().body(account);
     }
 }
