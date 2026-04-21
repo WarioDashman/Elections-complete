@@ -2,6 +2,7 @@ package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -10,13 +11,10 @@ import java.util.Collection;
  * A controller that is responsible for handling Election related requests.
  */
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("elections")
 public class ElectionController {
     private final DutchElectionService electionService;
-
-    public ElectionController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
 
     /**
      * Returns a list which holds, per election, the high-level data, like election-id, election date and so on.
