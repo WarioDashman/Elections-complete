@@ -3,6 +3,7 @@ package com.sem3_5.elections.api;
 import java.util.List;
 
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,12 +23,12 @@ public class ConstituencyController {
     private final IConstituencyService constituencyService;
 
     @GetMapping
-    public List<Constituency> getConstituencies() {
-        return constituencyService.getAllConstituencies();
+    public ResponseEntity<List<Constituency>> getConstituencies() {
+        return ResponseEntity.ok(constituencyService.getAllConstituencies());
     }
 
     @GetMapping("/{constituencyId}")
-    public Constituency getConstituencyById(@PathVariable String constituencyId) {
-        return constituencyService.getConstituencyById(constituencyId);
+    public ResponseEntity<Constituency> getConstituencyById(@PathVariable String constituencyId) {
+        return ResponseEntity.ok(constituencyService.getConstituencyById(constituencyId));
     }
 }
