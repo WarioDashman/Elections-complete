@@ -58,4 +58,42 @@ public class AuthenticationController {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenString)
                 .body(account);
     }
+
+    @PostMapping(path = "/register")
+    public ResponseEntity<Account> registerAccount(
+                            @RequestBody ObjectNode registerInfo,
+                            HttpServletRequest request) {
+
+        String name = registerInfo.get("name").asText();
+        String email = registerInfo.get("email").asText();
+        String password = registerInfo.get("password").asText();
+
+        // check whether we need and have the source IP-address of the user
+        String ipAddress = JWToken.getIpAddress(request);
+        if (ipAddress == null) {
+            throw new NotAcceptableException("Cannot identify your source IP-Address.");
+        }
+
+        // block registration if the email is already in use
+        List<Account> existing = accountsRepo.findByQuery("Accounts_find_by_email", email);
+        if (!existing.isEmpty()) {
+            throw new NotAcceptableException("An account with email=" + email + " already exists.");
+        }
+
+        // create and persist the new account
+        Account account = new Account(0, email, name);
+        account = accountsRepo.save(account);
+        account.setPassword(password);
+        account = accountsRepo.save(account);
+
+        // issue a token so the user is logged in immediately after registering
+        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole(), ipAddress);
+        String tokenString = jwToken.encode(this.apiConfig.getIssuer(),
+                this.apiConfig.getPassphrase(),
+                this.apiConfig.getTokenDurationOfValidity());
+
+        return ResponseEntity.status(201)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenString)
+                .body(account);
+    }
 }
