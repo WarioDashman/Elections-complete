@@ -33,7 +33,7 @@
         <div class="point fade-hidden delay3">Stemwijzer gebruiken</div>
       </div>
 
-      <button class="cta-alt fade-hidden delay3" @click="enterApp">
+      <button class="cta fade-hidden delay3" @click="enterApp">
         Ga naar interactieve kaart
       </button>
     </section>
@@ -108,7 +108,7 @@ html {
 }
 
 .features {
-  background: #C3A456;
+  background: white;
   color: #15365F;
 }
 
@@ -138,22 +138,6 @@ html {
 }
 
 .cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
-}
-
-.cta-alt {
-  margin-top: 20px;
-  padding: 12px 24px;
-  border: none;
-  cursor: pointer;
-  background: #15365F;
-  color: #C3A456;
-  font-weight: bold;
-  transition: all 0.2s ease;
-}
-
-.cta-alt:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(0,0,0,0.2);
 }
