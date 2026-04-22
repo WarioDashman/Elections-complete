@@ -40,14 +40,33 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 const about = ref(null)
 
+const scrollTo = () => {
+  about.value.scrollIntoView({ behavior: 'smooth' })
+}
 
 const enterApp = () => {
   console.log("Dashboard later")
 }
+
+onMounted(() => {
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('fade-show')
+        observer.unobserve(entry.target) // animatie maar 1x
+      }
+    })
+  }, {
+    threshold: 0.2
+  })
+
+  const elements = document.querySelectorAll('.fade-hidden')
+  elements.forEach((el) => observer.observe(el))
+})
 </script>
 
 <style>
