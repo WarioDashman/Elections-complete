@@ -6,26 +6,13 @@ const mapContainer = ref(null);
 const selected = ref<null | any>(null);
 
 onMounted(async () => {
-  console.log("Map init start");
-
   const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
 
-  map.on("click", () => {
-    console.log("MAP CLICK (achtergrond werkt)");
-  });
+  map.getPane("overlayPane")!.style.pointerEvents = "auto";
 
-  console.log("Map created");
-
-  const url = "/gemeente.geojson";
-  console.log("Fetching:", url);
-
+  const url = "/provincie.geojson";
   const res = await fetch(url);
-  console.log("Fetch status:", res.status);
-
   const gemeenten = await res.json();
-
-  console.log("GeoJSON loaded");
-  console.log("Feature count:", gemeenten.features?.length);
 
   const layer = L.geoJSON(gemeenten, {
     interactive: true,
@@ -42,16 +29,10 @@ onMounted(async () => {
     onEachFeature: (feature: any, layer: any) => {
       layer.options.interactive = true;
 
-      // 🖱️ CLICK
       layer.on("click", (e: any) => {
-        console.log("CLICK EVENT");
-        console.log("Feature:", feature.properties);
-
         selected.value = feature.properties;
 
-        layer.setStyle({
-          fillOpacity: 0.8
-        });
+        L.DomEvent.stopPropagation(e);
       });
 
       layer.on("mouseover", () => {
@@ -66,13 +47,15 @@ onMounted(async () => {
         });
       });
     }
-  }).addTo(map);
+  } as any).addTo(map);
 
-  console.log("GeoJSON layer added");
+  setTimeout(() => {
+    document.querySelectorAll("path").forEach((el: any) => {
+      el.style.pointerEvents = "auto";
+    });
+  }, 300);
 
   map.fitBounds(layer.getBounds());
-
-  console.log("Map fitted to bounds");
 });
 </script>
 
@@ -80,20 +63,18 @@ onMounted(async () => {
   <div class="container">
     <div ref="mapContainer" class="map"></div>
 
-    <div class="sidebar">
-      <div v-if="selected?.statnaam">
-        <h2>{{ selected.statnaam }}</h2>
+    <div v-if="selected" class="sidebar">
+      <h2>{{ selected.statnaam }}</h2>
 
-        <p><strong>Code:</strong> {{ selected.statcode }}</p>
-        <p><strong>Type:</strong> {{ selected.rubriek }}</p>
-        <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
-      </div>
+      <p><strong>Code:</strong> {{ selected.statcode }}</p>
+      <p><strong>Type:</strong> {{ selected.rubriek }}</p>
+      <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
+    </div>
 
       <div v-else>
         <p>Klik op een gebied op de kaart</p>
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>
