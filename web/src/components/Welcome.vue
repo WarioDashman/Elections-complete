@@ -14,11 +14,13 @@
 
     <!-- SECTION 2 -->
     <section class="section about" ref="about">
-      <h2 class="fade-hidden">Over dit project</h2>
-      <p class="fade-hidden delay">
-        Deze website is gemaakt door studenten om jou zo veel mogelijk te informeren
-        op een makkelijk verstaanbare manier, inclusief stemwijzer!
-      </p>
+      <div class="content">
+        <h2 class="fade-hidden">Over dit project</h2>
+        <p class="fade-hidden delay">
+          Deze website is gemaakt door studenten om jou zo veel mogelijk te informeren
+          op een makkelijk verstaanbare manier, inclusief stemwijzer!
+        </p>
+      </div>
     </section>
 
     <!-- SECTION 3 -->
@@ -74,6 +76,11 @@ html {
   scroll-behavior: smooth;
 }
 
+.content {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
 .section {
   height: 100vh;
   display: flex;
@@ -97,7 +104,6 @@ html {
 .about {
   background: #F0F0F7;
   color: #15365F;
-  max-width: 700px;
   margin: 0 auto;
 }
 
