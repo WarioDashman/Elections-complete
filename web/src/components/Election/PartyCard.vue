@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PartyLogo from '@/components/Election/PartyLogo.vue'
 type Party = {
   id: string
   name: string
@@ -9,17 +10,12 @@ const props = defineProps<{
   party: Party
 }>()
 
-const onLogoError = (event: Event) => {
-  ;(event.target as HTMLImageElement).src = '/favicon.ico'
-}
+
 </script>
 
 <template>
-  <RouterLink class="card" :to="{ name: 'PartyDetail', params: { id: props.party.id } }">
-    <div class="logoWrap">
-      <img class="logo" :src="props.party.logoUrl" :alt="props.party.name" @error="onLogoError" />
-    </div>
-    <div class="name">{{ props.party.name }}</div>
+  <RouterLink class="link" :to="{ name: 'PartyDetail', params: { id: props.party.id } }">
+    <PartyLogo :name="party.name" :logo-url="party.logoUrl" />
   </RouterLink>
 </template>
 
@@ -37,7 +33,7 @@ const onLogoError = (event: Event) => {
 .card:link,
 .card:visited {
   color: #111827; /* keep same color after navigation state */
-} 
+}
 
 .logoWrap {
   min-height: 100px;
