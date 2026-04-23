@@ -10,6 +10,7 @@ import com.sem3_5.elections.repository.VotesRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -25,6 +26,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     private final ConstituencyRepository constituencyRepository;
     private final VotesRepository votesRepository;
     private Party currentParty;
+    private Constituency currentConstituency;
     private final Set<String> savedCandidateVoteKeys = new HashSet<>();
 
     /**
@@ -65,7 +67,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
             currentParty = party;
             if (!alreadyProcessed) {
                 Votes votes = new Votes();
-                votes.setConstituencyId(constituencyId);
+                votes.setConstituency(currentConstituency);
                 votes.setParty(party);
                 votes.setValidVotes((long) voteCount);
                 votesRepository.save(votes);
@@ -98,7 +100,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         savedCandidateVoteKeys.add(key);
 
         Votes votes = new Votes();
-        votes.setConstituencyId(constituencyId);
+        votes.setConstituency(currentConstituency);
         votes.setParty(currentParty);
         votes.setCandidate(candidate);
         votes.setValidVotes((long) voteCount);
@@ -117,6 +119,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                     c.setContestId(contestId);
                     c.setElectionId(election.getId());
                     c.setName(electionData.get(CONTEST_NAME));
+                    c.setMunicipalities(new ArrayList<>());
                     return c;
                 });
 
@@ -125,7 +128,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         constituency.setInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
         constituency.setBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
 
-        constituencyRepository.save(constituency);
+        currentConstituency = constituencyRepository.save(constituency);
     }
 
     private Long parseLongOrNull(String value) {
