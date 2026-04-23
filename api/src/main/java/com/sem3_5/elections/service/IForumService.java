@@ -3,17 +3,17 @@ package com.sem3_5.elections.service;
 import java.util.List;
 
 import com.sem3_5.elections.dto.ForumRequest;
-import com.sem3_5.elections.model.Forum;
+import com.sem3_5.elections.dto.ForumResponse;
 
 public interface IForumService {
 
-    List<Forum> getAllForums();
+    List<ForumResponse> getAllForums();
 
-    Forum getForumById(String id);
+    ForumResponse getForumById(String id);
 
-    Forum createForum(ForumRequest request);
+    ForumResponse createForum(ForumRequest request);
 
-    Forum updateForum(String id, ForumRequest request);
+    ForumResponse updateForum(String id, ForumRequest request);
 
-    Forum deleteForum(String id);
+    ForumResponse deleteForum(String id);
 }
