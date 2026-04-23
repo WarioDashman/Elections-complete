@@ -5,6 +5,7 @@ const router = useRouter()
 const goToLogin = () => router.push('/login')
 const goToRegister = () => router.push('/register')
 const goToHome = () => router.push('/')
+const goToForums = () => router.push('/forums')
 </script>
 
 <template>
@@ -14,6 +15,9 @@ const goToHome = () => router.push('/')
                 <RouterLink to="/"
                     ><button @click="goToHome"></button>
                     Home
+                </RouterLink>
+                <RouterLink to="/forums">
+                    <button @click="goToForums">Forums</button>
                 </RouterLink>
                 <RouterLink to="/login"
                     ><button @click="goToLogin"></button>
@@ -46,7 +50,7 @@ const goToHome = () => router.push('/')
 
 .nav-links a {
     text-decoration: none;
-    color: #000;
+    color: #ffffff;
     font-size: 18px;
     padding: 6px 12px;
     border-radius: 1rem;
