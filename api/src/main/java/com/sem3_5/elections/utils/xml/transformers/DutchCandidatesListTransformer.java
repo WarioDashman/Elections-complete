@@ -73,7 +73,8 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         if (currentParty.getCandidateByListPosition(candidateId) != null) return;
 
         Candidate candidate = new Candidate();
-        candidate.setPartyId(currentParty.getId());
+        candidate.setElectionId(election.getId());
+        candidate.setParty(currentParty);
         candidate.setListPosition(candidateId); // position on the party list, e.g. 1
         candidate.setInitials(electionData.get(NAME_LINE));          // e.g. "D." or "S.T.M."
         candidate.setFirstName(electionData.get(FIRST_NAME));
