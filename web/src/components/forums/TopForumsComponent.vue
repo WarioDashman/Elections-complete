@@ -5,7 +5,7 @@
         <div v-if="forums.length" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <!-- Big featured card -->
             <div :class="forums.length > 1 ? 'lg:col-span-2' : 'lg:col-span-3'">
-                <ForumCardComponent :forum="forums[0]" class="h-full" />
+                <ForumCardComponent v-if="forums[0]" :forum="forums[0]" class="h-full" />
             </div>
 
             <!-- Two smaller cards stacked (only if there are more) -->
