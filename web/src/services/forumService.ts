@@ -4,7 +4,6 @@ import api from './api'
 export interface ForumRequest {
     title: string
     description: string
-    userName: string
 }
 
 export const getAllForums = () =>
