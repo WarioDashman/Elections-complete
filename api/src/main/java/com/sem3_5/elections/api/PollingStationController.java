@@ -1,0 +1,35 @@
+package com.sem3_5.elections.api;
+
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.model.PollingStation;
+import com.sem3_5.elections.service.IPollingStationService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "/polling-stations", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequiredArgsConstructor
+@Tag(name = "PollingStation", description = "Endpoints related to polling stations")
+public class PollingStationController {
+    private final IPollingStationService pollingStationService;
+
+    @GetMapping
+    public ResponseEntity<List<PollingStation>> getPollingStations() {
+        return ResponseEntity.ok(pollingStationService.getAllPollingStations());
+    }
+
+    @GetMapping("/{pollingStationId}")
+    public ResponseEntity<PollingStation> getPollingStationById(@PathVariable String pollingStationId) {
+        PollingStation pollingStation = pollingStationService.getPollingStationById(pollingStationId);
+        if (pollingStation == null) throw new ResourceNotFoundException("Polling station niet gevonden: " + pollingStationId);
+        return ResponseEntity.ok(pollingStation);
+    }
+}
