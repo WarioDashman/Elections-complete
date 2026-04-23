@@ -6,12 +6,9 @@ import ConstituencyVotes from './components/ConstituencyVotes.vue'
 import MunicipalityVotes from './components/MunicipalityVotes.vue'
 import Votes from './components/Votes.vue'
 import VotingGuide from './components/VotingGuide.vue'
-import NavBarComponent from './components/NavBarComponent.vue'
-import FooterComponent from './components/FooterComponent.vue'
 </script>
 
 <template>
-    <NavBarComponent />
     <h1>Election Results</h1>
     <br />
     <Elections />
@@ -21,7 +18,6 @@ import FooterComponent from './components/FooterComponent.vue'
     <MunicipalityVotes />
     <Votes />
     <VotingGuide />
-    <FooterComponent />
 </template>
 
 <style scoped>
