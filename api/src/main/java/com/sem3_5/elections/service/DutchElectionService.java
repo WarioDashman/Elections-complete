@@ -36,19 +36,22 @@ public class DutchElectionService {
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
     private final VotesRepository votesRepository;
+    private final PollingStationRepository pollingStationRepository;
 
     public DutchElectionService(MunicipalityRepository municipalityRepository,
                                 ConstituencyRepository constituencyRepository,
                                 ElectionRepository electionRepository,
                                 CandidateRepository candidateRepository,
                                 PartyRepository partyRepository,
-                                VotesRepository votesRepository) {
+                                VotesRepository votesRepository,
+                                PollingStationRepository pollingStationRepository) {
         this.municipalityRepository = municipalityRepository;
         this.constituencyRepository = constituencyRepository;
         this.electionRepository = electionRepository;
         this.candidateRepository = candidateRepository;
         this.partyRepository = partyRepository;
         this.votesRepository = votesRepository;
+        this.pollingStationRepository = pollingStationRepository;
     }
 
     @PostConstruct
@@ -79,7 +82,7 @@ public class DutchElectionService {
                 new DutchResultTransformer(election, partyRepository, candidateRepository),
                 new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
                 new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
-                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, votesRepository)
+                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, pollingStationRepository, votesRepository)
         );
 
         try {
