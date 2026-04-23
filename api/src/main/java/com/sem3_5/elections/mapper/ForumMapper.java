@@ -1,0 +1,24 @@
+package com.sem3_5.elections.mapper;
+
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.sem3_5.elections.dto.ForumRequest;
+import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.model.Forum;
+
+@Mapper(componentModel = "spring")
+public interface ForumMapper {
+
+    @Mapping(target = "replyCount", expression = "java(forum.getReplies() != null ? forum.getReplies().size() : 0)")
+    ForumResponse toResponse(Forum forum);
+    List<ForumResponse> toResponseList(List<Forum> forums);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "replies", ignore = true)
+    @Mapping(target = "dateCreated", ignore = true)
+    @Mapping(target = "dateUpdated", ignore = true)
+    Forum toEntity(ForumRequest request);
+}
