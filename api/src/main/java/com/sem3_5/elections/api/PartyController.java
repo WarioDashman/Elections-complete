@@ -1,6 +1,5 @@
 package com.sem3_5.elections.api;
 
-import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
 import com.sem3_5.elections.service.IPartyService;
