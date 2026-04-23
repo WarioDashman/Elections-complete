@@ -13,59 +13,47 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sem3_5.elections.dto.ForumRequest;
+import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
-import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.service.IForumService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("forums")
+@RequestMapping("/forums")
 @RequiredArgsConstructor
 public class ForumController {
     private final IForumService forumService;
 
     @GetMapping
-    public ResponseEntity<List<Forum>> getForums() {
+    public ResponseEntity<List<ForumResponse>> getForums() {
         return ResponseEntity.ok(forumService.getAllForums());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Forum> getForumById(@PathVariable String id) {
-        Forum forum = forumService.getForumById(id);
-
-        if (forum == null) {
-            throw new ResourceNotFoundException("Forum not found: " + id);
-        }
-
+    public ResponseEntity<ForumResponse> getForumById(@PathVariable String id) {
+        ForumResponse forum = forumService.getForumById(id);
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
     }
 
     @PostMapping
-    public ResponseEntity<Forum> createForum(@RequestBody ForumRequest request) {
-        Forum forum = forumService.createForum(request);
-        return ResponseEntity.status(201).body(forum);
+    public ResponseEntity<ForumResponse> createForum(@Valid @RequestBody ForumRequest request) {
+        return ResponseEntity.status(201).body(forumService.createForum(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Forum> updateForum(@PathVariable String id, @RequestBody ForumRequest request) {
-        Forum forum = forumService.updateForum(id, request);
-
-        if (forum == null) {
-            throw new ResourceNotFoundException("Forum not found: " + id);
-        }
-
+    public ResponseEntity<ForumResponse> updateForum(@PathVariable String id, @Valid @RequestBody ForumRequest request) {
+        ForumResponse forum = forumService.updateForum(id, request);
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Forum> deleteForum(@PathVariable String id) {
-        Forum forum = forumService.deleteForum(id);
-
-        if (forum == null) {
-            throw new ResourceNotFoundException("Forum not found: " + id);
-        }
-
+    public ResponseEntity<ForumResponse> deleteForum(@PathVariable String id) {
+        ForumResponse forum = forumService.deleteForum(id);
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
     }
 }
