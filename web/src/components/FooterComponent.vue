@@ -44,7 +44,7 @@ const goToHome = () => router.push('/')
 
 .footer-links a {
     text-decoration: none;
-    color: #000;
+    color: #ffffff;
     font-size: 18px;
     padding: 6px 12px;
     border-radius: 1rem;
