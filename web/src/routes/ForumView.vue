@@ -25,7 +25,7 @@ const topForums = computed(() => allForums.value.slice(0, 3))
 async function fetchForums() {
     try {
         allForums.value = await getAllForums()
-    } catch (e) {
+    } catch {
         error.value = 'Failed to load forums'
     }
 }
