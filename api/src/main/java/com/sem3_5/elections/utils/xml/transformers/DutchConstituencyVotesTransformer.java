@@ -55,6 +55,21 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
         Long voteCount = parseLongOrNull(votesStr) == null ? 0 : parseLongOrNull(votesStr);
 
+        // Ensure constituency exists before saving votes — metadata arrives after selections in the XML
+        if (currentConstituency == null) {
+            Long contestId = parseLongOrNull(constituencyId);
+            currentConstituency = constituencyRepository
+                    .findByElectionIdAndContestId(election.getId(), contestId)
+                    .orElseGet(() -> {
+                        Constituency c = new Constituency();
+                        c.setContestId(contestId);
+                        c.setElectionId(election.getId());
+                        c.setName(constituencyName);
+                        c.setMunicipalities(new ArrayList<>());
+                        return constituencyRepository.save(c);
+                    });
+        }
+
         // Check before adding so we can detect if this file is a duplicate
         boolean alreadyProcessed = election.getConstituencyVotes()
                 .getOrDefault(constituencyName, Map.of())
@@ -112,6 +127,8 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         if (!aggregated) return;
 
         Long contestId = parseLongOrNull(electionData.get(CONTEST_IDENTIFIER_ID));
+
+        // Constituency may already exist if registerPartyVotes ran first (selections precede metadata in the XML)
         Constituency constituency = constituencyRepository
                 .findByElectionIdAndContestId(election.getId(), contestId)
                 .orElseGet(() -> {
