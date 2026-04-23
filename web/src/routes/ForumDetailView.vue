@@ -100,7 +100,7 @@ async function fetchForum() {
     }
     try {
         forum.value = await getForumById(formId.value)
-    } catch (e) {
+    } catch {
         error.value = 'Het onderwerp kon niet worden geladen.'
     } finally {
         isLoading.value = false
