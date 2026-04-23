@@ -2,5 +2,17 @@ export interface Forum {
     id: number
     title: string
     description: string
-    userName: string
+    type: string
+    author: string
+    dateCreated: string
+    replyCount: number
+}
+
+export interface Reply {
+    id: number
+    forumId: number
+    author: string
+    content: string
+    dateCreated: string
+    dateUpdated: string | null
 }
