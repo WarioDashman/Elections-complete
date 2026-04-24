@@ -124,14 +124,14 @@ header {
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin-top: 20px;
+  margin: 20px 0 50px 0;
 }
 
 .Resultbox {
   display: flex;
   justify-content: center;
   gap: 50px;
-  margin-top: 30px;
+  margin: 50px 0 50px 0;
 }
 
 .row-parties, .row-candidates {
@@ -144,6 +144,12 @@ table {
 }
 
 .table th {
+  background-color: #000;
+}
+
+select {
+  border-radius: 10px;
+  padding: 5px;
   background-color: #000;
 }
 
