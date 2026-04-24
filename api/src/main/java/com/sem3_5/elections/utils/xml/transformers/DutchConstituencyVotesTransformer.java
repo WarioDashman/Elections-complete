@@ -51,7 +51,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
         if (constituencyName == null || partyName == null || votesStr == null) return;
 
-        int voteCount = parseIntOrNull(votesStr) == null ? 0 : parseIntOrNull(votesStr);
+        Long voteCount = parseLongOrNull(votesStr) == null ? 0 : parseLongOrNull(votesStr);
 
         // Check before adding so we can detect if this file is a duplicate
         boolean alreadyProcessed = election.getConstituencyVotes()
@@ -80,23 +80,20 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         if (!aggregated || currentParty == null) return;
 
         // Constituency XML uses CandidateIdentifier Id (list position), not ShortCode.
-        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
+        Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
         String constituencyId = electionData.get(CONTEST_IDENTIFIER_ID);
         String votesStr = electionData.get(VALID_VOTES);
 
-        if (candidateIdStr == null || constituencyId == null || votesStr == null) return;
+        if (constituencyId == null || votesStr == null) return;
 
-        Integer listPosition = parseIntOrNull(candidateIdStr);
-        if (listPosition == null) return;
-
-        Candidate candidate = currentParty.getCandidateByListPosition(listPosition);
+        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null) return;
 
-        Integer voteCount = parseIntOrNull(votesStr);
+        Long voteCount = parseLongOrNull(votesStr);
         if (voteCount == null) return;
 
         // Dedup: skip if this exact constituency+party+candidate combo was already saved
-        String key = constituencyId + ":" + currentParty.getId() + ":" + listPosition;
+        String key = constituencyId + ":" + currentParty.getId() + ":" + candidateId;
         if (savedCandidateVoteKeys.contains(key)) return;
         savedCandidateVoteKeys.add(key);
 
@@ -112,7 +109,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return;
 
-        String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
+        Long contestId = parseLongOrNull(electionData.get(CONTEST_IDENTIFIER_ID));
         Constituency constituency = constituencyRepository
                 .findByElectionIdAndContestId(election.getId(), contestId)
                 .orElseGet(() -> {
@@ -123,18 +120,18 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                     return c;
                 });
 
-        constituency.setCast(parseIntOrNull(electionData.get(CAST)));
-        constituency.setTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
-        constituency.setInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
-        constituency.setBlankVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
+        constituency.setCast(parseLongOrNull(electionData.get(CAST)));
+        constituency.setTotalCounted(parseLongOrNull(electionData.get(TOTAL_COUNTED)));
+        constituency.setInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
+        constituency.setBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
 
         constituencyRepository.save(constituency);
     }
 
-    private Integer parseIntOrNull(String value) {
+    private Long parseLongOrNull(String value) {
         if (value == null) return null;
         try {
-            return Integer.parseInt(value);
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             return null;
         }

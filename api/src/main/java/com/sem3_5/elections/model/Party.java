@@ -1,12 +1,13 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,10 @@ import lombok.Setter;
 @Setter
 public class Party {
     @Id
-    private String id;           // the party name/appellation e.g. "VVD" — serves as the unique identifier
-    private int affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private Long affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
     private String electionId;
     private boolean elected;
 
@@ -34,10 +37,10 @@ public class Party {
     private Map<String, Candidate> candidates = new HashMap<>();
 
     @Transient
-    private Map<String, Integer> votesPerConstituency = new HashMap<>();
+    private Map<String, Long> votesPerConstituency = new HashMap<>();
 
-    public void addVotes(String constituencyId, int votes) {
-        votesPerConstituency.merge(constituencyId, votes, Integer::sum);
+    public void addVotes(String constituencyId, Long votes) {
+        votesPerConstituency.merge(constituencyId, votes, Long::sum);
     }
 
    public void addCandidate(Candidate candidate) {
@@ -48,9 +51,9 @@ public class Party {
         return new ArrayList<>(this.candidates.values());
     }
 
-    public Candidate getCandidateByListPosition(int position) {
+    public Candidate getCandidateByListPosition(Long position) {
         for (Candidate candidate : candidates.values()) {
-            if (candidate.getListPosition() == position) {
+            if (position.equals(candidate.getListPosition())) {
                 return candidate;
             }
         }

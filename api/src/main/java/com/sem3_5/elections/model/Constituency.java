@@ -27,7 +27,7 @@ public class Constituency {
     private Long id;
 
     @Column(name = "contest_id")
-    private String contestId;
+    private Long contestId;
 
     @Column(name = "election_id", nullable = false)
     private String electionId;
@@ -36,14 +36,14 @@ public class Constituency {
     private String name;
 
     @Column(name = "votes_cast")
-    private Integer cast;
+    private Long cast;
 
     @Column(name = "total_counted")
-    private Integer totalCounted;
+    private Long totalCounted;
 
     @Column(name = "invalid_votes")
-    private Integer invalidVotes;
+    private Long invalidVotes;
 
     @Column(name = "blank_votes")
-    private Integer blankVotes;
+    private Long blankVotes;
 }
