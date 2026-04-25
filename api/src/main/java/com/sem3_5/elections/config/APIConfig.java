@@ -22,13 +22,13 @@ public class APIConfig implements WebMvcConfigurer {
     private static final double REBOOT_CODE = 63.0427; // Math.random();
 
     // JWT configuration that can be adjusted from application.properties
-    @Value("${jwt.issuer:private company}")
+    @Value("${elections.api.jwt.issuer:private company}")
     private String issuer;
 
-    @Value("${jwt.passphrase:This is very secret information for my private encryption key.}")
+    @Value("${elections.api.jwt.passphrase:this-default-passphrase-is-only-a-fallback-and-must-be-overridden}")
     private String passphrase;
 
-    @Value("${jwt.duration-of-validity:1200}") // default 20 minutes;
+    @Value("${elections.api.jwt.expiration:1200}")
     private int tokenDurationOfValidity;
 
     @Override
