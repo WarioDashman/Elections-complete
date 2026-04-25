@@ -37,7 +37,7 @@ public class JWToken {
                 .subject(this.callName)
                 .id(this.accountId.toString())
                 .claim(JWT_ROLE_CLAIM, this.role)
-                .claim(JWT_IPADDRESS_CLAIM, this.ipAddress != null ? this.ipAddress : "1.1.1.1")
+                .claim(JWT_IPADDRESS_CLAIM, this.ipAddress)
                 .issuer(issuer)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration * 1000L))
@@ -101,10 +101,7 @@ public class JWToken {
 
     public static String getIpAddress(HttpServletRequest request) {
         // obtain the source IP-address of the current request
-        String ipAddress = null;
-        if (APIConfig.IP_FORWARDED_FOR != null) {
-            ipAddress = request.getHeader(APIConfig.IP_FORWARDED_FOR);
-        }
+        String ipAddress = request.getHeader(APIConfig.IP_FORWARDED_FOR);
         if (ipAddress == null) {
             ipAddress = request.getRemoteAddr();
         }
