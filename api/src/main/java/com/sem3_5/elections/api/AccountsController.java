@@ -27,7 +27,7 @@ public class AccountsController {
         Account account = accountService.getAccountById(id);
 
         if (account == null) {
-            throw new ResourceNotFoundException("Cannot provide a account with id="+id);
+            throw new ResourceNotFoundException("Cannot provide an account with id="+id);
         }
 
         return ResponseEntity.ok().body(account);
