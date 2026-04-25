@@ -1,0 +1,24 @@
+{
+  "properties": [
+    {
+      "name": "elections.web.url",
+      "type": "java.lang.String",
+      "description": "The URL of the elections web/vue application."
+    },
+    {
+      "name": "elections.api.jwt.issuer",
+      "type": "java.lang.String",
+      "description": "The issuer to be used in JWT tokens."
+    },
+    {
+      "name": "elections.api.jwt.passphrase",
+      "type": "java.lang.String",
+      "description": "The passphrase to sign JWT tokens."
+    },
+    {
+      "name": "elections.api.jwt.expiration",
+      "type": "java.lang.Integer",
+      "description": "The duration of validity (in seconds) for JWT tokens."
+    }
+  ]
+}
