@@ -1,6 +1,8 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.AccountResponse;
 import com.sem3_5.elections.exceptions.*;
+import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IAccountService;
@@ -16,25 +18,26 @@ import java.util.List;
 @RequestMapping("/accounts")
 public class AccountsController {
     private final IAccountService accountService;
+    private final AccountMapper accountMapper;
 
     @GetMapping(path = "", produces = "application/json")
-    public ResponseEntity<List<Account>> getAllAccounts() {
-        return ResponseEntity.ok(accountService.getAllAccounts());
+    public ResponseEntity<List<AccountResponse>> getAllAccounts() {
+        return ResponseEntity.ok(accountMapper.toResponseList(accountService.getAllAccounts()));
     }
 
     @GetMapping(path = "{id}", produces = "application/json")
-    public ResponseEntity<Account> getOneAccount(@PathVariable() String id) {
+    public ResponseEntity<AccountResponse> getOneAccount(@PathVariable() String id) {
         Account account = accountService.getAccountById(id);
 
         if (account == null) {
             throw new ResourceNotFoundException("Cannot provide an account with id="+id);
         }
 
-        return ResponseEntity.ok().body(account);
+        return ResponseEntity.ok().body(accountMapper.toResponse(account));
     }
 
     @DeleteMapping(path = "{id}")
-    public ResponseEntity<Account> deleteOneAccount(@PathVariable() String id,
+    public ResponseEntity<AccountResponse> deleteOneAccount(@PathVariable() String id,
        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
 
         if (jwtInfo == null || !jwtInfo.isAdmin()) {
@@ -47,6 +50,6 @@ public class AccountsController {
             throw new ResourceNotFoundException("Cannot delete an account with id="+id);
         }
 
-        return ResponseEntity.ok().body(account);
+        return ResponseEntity.ok().body(accountMapper.toResponse(account));
     }
 }
