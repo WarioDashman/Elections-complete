@@ -16,8 +16,7 @@ public class APIConfig implements WebMvcConfigurer {
     public static final String IP_FORWARDED_FOR = "X-Forwarded-For";
 
     // path prefixes that will be protected by the authentication filter
-    public Set<String> SECURED_PATHS =
-            Set.of("/accounts");
+    private static final Set<String> SECURED_PATHS = Set.of("/accounts");
 
     // a variable reboot signature can be used as an additional security layer in authentication tokens.
     private static final double REBOOT_CODE = 63.0427; // Math.random();
@@ -50,6 +49,10 @@ public class APIConfig implements WebMvcConfigurer {
         } catch (UnknownHostException ignored) {
         }
         return "http://192.168.*.*:*";
+    }
+
+    public Set<String> getSecuredPaths() {
+        return SECURED_PATHS;
     }
 
     public String getIssuer() {
