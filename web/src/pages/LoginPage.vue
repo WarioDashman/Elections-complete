@@ -2,8 +2,10 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { login } from '../services/accountService';
+import { useAuthStore } from '../stores/authStore';
 
 const router = useRouter();
+const authStore = useAuthStore();
 
 const email = ref('');
 const password = ref('');
@@ -14,7 +16,8 @@ async function handleLogin() {
   errorMessage.value = '';
   isLoading.value = true;
   try {
-    await login(email.value, password.value);
+    const account = await login(email.value, password.value);
+    authStore.setAccount(account);
     router.push('/');
   } catch {
     errorMessage.value = 'Invalid email or password. Please try again.';
