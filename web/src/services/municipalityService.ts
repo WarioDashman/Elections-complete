@@ -1,8 +1,4 @@
-export async function getAllMunicipalities() {
-  await fetch("http://localhost:8081/elections/TK2023?folderName=TK2023-Partial", {
-    method: "POST"
-  });
+import api from './api'
 
-  const response = await fetch("http://localhost:8081/municipalities");
-  return response.json();
-}
+export const getAllMunicipalities = () =>
+    api.get<unknown[]>('/municipalities').then((r) => r.data)

@@ -1,17 +1,15 @@
 package com.sem3_5.elections.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 /**
  * Currently a very minimal set of information is being tracked for each candidate.
  */
 @Entity
+@Table(name = "candidates", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"election_id", "party_id", "list_position"})
+})
 @NoArgsConstructor
 @Getter
 @Setter
@@ -19,7 +17,13 @@ public class Candidate {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long partyId;
+
+    @Column(name = "election_id")
+    private String electionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "party_id")
+    private Party party;
     private Long listPosition;    // position number on the party list in the XML, e.g. 1 = top of list
     private String initials;     // e.g. "D." or "S.T.M."
     private String firstName;

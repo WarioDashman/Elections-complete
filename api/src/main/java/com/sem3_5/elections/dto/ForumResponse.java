@@ -1,0 +1,22 @@
+package com.sem3_5.elections.dto;
+
+import java.time.LocalDateTime;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ForumResponse {
+    private Long id;
+    private String title;
+    private String description;
+    private String type;
+    private String author;
+    private LocalDateTime dateCreated;
+    private int replyCount;
+}

@@ -1,13 +1,20 @@
-export type PostStatus = 'draft' | 'published' | 'archived'
+export interface Forum {
+    id: number
+    title: string
+    description: string
+    type: string
+    author: string
+    dateCreated: string
+    replyCount: number
+}
 
-export interface Post {
-  id: number
-  userId: number
-  title: string
-  body: string
-  status: PostStatus
-  tags: string[]
-  createdAt: string
+export interface Reply {
+    id: number
+    forumId: number
+    author: string
+    content: string
+    dateCreated: string
+    dateUpdated: string | null
 }
 
 export interface Account {
