@@ -9,6 +9,7 @@ import com.sem3_5.elections.service.IAccountService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,7 +55,7 @@ public class AuthenticationController {
                 this.apiConfig.getTokenDurationOfValidity());
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenString)
+                .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
                 .body(account);
     }
 
@@ -84,7 +85,32 @@ public class AuthenticationController {
                 this.apiConfig.getTokenDurationOfValidity());
 
         return ResponseEntity.status(201)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenString)
+                .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
                 .body(account);
+    }
+
+    @PostMapping(path = "/logout")
+    public ResponseEntity<Void> logout() {
+        ResponseCookie expiredCookie = ResponseCookie.from("jwt_token", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString())
+                .build();
+    }
+
+    private ResponseCookie createTokenCookie(String token) {
+        return ResponseCookie.from("jwt_token", token)
+                .httpOnly(true)
+                .secure(false) // set to true in production (requires HTTPS)
+                .path("/")
+                .maxAge(this.apiConfig.getTokenDurationOfValidity())
+                .sameSite("Lax")
+                .build();
     }
 }
