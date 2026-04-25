@@ -4,13 +4,25 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.sem3_5.elections.security.SecureHasher;
 
 import jakarta.persistence.*;
-import java.util.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.AccessLevel;
+
+import java.util.Random;
 
 @NamedQueries({
         @NamedQuery(name="Accounts_find_by_email",
                 query = "select a from Account a where a.email = ?1")
 })
 @Entity
+@NoArgsConstructor
+@Getter
+@Setter
+@EqualsAndHashCode(of = "id")
+@ToString(exclude = "hashedPassword")
 public class Account {
 
     @SequenceGenerator(name="Account_ids", initialValue=100001)
@@ -24,11 +36,9 @@ public class Account {
 
     private String role = "Regular User";
 
+    @Setter(AccessLevel.NONE)
     @JsonIgnore
     private String hashedPassword = null;
-
-    public Account() {
-    }
 
     public Account(long id) {
         this.id = id;
@@ -49,7 +59,7 @@ public class Account {
         return SecureHasher.secureHash("Id-" + this.getId() + ":" + password);
     }
     public void setPassword(String newPassword) {
-        this.setHashedPassword(this.hashPassword(newPassword));
+        this.hashedPassword = this.hashPassword(newPassword);
     }
 
     /**
@@ -79,60 +89,4 @@ public class Account {
             "Boekenwurm", "Pageturner", "Papiervreter", "Hobbyist", "Philosopher", "Journalist", "Scientist", "Teacher"
     };
 
-    public long getId() {
-        return this.id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String callName) {
-        this.name = callName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public String getHashedPassword() {
-        return hashedPassword;
-    }
-
-    private void setHashedPassword(String hashedPassword) {
-        this.hashedPassword = hashedPassword;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Account)) return false;
-        return id == ((Account) o).id;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
-    public String toString() {
-        return String.format("{ login=%s, callName=%s, id=%d }", this.email, this.name, this.id);
-    }
 }
