@@ -59,7 +59,7 @@ public class Account {
      * @param password
      * @return
      */
-    public boolean verfiyPassword(String password) {
+    public boolean verifyPassword(String password) {
         return this.hashPassword(password).equals(this.getHashedPassword());
     }
 
@@ -115,7 +115,7 @@ public class Account {
         return hashedPassword;
     }
 
-    public void setHashedPassword(String hashedPassword) {
+    private void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
     }
 
