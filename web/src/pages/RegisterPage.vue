@@ -2,8 +2,10 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { register } from '../services/accountService';
+import { useAuthStore } from '../stores/authStore';
 
 const router = useRouter();
+const authStore = useAuthStore();
 
 const name = ref('');
 const email = ref('');
@@ -22,7 +24,8 @@ async function handleRegister() {
 
   isLoading.value = true;
   try {
-    await register(name.value, email.value, password.value);
+    const account = await register(name.value, email.value, password.value);
+    authStore.setAccount(account);
     router.push('/');
   } catch {
     errorMessage.value = 'Registration failed. This email may already be in use.';
