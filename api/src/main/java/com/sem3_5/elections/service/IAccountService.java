@@ -11,5 +11,8 @@ public interface IAccountService {
     Account getAccountById(String accountId);
 
     Account deleteAccountById(String accountId);
-    
+
+    Account findByEmail(String email);
+
+    Account registerAccount(String name, String email, String password);
 }
