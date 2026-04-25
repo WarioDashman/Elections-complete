@@ -1,11 +1,11 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
-
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,8 +18,8 @@ import java.util.List;
  * for specific election based on the election id.
  */
 @RestController
-@RequestMapping("elections/{electionId}")
 @RequiredArgsConstructor
+@RequestMapping("elections/{electionId}")
 public class CandidateController {
     private final DutchElectionService electionService;
 
@@ -30,8 +30,17 @@ public class CandidateController {
      * @return all the unique candidates associated with the specified party for the specified election.
      */
     @GetMapping("parties/{partyId}/candidates")
-    public List<Candidate> getParties(@PathVariable String electionId, @PathVariable String partyId) {
+    public ResponseEntity<List<Candidate>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
-        return election == null ? List.of() : election.getParty(partyId).getCandidates();
+
+        if (election == null) {
+            throw new ResourceNotFoundException("Election not found: " + electionId);
+        }
+
+        if (election.getParty(partyId) == null) {
+            throw new ResourceNotFoundException("Party not found: " + partyId);
+        }
+
+        return ResponseEntity.ok(election.getParty(partyId).getCandidates());
     }
 }

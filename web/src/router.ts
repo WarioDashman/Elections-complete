@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import LoginPage from './LoginPage.vue'
-import RegisterPage from './RegisterPage.vue'
-import HomePage from './HomePage.vue'
+import LoginPage from './pages/LoginPage.vue'
+import RegisterPage from './pages/RegisterPage.vue'
+import HomePage from './pages/HomePage.vue'
 import ForumView from './routes/ForumView.vue'
 import ForumDetailView from './routes/ForumDetailView.vue'
 

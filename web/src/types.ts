@@ -16,3 +16,10 @@ export interface Reply {
     dateCreated: string
     dateUpdated: string | null
 }
+
+export interface Account {
+  id: number
+  name: string
+  email: string
+  role: string
+}
