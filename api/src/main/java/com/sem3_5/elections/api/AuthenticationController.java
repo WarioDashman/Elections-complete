@@ -1,12 +1,17 @@
 package com.sem3_5.elections.api;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sem3_5.elections.config.APIConfig;
+import com.sem3_5.elections.dto.AccountResponse;
+import com.sem3_5.elections.dto.LoginRequest;
+import com.sem3_5.elections.dto.RegisterRequest;
 import com.sem3_5.elections.exceptions.NotAcceptableException;
+import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IAccountService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -16,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/authentication")
@@ -25,28 +28,22 @@ public class AuthenticationController {
 
     private final APIConfig apiConfig;
     private final IAccountService accountService;
+    private final AccountMapper accountMapper;
 
     @PostMapping(path = "/login")
-    public ResponseEntity<Account> authenticateAccount(
-                            @RequestBody ObjectNode signInInfo,
+    public ResponseEntity<AccountResponse> authenticateAccount(
+                            @Valid @RequestBody LoginRequest loginRequest,
                             HttpServletRequest request) {
-
-        if (!signInInfo.has("email") || !signInInfo.has("password")) {
-            throw new NotAcceptableException("Email and password are required.");
-        }
-
-        String email = signInInfo.get("email").asText();
-        String password = signInInfo.get("password").asText();
 
         String ipAddress = JWToken.getIpAddress(request);
         if (ipAddress == null) {
             throw new NotAcceptableException("Cannot identify your source IP-Address.");
         }
 
-        Account account = accountService.findByEmail(email);
+        Account account = accountService.findByEmail(loginRequest.getEmail());
 
-        if (account == null || !account.verifyPassword(password)) {
-            throw new NotAcceptableException("Cannot authenticate account with email=" + email);
+        if (account == null || !account.verifyPassword(loginRequest.getPassword())) {
+            throw new NotAcceptableException("Cannot authenticate account with email=" + loginRequest.getEmail());
         }
 
         JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole(), ipAddress);
@@ -56,28 +53,23 @@ public class AuthenticationController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
-                .body(account);
+                .body(accountMapper.toResponse(account));
     }
 
     @PostMapping(path = "/register")
-    public ResponseEntity<Account> registerAccount(
-                            @RequestBody ObjectNode registerInfo,
+    public ResponseEntity<AccountResponse> registerAccount(
+                            @Valid @RequestBody RegisterRequest registerRequest,
                             HttpServletRequest request) {
-
-        if (!registerInfo.has("name") || !registerInfo.has("email") || !registerInfo.has("password")) {
-            throw new NotAcceptableException("Name, email and password are required.");
-        }
-
-        String name = registerInfo.get("name").asText();
-        String email = registerInfo.get("email").asText();
-        String password = registerInfo.get("password").asText();
 
         String ipAddress = JWToken.getIpAddress(request);
         if (ipAddress == null) {
             throw new NotAcceptableException("Cannot identify your source IP-Address.");
         }
 
-        Account account = accountService.registerAccount(name, email, password);
+        Account account = accountService.registerAccount(
+                registerRequest.getName(),
+                registerRequest.getEmail(),
+                registerRequest.getPassword());
 
         JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole(), ipAddress);
         String tokenString = jwToken.encode(this.apiConfig.getIssuer(),
@@ -86,7 +78,7 @@ public class AuthenticationController {
 
         return ResponseEntity.status(201)
                 .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
-                .body(account);
+                .body(accountMapper.toResponse(account));
     }
 
     @PostMapping(path = "/logout")
