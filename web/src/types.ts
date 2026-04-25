@@ -9,3 +9,10 @@ export interface Post {
   tags: string[]
   createdAt: string
 }
+
+export interface Account {
+  id: number
+  name: string
+  email: string
+  role: string
+}
