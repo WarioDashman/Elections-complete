@@ -1,6 +1,6 @@
 <template>
     <div>
-        <h1>{{ municipalities?.name }} - Gemeente stemmen</h1>
+        <h1>Gemeente stemmen</h1>
 
         <div v-if="municipalities">
             <pre>{{ municipalities }}</pre>
