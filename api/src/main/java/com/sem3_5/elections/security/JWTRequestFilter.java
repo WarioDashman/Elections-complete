@@ -2,6 +2,7 @@ package com.sem3_5.elections.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -21,8 +22,8 @@ public class JWTRequestFilter extends OncePerRequestFilter {
     private final APIConfig apiConfig;
 
     @Override
-    public void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                 FilterChain chain) throws IOException, ServletException {
+    public void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+                                 @NonNull FilterChain chain) throws IOException, ServletException {
 
         String servletPath = request.getServletPath();
 
