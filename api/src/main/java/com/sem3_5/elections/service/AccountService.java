@@ -2,6 +2,7 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.exceptions.NotAcceptableException;
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class AccountService implements IAccountService {
     private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public List<Account> getAllAccounts() {
@@ -44,9 +46,8 @@ public class AccountService implements IAccountService {
         if (!existing.isEmpty()) {
             throw new NotAcceptableException("An account with email=" + email + " already exists.");
         }
-        Account account = new Account(0, email, name);
-        account = accountRepository.save(account);
-        account.setPassword(password);
+        Account account = new Account(email, name);
+        account.setHashedPassword(passwordEncoder.encode(password));
         return accountRepository.save(account);
     }
 }
