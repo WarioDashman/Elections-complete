@@ -9,6 +9,7 @@ import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IAccountService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,6 +30,7 @@ public class AuthenticationController {
     private final APIConfig apiConfig;
     private final IAccountService accountService;
     private final AccountMapper accountMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @PostMapping(path = "/login")
     public ResponseEntity<AccountResponse> authenticateAccount(
@@ -42,11 +44,11 @@ public class AuthenticationController {
 
         Account account = accountService.findByEmail(loginRequest.getEmail());
 
-        if (account == null || !account.verifyPassword(loginRequest.getPassword())) {
+        if (account == null || !passwordEncoder.matches(loginRequest.getPassword(), account.getHashedPassword())) {
             throw new NotAcceptableException("Cannot authenticate account with email=" + loginRequest.getEmail());
         }
 
-        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole(), ipAddress);
+        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole().name(), ipAddress);
         String tokenString = jwToken.encode(this.apiConfig.getIssuer(),
                 this.apiConfig.getPassphrase(),
                 this.apiConfig.getTokenDurationOfValidity());
@@ -71,7 +73,7 @@ public class AuthenticationController {
                 registerRequest.getEmail(),
                 registerRequest.getPassword());
 
-        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole(), ipAddress);
+        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole().name(), ipAddress);
         String tokenString = jwToken.encode(this.apiConfig.getIssuer(),
                 this.apiConfig.getPassphrase(),
                 this.apiConfig.getTokenDurationOfValidity());
