@@ -17,9 +17,15 @@ export interface Reply {
     dateUpdated: string | null
 }
 
+export enum Role {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+  DEV = 'DEV',
+}
+
 export interface Account {
-  id: number
+  id: string
   name: string
   email: string
-  role: string
+  role: Role
 }
