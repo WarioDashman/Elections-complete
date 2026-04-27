@@ -1,8 +1,12 @@
 package com.sem3_5.elections.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.lang.NonNull;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -32,7 +36,7 @@ public class APIConfig implements WebMvcConfigurer {
     private int tokenDurationOfValidity;
 
     @Override
-    public void addCorsMappings(CorsRegistry registry) {
+    public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOriginPatterns("http://localhost:*", getHostIPAddressPattern(), "http://*.hva.nl:*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
@@ -49,6 +53,11 @@ public class APIConfig implements WebMvcConfigurer {
         } catch (UnknownHostException ignored) {
         }
         return "http://192.168.*.*:*";
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     public Set<String> getSecuredPaths() {
