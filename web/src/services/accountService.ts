@@ -1,11 +1,5 @@
-import axios from 'axios';
+import api from './api'
 import type { Account } from '../types';
-
-const api = axios.create({
-  baseURL: 'http://localhost:8081',
-  headers: { 'Content-Type': 'application/json' },
-  withCredentials: true, // sends the HttpOnly jwt_token cookie on every request
-});
 
 export async function login(email: string, password: string): Promise<Account> {
   const response = await api.post('/authentication/login', { email, password });
