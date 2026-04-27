@@ -1,6 +1,8 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.PartyMapper;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
@@ -26,6 +28,7 @@ import java.util.List;
 public class PartyController {
     private final IPartyService partyService;
     private final DutchElectionService electionService;
+    private final PartyMapper partyMapper;
 
     /**
      * Returns a list of all the parties involved in a specific election.
@@ -34,8 +37,8 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
-    public ResponseEntity<List<Party>> getAllParties(@PathVariable String electionId) {
-        return ResponseEntity.ok(partyService.getAllParties(electionId));
+    public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
+        return ResponseEntity.ok(partyMapper.toResponseList(partyService.getAllParties(electionId)));
     }
 
     /**
@@ -45,7 +48,7 @@ public class PartyController {
      * @return the party with the specified id for the specified election, or null if there is no such party or election.
      */
     @GetMapping("{electionId}/{partyId}")
-    public ResponseEntity<Party> getParty(@PathVariable String electionId, @PathVariable String partyId) {
+    public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
 
         if (election == null) {
@@ -58,6 +61,6 @@ public class PartyController {
             throw new ResourceNotFoundException("Party not found: " + partyId);
         }
 
-        return ResponseEntity.ok(party);
+        return ResponseEntity.ok(partyMapper.toResponse(party));
     }
 }
