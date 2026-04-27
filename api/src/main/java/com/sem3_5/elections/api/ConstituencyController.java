@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sem3_5.elections.dto.ConstituencyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.service.IConstituencyService;
 
@@ -22,20 +24,21 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
     private final IConstituencyService constituencyService;
+    private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
-    public ResponseEntity<List<Constituency>> getConstituencies() {
-        return ResponseEntity.ok(constituencyService.getAllConstituencies());
+    public ResponseEntity<List<ConstituencyResponse>> getConstituencies() {
+        return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
     }
 
     @GetMapping("/{constituencyId}")
-    public ResponseEntity<Constituency> getConstituencyById(@PathVariable String constituencyId) {
+    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
         Constituency constituency = constituencyService.getConstituencyById(constituencyId);
 
         if (constituency == null) {
             throw new ResourceNotFoundException("Constituency not found: " + constituencyId);
         }
 
-        return ResponseEntity.ok(constituency);
+        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
 }
