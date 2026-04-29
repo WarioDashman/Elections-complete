@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class ReplyResponse {
     private Long id;
     private Long forumId;
-    private String author;
+    private AccountResponse author;
     private String content;
     private LocalDateTime dateCreated;
     private LocalDateTime dateUpdated;
