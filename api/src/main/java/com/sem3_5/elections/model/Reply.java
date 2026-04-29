@@ -8,6 +8,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -29,17 +30,20 @@ public class Reply {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forum_id")
     private Forum forum;
 
-    @Column(name = "author", nullable = true)
-    private String author;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private Account author;
 
     private String content;
 
     private LocalDateTime dateCreated;
     
-    @Column(nullable = true)
     private LocalDateTime dateUpdated;
+
+    private boolean deleted = false;
 
     @PrePersist
     protected void onCreate() {
