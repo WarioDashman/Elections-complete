@@ -3,7 +3,7 @@ export interface Forum {
     title: string
     description: string
     type: string
-    author: string
+    author: Account
     dateCreated: string
     replyCount: number
 }
@@ -11,7 +11,7 @@ export interface Forum {
 export interface Reply {
     id: number
     forumId: number
-    author: string
+    author: Account
     content: string
     dateCreated: string
     dateUpdated: string | null
