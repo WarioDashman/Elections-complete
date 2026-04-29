@@ -14,6 +14,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -27,10 +28,14 @@ public class JWTRequestFilter extends OncePerRequestFilter {
 
         String servletPath = request.getServletPath();
 
-        // OPTIONS requests and non-secured paths pass through without a token check
-        if (HttpMethod.OPTIONS.matches(request.getMethod()) ||
-                this.apiConfig.getSecuredPaths().stream().noneMatch(servletPath::startsWith)) {
+        String method = request.getMethod();
 
+        // OPTIONS requests and non-secured paths pass through without a token check
+        boolean isSecured = this.apiConfig.getSecuredMethodPaths()
+                .getOrDefault(method, Set.of())
+                .stream().anyMatch(servletPath::startsWith);
+
+        if (HttpMethod.OPTIONS.matches(method) || !isSecured) {
             chain.doFilter(request, response);
             return;
         }
