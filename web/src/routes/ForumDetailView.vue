@@ -61,10 +61,15 @@
                     <hr class="border-gray-100" />
 
                     <ForumReplyFormComponent
+                        v-if="authStore.isLoggedIn"
                         :is-submitting="isSubmitting"
                         :submit-error="submitError"
                         @submit="handleReplySubmit"
                     />
+                    <p v-else class="text-sm text-gray-400">
+                        <RouterLink to="/login" class="text-[#15365f] font-medium hover:underline">Log in</RouterLink>
+                        om een reactie te plaatsen.
+                    </p>
                 </div>
             </template>
         </div>
@@ -74,9 +79,11 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import type { Reply, Forum } from '@/types'
 import { getForumById } from '@/services/forumService'
 import { getAllRepliesByForumId, createReply } from '@/services/replyService'
+import { useAuthStore } from '@/stores/authStore'
 import ForumDetailHeaderComponent from '@/components/forums/ForumDetailHeaderComponent.vue'
 import ForumMetaCardComponent from '@/components/forums/ForumMetaCardComponent.vue'
 import ForumBodyComponent from '@/components/forums/ForumBodyComponent.vue'
@@ -92,6 +99,7 @@ const isSubmitting = ref(false)
 const submitError = ref<string | null>(null)
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 
 async function fetchForum() {
     if (!formId.value) {
@@ -116,14 +124,13 @@ async function fetchReplies() {
     }
 }
 
-async function handleReplySubmit(payload: { author: string; content: string }) {
+async function handleReplySubmit(payload: { content: string }) {
     if (!formId.value) return
     isSubmitting.value = true
     submitError.value = null
     try {
         const created = await createReply({
             forumId: formId.value,
-            author: payload.author.trim() || 'Anoniem',
             content: payload.content.trim(),
         })
         replies.value.push(created)
