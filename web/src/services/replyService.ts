@@ -3,7 +3,6 @@ import api from "./api"
 
 export interface ReplyRequest {
     forumId: number | string
-    author: string
     content: string
 }
 
