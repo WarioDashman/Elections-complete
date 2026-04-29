@@ -16,12 +16,16 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms constituency-level vote data into the appropriate model classes.
  * Handles aggregated party votes and constituency metadata (cast, counted, rejected votes)
  * from the Telling_kieskring XML files.
  */
 public class DutchConstituencyVotesTransformer implements VotesTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchConstituencyVotesTransformer.class);
     private final Election election;
     private final ConstituencyRepository constituencyRepository;
     private final VotesRepository votesRepository;
@@ -88,6 +92,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                 votesRepository.save(votes);
             }
         } catch (NoSuchElementException e) {
+            log.warn("Party not found for constituency votes: {}", partyName);
             currentParty = null;
         }
     }
