@@ -1,12 +1,6 @@
 <template>
     <div class="flex flex-col gap-4">
         <h3 class="text-sm font-bold text-gray-700">Plaats een reactie</h3>
-        <input
-            v-model="author"
-            type="text"
-            placeholder="Jouw naam (optioneel)"
-            class="w-full border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#15365f]"
-        />
         <textarea
             v-model="content"
             rows="4"
@@ -29,22 +23,20 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const props = defineProps<{
+defineProps<{
     isSubmitting: boolean
     submitError: string | null
 }>()
 
 const emit = defineEmits<{
-    submit: [payload: { author: string; content: string }]
+    submit: [payload: { content: string }]
 }>()
 
-const author = ref('')
 const content = ref('')
 
 function handleSubmit() {
     if (!content.value.trim()) return
-    emit('submit', { author: author.value, content: content.value })
-    author.value = ''
+    emit('submit', { content: content.value })
     content.value = ''
 }
 </script>
