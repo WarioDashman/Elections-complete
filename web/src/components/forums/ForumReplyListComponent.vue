@@ -6,7 +6,7 @@
             class="border border-gray-100 rounded-xl p-4 flex flex-col gap-2"
         >
             <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-800">{{ reply.author ?? 'Anoniem' }}</span>
+                <span class="text-sm font-semibold text-gray-800">{{ reply.author?.name ?? 'Anoniem' }}</span>
                 <span class="text-xs text-gray-400">{{ formattedDate(reply.dateCreated) }}</span>
             </div>
             <p class="text-sm text-gray-600 leading-relaxed">{{ reply.content }}</p>
