@@ -15,6 +15,7 @@ import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.service.IConstituencyService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -27,11 +28,13 @@ public class ConstituencyController {
     private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
+    @Operation(summary = "Get all constituencies")
     public ResponseEntity<List<ConstituencyResponse>> getConstituencies() {
         return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
     }
 
     @GetMapping("/{constituencyId}")
+    @Operation(summary = "Get constituency by ID")
     public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
         Constituency constituency = constituencyService.getConstituencyById(constituencyId);
 
