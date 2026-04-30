@@ -5,6 +5,8 @@ import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.ElectionMapper;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections")
+@Tag(name = "Elections", description = "Endpoints for retrieving and loading elections")
 public class ElectionController {
     private final DutchElectionService electionService;
     private final ElectionMapper electionMapper;
@@ -26,6 +29,7 @@ public class ElectionController {
      * @return per election the high-level data.
      */
     @GetMapping
+    @Operation(summary = "Get all elections")
     public ResponseEntity<List<ElectionResponse>> getElections() {
         return ResponseEntity.ok(electionMapper.toResponseList(electionService.getElections()));
     }
@@ -36,6 +40,7 @@ public class ElectionController {
      * @return the high-level data.
      */
     @GetMapping("{electionId}")
+    @Operation(summary = "Get election by ID")
     public ResponseEntity<ElectionResponse> getElection(@PathVariable String electionId) {
         Election election = electionService.getElection(electionId);
 
@@ -60,6 +65,7 @@ public class ElectionController {
      * <i>If you want to return something else please feel free to do so!</i>
      */
     @PostMapping("{electionId}")
+    @Operation(summary = "Load and parse election results from XML files")
     public ResponseEntity<ElectionResponse> readResults(@PathVariable String electionId, @RequestParam(required = false) String folderName) {
         Election election = folderName == null
                 ? electionService.readResults(electionId, electionId)
