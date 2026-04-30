@@ -1,0 +1,18 @@
+package com.sem3_5.elections.mapper;
+
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.sem3_5.elections.dto.PollingStationResponse;
+import com.sem3_5.elections.model.PollingStation;
+
+@Mapper(componentModel = "spring")
+public interface PollingStationMapper {
+
+    @Mapping(source = "municipality.id", target = "municipalityId")
+    PollingStationResponse toResponse(PollingStation pollingStation);
+
+    List<PollingStationResponse> toResponseList(List<PollingStation> pollingStations);
+}
