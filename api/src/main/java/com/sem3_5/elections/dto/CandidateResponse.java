@@ -13,6 +13,7 @@ public class CandidateResponse {
     private Long id;
     private String electionId;
     private Long listPosition;
+    private String partyName;
     private String initials;
     private String firstName;
     private String lastName;
