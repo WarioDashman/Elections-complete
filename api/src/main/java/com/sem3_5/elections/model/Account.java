@@ -12,10 +12,6 @@ import lombok.ToString;
 import java.util.Random;
 import java.util.UUID;
 
-@NamedQueries({
-        @NamedQuery(name="Accounts_find_by_email",
-                query = "select a from Account a where a.email = ?1")
-})
 @Entity
 @NoArgsConstructor
 @Getter
