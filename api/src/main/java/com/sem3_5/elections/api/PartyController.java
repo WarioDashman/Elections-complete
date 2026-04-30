@@ -8,6 +8,8 @@ import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
 import com.sem3_5.elections.service.IPartyService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/parties")
+@Tag(name = "Parties", description = "Endpoints for retrieving political parties per election")
 public class PartyController {
     private final IPartyService partyService;
     private final DutchElectionService electionService;
@@ -37,6 +40,7 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
+    @Operation(summary = "Get all parties for an election")
     public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
         return ResponseEntity.ok(partyMapper.toResponseList(partyService.getAllParties(electionId)));
     }
@@ -48,6 +52,7 @@ public class PartyController {
      * @return the party with the specified id for the specified election, or null if there is no such party or election.
      */
     @GetMapping("{electionId}/{partyId}")
+    @Operation(summary = "Get a specific party by election and party ID")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
 
