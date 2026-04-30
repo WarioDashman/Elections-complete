@@ -6,6 +6,8 @@ import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}")
+@Tag(name = "Candidates", description = "Endpoints for retrieving candidates per party and election")
 public class CandidateController {
     private final DutchElectionService electionService;
     private final CandidateMapper candidateMapper;
@@ -33,6 +36,7 @@ public class CandidateController {
      * @return all the unique candidates associated with the specified party for the specified election.
      */
     @GetMapping("parties/{partyId}/candidates")
+    @Operation(summary = "Get all candidates for a party in an election")
     public ResponseEntity<List<CandidateResponse>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
 
