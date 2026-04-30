@@ -15,6 +15,7 @@ import com.sem3_5.elections.mapper.MunicipalityMapper;
 import com.sem3_5.elections.model.Municipality;
 import com.sem3_5.elections.service.IMunicipalityService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -27,11 +28,13 @@ public class MunicipalityController {
     private final MunicipalityMapper municipalityMapper;
 
     @GetMapping
+    @Operation(summary = "Get all municipalities")
     public ResponseEntity<List<MunicipalityResponse>> getMunicipalities() {
         return ResponseEntity.ok(municipalityMapper.toResponseList(municipalityService.getAllMunicipalities()));
     }
 
     @GetMapping("/{municipalityId}")
+    @Operation(summary = "Get municipality by ID")
     public ResponseEntity<MunicipalityResponse> getMunicipalityById(@PathVariable String municipalityId) {
         Municipality municipality = municipalityService.getMunicipalityById(municipalityId);
 
