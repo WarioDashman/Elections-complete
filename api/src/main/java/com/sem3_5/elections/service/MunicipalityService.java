@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class MunicipalityService implements IMunicipalityService {
     private final MunicipalityRepository municipalityRepository;
 
