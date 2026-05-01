@@ -78,12 +78,12 @@ public class TestScript {
 
         // results inmilliseconds
         System.out.println("\n===== Benchmark results (n = " + n + ") =====");
-        System.out.println("Add   HashSet : " + (endAddHash - startAddHash) / 1_000_000.0 + " ms");
-        System.out.println("Add   TreeSet : " + (endAddTree - startAddTree) / 1_000_000.0 + " ms");
-        System.out.println("Find  HashSet : " + (endContainsHash - startContainsHash) / 1_000_000.0 + " ms");
-        System.out.println("Find  TreeSet : " + (endContainsTree - startContainsTree) / 1_000_000.0 + " ms");
-        System.out.println("Remove HashSet: " + (endRemoveHash - startRemoveHash) / 1_000_000.0 + " ms");
-        System.out.println("Remove TreeSet: " + (endRemoveTree - startRemoveTree) / 1_000_000.0 + " ms");
+        System.out.println("Add   HashSet : " + (endAddHashSet - startAddHashSet) / 1_000_000.0 + " ms");
+        System.out.println("Add   TreeSet : " + (endAddTreeSet - startAddTreeSet) / 1_000_000.0 + " ms");
+        System.out.println("Find  HashSet : " + (endContainHashSet - startContainHashSet) / 1_000_000.0 + " ms");
+        System.out.println("Find  TreeSet : " + (endContainTreeSet - startContainTreeSet) / 1_000_000.0 + " ms");
+        System.out.println("Remove HashSet: " + (endRemoveHashSet - startRemoveHashSet) / 1_000_000.0 + " ms");
+        System.out.println("Remove TreeSet: " + (endRemoveTreeSet - startRemoveTreeSet) / 1_000_000.0 + " ms");
 
 
     }
