@@ -5,6 +5,7 @@ import java.util.TreeSet;
 
 public class TestScript {
     public static void main(String[] args) {
+        // ===== 1. Klein voorbeeld: verschil in volgorde =====
         SetCategories setCategories = new SetCategories();
         setCategories.addCategory("Fastfood");
         setCategories.addCategory("Italian");
@@ -31,6 +32,60 @@ public class TestScript {
 
         System.out.println("HashSetCategories: " + hashSetCategories.getCategories());
         System.out.println("TreeSetCategories: " + treeSetCategories.getCategories());
+
+        // ===== 2. Benchmark: HashSet vs TreeSet =====
+
+        int n = 100000; // test number of elements
+
+        java.util.HashSet<Integer> hashSet = new java.util.HashSet<>();
+        java.util.TreeSet<Integer> treeSet = new java.util.TreeSet<>();
+
+        long startAddHashSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            hashSet.add(i);
+        }
+        long endAddHashSet = System.nanoTime();
+
+        long startAddTreeSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            treeSet.add(i);
+        }
+        long endAddTreeSet = System.nanoTime();
+
+        long startContainHashSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            hashSet.contains(i);
+        }
+        long endContainHashSet = System.nanoTime();
+
+        long startContainTreeSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            treeSet.contains(i);
+        }
+        long endContainTreeSet = System.nanoTime();
+
+        long startRemoveHashSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            hashSet.remove(i);
+        }
+        long endRemoveHashSet = System.nanoTime();
+
+        long startRemoveTreeSet = System.nanoTime();
+        for (int i = 0; i < n; i++) {
+            treeSet.remove(i);
+        }
+        long endRemoveTreeSet = System.nanoTime();
+
+        // results inmilliseconds
+        System.out.println("\n===== Benchmark results (n = " + n + ") =====");
+        System.out.println("Add   HashSet : " + (endAddHash - startAddHash) / 1_000_000.0 + " ms");
+        System.out.println("Add   TreeSet : " + (endAddTree - startAddTree) / 1_000_000.0 + " ms");
+        System.out.println("Find  HashSet : " + (endContainsHash - startContainsHash) / 1_000_000.0 + " ms");
+        System.out.println("Find  TreeSet : " + (endContainsTree - startContainsTree) / 1_000_000.0 + " ms");
+        System.out.println("Remove HashSet: " + (endRemoveHash - startRemoveHash) / 1_000_000.0 + " ms");
+        System.out.println("Remove TreeSet: " + (endRemoveTree - startRemoveTree) / 1_000_000.0 + " ms");
+
+
     }
 
 }
