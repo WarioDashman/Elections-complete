@@ -1,4 +1,4 @@
-package set:
+package set;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -6,15 +6,19 @@ import java.util.Set;
 public class SetCategories {
     private Set<String> categories;
 
-    public SetCategories(Set<String> categories) {
-        this.categories = categories;
+    public SetCategories() {
+        this.categories = new HashSet<>();
+    }
+
+    public SetCategories(Set<String> set) {
+        this.categories = set;
     }
 
     public void addCategory(String category) {
-        categories.add(category);
+        this.categories.add(category);
     }
 
     public Set<String> getCategories() {
-        return categories;
+        return this.categories;
     }
 }
