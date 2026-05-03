@@ -14,21 +14,17 @@ The set interface is part of the Java collection frame work. This one is mostly 
 
 As an interface, Set does not allow duplicates and does not preserve the order of elements, with some expemptions of using a different kind of Set.
 
-
-
 ### Implementation
 
 Classes that implement the Set class are HashSet and TreeSet. There is also another Set class, called LinkedHashSet, but this will be not so intensively mentioned in this research.
-
 
 ## Function of Hash/TreeSet
 
 Now taht we know what the classes are, it is then good to find out what those classes do and what the differences are of each other
 
-**HashSet**: collections of elemetns where every element is unique
+**HashSet**: collections of elements where every element is unique. It uses a internal Hash table to store information, which provides constant-time  performance for operations, like add, remove and contains, because of hashing.
 
-**Treeset**: A collection elements that can store unique elements in a sorted order.
-
+**Treeset**: A collection elements that can store unique elements in a sorted order.  It implements NavigableSet and is backed by a Red-Black tree, also known as a self-balancing binary search tree.
 
 ## Main- and Subquestions
 
@@ -37,7 +33,6 @@ In the event that we then use a Set interface we come up with this question:
 ## How do you make a responsible choice between HashSet and TreeSet in a concrete Java application when working with collections without duplicates?
 
 And the subquestion im focussing on are these
-
 
 ### what are the requirements of choosing a collection type?
 
