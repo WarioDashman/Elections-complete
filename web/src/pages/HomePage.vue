@@ -11,7 +11,6 @@ import FooterComponent from '../components/FooterComponent.vue';
 </script>
 
 <template>
-  <NavBarComponent />
   <h1>Election Results</h1>
   <br>
   <Elections />
@@ -21,7 +20,6 @@ import FooterComponent from '../components/FooterComponent.vue';
   <MunicipalityVotes />
   <Votes />
   <VotingGuide />
-  <FooterComponent />
 </template>
 
 <style scoped>

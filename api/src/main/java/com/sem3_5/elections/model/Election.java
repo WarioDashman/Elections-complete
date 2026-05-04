@@ -20,12 +20,12 @@ import java.util.*;
  */
 @Entity
 @AllArgsConstructor
-@NoArgsConstructor(force = true) // required by JPA/Hibernate — force = true because id is final
+@NoArgsConstructor
 @Getter
 @Setter
 public class Election {
     @Id
-    private final String id;
+    private String id;
     private String name;
     private LocalDate electionDate;
     private String electionCategory;   // e.g. "TK" for Tweede Kamer

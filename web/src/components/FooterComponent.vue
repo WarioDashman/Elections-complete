@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRouter, RouterLink } from 'vue-router';
+import { useRouter, RouterLink } from 'vue-router'
 
 const router = useRouter();
 const goToLogin = () => router.push('/login');
@@ -41,11 +41,11 @@ body {
 }
 
 .footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  background-color: #15365F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background-color: #15365f;
 }
 
 .footer-midden {

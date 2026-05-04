@@ -3,11 +3,11 @@ package com.sem3_5.elections.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.model.Municipality;
 import com.sem3_5.elections.repository.MunicipalityRepository;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
