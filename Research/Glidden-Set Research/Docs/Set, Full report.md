@@ -72,12 +72,14 @@ in this test i'll compare the time it took for both HashSet and TreeSet to finis
 HashSet consistently outperforms TreeSet in all three operations: adding, finding, and removing elements.
 
 ## Add() Operation
+
 Add operations in HashSet range approximately from 6.25 ms to 14 ms, while TreeSet adds take significantly longer, from about 21 ms to nearly 38 ms. The difference can be explained by the internal data structure and their time complexity.
 
 * Hashset makes use of a hash table for storage. In the average case, inserting an element is an O(1) operation, because the hash code is used to directly compute the position in the table
 * Because TreeSet is backed by a self-balancing binary search tree, it takes 0(log n) time to inser t and element, since it the tree has to be traversed and rebalanced, to keep the sorted order.
 
 ## Contains() Operation
+
 For the contains methods the results were a little bit closer than the rest, but the difference is still visible. Find operations in HashSet are around 1.9 to 2.4 ms, whereas TreeSet find times are higher, roughly 8 to 13 ms.
 
 * Hashset is on average O(1), because the hash code is used to jump directely to the bucket, where the element is stored
@@ -92,7 +94,40 @@ The reason of it, is actually the same as the other operations. Hashset finds th
 Conclusion
 So to conclude this test, we can confidently say that:
 
-1. HashSet on average is faster for add, contains and remove, because these operations are on average O(1)
+1. HashSet on average is faster for add, contains and remove, because these operations are on average O(1).
 2. TreeSet is slower, because it has to mantain te sorted order, which requires O(log n)operations in a tree structure.
-3. if you want to use fast operations on a set with unique elements and you don't care about ordering, use HashSet
-4. If you need you elements to be sorted while trading in performance, use TreeSet
+3. if you want to use fast operations on a set with unique elements and you don't care about ordering, use HashSet.
+4. If you need you elements to be sorted while trading in performance, use TreeSet.
+
+
+## Based on what criteria can you make a desicion in a realistic scenario?
+
+For every use case, there are always several factors you have to consider before you choose your preffered collection type. In the case where the only importance of the datastructure is to check, wherther a specific product of object exists, then you might choose for Hashset, because it is much faster then treeset. however, when you really want the structural order of a list of elements, while trading off memory and performance, then it's better to use treeset.
+
+Here are a few examples of use cases and what the best option is for each one of them.
+
+### Datacenters
+
+Imagine a large datacenter with thousands of servers. The monitoring system needs to keep track of which server IDs are currently active, and it must quickly check whether a particular server is already in the active set.
+
+In this scenario, the main requirement is fast lookup and updates: servers can go online and offline frequently, and the system needs to check “is this server already active?” many times per second. The order of the servers does not matter for monitoring; it is not important whether they are listed alphabetically or in any other order.
+
+Because of that, a HashSet is the better choice here. It offers very fast add, contains and remove operations (on average O(1)), which is ideal for a high‑volume monitoring system. A TreeSet would add unnecessary overhead here, because the sorted order of the server IDs does not provide any extra value for this use case.
+
+### Usernames in a web application
+
+In a web application, every user must have a unique username. When a new user registers, the system has to check whether the chosen username is already taken. This check happens very often, especially for large platforms.
+
+In this case, the most important requirement is to quickly check for existence and to guarantee uniqueness. The order of usernames is not relevant for the registration process itself. Therefore, using a HashSet to store all usernames is a logical choice: it provides fast contains checks and ensures that no duplicates can be added.
+
+### Product categories shown to a user
+
+In an online shop, the list of product categories is often shown in alphabetical order to make it easier for users to scan the list. For example: "Books", "Clothing", "Electronics", "Toys", etc. Each category should appear only once and it should always be sorted.
+
+Here, the main requirements are uniqueness and a consistent sorted display order. Performance is still important, but the number of categories is usually limited compared to the number of products. In this scenario, a TreeSet is a good choice, because it automatically keeps all categories in sorted order while still preventing duplicates.
+
+### Autocomplete for city names
+
+Consider a search bar that offers autocomplete suggestions for city names while the user is typing. The system needs to quickly find all cities that start with a certain prefix (for example, "Am" → "Amersfoort", "Amsterdam", etc.), and these results should be shown in alphabetical order.
+
+For this kind of prefix search and sorted output, a TreeSet (or more generally a NavigableSet) is more suitable. Because the elements are stored in sorted order, it becomes possible to efficiently retrieve a range of values, for example all cities between "Am" and "An". This is something that a HashSet cannot do efficiently, since it does not maintain any ordering.
