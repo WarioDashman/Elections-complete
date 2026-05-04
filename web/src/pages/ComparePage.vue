@@ -52,20 +52,24 @@ onMounted(async () => {
     console.error("Failed to load municipality data:", err);
   }
 });
+
+
+const selectedYear = ref("empty");
+const selectedDataset = ref("empty");
 </script>
 
 <template>
   <NavBarComponent />
   <header>Vergelijk Resultaten</header>
   <div class ="Selectboxes">
-    <select>
+    <select v-model="selectedYear">
       <option value="" disabled selected>Kies het jaar</option>
       <option value="2025">2025</option>
       <option value="2023">2023</option>
       <option value="2021">2021</option>
     </select>
 
-    <select>
+    <select v-model="selectedDataset">
       <option value="" disabled selected>Wat wil je vergelijken?</option>
       <option value="dataset1">Partijen</option>
       <option value="dataset2">Kandidaten</option>
