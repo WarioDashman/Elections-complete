@@ -96,7 +96,7 @@ public class Election {
             }
         }
         // This should never occur!
-        throw new NoSuchElementException("No party with id " + partyId);
+        throw new NoSuchElementException("No party with id " );
     }
 
     public List<Candidate> getCandidates() {
@@ -107,7 +107,7 @@ public class Election {
         return allCandidates;
     }
 
-    public Map<String, Map<String, Integer>> getConstituencyVotes() {
+    public Map<String, Map<String, Long>> getConstituencyVotes() {
         return constituencyVotes;
     }
 

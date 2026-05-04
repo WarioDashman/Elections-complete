@@ -4,7 +4,7 @@ import NavBarComponent from '../components/NavBarComponent.vue';
 import FooterComponent from '../components/FooterComponent.vue';
 import { ref, onMounted } from "vue";
 import { getAllParties } from "@/services/partyService";
-import { getAllCandidates } from "@/services/candidateService";
+import { getCandidatesByParty } from "@/services/candidateService";
 import { getAllConstituencies } from "@/services/constituencyService";
 import { getAllMunicipalities } from "@/services/municipalityService";
 
@@ -19,11 +19,11 @@ onMounted(async () => {
   }
 });
 
-const candidates = ref(null);
+const candidates = ref<Candidate[]>([]);
 
 onMounted(async () => {
   try {
-    const data = await getAllCandidates("TK2023");
+    const data = await getCandidatesByParty("TK2023", "VVD");
     candidates.value = data;
   } catch (err) {
     console.error("Failed to load candidates:", err);

@@ -11,13 +11,14 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { getAllCandidates } from "@/services/candidateService";
+import { getCandidatesByParty } from "@/services/candidateService";
+import type { Candidate } from '../types';
 
-const candidates = ref(null);
+const candidates = ref<Candidate[]>([]);
 
 onMounted(async () => {
   try {
-    const data = await getAllCandidates("TK2023");
+    const data = await getCandidatesByParty("TK2023", "VVD");
     console.log("BACKEND DATA:", data);
     candidates.value = data;
   } catch (err) {

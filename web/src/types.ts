@@ -23,3 +23,25 @@ export interface Account {
   email: string
   role: string
 }
+
+export interface Candidate {
+  id: number
+  firstName: string
+  lastName: string
+}
+
+export interface Party {
+  id: number
+  name: string
+  abbreviation: string
+}
+
+export interface Constituency {
+  id: number
+  name: string
+}
+
+export interface Municipality {
+  id: number
+  name: string
+}
