@@ -99,7 +99,6 @@ So to conclude this test, we can confidently say that:
 3. if you want to use fast operations on a set with unique elements and you don't care about ordering, use HashSet.
 4. If you need you elements to be sorted while trading in performance, use TreeSet.
 
-
 ## Based on what criteria can you make a desicion in a realistic scenario?
 
 For every use case, there are always several factors you have to consider before you choose your preffered collection type. In the case where the only importance of the datastructure is to check, wherther a specific product of object exists, then you might choose for Hashset, because it is much faster then treeset. however, when you really want the structural order of a list of elements, while trading off memory and performance, then it's better to use treeset.
@@ -131,3 +130,21 @@ Here, the main requirements are uniqueness and a consistent sorted display order
 Consider a search bar that offers autocomplete suggestions for city names while the user is typing. The system needs to quickly find all cities that start with a certain prefix (for example, "Am" → "Amersfoort", "Amsterdam", etc.), and these results should be shown in alphabetical order.
 
 For this kind of prefix search and sorted output, a TreeSet (or more generally a NavigableSet) is more suitable. Because the elements are stored in sorted order, it becomes possible to efficiently retrieve a range of values, for example all cities between "Am" and "An". This is something that a HashSet cannot do efficiently, since it does not maintain any ordering.
+
+
+## Answer to the Main question
+
+With all the facts we have seen about both classes, the answer is actually simpler than it first appears.
+
+In many use cases, you will choose a HashSet, because it is faster than its counterpart TreeSet. However, that does not mean that TreeSet is useless. Because of the way each class is implemented and the different advantages they offer in specific scenarios, it is important to think about a few key requirements before making a choice.
+
+You can ask yourself the following questions:
+
+* Does my data structure need to be ordered or sorted?
+* Is performance and memory usage critical for this application?
+* Does the collection need to guarantee uniqueness of elements?
+* Do I need extra sorted operations, such as getting the smallest or largest element, or all elements within a certain range?
+
+Depending on your answers for a particular application, you can then decide whether HashSet or TreeSet is the better option.
+
+For use cases where you need high performance but you do not care about the order of the elements, such as tracking active servers in a datacenter or collecting unique usernames in a web application, a HashSet is usually the best option. When an ordered set is necessary and you do not mind that operations are slower, for example when displaying categories in alphabetical order or implementing autocomplete suggestions, then a TreeSet is the more appropriate choice.
