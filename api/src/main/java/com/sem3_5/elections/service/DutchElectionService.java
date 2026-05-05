@@ -5,6 +5,9 @@ import com.sem3_5.elections.repository.*;
 import com.sem3_5.elections.utils.PathUtils;
 import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
+
+import jakarta.annotation.PostConstruct;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,19 +36,27 @@ public class DutchElectionService {
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
     private final VotesRepository votesRepository;
+    private final PollingStationRepository pollingStationRepository;
 
     public DutchElectionService(MunicipalityRepository municipalityRepository,
                                 ConstituencyRepository constituencyRepository,
                                 ElectionRepository electionRepository,
                                 CandidateRepository candidateRepository,
                                 PartyRepository partyRepository,
-                                VotesRepository votesRepository) {
+                                VotesRepository votesRepository,
+                                PollingStationRepository pollingStationRepository) {
         this.municipalityRepository = municipalityRepository;
         this.constituencyRepository = constituencyRepository;
         this.electionRepository = electionRepository;
         this.candidateRepository = candidateRepository;
         this.partyRepository = partyRepository;
         this.votesRepository = votesRepository;
+        this.pollingStationRepository = pollingStationRepository;
+    }
+
+    @PostConstruct
+    public void init() {
+        readResults("TK2023", "TK2023-Partial");
     }
 
     public Collection<Election> getElections() {
@@ -71,7 +82,7 @@ public class DutchElectionService {
                 new DutchResultTransformer(election, partyRepository, candidateRepository),
                 new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
                 new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
-                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, votesRepository)
+                new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, pollingStationRepository, votesRepository)
         );
 
         try {

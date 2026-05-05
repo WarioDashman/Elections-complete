@@ -43,21 +43,21 @@ const goToPartymenu = () => router.push('/parties')
 }
 
 .footer-links {
-  display: flex;
-  gap: 2px;
+    display: flex;
+    gap: 2px;
 }
 
 .footer-links a {
-  text-decoration: none;
-  color: #000;
-  font-size: 18px;
-  padding: 6px 12px;
-  border-radius: 1rem;
-  transition: all 0.2s ease;
+    text-decoration: none;
+    color: #ffffff;
+    font-size: 18px;
+    padding: 6px 12px;
+    border-radius: 1rem;
+    transition: all 0.2s ease;
 }
 
 .footer-links a:hover {
-  color: var(--color-text-alt);
-  background-color: var(--color-primary-hover);
+    color: var(--color-text-alt);
+    background-color: var(--color-primary-hover);
 }
 </style>

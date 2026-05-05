@@ -1,7 +1,7 @@
 package com.sem3_5.elections.repository;
 
 import com.sem3_5.elections.model.Constituency;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -14,7 +14,7 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
         super(Constituency.class);
     }
 
-    public Optional<Constituency> findByElectionIdAndContestId(String electionId, String contestId) {
+    public Optional<Constituency> findByElectionIdAndContestId(String electionId, Long contestId) {
         return entityManager.createQuery(
                 "SELECT c FROM Constituency c WHERE c.electionId = :electionId AND c.contestId = :contestId",
                 Constituency.class

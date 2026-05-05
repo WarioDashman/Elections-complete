@@ -1,15 +1,7 @@
-const BASE_URL = "http://localhost:8081";
+import api from './api'
 
-export async function getQuestions() {
-  const response = await fetch(`${BASE_URL}/voting-guide/questions`);
-  return response.json();
-}
+export const getQuestions = () =>
+    api.get<unknown[]>('/voting-guide/questions').then((r) => r.data)
 
-export async function submitAnswers(answers: Record<number, string>) {
-  const response = await fetch(`${BASE_URL}/voting-guide/results`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(answers)
-  });
-  return response.json();
-}
+export const submitAnswers = (answers: Record<number, string>) =>
+    api.post<unknown>('/voting-guide/results', answers).then((r) => r.data)

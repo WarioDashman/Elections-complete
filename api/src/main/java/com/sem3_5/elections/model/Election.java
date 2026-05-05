@@ -20,32 +20,32 @@ import java.util.*;
  */
 @Entity
 @AllArgsConstructor
-@NoArgsConstructor(force = true) // required by JPA/Hibernate — force = true because id is final
+@NoArgsConstructor
 @Getter
 @Setter
 public class Election {
     @Id
-    private final String id;
+    private String id;
     private String name;
     private LocalDate electionDate;
     private String electionCategory;   // e.g. "TK" for Tweede Kamer
-    private int numberOfSeats;         // total seats available, e.g. 150
-    private int preferenceThreshold;   // votes needed for a preference seat, e.g. 25
+    private Long numberOfSeats;         // total seats available, e.g. 150
+    private Long preferenceThreshold;   // votes needed for a preference seat, e.g. 25
 
     // National-level vote totals from the Totaaltelling XML file
-    private Integer nationalCast;          // total ballots cast across the country
-    private Integer nationalTotalCounted;  // total valid + blank + invalid ballots counted
-    private Integer nationalBlankVotes;    // blank ballots (blanco)
-    private Integer nationalInvalidVotes;  // invalid ballots (ongeldig)
+    private Long nationalCast;          // total ballots cast across the country
+    private Long nationalTotalCounted;  // total valid + blank + invalid ballots counted
+    private Long nationalBlankVotes;    // blank ballots (blanco)
+    private Long nationalInvalidVotes;  // invalid ballots (ongeldig)
 
     @Transient
     private final List<Party> parties = new ArrayList<>();
 
     @Transient
-    private final Map<String, Map<String, Integer>> constituencyVotes = new HashMap<>();
+    private final Map<String, Map<String, Long>> constituencyVotes = new HashMap<>();
 
     @Transient
-    private final Map<String, Map<String, Integer>> municipalityVotes = new HashMap<>();
+    private final Map<String, Map<String, Long>> municipalityVotes = new HashMap<>();
  
     public Election(String id) {
         this.id = id;
@@ -89,23 +89,22 @@ public class Election {
         parties.add(party);
     }
  
-    public Party getParty(String partyId) {
+    public Party getParty(String partyName) {
         for (Party party : parties) {
-            if (party.getId().equals(partyId)) {
+            if (partyName.equals(party.getName())) {
                 return party;
             }
         }
-        // This should never occur!
-        throw new NoSuchElementException("No party with id " + partyId);
+        throw new NoSuchElementException("No party with name " + partyName);
     }
 
-    public void addConstituencyVotes(String constituency, String party, int votes) {
+    public void addConstituencyVotes(String constituency, String party, Long votes) {
         constituencyVotes
                 .computeIfAbsent(constituency, k -> new HashMap<>())
                 .put(party, votes);
     }
 
-    public void addMunicipalityVotes(String municipality, String party, int votes) {
+    public void addMunicipalityVotes(String municipality, String party, Long votes) {
         municipalityVotes
                 .computeIfAbsent(municipality, k -> new HashMap<>())
                 .put(party, votes);

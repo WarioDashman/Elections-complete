@@ -20,22 +20,27 @@ public class Votes {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String constituencyId;
-
-    private String municipalityId;
-
-    private String pollingStationId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "constituency_id")
+    private Constituency constituency;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "municipality_id")
+    private Municipality municipality;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "polling_station_id")
+    private PollingStation pollingStation;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "party_id", nullable = false)
     @NotNull(message = "Party is required")
     private Party party;
 
-    // candidate is nullable because a Selection can be for a party (no specific candidate)
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "candidate_id")
     private Candidate candidate;
 
     @PositiveOrZero(message = "Valid votes must be zero or positive")
-    private Long validVotes = 0L;  // the actual vote count for this party or candidate selection
+    private Long validVotes = 0L;
 }

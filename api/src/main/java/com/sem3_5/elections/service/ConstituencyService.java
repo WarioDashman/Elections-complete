@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service

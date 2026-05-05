@@ -5,8 +5,7 @@ import java.util.List;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
-import jakarta.transaction.Transactional;
-
+import org.springframework.transaction.annotation.Transactional;
 /**
  * A generic repository class for managing entities.
  *

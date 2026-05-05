@@ -1,20 +1,13 @@
 package com.sem3_5.elections.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.util.List;
+
+import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
 @Table(name = "constituencies", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"election_id", "name"})
+        @UniqueConstraint(columnNames = {"election_id", "contest_id"})
 })
 @AllArgsConstructor
 @NoArgsConstructor
@@ -27,23 +20,26 @@ public class Constituency {
     private Long id;
 
     @Column(name = "contest_id")
-    private String contestId;
+    private Long contestId;
 
     @Column(name = "election_id", nullable = false)
     private String electionId;
+
+    @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
+    private List<Municipality> municipalities;
 
     @Column(name = "name")
     private String name;
 
     @Column(name = "votes_cast")
-    private Integer cast;
+    private Long cast;
 
     @Column(name = "total_counted")
-    private Integer totalCounted;
+    private Long totalCounted;
 
     @Column(name = "invalid_votes")
-    private Integer invalidVotes;
+    private Long invalidVotes;
 
     @Column(name = "blank_votes")
-    private Integer blankVotes;
+    private Long blankVotes;
 }
