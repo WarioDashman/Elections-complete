@@ -6,17 +6,6 @@ import java.util.TreeSet;
 public class TestScript {
     public static void main(String[] args) {
         // ===== 1. Klein voorbeeld: verschil in volgorde =====
-        SetCategories setCategories = new SetCategories();
-        setCategories.addCategory("Fastfood");
-        setCategories.addCategory("Italian");
-        setCategories.addCategory("Asian");
-        setCategories.addCategory("Vietnamese");
-        setCategories.addCategory("Spanish");
-
-        System.out.println("Default (HashSet) categories: " + setCategories.getCategories());
-
-        SetCategories hashSetCategories = new SetCategories(new HashSet<>());
-        SetCategories treeSetCategories = new SetCategories(new TreeSet<>());
 
         hashSetCategories.addCategory("Fastfood");
         hashSetCategories.addCategory("Italian");
