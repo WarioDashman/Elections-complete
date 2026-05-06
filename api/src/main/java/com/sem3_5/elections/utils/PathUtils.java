@@ -50,38 +50,82 @@ public class PathUtils {
      * @return a fully qualified absolute path to the resource.
      */
     public static String getResourcePath(String resourceName) {
+        if (resourceName == null) {
+            return null;
+        }
+
         // If it is an absolute directory name, we're done
         if (Path.of(resourceName).toFile().isDirectory()) {
             return resourceName;
         }
+
         try {
-            URL url = PathUtils.class.getResource(resourceName);
-            if (url != null) {
-                return new File(url.toURI()).getPath();
+            // Remove leading slashes for relative path resolution
+            String cleanResourceName = resourceName;
+            while (cleanResourceName.startsWith("/")) {
+                cleanResourceName = cleanResourceName.substring(1);
             }
 
-            // trim leading slashes to resolve relatively
-            while (resourceName.startsWith("/")) resourceName = resourceName.substring(1);
+            // First, try to find the resource relative to the current working directory
+            String cwd = System.getProperty("user.dir");
+            File resourceFile = new File(cwd, cleanResourceName);
+            if (resourceFile.isDirectory()) {
+                return resourceFile.getAbsolutePath();
+            }
 
-            url = PathUtils.class.getResource("/");
-            URI projectRootURI = url.toURI();
-            String resourceFilePath = null;
-            while (resourceFilePath == null && projectRootURI.getPath().length() > 15) {
-                projectRootURI = projectRootURI.resolve("..");
-                // try to find the resource in a data files folder up the project/file system tree
-                resourceFilePath = new File(projectRootURI.resolve("data-files/").resolve(resourceName)).getPath();
-                if (!Files.exists(Path.of(resourceFilePath))) {
-                    resourceFilePath = new File(projectRootURI.resolve("Downloads/").resolve(resourceName)).getPath();
-                }
-                if (!Files.exists(Path.of(resourceFilePath))) {
-                    resourceFilePath = null;
+            // Try one folder up
+            Path parentDir = Path.of(cwd).getParent();
+            if (parentDir != null) {
+                resourceFile = new File(parentDir.toFile(), cleanResourceName);
+                if (resourceFile.isDirectory()) {
+                    return resourceFile.getAbsolutePath();
                 }
             }
 
-            return resourceFilePath;
+            // Try from the JAR location
+            try {
+                String jarPath = new File(PathUtils.class.getProtectionDomain()
+                        .getCodeSource()
+                        .getLocation()
+                        .toURI()).getParent();
+                if (jarPath != null) {
+                    resourceFile = new File(jarPath, cleanResourceName);
+                    if (resourceFile.isDirectory()) {
+                        return resourceFile.getAbsolutePath();
+                    }
 
-        } catch (URISyntaxException e) {
-            throw new RuntimeException(e);
+                    resourceFile = new File(jarPath, "data-files/" + cleanResourceName);
+                    if (resourceFile.isDirectory()) {
+                        return resourceFile.getAbsolutePath();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+
+            // Try in data-files or Downloads subdirectories
+            String resourcePath = new File(cwd, "data-files/" + cleanResourceName).getAbsolutePath();
+            if (new File(resourcePath).isDirectory()) {
+                return resourcePath;
+            }
+
+            resourcePath = new File(cwd, "Downloads/" + cleanResourceName).getAbsolutePath();
+            if (new File(resourcePath).isDirectory()) {
+                return resourcePath;
+            }
+
+            // If not found, try from classpath as a last resort
+            URL url = PathUtils.class.getResource("/" + cleanResourceName);
+            if (url != null && !"jar".equals(url.getProtocol()) && !"nested".equals(url.getProtocol())) {
+                try {
+                    return new File(url.toURI()).getAbsolutePath();
+                } catch (Exception ignored) {
+                }
+            }
+
+            return null;
+
+        } catch (Exception e) {
+            return null;
         }
     }
 
