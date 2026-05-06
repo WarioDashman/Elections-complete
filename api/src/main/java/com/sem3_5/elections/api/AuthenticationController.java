@@ -8,6 +8,7 @@ import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
+import com.sem3_5.elections.service.IAccountService;
 import com.sem3_5.elections.service.IAuthenticationService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,7 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,8 +33,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthenticationController {
 
     private final IAuthenticationService authenticationService;
+    private final IAccountService accountService;
     private final AccountMapper accountMapper;
     private final APIConfig apiConfig;
+
+    @GetMapping(path = "/me")
+    @Operation(summary = "Return the currently authenticated account")
+    public ResponseEntity<AccountResponse> getCurrentAccount(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.getAccountById(jwtInfo.getAccountId().toString());
+        if (account == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
 
     @PostMapping(path = "/login")
     @Operation(summary = "Log in to an existing account")
