@@ -56,10 +56,18 @@ onMounted(async () => {
 const selectedYear = ref("empty");
 const selectedDataset = ref("empty");
 
-const selectedCandidateId = ref(null);
-const selectedConstituencyId = ref(null);
-const selectedMunicipalityId = ref(null);
-const selectedPartyId = ref(null);
+const selectedCandidateIdA = ref(null);
+const selectedCandidateIdB = ref(null);
+
+const selectedConstituencyIdA = ref(null);
+const selectedConstituencyIdB = ref(null);
+
+const selectedMunicipalityIdA = ref(null);
+const selectedMunicipalityIdB = ref(null);
+
+
+const selectedPartyIdA = ref(null);
+const selectedPartyIdB = ref(null);
 </script>
 
 <template>
@@ -83,40 +91,70 @@ const selectedPartyId = ref(null);
         </select>
     </div>
 
-    <div class="datasets" v-if="selectedDataset === 'candidates'">
-        <select v-model="selectedCandidateId" id="selectbox">
-            <option :value="null">-</option>
-            <Candidates/>
-        </select>
+    <div class="partysets">
+        <div class="datasets" v-if="selectedDataset === 'parties'">
+            <select v-model="selectedPartyIdA" id="selectbox">
+            <option value="" disabled selected>Kies een partij</option>
+                <Parties/>
+            </select>
+        </div>
+
+        <div class="datasets" v-if="selectedDataset === 'parties'">
+            <select v-model="selectedPartyIdB" id="selectbox">
+                <option value="" disabled selected>Kies een partij</option>
+                <Parties/>
+            </select>
+        </div>
     </div>
 
-    <div class="datasets" v-if="selectedDataset === 'candidates'">
-        <select v-model="selectedCandidateId" id="selectbox">
-            <option :value="null">-</option>
-            <Candidates/>
-        </select>
+    <div class="candidatesets">
+        <div class="datasets" v-if="selectedDataset === 'candidates'">
+            <select v-model="selectedCandidateIdA" id="selectbox">
+            <option value="" disabled selected>Kies een kandidaat</option>
+                <Candidates/>
+            </select>
+        </div>
+
+        <div class="datasets" v-if="selectedDataset === 'candidates'">
+            <select v-model="selectedCandidateIdB" id="selectbox">
+                <option value="" disabled selected>Kies een kandidaat</option>
+                <Candidates/>
+            </select>
+        </div>
     </div>
 
-    <div class="datasets" v-if="selectedDataset === 'parties'">
-        <select v-model.number="selectedPartyId" id="selectbox">
-            <option :value="null">-</option>
-            <Parties/>
-        </select>
+    <div class="constituencysets">
+        <div class="datasets" v-if="selectedDataset === 'constituencies'">
+            <select v-model="selectedConstituencyIdA" id="selectbox">
+            <option value="" disabled selected>Kies een kieskring</option>
+                <Constituencies/>
+            </select>
+        </div>
+
+        <div class="datasets" v-if="selectedDataset === 'constituencies'">
+            <select v-model="selectedConstituencyIdB" id="selectbox">
+                <option value="" disabled selected>Kies een kieskring</option>
+                <Constituencies/>
+            </select>
+        </div>
     </div>
 
-    <div class="datasets" v-if="selectedDataset === 'constituencies'">
-        <select v-model.number="selectedConstituencyId" id="selectbox">
-            <option :value="null">-</option>
-            <Constituencies/>
-        </select>
+    <div class="municipalitysets">
+        <div class="datasets" v-if="selectedDataset === 'municipalities'">
+            <select v-model="selectedMunicipalityIdA" id="selectbox">
+            <option value="" disabled selected>Kies een gemeente</option>
+                <Municipalities/>
+            </select>
+        </div>
+
+        <div class="datasets" v-if="selectedDataset === 'municipalities'">
+            <select v-model="selectedMunicipalityIdB" id="selectbox">
+                <option value="" disabled selected>Kies een gemeente</option>
+                <Municipalities/>
+            </select>
+        </div>
     </div>
 
-    <div class="datasets" v-if="selectedDataset === 'municipalities'">
-        <select v-model.number="selectedMunicipalityId" id="selectbox">
-            <option :value="null">-</option>
-            <Municipalities/>
-        </select>
-    </div>
 
   <div class="Resultbox">
     <table class="table">
@@ -206,7 +244,7 @@ option {
   color: #fff;
 }
 
-.datasets {
+.candidatesets, .partysets, .constituencysets, .municipalitysets {
   display: flex;
   justify-content: center;
   gap: 20px;
