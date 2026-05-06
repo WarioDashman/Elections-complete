@@ -80,6 +80,7 @@ onMounted(async () => {
 <style scoped>
 .container {
   display: flex;
+  position: relative;
 }
 
 .map {
@@ -88,13 +89,23 @@ onMounted(async () => {
 }
 
 .sidebar {
-  flex: 1;
-  min-width: 380px;
-  padding: 32px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+
+  width: 360px;
+  max-height: 80vh;
+
+  padding: 28px;
   background: white;
-  border-left: 1px solid #e5e7eb;
-  box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+  border-radius: 16px;
+
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+
   color: #1f2937;
+  z-index: 1000;
+
+  overflow-y: auto;
 }
 
 .sidebar h2 {
