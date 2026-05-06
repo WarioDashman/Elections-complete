@@ -15,6 +15,8 @@ import com.sem3_5.elections.model.Reply;
 public interface ReplyMapper {
 
     @Mapping(target = "forumId", source = "forum.id")
+    @Mapping(target = "likeCount", expression = "java(reply.getLikedBy() != null ? reply.getLikedBy().size() : 0)")
+    @Mapping(target = "likedByMe", ignore = true)
     ReplyResponse toResponse(Reply reply);
 
     List<ReplyResponse> toResponseList(List<Reply> replies);
@@ -23,6 +25,8 @@ public interface ReplyMapper {
     @Mapping(target = "author", ignore = true)
     @Mapping(target = "dateCreated", ignore = true)
     @Mapping(target = "dateUpdated", ignore = true)
+    @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "likedBy", ignore = true)
     @Mapping(target = "forum", expression = "java(forum)")
     Reply toEntity(ReplyRequest request, @Context Forum forum);
 }
