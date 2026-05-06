@@ -78,14 +78,29 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+body {
+  background: #e2e8f0;
+}
+
 .container {
+  height: 100vh;
+  width: 100%;
   display: flex;
-  position: relative;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #cbd5f1;
 }
 
 .map {
   flex: 2;
   height: 600px;
+  width: 100%;
+  position: relative;
 }
 
 .sidebar {
