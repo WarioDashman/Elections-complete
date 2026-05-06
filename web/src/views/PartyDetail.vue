@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import FooterComponent from '../components/Layout/FooterComponent.vue'
-import NavBarComponent from '../components/Layout/NavBarComponent.vue'
+
 import { getCandidatesByParty } from '@/services/candidateService'
 import { getParty } from '@/services/partyService'
 import CandidatesTable from '@/components/Election/CandidatesTable.vue'
@@ -63,6 +62,72 @@ const PARTY_ALIASES: Record<string, string> = {
 }
 
 const PARTY_PROFILES: Record<string, PartyProfile> = {
+  '50PLUS': {
+    name: '50PLUS',
+    logoUrl: '/50PLUS.png',
+    baseDetails:
+      '50PLUS is een partij die speciaal gericht is op de belangen van ouderen en senioren in Nederland.',
+    history:
+      '50PLUS werd opgericht in 2010 en zet zich in voor betere pensioenregelingen, betaalbare zorg en meer aandacht voor ouderenzorg.',
+    positions:
+      'Speerpunten zijn AOW-verhoging, betaalbare premies voor zorgverzekeringen, betere ouderenzorg en het behoud van seniorenvoorzieningen.',
+    websiteUrl: 'https://50plus.nl',
+  },
+  BBB: {
+    name: 'BBB',
+    logoUrl: '/BBB.png',
+    baseDetails:
+      'Boer Burger Beweging vertegenwoordigt de belangen van boeren, ondernemers en plattelanders.',
+    history:
+      'BBB ontstond uit het stikstofprotest van boeren en kwam als nieuwe politieke kracht naar voren die zich verzet tegen centraal gestuurde regelgeving.',
+    positions:
+      'Speerpunten zijn meer vrijheid voor boeren en ondernemers, minder regeldruk, decentralisatie van beleid en waardering voor plattelandscultuur.',
+    websiteUrl: 'https://boerburgerbeweging.nl',
+  },
+  BIJ1: {
+    name: 'BIJ1',
+    logoUrl: '/BIJ1.png',
+    baseDetails:
+      'BIJ1 is een radicaal-linkse partij die strijdt tegen ongelijkheid, racisme en kapitalisme.',
+    history:
+      'BIJ1 werd opgericht in 2016 en zet zich in voor een meer gelijke samenleving, emancipatie van gemarginaliseerde groepen en systemische verandering.',
+    positions:
+      'Speerpunten zijn klimaatjustice, antiracisme, LGBTQ+ rechten, betaalbare huisvesting en afschaffing van ongelijkheid.',
+    websiteUrl: 'https://bij1.org',
+  },
+  BVNL: {
+    name: 'BVNL',
+    logoUrl: '/BVNL.png',
+    baseDetails:
+      'Belang Van Nederland is een nationalistische partij met focus op Nederlandse soevereiniteit en nationale belangen.',
+    history:
+      'BVNL werd opgericht in 2020 en presenteert zichzelf als alternatief tegen wat zij zien als verlies van Nederlandse identiteit en autonomie.',
+    positions:
+      'Speerpunten zijn Nederlandse onafhankelijkheid, verzet tegen migratie, traditionele waarden en kritiek op supranationale organisaties.',
+    websiteUrl: 'https://belangvannederland.nl',
+  },
+  CDA: {
+    name: 'CDA',
+    logoUrl: '/CDA.png',
+    baseDetails:
+      'Het CDA is een christen-democratische partij die uitgaat van christelijke waarden en sociale markteconomie.',
+    history:
+      'Het CDA ontstond in 1977 uit een fusie en is een traditionele regeringspartij met sterke wortels in het christendom.',
+    positions:
+      'Speerpunten zijn behoud van christelijke waarden, sociale rechtvaardigheid, sterke samenleving en gematigde economisch beleid.',
+    websiteUrl: 'https://cda.nl',
+  },
+  ChristenUnie: {
+    name: 'ChristenUnie',
+    logoUrl: '/ChristenUnie.png',
+    baseDetails:
+      'ChristenUnie is een gereformeerd-protestantse partij met nadruk op christelijke beginselen in het beleid.',
+    history:
+      'ChristenUnie ontstond in 2001 uit een fusie en vertegenwoordigt gereformeerde en evangelische kiezers met conservatieve waarden.',
+    positions:
+      'Speerpunten zijn behoud van christelijke zedenmaat, gezinsbescherming, minder commercialisering en respect voor het geweten.',
+    websiteUrl: 'https://christenunie.nl',
+  },
   D66: {
     name: 'D66',
     logoUrl: '/D66.png',
@@ -74,16 +139,27 @@ const PARTY_PROFILES: Record<string, PartyProfile> = {
       'Belangrijke speerpunten zijn onderwijs, klimaatbeleid, meer zeggenschap voor burgers en het versterken van de rechtsstaat.',
     websiteUrl: 'https://d66.nl',
   },
-  VVD: {
-    name: 'VVD',
-    logoUrl: '/VVD.jpg',
+  DENK: {
+    name: 'DENK',
+    logoUrl: '/DENK.png',
     baseDetails:
-      'De VVD profileert zich als liberale partij met nadruk op economie, ondernemerschap en veiligheid.',
+      'DENK is een partij die zich inzet voor gelijke rechten en tegen discriminatie van migranten en hun nakomelingen.',
     history:
-      'De partij bestaat sinds 1948 en is jarenlang een belangrijke regeringspartij geweest binnen de Nederlandse politiek.',
+      'DENK werd opgericht in 2014 en ontstond uit onvrede over hoe migranten in Nederlandse media en politiek werden behandeld.',
     positions:
-      'Speerpunten zijn belastingverlaging, meer ruimte voor bedrijven, strengere veiligheid en een beperkte overheid.',
-    websiteUrl: 'https://www.vvd.nl',
+      'Speerpunten zijn gelijke behandeling van alle burgers, integratie met respect voor achtergrond, bestrijding van discriminatie en gelijk onderwijs.',
+    websiteUrl: 'https://denk.nl',
+  },
+  FvD: {
+    name: 'Forum voor Democratie',
+    logoUrl: '/FvD.png',
+    baseDetails:
+      'Forum voor Democratie is een rechtspopulistische partij met nadruk op soevereiniteit, kritiek op de EU en migratie.',
+    history:
+      'FvD werd opgericht in 2016 en groeide snel uit tot een belangrijke politieke speler door kritiek op Europa en migratie.',
+    positions:
+      'Speerpunten zijn uitstapping uit de EU, immigratiestop, behoud van Nederlandse identiteit en direct democratische elementen.',
+    websiteUrl: 'https://forumvoordemocratie.nl',
   },
   GroenLinks: {
     name: 'GroenLinks',
@@ -94,6 +170,127 @@ const PARTY_PROFILES: Record<string, PartyProfile> = {
     positions:
       'Belangrijke onderwerpen zijn klimaat, bestaanszekerheid, betaalbare woningen en eerlijke kansen voor iedereen.',
     websiteUrl: 'https://groenlinks.nl',
+  },
+  JA21: {
+    name: 'JA21',
+    logoUrl: '/JA21.png',
+    baseDetails:
+      'Juist Afstand 2021 is een conservatief-liberale partij die zich verzet tegen linkse progressivisme en bureaucratie.',
+    history:
+      'JA21 werd opgericht in 2020 en positioneert zich als tegengewicht tegen linkse dominantie en overregulering.',
+    positions:
+      'Speerpunten zijn meer zakelijkheid in beleid, minder regeldruk, handhaving van ordening en klassieke liberale waarden.',
+    websiteUrl: 'https://ja21.nl',
+  },
+  LP: {
+    name: 'Libertaire Partij',
+    logoUrl: '/LP.png',
+    baseDetails:
+      'De Libertaire Partij strijdt voor maximale vrijheid van het individu en minimale overheidsinterventie.',
+    history:
+      'De Libertaire Partij vertegenwoordigt zuiver libertarische beginselen van individuele vrijheid en minimale staat.',
+    positions:
+      'Speerpunten zijn vrijheid van meningsuiting, drugsbeleid, afschaffing van onnodig regeldruk en decriminalisering van persoonlijke keuzes.',
+    websiteUrl: 'https://libertairedaggers.nl',
+  },
+  NSC: {
+    name: 'Nieuw Sociaal Contract',
+    logoUrl: '/NSC.jpg',
+    baseDetails:
+      'NSC is een christelijk-conservatieve partij met aandacht voor normen en waarden, werkgelegenheid en voorkomen van armoede.',
+    history:
+      'NSC werd opgericht in 2023 door Pieter Omtzigt en presenteert zich als partij voor hardwerkende Nederlanders met aandacht voor gemeenschap.',
+    positions:
+      'Speerpunten zijn werkgelegenheid, minder laaggeschoolde immigratie, voorkomen van criminaliteit en sterke gemeenschapen.',
+    websiteUrl: 'https://nieuwsociaalcontract.nl',
+  },
+  PiratenPartij: {
+    name: 'Piratpartij',
+    logoUrl: '/PiratenPartij.png',
+    baseDetails:
+      'De Piratpartij zet zich in voor internetvrijheid, privacy, open data en transparantie van overheid en bedrijven.',
+    history:
+      'De Piratpartij ontstond internationaal uit bezorgdheid over controle en kwam naar Nederland als vertegenwoordiger van digitale vrijheid.',
+    positions:
+      'Speerpunten zijn privacybescherming, vrij internet, open source, transparantie en maatregelen tegen surveillance.',
+    websiteUrl: 'https://piratpartij.nl',
+  },
+  PVDA: {
+    name: 'PvdA',
+    logoUrl: '/PVDA.png',
+    baseDetails:
+      'De Partij van de Arbeid is een sociaal-democratische partij met focus op werkgelegenheid, sociale rechtvaardigheid en gelijkheid.',
+    history:
+      'De PvdA is een van de oudste politieke partijen in Nederland, opgericht in 1946, met sterke arbeidersbeweging-wortels.',
+    positions:
+      'Speerpunten zijn volledige werkgelegenheid, sterke sociale zekerheid, progressieve belastingen en democratische participatie.',
+    websiteUrl: 'https://pvda.nl',
+  },
+  PvDD: {
+    name: 'PvdD',
+    logoUrl: '/PvDD.png',
+    baseDetails:
+      'De Partij voor de Dieren zet zich in voor dierenwelzijn, een duurzame voedselproductie en het belang van dieren in politiek.',
+    history:
+      'PvdD werd opgericht in 2002 als eerste partij volledig gericht op dierenwelzijn en duurzaamheid vanuit dierenperspectief.',
+    positions:
+      'Speerpunten zijn dierenleed voorkomen, circulaire economie, veganisme, natuur- en biodiversiteitsbescherming.',
+    websiteUrl: 'https://partijvoordedieren.nl',
+  },
+  PVV: {
+    name: 'PVV',
+    logoUrl: '/PVV.png',
+    baseDetails:
+      'De Partij voor de Vrijheid is een rechtspopulistische partij met kritisch standpunt over immigratie en Islam.',
+    history:
+      'PVV werd opgericht in 2006 door Geert Wilders en groeide uit tot een van de grootste partijen in het Nederlandse parlement.',
+    positions:
+      'Speerpunten zijn immigratiebeperkingen, kritiek op Islam en multiculturalisme, Nederlandse identiteit en voordelen voor Nederlanders.',
+    websiteUrl: 'https://www.pvv.nl',
+  },
+  SGP: {
+    name: 'SGP',
+    logoUrl: '/SGP.png',
+    baseDetails:
+      'De Staatkundig Gereformeerde Partij is een calvinistische partij met traditionele christelijke waarden en behoudende politiek.',
+    history:
+      'SGP werd opgericht in 1918 en is een van de oudste partijen in Nederland met sterke gereformeerde zuil-wortels.',
+    positions:
+      'Speerpunten zijn christelijke erfenis, gezinsbescherming, voorkomen van zedelijke afkalking en voorzichtige belastingpolitiek.',
+    websiteUrl: 'https://sgp.nl',
+  },
+  SP: {
+    name: 'SP',
+    logoUrl: '/SP.webp',
+    baseDetails:
+      'De Socialistische Partij is een links-radicale partij met focus op klassestrijd, arbeidersrechten en tegen kapitalisme.',
+    history:
+      'SP werd opgericht in 1971 en groeide uit tot een belangrijke linkse oppositiepartij met aandacht voor arbeiders en lagere inkomens.',
+    positions:
+      'Speerpunten zijn sterke sociale zekerheid, werkgelegenheid, tegen werkgevernaardigheid, progressieve belastingen en anti-militarisme.',
+    websiteUrl: 'https://sp.nl',
+  },
+  Volt: {
+    name: 'Volt',
+    logoUrl: '/Volt.png',
+    baseDetails:
+      'Volt is een pro-Europese partij die zich inzet voor Europese federatie, voorkomen van politieke fragmentatie en progressief beleid.',
+    history:
+      'Volt ontstond internationaal in 2017 als pro-Europese, pro-innovatie beweging en kwam naar Nederland als unificerende politieke kracht.',
+    positions:
+      'Speerpunten zijn Europese samenwerking, sterke EU-federatie, progressief beleid, digitale innovatie en klimaatactie.',
+    websiteUrl: 'https://www.voltnederland.org',
+  },
+  VVD: {
+    name: 'VVD',
+    logoUrl: '/VVD.jpg',
+    baseDetails:
+      'De VVD profileert zich als liberale partij met nadruk op economie, ondernemerschap en veiligheid.',
+    history:
+      'De partij bestaat sinds 1948 en is jarenlang een belangrijke regeringspartij geweest binnen de Nederlandse politiek.',
+    positions:
+      'Speerpunten zijn belastingverlaging, meer ruimte voor bedrijven, strengere veiligheid en een beperkte overheid.',
+    websiteUrl: 'https://www.vvd.nl',
   },
 }
 
@@ -178,8 +375,12 @@ async function loadParty() {
 
     candidates.value = mergedCandidates
   } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err)
     console.error('Failed to load party detail:', err)
-    error.value = 'Kon partijdetails niet laden. De vaste partijgegevens blijven zichtbaar.'
+    console.error('Error details:', errorMsg)
+    console.error('Party ID being requested:', resolvedPartyId.value)
+    console.error('Election ID:', electionId)
+    error.value = `Kon partijdetails niet laden. Probeer het later nogmaals`
     party.value = null
     candidates.value = []
   } finally {
@@ -199,7 +400,7 @@ const electedText = computed(() => {
 </script>
 
 <template>
-  <NavBarComponent />
+
 
   <main class="page">
     <section class="hero">
@@ -240,7 +441,7 @@ const electedText = computed(() => {
     <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
   </main>
 
-  <FooterComponent />
+
 </template>
 
 <style scoped>
