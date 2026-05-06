@@ -6,8 +6,9 @@ import { getAllParties } from "@/services/partyService";
 import { getCandidatesByParty } from "@/services/candidateService";
 import { getAllConstituencies } from "@/services/constituencyService";
 import { getAllMunicipalities } from "@/services/municipalityService";
+import type { Candidate, Party, Constituency, Municipality } from '@/types';
 
-const parties = ref(null);
+const parties = ref<Party[]>([]);
 
 onMounted(async () => {
   try {
@@ -29,7 +30,7 @@ onMounted(async () => {
   }
 });
 
-const constituencies = ref(null);
+const constituencies = ref<Constituency[]>([]);
 
 onMounted(async () => {
   try {
@@ -40,7 +41,7 @@ onMounted(async () => {
   }
 });
 
-const municipalities = ref(null);
+const municipalities = ref<Municipality[]>([]);
 
 onMounted(async () => {
   try {
@@ -54,28 +55,61 @@ onMounted(async () => {
 
 const selectedYear = ref("empty");
 const selectedDataset = ref("empty");
+
+const selectedCandidateId = ref(null);
+const selectedConstituencyId = ref(null);
+const selectedMunicipalityId = ref(null);
+const selectedPartyId = ref(null);
 </script>
 
 <template>
   <body>
   <header>Vergelijk Resultaten</header>
-  <div class ="Selectboxes">
-    <select v-model="selectedYear">
-      <option value="" disabled selected>Kies het jaar</option>
-      <option value="2025">2025</option>
-      <option value="2023">2023</option>
-      <option value="2021">2021</option>
-    </select>
+    <div class ="Selectboxes">
+        <select v-model="selectedYear">
+        <option value="" disabled selected>Kies het jaar</option>
+        <option value="2025">2025</option>
+        <option value="2023">2023</option>
+        <option value="2021">2021</option>
+        </select>
 
-    <select v-model="selectedDataset">
-      <option value="" disabled selected>Wat wil je vergelijken?</option>
-      <option value="dataset1">Partijen</option>
-      <option value="dataset2">Kandidaten</option>
-      <option value="dataset3">Kieskringen</option>
-      <option value="dataset4">Gemeenten</option>
-      <option value="dataset5">Stembureau's</option>
-    </select>
-  </div>
+        <select v-model="selectedDataset">
+        <option value="" disabled selected>Wat wil je vergelijken?</option>
+        <option value="parties">Partijen</option>
+        <option value="candidates">Kandidaten</option>
+        <option value="constituencies">Kieskringen</option>
+        <option value="municipalities">Gemeenten</option>
+        <option value="pollingStations">Stembureau's</option>
+        </select>
+    </div>
+
+    <div v-if="selectedDataset === 'candidates'">
+        <select v-model.number="selectedCandidateId" id="selectbox">
+            <option :value="null">-</option>
+            <Candidates/>
+        </select>
+    </div>
+
+    <div v-if="selectedDataset === 'parties'">
+        <select v-model.number="selectedPartyId" id="selectbox">
+            <option :value="null">-</option>
+            <Parties/>
+        </select>
+    </div>
+
+    <div v-if="selectedDataset === 'constituencies'">
+        <select v-model.number="selectedConstituencyId" id="selectbox">
+            <option :value="null">-</option>
+            <Constituencies/>
+        </select>
+    </div>
+
+    <div v-if="selectedDataset === 'municipalities'">
+        <select v-model.number="selectedMunicipalityId" id="selectbox">
+            <option :value="null">-</option>
+            <Municipalities/>
+        </select>
+    </div>
 
   <div class="Resultbox">
     <table class="table">
@@ -89,9 +123,9 @@ const selectedDataset = ref("empty");
       </thead>
       <tbody>
     <tr v-for="party in parties" :key="party.id">
-      <td style="font-weight: bold;">{{ party.id }} - {{ party.votes }}</td>
+      <td style="font-weight: bold;">{{ party.id }}</td>
       <td>
-        <div v-for="candidate in party.candidates" :key="candidate.id">
+        <div v-for="candidate in candidates" :key="candidate.id">
           {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes.toLocaleString() }} stemmen
         </div>
       </td>
@@ -102,7 +136,7 @@ const selectedDataset = ref("empty");
       </td>
       <td>
         <div v-for="municipality in municipalities" :key="municipality.id">
-          {{ municipality.name }} - {{ municipality.totalCounted.toLocaleString()}} stemmen
+          {{ municipality.name }} - {{ municipality.totalCounted}} stemmen
         </div>
       </td>
     </tr>
@@ -161,4 +195,7 @@ select {
   background-color: #000;
 }
 
+option {
+  color: #fff;
+}
 </style>

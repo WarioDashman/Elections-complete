@@ -28,6 +28,8 @@ export interface Candidate {
   id: number
   firstName: string
   lastName: string
+  elected: boolean
+  nationalVotes: number
 }
 
 export interface Party {
@@ -47,4 +49,7 @@ export interface Constituency {
 export interface Municipality {
   id: number
   name: string
+  totalCounted: number | null
+  invalidVotes: number | null
+  blankVotes: number | null
 }

@@ -1,12 +1,5 @@
 <template>
-  <div>
-    <h1>Kandidaten - TK2023 / VVD</h1>
-
-    <div v-for="candidate in candidates" :key="candidate.id">
-      <strong>{{ candidate.firstName }}, {{ candidate.lastName }}</strong>
-    </div>
-
-  </div>
+<option v-for="c in candidates" :key="c.id" :value="c.id"> {{ c.firstName }}, {{ c.lastName }}</option>
 </template>
 
 <script setup lang="ts">

@@ -1,30 +1,5 @@
 <template>
-    <div class="container">
-        <h1>Kieskring overzicht</h1>
-
-        <table v-if="constituencies.length" class="table">
-            <thead>
-                <tr>
-                    <th>Kieskring</th>
-                    <th>Uitgebracht</th>
-                    <th>Geteld</th>
-                    <th>Ongeldig</th>
-                    <th>Blanco</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="item in constituencies" :key="item.id">
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.cast ?? '-' }}</td>
-                    <td>{{ item.totalCounted ?? '-' }}</td>
-                    <td>{{ item.invalidVotes ?? '-' }}</td>
-                    <td>{{ item.blankVotes ?? '-' }}</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div v-else>Loading...</div>
-    </div>
+<option v-for="c in constituencies" :key="c.id" :value="c.id"> {{ c.name }}</option>
 </template>
 
 <script setup lang="ts">

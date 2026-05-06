@@ -1,4 +1,5 @@
 import api from './api'
+import type { Municipality } from '@/types'
 
 export const getAllMunicipalities = () =>
-    api.get<unknown[]>('/municipalities').then((r) => r.data)
+    api.get<Municipality[]>('/municipalities').then((r) => r.data)

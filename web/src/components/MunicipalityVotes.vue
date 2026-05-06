@@ -1,11 +1,5 @@
 <template>
-    <div>
-        
-        <div v-for="municipality in municipalities" :key="municipality.id">
-            <strong>{{ municipality.name }}</strong>
-        </div>
-
-    </div>
+<option v-for="municipality in municipalities" :key="municipality.id" :value="municipality.id"> {{ municipality.name }}</option>
 </template>
 
 <script setup lang="ts">
