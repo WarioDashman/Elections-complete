@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Builder
@@ -19,4 +20,7 @@ public class ForumResponse {
     private AccountResponse author;
     private LocalDateTime dateCreated;
     private int replyCount;
+    private long viewCount;
+    private int likeCount;
+    @Setter private boolean likedByMe;
 }
