@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import FooterComponent from '../components/Layout/FooterComponent.vue'
-import NavBarComponent from '../components/Layout/NavBarComponent.vue'
+
 import PageTitle from '@/components/Layout/PageTitle.vue'
 import PartyCard from '@/components/Election/PartyCard.vue'
 
@@ -17,9 +16,27 @@ const sortBy = ref<'name'>('name')
 const query = ref<string>('')
 
 const parties = ref<Party[]>([
+  { id: '50plus', name: '50PLUS', logoUrl: '/50PLUS.png' },
+  { id: 'bbb', name: 'BBB', logoUrl: '/BBB.png' },
+  { id: 'bij1', name: 'BIJ1', logoUrl: '/BIJ1.png' },
+  { id: 'bvnl', name: 'BVNL', logoUrl: '/BVNL.png' },
+  { id: 'cda', name: 'CDA', logoUrl: '/CDA.png' },
+  { id: 'cu', name: 'ChristenUnie', logoUrl: '/ChristenUnie.png' },
   { id: 'd66', name: 'D66', logoUrl: '/D66.png' },
-  { id: 'vvd', name: 'VVD', logoUrl: '/VVD.jpg' },
+  { id: 'denk', name: 'DENK', logoUrl: '/DENK.png' },
+  { id: 'fvd', name: 'Forum voor Democratie', logoUrl: '/FvD.png' },
   { id: 'groenlinks', name: 'GroenLinks', logoUrl: '/Groenlinks.png' },
+  { id: 'ja21', name: 'JA21', logoUrl: '/JA21.png' },
+  { id: 'lp', name: 'Libertaire Partij', logoUrl: '/LP.png' },
+  { id: 'nsc', name: 'Nieuw Sociaal Contract', logoUrl: '/NSC.jpg' },
+  { id: 'pp', name: 'Piratpartij', logoUrl: '/PiratenPartij.png' },
+  { id: 'pvda', name: 'PvdA', logoUrl: '/PVDA.png' },
+  { id: 'pvdd', name: 'PvdD', logoUrl: '/PvDD.png' },
+  { id: 'pvv', name: 'PVV', logoUrl: '/PVV.png' },
+  { id: 'sgp', name: 'SGP', logoUrl: '/SGP.png' },
+  { id: 'sp', name: 'SP', logoUrl: '/SP.webp' },
+  { id: 'volt', name: 'Volt', logoUrl: '/Volt.png' },
+  { id: 'vvd', name: 'VVD', logoUrl: '/VVD.jpg' },
 ])
 
 const visibleParties = computed(() => {
@@ -46,12 +63,11 @@ const visibleParties = computed(() => {
 </script>
 
 <template>
-  <NavBarComponent />
   <PageTitle title="Alle partijen" subTitle="kies een Partij" />
   <section class="party-grid">
     <PartyCard v-for="party in visibleParties" :key="party.id" :party="party" />
   </section>
-  <FooterComponent />
+
 </template>
 
 <style scoped>
