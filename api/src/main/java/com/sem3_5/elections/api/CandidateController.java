@@ -1,5 +1,6 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.CandidateDTO;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Election;
@@ -22,7 +23,7 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("elections/{electionId}")
+@RequestMapping("/elections")
 public class CandidateController {
     private final ICandidateService candidateService;
     private final DutchElectionService electionService;
@@ -33,13 +34,17 @@ public class CandidateController {
      * @param partyId the party-id for which the unique candidates are requested.
      * @return all the unique candidates associated with the specified party for the specified election.
      */
+    
     @GetMapping("/candidates")
-    public List<Candidate> getAllCandidates(@PathVariable String electionId) {
-        return candidateService.getAllCandidates(electionId);
+    public List<Candidate> getAllCandidates() {
+        return candidateService.getAllCandidates();
     }
 
-    @GetMapping("parties/{partyId}/candidates")
-    public ResponseEntity<List<Candidate>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
+    @GetMapping("/{electionId}/parties/{partyId}/candidates")
+    public ResponseEntity<List<CandidateDTO>> getCandidates(
+        @PathVariable String electionId,
+        @PathVariable String partyId
+    ) {
         Election election = electionService.getElection(electionId);
 
         if (election == null) {
@@ -50,6 +55,16 @@ public class CandidateController {
             throw new ResourceNotFoundException("Party not found: " + partyId);
         }
 
-        return ResponseEntity.ok(election.getParty(partyId).getCandidates());
+        List<CandidateDTO> result = election.getParty(partyId).getCandidates()
+            .stream()
+            .map(c -> new CandidateDTO(
+                c.getId(),
+                c.getFirstName(),
+                c.getLastName(),
+                c.getNationalVotes()
+            ))
+            .toList();
+
+        return ResponseEntity.ok(result);
     }
 }

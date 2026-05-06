@@ -6,5 +6,5 @@ import com.sem3_5.elections.model.Candidate;
 
 public interface ICandidateService {
 
-    List<Candidate> getAllCandidates(String electionId);
+    List<Candidate> getAllCandidates();
 }
