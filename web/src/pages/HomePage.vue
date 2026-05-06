@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import Elections from '../components/Elections.vue';
-import Parties from '../components/Parties.vue';
-import Candidates from '../components/Candidates.vue';
+import ElectionsList from '../components/ElectionsList.vue';
+import PartiesList from '../components/PartiesList.vue';
+import CandidatesList from '../components/CandidatesList.vue';
 import ConstituencyVotes from '../components/ConstituencyVotes.vue';
 import MunicipalityVotes from '../components/MunicipalityVotes.vue';
-import Votes from '../components/Votes.vue';
+import VotesList from '../components/VotesList.vue';
 import VotingGuide from '../components/VotingGuide.vue';
 </script>
 
 <template>
   <h1>Election Results</h1>
   <br>
-  <Elections />
-  <Parties />
-  <Candidates />
+  <ElectionsList />
+  <PartiesList />
+  <CandidatesList />
   <ConstituencyVotes />
   <MunicipalityVotes />
-  <Votes />
+  <VotesList />
   <VotingGuide />
 </template>
 
