@@ -6,8 +6,6 @@ import ConstituencyVotes from '../components/ConstituencyVotes.vue';
 import MunicipalityVotes from '../components/MunicipalityVotes.vue';
 import Votes from '../components/Votes.vue';
 import VotingGuide from '../components/VotingGuide.vue';
-import NavBarComponent from '../components/NavBarComponent.vue';
-import FooterComponent from '../components/FooterComponent.vue';
 </script>
 
 <template>

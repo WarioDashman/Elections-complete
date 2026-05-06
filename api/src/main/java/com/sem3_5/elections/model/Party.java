@@ -45,7 +45,7 @@ public class Party {
     private Map<String, Long> votesPerConstituency = new HashMap<>();
 
     public void addVotes(String constituencyId, Long votes) {
-        votesPerConstituency.merge(constituencyId, votes, Long::sum);
+        votesPerConstituency.merge(constituencyId, votes, (a, b) -> a + b);
     }
 
    public void addCandidate(Candidate candidate) {

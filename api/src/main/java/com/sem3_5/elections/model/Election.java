@@ -9,7 +9,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
  
  
 /**
@@ -95,20 +98,7 @@ public class Election {
                 return party;
             }
         }
-        // This should never occur!
-        throw new NoSuchElementException("No party with id " );
-    }
-
-    public List<Candidate> getCandidates() {
-        List<Candidate> allCandidates = new ArrayList<>();
-        for (Party party : parties) {
-            allCandidates.addAll(party.getCandidates());
-        }
-        return allCandidates;
-    }
-
-    public Map<String, Map<String, Long>> getConstituencyVotes() {
-        return constituencyVotes;
+        return null;
     }
 
     public void addConstituencyVotes(String constituency, String party, Long votes) {

@@ -3,6 +3,7 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.PollingStation;
 import com.sem3_5.elections.service.IPollingStationService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -22,11 +23,13 @@ public class PollingStationController {
     private final IPollingStationService pollingStationService;
 
     @GetMapping
+    @Operation(summary = "Get all polling stations")
     public ResponseEntity<List<PollingStation>> getPollingStations() {
         return ResponseEntity.ok(pollingStationService.getAllPollingStations());
     }
 
     @GetMapping("/{pollingStationId}")
+    @Operation(summary = "Get polling station by ID")
     public ResponseEntity<PollingStation> getPollingStationById(@PathVariable String pollingStationId) {
         PollingStation pollingStation = pollingStationService.getPollingStationById(pollingStationId);
         if (pollingStation == null) throw new ResourceNotFoundException("Polling station niet gevonden: " + pollingStationId);

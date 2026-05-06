@@ -1,13 +1,18 @@
 package com.sem3_5.elections.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.lang.NonNull;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.net.Inet4Address;
 import java.net.UnknownHostException;
+import java.util.Map;
 import java.util.Set;
 
 //@EnableWebMvc  -- has a side effect of changing JSON LocalDate format, also impacts cors on unmapped paths
@@ -15,8 +20,13 @@ import java.util.Set;
 public class APIConfig implements WebMvcConfigurer {
     public static final String IP_FORWARDED_FOR = "X-Forwarded-For";
 
-    // path prefixes that will be protected by the authentication filter
-    private static final Set<String> SECURED_PATHS = Set.of("/accounts");
+    // path prefixes protected per HTTP method
+    private static final Map<String, Set<String>> SECURED_METHOD_PATHS = Map.of(
+        "GET",    Set.of("/accounts", "/authentication/me"),
+        "POST",   Set.of("/forums", "/replies"),
+        "PUT",    Set.of("/forums", "/replies"),
+        "DELETE", Set.of("/accounts", "/forums", "/replies")
+    );
 
     // a variable reboot signature can be used as an additional security layer in authentication tokens.
     private static final double REBOOT_CODE = 63.0427; // Math.random();
@@ -32,7 +42,7 @@ public class APIConfig implements WebMvcConfigurer {
     private int tokenDurationOfValidity;
 
     @Override
-    public void addCorsMappings(CorsRegistry registry) {
+    public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOriginPatterns("http://localhost:*", getHostIPAddressPattern(), "http://*.hva.nl:*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
@@ -51,8 +61,13 @@ public class APIConfig implements WebMvcConfigurer {
         return "http://192.168.*.*:*";
     }
 
-    public Set<String> getSecuredPaths() {
-        return SECURED_PATHS;
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    public Map<String, Set<String>> getSecuredMethodPaths() {
+        return SECURED_METHOD_PATHS;
     }
 
     public String getIssuer() {

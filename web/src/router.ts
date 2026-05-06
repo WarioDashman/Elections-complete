@@ -4,14 +4,20 @@ import RegisterPage from './pages/RegisterPage.vue'
 import HomePage from './pages/HomePage.vue'
 import ForumView from './routes/ForumView.vue'
 import ForumDetailView from './routes/ForumDetailView.vue'
-import ComparePage from "./pages/ComparePage.vue";
+import ForumCreateView from './routes/ForumCreateView.vue'
+import ForumEditView from './routes/ForumEditView.vue'
+import LandingPage from './pages/LandingPage.vue'
+import ComparePage from './pages/ComparePage.vue'
 
 const routes = [
-    { path: '/', name: 'Home', component: HomePage },
+    { path: '/', name: 'LandingPage', component: LandingPage },
+    { path: '/welcome', name: 'Home', component: HomePage },
     { path: '/login', name: 'LoginPage', component: LoginPage },
     { path: '/register', name: 'RegisterPage', component: RegisterPage },
-  { path: '/compare', name: 'ComparePage', component: ComparePage },
+    { path: '/compare', name: 'ComparePage', component: ComparePage },
     { path: '/forums', name: 'ForumPage', component: ForumView },
+    { path: '/forums/new', name: 'ForumCreatePage', component: ForumCreateView },
+    { path: '/forums/:id/edit', name: 'ForumEditPage', component: ForumEditView },
     { path: '/forums/:id', name: 'ForumDetailPage', component: ForumDetailView },
 ]
 

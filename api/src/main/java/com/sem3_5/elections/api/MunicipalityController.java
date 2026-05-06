@@ -9,10 +9,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sem3_5.elections.dto.MunicipalityResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.MunicipalityMapper;
 import com.sem3_5.elections.model.Municipality;
 import com.sem3_5.elections.service.IMunicipalityService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -22,20 +25,23 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Municipality", description = "Endpoints related to municipalities")
 public class MunicipalityController {
     private final IMunicipalityService municipalityService;
+    private final MunicipalityMapper municipalityMapper;
 
     @GetMapping
-    public ResponseEntity<List<Municipality>> getMunicipalities() {
-        return ResponseEntity.ok(municipalityService.getAllMunicipalities());
+    @Operation(summary = "Get all municipalities")
+    public ResponseEntity<List<MunicipalityResponse>> getMunicipalities() {
+        return ResponseEntity.ok(municipalityMapper.toResponseList(municipalityService.getAllMunicipalities()));
     }
 
     @GetMapping("/{municipalityId}")
-    public ResponseEntity<Municipality> getMunicipalityById(@PathVariable String municipalityId) {
+    @Operation(summary = "Get municipality by ID")
+    public ResponseEntity<MunicipalityResponse> getMunicipalityById(@PathVariable String municipalityId) {
         Municipality municipality = municipalityService.getMunicipalityById(municipalityId);
 
         if (municipality == null) {
             throw new ResourceNotFoundException("Municipality not found: " + municipalityId);
         }
 
-        return ResponseEntity.ok(municipality);
+        return ResponseEntity.ok(municipalityMapper.toResponse(municipality));
     }
 }
