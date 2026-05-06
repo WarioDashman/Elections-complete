@@ -1,5 +1,5 @@
 <template>
-<option v-for="c in candidates" :key="c.id" :value="c.id"> {{ c.firstName }}, {{ c.lastName }}</option>
+<option v-for="c in candidates" :key="c.id" :value="c.id"> {{ c.firstName }}. {{ c.lastName }}</option>
 </template>
 
 <script setup lang="ts">
