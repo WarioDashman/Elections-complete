@@ -129,6 +129,66 @@ public class DataLoader implements CommandLineRunner {
             "De VVD verloor fors bij TK2023. Dilan Yeşilgöz werd fractievoorzitter maar staat nu voor een enorme uitdaging. Moet de VVD meer naar het midden bewegen, of juist scherper worden aan de rechterkant? En is deelname aan een kabinet-Wilders slim of zelfdestructief?",
             "Partijen", LocalDateTime.of(2024, 1, 2, 12, 0));
 
+        createForum(user1,
+            "Hoe kijken jullie terug op het debat voor de verkiezingen?",
+            "De televisiederatten waren dit jaar drukker bezocht dan ooit. Wilders deed het opvallend goed voor de camera. Heeft het debat jullie stemkeuze beïnvloed? En welke kandidaat vond jij het sterkst overkomen?",
+            "Uitslag", LocalDateTime.of(2023, 11, 20, 19, 0));
+
+        createForum(user1,
+            "Gaat het nieuwe kabinet de stikstofcrisis oplossen?",
+            "BBB is mede groot geworden door de boerenprotesten. Nu ze in de coalitie zitten, wordt verwacht dat ze het stikstofbeleid omgooien. Maar is dat realistisch? De Europese regels liggen er toch echt. Hoe kijken jullie aan tegen de stikstofaanpak van het nieuwe kabinet?",
+            "Coalitie", LocalDateTime.of(2024, 2, 14, 10, 0));
+
+        createForum(user1,
+            "Welke rol speelt sociale media bij de winst van de PVV?",
+            "De PVV was nauwelijks aanwezig in traditionele media maar domineerde op X (Twitter) en TikTok. Jongeren kregen via algoritmes steeds vaker PVV-content voorgeschoteld. Is sociale media de nieuwe campagnestrategie? En moeten platforms hier verantwoordelijkheid voor nemen?",
+            "Stemgedrag", LocalDateTime.of(2023, 12, 1, 14, 0));
+
+        createForum(user2,
+            "Moeten er hogere drempels komen voor kleine partijen?",
+            "Bij TK2023 kwamen er opnieuw veel kleine partijen in de Kamer. Critici zeggen dat dit de coalitievorming bemoeilijkt. Maar anderen wijzen op het belang van representatie. Wat vinden jullie: moet er een kiesdrempel komen in Nederland?",
+            "Formatie", LocalDateTime.of(2024, 1, 22, 9, 30));
+
+        createForum(user2,
+            "Is D66 nog relevant na de verkiezingsuitslag?",
+            "D66 verloor zwaar bij TK2023. Rob Jetten bleef leider, maar de partij staat voor een identiteitscrisis. Zijn ze te veel meegegaan met Rutte? Of is de progressief-liberale ruimte simpelweg gekrompen? Wat moet D66 doen om het vertrouwen terug te winnen?",
+            "Partijen", LocalDateTime.of(2024, 1, 8, 11, 0));
+
+        createForum(user2,
+            "Wat betekent Wilders premier worden voor het buitenlandbeleid?",
+            "De PVV heeft historisch kritische standpunten over de EU, NAVO en buitenlandse hulp. Nu Wilders formatiegesprekken leidt, vragen andere landen zich af wat dit betekent. Hoe denken jullie dat Nederland internationaal zal veranderen onder een kabinet-Wilders?",
+            "Coalitie", LocalDateTime.of(2024, 2, 5, 16, 0));
+
+        createForum(user3,
+            "Heeft Nederland een nieuw kiesstelsel nodig?",
+            "Het huidige stelsel van evenredige vertegenwoordiging levert stabiliteitsproblemen op. Sommigen pleiten voor districtenstelsels zoals in Duitsland of het VK. Maar dan verdwijnt de pluriformiteit van de Tweede Kamer. Wat vinden jullie: aanpassen of behouden?",
+            "Formatie", LocalDateTime.of(2024, 3, 3, 10, 0));
+
+        createForum(user3,
+            "Stemde jij voor het eerst bij TK2023? Hoe was dat?",
+            "Een groeiend deel van de kiezers stemde dit jaar voor het allereerst. Wat dreef je naar de stembus? En hoe heb je je keuze gemaakt? Delen van persoonlijke ervaringen is welkom — wat heeft je uiteindelijk overtuigd?",
+            "Stemgedrag", LocalDateTime.of(2023, 11, 27, 20, 0));
+
+        createForum(user3,
+            "Moet de vergoeding voor Kamerleden omhoog?",
+            "Er is een discussie gaande over de arbeidsvoorwaarden van volksvertegenwoordigers. Sommigen zeggen dat een hogere vergoeding zorgt voor betere kandidaten. Anderen vinden het ongepast gezien de bezuinigingen. Wat is jouw mening?",
+            "Overig", LocalDateTime.of(2024, 3, 18, 13, 0));
+
+        createForum(admin,
+            "Hoe transparant is het formatieproces eigenlijk?",
+            "De formateur overlegt achter gesloten deuren. Burgers weten nauwelijks wat er besproken wordt totdat er een akkoord ligt. Zou het formatieproces niet openbaar moeten zijn? Of is vertrouwelijkheid juist nodig om tot compromissen te komen?",
+            "Formatie", LocalDateTime.of(2024, 2, 28, 9, 0));
+
+        createForum(admin,
+            "Wat vinden jullie van de opkomst bij TK2023?",
+            "De opkomst lag dit jaar rond de 77%. Dat is hoger dan de vorige verkiezingen. Maar nog altijd stemt bijna een kwart van de kiesgerechtigden niet. Hoe zorgen we ervoor dat meer mensen hun stem laten horen? En maakt het stemmen per internet dat makkelijker?",
+            "Stemgedrag", LocalDateTime.of(2023, 11, 30, 8, 30));
+
+        createForum(admin,
+            "Gaat het coalitieakkoord de koopkracht verbeteren?",
+            "Veel kiezers stemden uit economische frustratie. Hogere huren, energiekosten en boodschappen drijven mensen naar extremere partijen. Maar de plannen in het coalitieakkoord zijn vaag. Gelooft u dat het nieuwe kabinet daadwerkelijk de koopkracht verbetert?",
+            "Coalitie", LocalDateTime.of(2024, 3, 10, 15, 0));
+
         createReply(f1, user1,
             "Ik had het zelf ook niet verwacht, maar achteraf gezien was er wel een duidelijke verschuiving zichtbaar in de peilingen de laatste week. Veel mensen gaven aan pas in het stemhokje te beslissen.",
             LocalDateTime.of(2023, 11, 23, 10, 30));
