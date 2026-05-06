@@ -9,8 +9,8 @@ import ForumEditView from './routes/ForumEditView.vue'
 import LandingPage from './pages/LandingPage.vue'
 
 const routes = [
-    { path: '/welcome', name: 'LandingPage', component: LandingPage },
-    { path: '/', name: 'Home', component: HomePage },
+    { path: '/', name: 'LandingPage', component: LandingPage },
+    { path: '/welcome', name: 'Home', component: HomePage },
     { path: '/login', name: 'LoginPage', component: LoginPage },
     { path: '/register', name: 'RegisterPage', component: RegisterPage },
     { path: '/forums', name: 'ForumPage', component: ForumView },
