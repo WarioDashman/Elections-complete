@@ -22,7 +22,7 @@ public class APIConfig implements WebMvcConfigurer {
 
     // path prefixes protected per HTTP method
     private static final Map<String, Set<String>> SECURED_METHOD_PATHS = Map.of(
-        "GET",    Set.of("/accounts"),
+        "GET",    Set.of("/accounts", "/authentication/me"),
         "POST",   Set.of("/forums", "/replies"),
         "PUT",    Set.of("/forums", "/replies"),
         "DELETE", Set.of("/accounts", "/forums", "/replies")
