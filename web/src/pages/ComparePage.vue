@@ -83,28 +83,35 @@ const selectedPartyId = ref(null);
         </select>
     </div>
 
-    <div v-if="selectedDataset === 'candidates'">
-        <select v-model.number="selectedCandidateId" id="selectbox">
+    <div class="datasets" v-if="selectedDataset === 'candidates'">
+        <select v-model="selectedCandidateId" id="selectbox">
             <option :value="null">-</option>
             <Candidates/>
         </select>
     </div>
 
-    <div v-if="selectedDataset === 'parties'">
+    <div class="datasets" v-if="selectedDataset === 'candidates'">
+        <select v-model="selectedCandidateId" id="selectbox">
+            <option :value="null">-</option>
+            <Candidates/>
+        </select>
+    </div>
+
+    <div class="datasets" v-if="selectedDataset === 'parties'">
         <select v-model.number="selectedPartyId" id="selectbox">
             <option :value="null">-</option>
             <Parties/>
         </select>
     </div>
 
-    <div v-if="selectedDataset === 'constituencies'">
+    <div class="datasets" v-if="selectedDataset === 'constituencies'">
         <select v-model.number="selectedConstituencyId" id="selectbox">
             <option :value="null">-</option>
             <Constituencies/>
         </select>
     </div>
 
-    <div v-if="selectedDataset === 'municipalities'">
+    <div class="datasets" v-if="selectedDataset === 'municipalities'">
         <select v-model.number="selectedMunicipalityId" id="selectbox">
             <option :value="null">-</option>
             <Municipalities/>
@@ -197,5 +204,12 @@ select {
 
 option {
   color: #fff;
+}
+
+.datasets {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+
 }
 </style>
