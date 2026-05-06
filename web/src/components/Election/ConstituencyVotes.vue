@@ -13,7 +13,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="item in election" :key="item.id">
+                <tr v-for="item in election.slice(0, 20)" :key="item.id">
                     <td>{{ item.name }}</td>
                     <td>{{ item.cast ?? '-' }}</td>
                     <td>{{ item.totalCounted ?? '-' }}</td>

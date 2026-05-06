@@ -12,12 +12,16 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms candidate list data into the appropriate model classes.
  * Handles party and candidate registration from the Kandidatenlijsten XML files,
  * including storing the candidate's ShortCode for later vote lookups.
  */
 public class DutchCandidatesListTransformer implements CandidatesListTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchCandidatesListTransformer.class);
     private final Election election;
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
@@ -50,6 +54,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
                 partyRepository.save(currentParty);
             }
         } catch (NoSuchElementException e) {
+            log.warn("Party not found in election, creating new entry: {}", partyName);
             currentParty = new Party();
             currentParty.setName(partyName);
             currentParty.setElectionId(election.getId());

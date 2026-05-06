@@ -9,7 +9,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
  
  
 /**
@@ -95,7 +98,7 @@ public class Election {
                 return party;
             }
         }
-        throw new NoSuchElementException("No party with name " + partyName);
+        return null;
     }
 
     public void addConstituencyVotes(String constituency, String party, Long votes) {

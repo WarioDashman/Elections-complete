@@ -2,6 +2,7 @@ package com.sem3_5.elections.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,5 +23,5 @@ public class ForumRequest {
     @NotBlank(message = "Type mag niet leeg zijn")
     private String type;
 
-    private String author;
+    private UUID authorId;
 }

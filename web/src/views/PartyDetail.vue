@@ -1,27 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import type { Candidate, Party } from '@/types'
 import { getCandidatesByParty } from '@/services/candidateService'
 import { getParty } from '@/services/partyService'
 import CandidatesTable from '@/components/Election/CandidatesTable.vue'
 import PartyLogo from '@/components/Election/PartyLogo.vue'
 
-type Candidate = {
-  id: number
-  listPosition: number
-  firstName?: string
-  lastName?: string
-  elected?: boolean
-  ranking?: number
-  nationalVotes?: number
+type CandidateWithHistory = Candidate & {
   result2023?: number
   result2021?: number
-}
-
-type BackendParty = {
-  id: string
-  elected?: boolean
-  candidates?: Candidate[]
 }
 
 type PartyProfile = {
@@ -294,8 +282,8 @@ const PARTY_PROFILES: Record<string, PartyProfile> = {
   },
 }
 
-const party = ref<BackendParty | null>(null)
-const candidates = ref<Candidate[]>([])
+const party = ref<Party | null>(null)
+const candidates = ref<CandidateWithHistory[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
@@ -343,37 +331,30 @@ async function loadParty() {
       getCandidatesByParty(electionId, resolvedPartyId.value),
     ])
 
-    party.value = partyResponse as BackendParty
-    const candidates2023 = Array.isArray((partyResponse as BackendParty)?.candidates)
-      ? ((partyResponse as BackendParty).candidates ?? [])
-      : (candidateResponse as Candidate[])
+    party.value = partyResponse
+    const candidates2023 = candidateResponse
 
     // Load 2021 data
     let candidates2021: Candidate[] = []
     try {
-      const candidates2021Response = await getCandidatesByParty('TK2021', resolvedPartyId.value)
-      candidates2021 = Array.isArray(candidates2021Response) ? candidates2021Response : []
+      candidates2021 = await getCandidatesByParty('TK2021', resolvedPartyId.value)
     } catch (err2021) {
       console.warn('Could not load 2021 candidates:', err2021)
-      // Continue with just 2023 data
     }
 
     // Merge 2023 and 2021 data by matching candidates
-    const mergedCandidates = candidates2023.map((cand2023) => {
+    candidates.value = candidates2023.map((cand2023) => {
       const match2021 = candidates2021.find(
         (cand2021) =>
           (cand2021.firstName === cand2023.firstName && cand2021.lastName === cand2023.lastName) ||
           cand2021.listPosition === cand2023.listPosition,
       )
-
       return {
         ...cand2023,
         result2023: cand2023.nationalVotes,
         result2021: match2021?.nationalVotes,
       }
     })
-
-    candidates.value = mergedCandidates
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : String(err)
     console.error('Failed to load party detail:', err)

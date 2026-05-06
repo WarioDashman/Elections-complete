@@ -1,23 +1,18 @@
 <script setup lang="ts">
-type Candidate = {
-  id: number
-  listPosition: number
-  firstName?: string
-  lastName?: string
-  elected?: boolean
-  ranking?: number
-  nationalVotes?: number
+import type { Candidate } from '@/types'
+
+type CandidateWithHistory = Candidate & {
   result2023?: number
   result2021?: number
 }
 
 defineProps<{
-  candidates: Candidate[]
+  candidates: CandidateWithHistory[]
   loading: boolean
   error: string | null
 }>()
 
-function fullName(candidate: Candidate) {
+function fullName(candidate: CandidateWithHistory) {
   return (
     [candidate.firstName, candidate.lastName].filter(Boolean).join(' ').trim() ||
     `Kandidaat ${candidate.listPosition}`

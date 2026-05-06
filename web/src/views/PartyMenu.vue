@@ -63,7 +63,7 @@ const visibleParties = computed(() => {
 </script>
 
 <template>
-  <PageTitle title="Alle partijen" subTitle="kies een Partij" />
+  <PageTitle title="Alle partijen" subtitle="kies een Partij" />
   <section class="party-grid">
     <PartyCard v-for="party in visibleParties" :key="party.id" :party="party" />
   </section>

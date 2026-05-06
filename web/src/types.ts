@@ -3,23 +3,58 @@ export interface Forum {
     title: string
     description: string
     type: string
-    author: string
+    author: Account
     dateCreated: string
     replyCount: number
+    viewCount: number
+    likeCount: number
+    likedByMe: boolean
 }
 
 export interface Reply {
     id: number
     forumId: number
-    author: string
+    author: Account
     content: string
     dateCreated: string
     dateUpdated: string | null
+    likeCount: number
+    likedByMe: boolean
+}
+
+export enum Role {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+  DEV = 'DEV',
 }
 
 export interface Account {
-  id: number
+  id: string
   name: string
   email: string
-  role: string
+  role: Role
+}
+
+export interface Candidate {
+  id: number
+  electionId?: string
+  listPosition?: number
+  partyName?: string
+  initials?: string
+  firstName?: string
+  lastName?: string
+  gender?: string
+  locality?: string
+  elected?: boolean
+  ranking?: number
+  shortCode?: string
+  nationalVotes?: number
+}
+
+export interface Party {
+  id: number
+  name: string
+  affiliationId?: number
+  electionId?: string
+  elected?: boolean
 }

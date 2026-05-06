@@ -7,6 +7,8 @@ import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IAccountService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,16 +18,19 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/accounts")
+@Tag(name = "Accounts", description = "Endpoints for managing user accounts")
 public class AccountsController {
     private final IAccountService accountService;
     private final AccountMapper accountMapper;
 
     @GetMapping(path = "", produces = "application/json")
+    @Operation(summary = "Get all accounts")
     public ResponseEntity<List<AccountResponse>> getAllAccounts() {
         return ResponseEntity.ok(accountMapper.toResponseList(accountService.getAllAccounts()));
     }
 
     @GetMapping(path = "{id}", produces = "application/json")
+    @Operation(summary = "Get account by ID")
     public ResponseEntity<AccountResponse> getOneAccount(@PathVariable() String id) {
         Account account = accountService.getAccountById(id);
 
@@ -37,6 +42,7 @@ public class AccountsController {
     }
 
     @DeleteMapping(path = "{id}")
+    @Operation(summary = "Delete account by ID", description = "Requires admin role")
     public ResponseEntity<AccountResponse> deleteOneAccount(@PathVariable() String id,
        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
 

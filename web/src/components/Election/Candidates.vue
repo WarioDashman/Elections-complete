@@ -1,36 +1,56 @@
 <template>
-    <div>
-        <h1>Kandidaten - TK2023 / VVD</h1>
+  <section>
+    <h2>Kandidaten</h2>
 
-        <div v-if="candidates">
-            <pre>{{ candidates }}</pre>
-        </div>
+    <div v-if="loading">Laden…</div>
+    <p v-else-if="error" style="color: red;">{{ error }}</p>
 
-        <div v-else>Loading...</div>
-    </div>
+    <table v-else-if="candidates.length > 0">
+      <thead>
+        <tr>
+          <th>Positie</th>
+          <th>Naam</th>
+          <th>Partij</th>
+          <th>Stemmen 2023</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="candidate in candidates" :key="candidate.id">
+          <td>{{ candidate.listPosition }}</td>
+          <td>{{ candidate.firstName }} {{ candidate.lastName }}</td>
+          <td>{{ candidate.partyName ?? '—' }}</td>
+          <td>{{ candidate.nationalVotes?.toLocaleString('nl-NL') ?? '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p v-else>Geen kandidaten gevonden.</p>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import type { Candidate } from '@/types'
 import { getCandidatesByParty } from '@/services/candidateService'
 
-const candidates = ref(null)
+const props = defineProps<{
+  electionId: string
+  partyId: string
+}>()
+
+const candidates = ref<Candidate[]>([])
+const loading = ref(false)
+const error = ref<string | null>(null)
 
 onMounted(async () => {
-    try {
-        const data = await getCandidatesByParty('TK2023', 'VVD')
-        console.log('BACKEND DATA:', data)
-        candidates.value = data
-    } catch (err) {
-        console.error('Failed to load candidates:', err)
-    }
-
-    try {
-        const data = await getCandidatesByParty('TK2023', 'D66')
-        console.log('BACKEND DATA:', data)
-        candidates.value = data
-    } catch (err) {
-        console.error('Failed to load candidates:', err)
-    }
+  loading.value = true
+  try {
+    candidates.value = await getCandidatesByParty(props.electionId, props.partyId)
+  } catch (err) {
+    error.value = 'Kon kandidaten niet laden.'
+    console.error(err)
+  } finally {
+    loading.value = false
+  }
 })
 </script>
