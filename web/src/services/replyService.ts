@@ -3,7 +3,6 @@ import api from "./api"
 
 export interface ReplyRequest {
     forumId: number | string
-    author: string
     content: string
 }
 
@@ -21,4 +20,7 @@ export const updateReply = (id: string, data: ReplyRequest) =>
 
 export const deleteReply = (id: string) =>
     api.delete<Reply>(`/replies/${id}`).then((r) => r.data)
+
+export const toggleReplyLike = (id: string) =>
+    api.post<{ likeCount: number; liked: boolean }>(`/replies/${id}/like`).then((r) => r.data)
 

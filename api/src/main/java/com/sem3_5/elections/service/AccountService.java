@@ -2,13 +2,14 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.repository.AccountRepository;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -16,13 +17,16 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class AccountService implements IAccountService {
     private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
+    @Transactional(readOnly = true)
     public List<Account> getAllAccounts() {
         return accountRepository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Account getAccountById(String accountId) {
         return accountRepository.findById(accountId);
     }
@@ -33,20 +37,18 @@ public class AccountService implements IAccountService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Account findByEmail(String email) {
-        List<Account> accounts = accountRepository.findByQuery("Accounts_find_by_email", email);
-        return accounts.isEmpty() ? null : accounts.get(0);
+        return accountRepository.findByEmail(email);
     }
 
     @Override
     public Account registerAccount(String name, String email, String password) {
-        List<Account> existing = accountRepository.findByQuery("Accounts_find_by_email", email);
-        if (!existing.isEmpty()) {
+        if (accountRepository.findByEmail(email) != null) {
             throw new NotAcceptableException("An account with email=" + email + " already exists.");
         }
-        Account account = new Account(0, email, name);
-        account = accountRepository.save(account);
-        account.setPassword(password);
+        Account account = new Account(email, name);
+        account.setHashedPassword(passwordEncoder.encode(password));
         return accountRepository.save(account);
     }
 }

@@ -19,6 +19,9 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms municipality-level vote data into the appropriate model classes.
  * Handles aggregated party votes per municipality and municipality metadata
@@ -26,6 +29,7 @@ import java.util.Set;
  * Also handles per-polling-station (ReportingUnitVotes) data from the same files.
  */
 public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchMunicipalityVotesTransformer.class);
     private final Election election;
     private final MunicipalityRepository municipalityRepository;
     private final ConstituencyRepository constituencyRepository;
@@ -88,6 +92,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                     votesRepository.save(votes);
                 }
             } catch (NoSuchElementException e) {
+                log.warn("Party not found for municipality votes: {}", partyName);
                 currentParty = null;
             }
         } else {
@@ -98,6 +103,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             try {
                 currentParty = election.getParty(partyName);
             } catch (NoSuchElementException e) {
+                log.warn("Party not found for polling station votes: {}", partyName);
                 currentParty = null;
                 return;
             }
@@ -134,7 +140,10 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
         if (votesStr == null) return;
 
         Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
-        if (candidate == null) return;
+        if (candidate == null) {
+            log.warn("Candidate not found at list position {} for party {}", candidateId, currentParty.getName());
+            return;
+        }
 
         Long voteCount = parseLongOrNull(votesStr);
         if (voteCount == null) return;

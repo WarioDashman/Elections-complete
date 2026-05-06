@@ -53,6 +53,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             try {
                 currentParty = election.getParty(partyName);
             } catch (NoSuchElementException e) {
+                log.warn("Party not found for national votes: {}", partyName);
                 currentParty = null;
             }
         }

@@ -3,6 +3,8 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.service.VotingGuideService;
 import com.sem3_5.elections.service.VotingGuideService.PartyMatchResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("voting-guide")
+@Tag(name = "Voting Guide", description = "Endpoints for the voting guide statements and party match results")
 public class VotingGuideController {
 
     private final VotingGuideService votingGuideService;
@@ -30,6 +33,7 @@ public class VotingGuideController {
      * Returns all political statements for the voting guide.
      */
     @GetMapping("questions")
+    @Operation(summary = "Get all voting guide questions")
     public List<Question> getQuestions() {
         return votingGuideService.getQuestions();
     }
@@ -41,6 +45,7 @@ public class VotingGuideController {
      * @return ranked list of party match results
      */
     @PostMapping("results")
+    @Operation(summary = "Submit answers and get ranked party match results")
     public ResponseEntity<List<PartyMatchResult>> getResults(@RequestBody Map<Long, String> answers) {
         return ResponseEntity.ok(votingGuideService.calculateMatches(answers));
     }

@@ -18,17 +18,12 @@ const candidates = ref(null)
 
 onMounted(async () => {
     try {
-        const data = await getCandidatesByParty('TK2023', 'VVD')
-        console.log('BACKEND DATA:', data)
-        candidates.value = data
-    } catch (err) {
-        console.error('Failed to load candidates:', err)
-    }
-
-    try {
-        const data = await getCandidatesByParty('TK2023', 'D66')
-        console.log('BACKEND DATA:', data)
-        candidates.value = data
+        const [vvd, d66] = await Promise.all([
+            getCandidatesByParty('TK2023', 'VVD'),
+            getCandidatesByParty('TK2023', 'D66'),
+        ])
+        candidates.value = [...vvd, ...d66]
+        console.log('BACKEND DATA:', candidates.value)
     } catch (err) {
         console.error('Failed to load candidates:', err)
     }

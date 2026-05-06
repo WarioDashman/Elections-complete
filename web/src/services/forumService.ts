@@ -4,6 +4,7 @@ import api from './api'
 export interface ForumRequest {
     title: string
     description: string
+    type: string
 }
 
 export const getAllForums = () =>
@@ -20,3 +21,6 @@ export const updateForum = (id: string, data: ForumRequest) =>
 
 export const deleteForum = (id: string) =>
     api.delete<Forum>(`/forums/${id}`).then((r) => r.data)
+
+export const toggleForumLike = (id: string) =>
+    api.post<{ likeCount: number; liked: boolean }>(`/forums/${id}/like`).then((r) => r.data)

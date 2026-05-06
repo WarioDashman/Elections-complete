@@ -12,27 +12,18 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class MunicipalityService implements IMunicipalityService {
     private final MunicipalityRepository municipalityRepository;
-    private final DutchElectionService election;
 
 
     @Override
     public List<Municipality> getAllMunicipalities() {
-        List<Municipality> municipalities = municipalityRepository.findAll();
-        if (municipalities == null) {
-            return null;
-        }
-        return municipalities;
+        return municipalityRepository.findAll();
     }
 
     @Override
     public Municipality getMunicipalityById(String municipalityId) {
-        Municipality municipality = municipalityRepository.findById(municipalityId);
-        if (municipality == null) {
-            return null;
-        }
-        return municipality;
+        return municipalityRepository.findById(municipalityId);
     }
 }
