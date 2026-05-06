@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { useRouter, RouterLink } from 'vue-router';
-import { useAuthStore } from '../stores/authStore';
-import { logout } from '../services/accountService';
+import { useAuthStore } from '@/stores/authStore';
+import { logout } from '@/services/accountService';
 
 const router = useRouter();
-const goToLogin = () => router.push('/login');
-const goToRegister = () => router.push('/register');
-const goToHome = () => router.push('/');
-const goToPartymenu = () => router.push('/partylist');
 const authStore = useAuthStore();
 
 async function handleLogout() {
@@ -18,16 +14,6 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="navbar">
-    <div class="left-section">
-      <div class="nav-links">
-        <RouterLink to="/"><button @click="goToHome"></button>
-          Home
-        </RouterLink>
-        <RouterLink to="/partylist"><button @click="goToPartymenu"></button>
-          Parties
-        </RouterLink>
-        <RouterLink to="/login"><button @click="goToLogin"></button>
   <div class="flex items-center justify-end mb-4 px-6 py-4 bg-[#15365F] border-b border-white">
     <div class="flex items-center gap-16">
       <RouterLink
@@ -36,6 +22,14 @@ async function handleLogout() {
       >
         Home
       </RouterLink>
+
+      <RouterLink
+        to="/partylist"
+        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+      >
+        Parties
+      </RouterLink>
+
       <RouterLink
         to="/forums"
         class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
