@@ -2,35 +2,23 @@
   <div>
 
     <!-- SECTION 1 -->
-    <section class="section hero">
+    <section class="section hero bg-image-hero">
       <h1 class="fade-hidden">Democratie?</h1>
       <p class="fade-hidden delay">
         Inzicht in verkiezingsresultaten, simpel en duidelijk
       </p>
 
-      <img
-        src="web/public/images"
-        alt="Verkiezingen"
-        class="image fade-hidden delay2"
-      />
-
-      <button class="cta fade-hidden delay3" @click="scrollTo">
+      <button class="cta fade-hidden delay2" @click="scrollTo">
         Lees meer
       </button>
     </section>
 
     <!-- SECTION 2 -->
-    <section class="section about" ref="about">
+    <section class="section about bg-image-about" ref="about">
       <div class="content">
         <h2 class="fade-hidden">Over dit project</h2>
 
-        <img
-          src="/images/about.jpg"
-          alt="Project"
-          class="image fade-hidden delay"
-        />
-
-        <p class="fade-hidden delay2">
+        <p class="fade-hidden delay">
           Deze website is gemaakt door studenten om jou zo veel mogelijk te informeren
           op een makkelijk verstaanbare manier, inclusief stemwijzer!
         </p>
@@ -73,7 +61,7 @@ onMounted(() => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('fade-show')
-        observer.unobserve(entry.target) // animatie maar 1x
+        observer.unobserve(entry.target)
       }
     })
   }, {
@@ -195,12 +183,36 @@ html {
   transition-delay: 0.6s;
 }
 
-.image {
-  width: 100%;
-  max-width: 400px;
-  margin: 20px 0;
-  border: 4px solid #C3A456;
-  border-radius: 8px;
-  transition: transform 0.3s ease;
+.bg-image-hero {
+  background-image: url('/images/politieke-cultuur-nederland-e1634033497334-1024x567.jpgg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border: 6px solid #C3A456;
+  box-sizing: border-box;
+}
+
+.bg-image-about {
+  background-image: url('/images/b0e69f67-c32a-34de-a08b-2f41f599a1f9.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border: 6px solid #15365F;
+  box-sizing: border-box;
+}
+
+.bg-image-hero,
+.bg-image-about {
+  position: relative;
+}
+
+.bg-image-hero::before,
+.bg-image-about::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
 }
 </style>
