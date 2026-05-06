@@ -1,0 +1,115 @@
+package com.sem3_5.elections.service;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.sem3_5.elections.dto.ForumRequest;
+import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.dto.LikeResponse;
+import com.sem3_5.elections.mapper.ForumMapper;
+import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.Forum;
+import com.sem3_5.elections.repository.AccountRepository;
+import com.sem3_5.elections.repository.ForumRepository;
+import com.sem3_5.elections.security.JWToken;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ForumService implements IForumService {
+    private final ForumRepository forumRepository;
+    private final ForumMapper forumMapper;
+    private final AccountRepository accountRepository;
+
+    @Override
+    public List<ForumResponse> getAllForums(JWToken jwtInfo) {
+        return forumRepository.findAll()
+                .stream()
+                .filter(f -> !f.isDeleted())
+                .map(f -> toResponseWithLike(f, jwtInfo))
+                .toList();
+    }
+
+    @Override
+    public ForumResponse getForumById(String id, JWToken jwtInfo) {
+        Forum forum = forumRepository.findById(id);
+        if (forum == null || forum.isDeleted()) return null;
+        forum.setViewCount(forum.getViewCount() + 1);
+        forumRepository.save(forum);
+        return toResponseWithLike(forum, jwtInfo);
+    }
+
+    @Override
+    public ForumResponse createForum(ForumRequest request, JWToken jwtInfo) {
+        if (jwtInfo.getAccountId() == null) return null;
+
+        Account author = accountRepository.findById(jwtInfo.getAccountId().toString());
+        if (author == null) return null;
+
+        Forum forum = forumMapper.toEntity(request);
+        forum.setAuthor(author);
+        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
+    }
+
+    @Override
+    public ForumResponse updateForum(String id, ForumRequest request, JWToken jwtInfo) {
+        Forum forum = forumRepository.findById(id);
+        if (forum == null) return null;
+
+        if (jwtInfo.getAccountId().equals(forum.getAuthor().getId()) || jwtInfo.isAdmin()) {
+            forum.setTitle(request.getTitle());
+            forum.setDescription(request.getDescription());
+            forum.setType(request.getType());
+        }
+        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
+    }
+
+    @Override
+    public ForumResponse deleteForum(String id, JWToken jwtInfo) {
+        Forum forum = forumRepository.findById(id);
+        if (forum == null) return null;
+        if (jwtInfo.isAdmin()) {
+            forumRepository.deleteById(id);
+        } else if (jwtInfo.getAccountId().equals(forum.getAuthor().getId())) {
+            forum.setDeleted(true);
+            forumRepository.save(forum);
+        }
+        return forumMapper.toResponse(forum);
+    }
+
+    @Override
+    public LikeResponse toggleLike(String id, JWToken jwtInfo) {
+        Forum forum = forumRepository.findById(id);
+        if (forum == null || forum.isDeleted()) return null;
+
+        Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
+        if (account == null) return null;
+
+        UUID accountId = jwtInfo.getAccountId();
+        boolean alreadyLiked = forum.getLikedBy().stream()
+                .anyMatch(a -> a.getId().equals(accountId));
+
+        if (alreadyLiked) {
+            forum.getLikedBy().removeIf(a -> a.getId().equals(accountId));
+        } else {
+            forum.getLikedBy().add(account);
+        }
+        forumRepository.save(forum);
+        return new LikeResponse(forum.getLikedBy().size(), !alreadyLiked);
+    }
+
+    private ForumResponse toResponseWithLike(Forum forum, JWToken jwtInfo) {
+        ForumResponse response = forumMapper.toResponse(forum);
+        if (jwtInfo != null) {
+            UUID accountId = jwtInfo.getAccountId();
+            boolean liked = forum.getLikedBy().stream().anyMatch(a -> a.getId().equals(accountId));
+            response.setLikedByMe(liked);
+        }
+        return response;
+    }
+}

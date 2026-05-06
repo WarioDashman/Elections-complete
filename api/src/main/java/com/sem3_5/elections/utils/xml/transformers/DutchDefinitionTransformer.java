@@ -13,12 +13,16 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms election structure data into the appropriate model classes.
  * Handles the election metadata, region hierarchy (constituencies), and registered parties
  * from the Verkiezingsdefinitie XML file.
  */
 public class DutchDefinitionTransformer implements DefinitionTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchDefinitionTransformer.class);
     private final Election election;
     private final ConstituencyRepository constituencyRepository;
     private final ElectionRepository electionRepository;
@@ -53,19 +57,22 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
         // NumberOfSeats and PreferenceThreshold appear in the XML after ElectionIdentifier closes,
         // so they are not available during registerElection. By the time the first region is
         // processed they are in the map, so we capture them here once.
-        if (election.getNumberOfSeats() == 0 && electionData.get(NUMBER_OF_SEATS) != null) {
-            election.setNumberOfSeats(Integer.parseInt(electionData.get(NUMBER_OF_SEATS)));
-            election.setPreferenceThreshold(Integer.parseInt(electionData.get(PREFERENCE_THRESHOLD)));
+        if (election.getNumberOfSeats() == null && electionData.get(NUMBER_OF_SEATS) != null) {
+            election.setNumberOfSeats(parseLongOrNull(electionData.get(NUMBER_OF_SEATS)));
+            election.setPreferenceThreshold(parseLongOrNull(electionData.get(PREFERENCE_THRESHOLD)));
             electionRepository.save(election);
         }
 
         String category = electionData.get(REGION_REGION_CATEGORY);
         if (!"KIESKRING".equals(category)) return;
 
-        String contestId = electionData.get(REGION_REGION_NUMBER);
+        Long contestId = parseLongOrNull(electionData.get(REGION_REGION_NUMBER));
         if (contestId == null) return;
 
-        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) return;
+        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) {
+            log.warn("Constituency with contestId {} already exists, skipping", contestId);
+            return;
+        }
 
         Constituency constituency = new Constituency();
         constituency.setContestId(contestId);
@@ -77,9 +84,18 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
     @Override
     public void registerParty(Map<String, String> electionData) {
         Party party = new Party();
-        party.setId(electionData.get(REGISTERED_APPELLATION)); // id doubles as the display name
+        party.setName(electionData.get(REGISTERED_APPELLATION));
         party.setElectionId(election.getId());
-        partyRepository.save(party);
-        election.addParty(party); // keep in-memory list in sync so other transformers can look up parties
+        party = partyRepository.save(party);
+        election.addParty(party);
+    }
+
+    private Long parseLongOrNull(String value) {
+        if (value == null) return null;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

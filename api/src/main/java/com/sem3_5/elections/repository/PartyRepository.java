@@ -4,7 +4,7 @@ import org.springframework.stereotype.Repository;
 
 import com.sem3_5.elections.model.Party;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional

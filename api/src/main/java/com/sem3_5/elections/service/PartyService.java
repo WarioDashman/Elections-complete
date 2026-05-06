@@ -8,12 +8,12 @@ import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.PartyRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class PartyService implements IPartyService {
     private final DutchElectionService electionService;
     private final PartyRepository partyRepository;
@@ -27,10 +27,6 @@ public class PartyService implements IPartyService {
  
     @Override
     public Party getPartyById(String partyId) {
-        Party party = partyRepository.findById(partyId);
-        if (party == null) {
-            return null;
-        }
-        return party;
+        return partyRepository.findById(partyId);
     }
 }

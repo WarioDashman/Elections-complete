@@ -4,7 +4,7 @@ import org.springframework.stereotype.Repository;
 
 import com.sem3_5.elections.model.Municipality;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Repository

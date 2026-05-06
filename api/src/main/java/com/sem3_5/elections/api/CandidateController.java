@@ -1,8 +1,15 @@
 package com.sem3_5.elections.api;
 
-import com.sem3_5.elections.model.Candidate;
+import com.sem3_5.elections.dto.CandidateResponse;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,13 +22,12 @@ import java.util.List;
  * for specific election based on the election id.
  */
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("elections/{electionId}")
+@Tag(name = "Candidates", description = "Endpoints for retrieving candidates per party and election")
 public class CandidateController {
     private final DutchElectionService electionService;
-
-    public CandidateController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
+    private final CandidateMapper candidateMapper;
 
     /**
      * Returns all the unique candidates that are associated with a specific party for a specific election
@@ -30,8 +36,20 @@ public class CandidateController {
      * @return all the unique candidates associated with the specified party for the specified election.
      */
     @GetMapping("parties/{partyId}/candidates")
-    public List<Candidate> getParties(@PathVariable String electionId, @PathVariable String partyId) {
+    @Operation(summary = "Get all candidates for a party in an election")
+    public ResponseEntity<List<CandidateResponse>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
-        return election == null ? List.of() : election.getParty(partyId).getCandidates();
+
+        if (election == null) {
+            throw new ResourceNotFoundException("Election not found: " + electionId);
+        }
+
+        Party party = election.getParty(partyId);
+
+        if (party == null) {
+            throw new ResourceNotFoundException("Party not found: " + partyId);
+        }
+
+        return ResponseEntity.ok(candidateMapper.toResponseList(party.getCandidates()));
     }
 }

@@ -10,10 +10,14 @@ import com.sem3_5.elections.repository.VotesRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Transforms constituency-level vote data into the appropriate model classes.
@@ -21,10 +25,12 @@ import java.util.Set;
  * from the Telling_kieskring XML files.
  */
 public class DutchConstituencyVotesTransformer implements VotesTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchConstituencyVotesTransformer.class);
     private final Election election;
     private final ConstituencyRepository constituencyRepository;
     private final VotesRepository votesRepository;
     private Party currentParty;
+    private Constituency currentConstituency;
     private final Set<String> savedCandidateVoteKeys = new HashSet<>();
 
     /**
@@ -51,7 +57,22 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
         if (constituencyName == null || partyName == null || votesStr == null) return;
 
-        int voteCount = parseIntOrNull(votesStr) == null ? 0 : parseIntOrNull(votesStr);
+        Long voteCount = parseLongOrNull(votesStr) == null ? 0 : parseLongOrNull(votesStr);
+
+        // Ensure constituency exists before saving votes — metadata arrives after selections in the XML
+        if (currentConstituency == null) {
+            Long contestId = parseLongOrNull(constituencyId);
+            currentConstituency = constituencyRepository
+                    .findByElectionIdAndContestId(election.getId(), contestId)
+                    .orElseGet(() -> {
+                        Constituency c = new Constituency();
+                        c.setContestId(contestId);
+                        c.setElectionId(election.getId());
+                        c.setName(constituencyName);
+                        c.setMunicipalities(new ArrayList<>());
+                        return constituencyRepository.save(c);
+                    });
+        }
 
         // Check before adding so we can detect if this file is a duplicate
         boolean alreadyProcessed = election.getConstituencyVotes()
@@ -65,12 +86,13 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
             currentParty = party;
             if (!alreadyProcessed) {
                 Votes votes = new Votes();
-                votes.setConstituencyId(constituencyId);
+                votes.setConstituency(currentConstituency);
                 votes.setParty(party);
                 votes.setValidVotes((long) voteCount);
                 votesRepository.save(votes);
             }
         } catch (NoSuchElementException e) {
+            log.warn("Party not found for constituency votes: {}", partyName);
             currentParty = null;
         }
     }
@@ -80,28 +102,25 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         if (!aggregated || currentParty == null) return;
 
         // Constituency XML uses CandidateIdentifier Id (list position), not ShortCode.
-        String candidateIdStr = electionData.get(CANDIDATE_IDENTIFIER_ID);
+        Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
         String constituencyId = electionData.get(CONTEST_IDENTIFIER_ID);
         String votesStr = electionData.get(VALID_VOTES);
 
-        if (candidateIdStr == null || constituencyId == null || votesStr == null) return;
+        if (constituencyId == null || votesStr == null) return;
 
-        Integer listPosition = parseIntOrNull(candidateIdStr);
-        if (listPosition == null) return;
-
-        Candidate candidate = currentParty.getCandidateByListPosition(listPosition);
+        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null) return;
 
-        Integer voteCount = parseIntOrNull(votesStr);
+        Long voteCount = parseLongOrNull(votesStr);
         if (voteCount == null) return;
 
         // Dedup: skip if this exact constituency+party+candidate combo was already saved
-        String key = constituencyId + ":" + currentParty.getId() + ":" + listPosition;
+        String key = constituencyId + ":" + currentParty.getId() + ":" + candidateId;
         if (savedCandidateVoteKeys.contains(key)) return;
         savedCandidateVoteKeys.add(key);
 
         Votes votes = new Votes();
-        votes.setConstituencyId(constituencyId);
+        votes.setConstituency(currentConstituency);
         votes.setParty(currentParty);
         votes.setCandidate(candidate);
         votes.setValidVotes((long) voteCount);
@@ -112,7 +131,9 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return;
 
-        String contestId = electionData.get(CONTEST_IDENTIFIER_ID);
+        Long contestId = parseLongOrNull(electionData.get(CONTEST_IDENTIFIER_ID));
+
+        // Constituency may already exist if registerPartyVotes ran first (selections precede metadata in the XML)
         Constituency constituency = constituencyRepository
                 .findByElectionIdAndContestId(election.getId(), contestId)
                 .orElseGet(() -> {
@@ -120,21 +141,22 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                     c.setContestId(contestId);
                     c.setElectionId(election.getId());
                     c.setName(electionData.get(CONTEST_NAME));
+                    c.setMunicipalities(new ArrayList<>());
                     return c;
                 });
 
-        constituency.setCast(parseIntOrNull(electionData.get(CAST)));
-        constituency.setTotalCounted(parseIntOrNull(electionData.get(TOTAL_COUNTED)));
-        constituency.setInvalidVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_INVALID)));
-        constituency.setBlankVotes(parseIntOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
+        constituency.setCast(parseLongOrNull(electionData.get(CAST)));
+        constituency.setTotalCounted(parseLongOrNull(electionData.get(TOTAL_COUNTED)));
+        constituency.setInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
+        constituency.setBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
 
-        constituencyRepository.save(constituency);
+        currentConstituency = constituencyRepository.save(constituency);
     }
 
-    private Integer parseIntOrNull(String value) {
+    private Long parseLongOrNull(String value) {
         if (value == null) return null;
         try {
-            return Integer.parseInt(value);
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             return null;
         }

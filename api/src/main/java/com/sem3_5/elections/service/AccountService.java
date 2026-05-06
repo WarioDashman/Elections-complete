@@ -1,0 +1,54 @@
+package com.sem3_5.elections.service;
+
+import java.util.List;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.sem3_5.elections.exceptions.NotAcceptableException;
+import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.repository.AccountRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AccountService implements IAccountService {
+    private final AccountRepository accountRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Account> getAllAccounts() {
+        return accountRepository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account getAccountById(String accountId) {
+        return accountRepository.findById(accountId);
+    }
+
+    @Override
+    public Account deleteAccountById(String accountId) {
+        return accountRepository.deleteById(accountId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account findByEmail(String email) {
+        return accountRepository.findByEmail(email);
+    }
+
+    @Override
+    public Account registerAccount(String name, String email, String password) {
+        if (accountRepository.findByEmail(email) != null) {
+            throw new NotAcceptableException("An account with email=" + email + " already exists.");
+        }
+        Account account = new Account(email, name);
+        account.setHashedPassword(passwordEncoder.encode(password));
+        return accountRepository.save(account);
+    }
+}

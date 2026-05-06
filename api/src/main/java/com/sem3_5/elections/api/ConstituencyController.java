@@ -3,14 +3,19 @@ package com.sem3_5.elections.api;
 import java.util.List;
 
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sem3_5.elections.dto.ConstituencyResponse;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.service.IConstituencyService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -20,14 +25,23 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
     private final IConstituencyService constituencyService;
+    private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
-    public List<Constituency> getConstituencies() {
-        return constituencyService.getAllConstituencies();
+    @Operation(summary = "Get all constituencies")
+    public ResponseEntity<List<ConstituencyResponse>> getConstituencies() {
+        return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
     }
 
     @GetMapping("/{constituencyId}")
-    public Constituency getConstituencyById(@PathVariable String constituencyId) {
-        return constituencyService.getConstituencyById(constituencyId);
+    @Operation(summary = "Get constituency by ID")
+    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
+        Constituency constituency = constituencyService.getConstituencyById(constituencyId);
+
+        if (constituency == null) {
+            throw new ResourceNotFoundException("Constituency not found: " + constituencyId);
+        }
+
+        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
 }

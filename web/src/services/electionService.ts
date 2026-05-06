@@ -1,20 +1,14 @@
-const BASE_URL = "http://localhost:8081";
+import api from './api'
 
-export async function getAllElections() {
-  const response = await fetch(`${BASE_URL}/elections`);
-  return response.json();
-}
+export const getAllElections = () =>
+    api.get<unknown[]>('/elections').then((r) => r.data)
 
-export async function getElection(electionId: string) {
-  const response = await fetch(`${BASE_URL}/elections/${electionId}`);
-  return response.json();
-}
+export const getElection = (electionId: string) =>
+    api.get<unknown>(`/elections/${electionId}`).then((r) => r.data)
 
-export async function loadElection(electionId: string, folderName?: string) {
-  const url = folderName
-    ? `${BASE_URL}/elections/${electionId}?folderName=${folderName}`
-    : `${BASE_URL}/elections/${electionId}`;
-
-  const response = await fetch(url, { method: "POST" });
-  return response.json();
+export const loadElection = (electionId: string, folderName?: string) => {
+    const path = folderName
+        ? `/elections/${electionId}?folderName=${folderName}`
+        : `/elections/${electionId}`
+    return api.post<unknown>(path).then((r) => r.data)
 }

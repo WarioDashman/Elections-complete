@@ -1,28 +1,28 @@
 <template>
-  <div>
-    <h1>{{ municipalities?.name }} - Gemeente stemmen</h1>
+    <div>
+        <h1>Gemeente stemmen</h1>
 
-    <div v-if="municipalities">
-      <pre>{{ municipalities }}</pre>
+        <div v-if="municipalities">
+            <pre>{{ municipalities }}</pre>
+        </div>
+
+        <div v-else>Loading...</div>
     </div>
-
-    <div v-else>Loading...</div>
-  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { getAllMunicipalities } from "@/services/municipalityService";
+import { ref, onMounted } from 'vue'
+import { getAllMunicipalities } from '@/services/municipalityService'
 
-const municipalities = ref(null);
+const municipalities = ref(null)
 
 onMounted(async () => {
-  try {
-    const data = await getAllMunicipalities();
-    console.log("BACKEND DATA:", data);
-    municipalities.value = data;
-  } catch (err) {
-    console.error("Failed to load municipality data:", err);
-  }
-});
+    try {
+        const data = await getAllMunicipalities()
+        console.log('BACKEND DATA:', data)
+        municipalities.value = data
+    } catch (err) {
+        console.error('Failed to load municipality data:', err)
+    }
+})
 </script>

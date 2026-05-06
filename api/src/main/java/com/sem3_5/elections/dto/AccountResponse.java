@@ -1,0 +1,20 @@
+package com.sem3_5.elections.dto;
+
+import com.sem3_5.elections.model.Account.Role;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AccountResponse {
+    private UUID id;
+    private String name;
+    private String email;
+    private Role role;
+}

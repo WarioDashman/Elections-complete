@@ -7,24 +7,22 @@ import org.springframework.stereotype.Service;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class ConstituencyService implements IConstituencyService {
     private final ConstituencyRepository constituencyRepository;
 
     @Override
     public List<Constituency> getAllConstituencies() {
-        List<Constituency> constituencies = constituencyRepository.findAll();
-        return constituencies;
+        return constituencyRepository.findAll();
     }
 
     @Override
     public Constituency getConstituencyById(String constituencyId) {
-        Constituency constituency = constituencyRepository.findById(constituencyId);
-        return constituency;
+        return constituencyRepository.findById(constituencyId);
     }
 }

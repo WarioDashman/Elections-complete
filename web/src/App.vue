@@ -1,19 +1,24 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import FooterComponent from './components/FooterComponent.vue'
+import NavBarComponent from './components/NavBarComponent.vue'
+import { useAuthStore } from './stores/authStore'
+import { getMe } from './services/authenticationService'
 
+const authStore = useAuthStore()
+
+onMounted(async () => {
+    try {
+        const account = await getMe()
+        authStore.setAccount(account)
+    } catch {
+        authStore.clearAccount()
+    }
+})
 </script>
 
 <template>
-  <router-view />
+  <NavBarComponent />
+  <RouterView />
+  <FooterComponent />
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-</style>

@@ -10,12 +10,16 @@ import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms election result data into the appropriate model classes.
  * Handles elected status and ranking for parties and candidates
  * from the Resultaat XML file.
  */
 public class DutchResultTransformer implements VotesTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchResultTransformer.class);
     private final Election election;
     private final PartyRepository partyRepository;
     private final CandidateRepository candidateRepository;
@@ -59,7 +63,7 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
         );
 
         if (candidate == null) {
-            // System.out.println("Candidate NOT FOUND: " + firstName + " " + lastName);
+            log.warn("Candidate not found: " + firstName + " " + lastName);
             return;
         }
 
@@ -70,7 +74,7 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
         candidate.setElected("yes".equalsIgnoreCase(elected));
 
         if (ranking != null && !ranking.isEmpty()) {
-            candidate.setRanking(Integer.parseInt(ranking));
+            candidate.setRanking(parseLongOrNull(ranking));
         }
 
         // Set shortCode here as a fallback in case the national votes transformer didn't reach this candidate
@@ -84,6 +88,15 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
     @Override
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         // No implementation needed for result metadata
+    }
+
+    private Long parseLongOrNull(String value) {
+        if (value == null) return null;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
 

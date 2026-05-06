@@ -1,30 +1,37 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.ElectionResponse;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.mapper.ElectionMapper;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collection;
+import java.util.List;
 
 /**
  * A controller that is responsible for handling Election related requests.
  */
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("elections")
+@Tag(name = "Elections", description = "Endpoints for retrieving and loading elections")
 public class ElectionController {
     private final DutchElectionService electionService;
-
-    public ElectionController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
+    private final ElectionMapper electionMapper;
 
     /**
      * Returns a list which holds, per election, the high-level data, like election-id, election date and so on.
      * @return per election the high-level data.
      */
     @GetMapping
-    public Collection<Election> getElections() {
-        return electionService.getElections();
+    @Operation(summary = "Get all elections")
+    public ResponseEntity<List<ElectionResponse>> getElections() {
+        return ResponseEntity.ok(electionMapper.toResponseList(electionService.getElections()));
     }
 
     /**
@@ -33,19 +40,19 @@ public class ElectionController {
      * @return the high-level data.
      */
     @GetMapping("{electionId}")
-    public Election getElection(@PathVariable String electionId) {
+    @Operation(summary = "Get election by ID")
+    public ResponseEntity<ElectionResponse> getElection(@PathVariable String electionId) {
         Election election = electionService.getElection(electionId);
 
         if (election == null) {
-            // Automatically load it if not present
             election = electionService.readResults(electionId, electionId);
         }
 
         if (election == null) {
-            throw new RuntimeException("Election not found: " + electionId);
+            throw new ResourceNotFoundException("Election not found: " + electionId);
         }
 
-        return election;
+        return ResponseEntity.ok(electionMapper.toResponse(election));
     }
 
     /**
@@ -58,11 +65,16 @@ public class ElectionController {
      * <i>If you want to return something else please feel free to do so!</i>
      */
     @PostMapping("{electionId}")
-    public Election readResults(@PathVariable String electionId, @RequestParam(required = false) String folderName) {
-        if (folderName == null) {
-            return electionService.readResults(electionId, electionId);
-        } else {
-            return electionService.readResults(electionId, folderName);
+    @Operation(summary = "Load and parse election results from XML files")
+    public ResponseEntity<ElectionResponse> readResults(@PathVariable String electionId, @RequestParam(required = false) String folderName) {
+        Election election = folderName == null
+                ? electionService.readResults(electionId, electionId)
+                : electionService.readResults(electionId, folderName);
+
+        if (election == null) {
+            throw new ResourceNotFoundException("Could not load election: " + electionId);
         }
+
+        return ResponseEntity.status(201).body(electionMapper.toResponse(election));
     }
 }

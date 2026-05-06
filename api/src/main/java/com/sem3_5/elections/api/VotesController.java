@@ -2,8 +2,10 @@ package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,13 +20,11 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")
+@Tag(name = "Votes", description = "Endpoints for retrieving vote results per election")
 public class VotesController {
     private final DutchElectionService electionService;
-
-    public VotesController(DutchElectionService electionService) {
-        this.electionService = electionService;
-    }
 
     /**
      * Returns all votes grouped by constituency and party for a specific election.
@@ -32,7 +32,8 @@ public class VotesController {
      * @return 200 OK with vote map if election exists, 404 NOT_FOUND if election does not exist.
      */
     @GetMapping("votes")
-    public ResponseEntity<Map<String, Map<String, Integer>>> getVotes(@PathVariable String electionId) {
+    @Operation(summary = "Get all votes grouped by constituency and party")
+    public ResponseEntity<Map<String, Map<String, Long>>> getVotes(@PathVariable String electionId) {
         log.debug("Fetching all votes for election: {}", electionId);
         Election election = electionService.getElection(electionId);
         
@@ -41,7 +42,7 @@ public class VotesController {
             return ResponseEntity.notFound().build();
         }
         
-        Map<String, Map<String, Integer>> votes = election.getConstituencyVotes();
+        Map<String, Map<String, Long>> votes = election.getConstituencyVotes();
         log.debug("Successfully retrieved votes for election: {} ({} constituencies)", electionId, votes.size());
         return ResponseEntity.ok(votes);
     }
@@ -53,7 +54,8 @@ public class VotesController {
      * @return 200 OK with vote map if found, 404 NOT_FOUND if election or constituency does not exist.
      */
     @GetMapping("constituencies/{constituencyId}/votes")
-    public ResponseEntity<Map<String, Integer>> getVotesByConstituency(
+    @Operation(summary = "Get votes for a specific constituency")
+    public ResponseEntity<Map<String, Long>> getVotesByConstituency(
             @PathVariable String electionId,
             @PathVariable String constituencyId) {
         log.debug("Fetching votes for constituency: {} in election: {}", constituencyId, electionId);
@@ -64,7 +66,7 @@ public class VotesController {
             return ResponseEntity.notFound().build();
         }
         
-        Map<String, Integer> constituencyVotes = election.getConstituencyVotes()
+        Map<String, Long> constituencyVotes = election.getConstituencyVotes()
                 .getOrDefault(constituencyId, null);
         
         if (constituencyVotes == null) {
