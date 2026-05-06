@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { getAllParties } from "@/services/partyService";
-import { getCandidatesByParty } from "@/services/candidateService";
+import { getAllCandidates, getCandidatesByParty } from "@/services/candidateService";
 import { getAllConstituencies } from "@/services/constituencyService";
 import { getAllMunicipalities } from "@/services/municipalityService";
 import type { Candidate, Party, Constituency, Municipality } from '@/types';
@@ -27,7 +27,7 @@ onMounted(async () => {
   try {
     const [partiesData, candidatesData, constituenciesData, municipalitiesData] = await Promise.all([
       getAllParties("TK2023"),
-      getCandidatesByParty("TK2023", "VVD"),
+      getAllCandidates("TK2023"),
       getAllConstituencies(),
       getAllMunicipalities(),
     ]);
@@ -138,7 +138,7 @@ onMounted(async () => {
       <td style="font-weight: bold;">{{ party.id }}</td>
       <td>
         <div v-for="candidate in candidates" :key="candidate.id">
-          {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes.toLocaleString() }} stemmen
+          {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes?.toLocaleString() ?? '-' }} stemmen
         </div>
       </td>
       <td>

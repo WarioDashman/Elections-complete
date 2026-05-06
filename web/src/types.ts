@@ -46,7 +46,9 @@ export interface Candidate {
 export interface Party {
   id: number
   name: string
-  abbreviation: string
+  affiliationId: number
+  electionId: string
+  elected: boolean
 }
 
 export interface Constituency {
