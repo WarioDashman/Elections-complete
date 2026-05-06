@@ -16,12 +16,13 @@
     <!-- SECTION 2 -->
     <section class="section about bg-image-about" ref="about">
       <div class="content">
-        <h2 class="fade-hidden">Over dit project</h2>
+        <div class="text-box">
+          <h2 class="fade-hidden">Over dit project</h2>
 
-        <p class="fade-hidden delay">
-          Deze website is gemaakt door studenten om jou zo veel mogelijk te informeren
-          op een makkelijk verstaanbare manier, inclusief stemwijzer!
-        </p>
+          <p class="fade-hidden delay">
+            Inzicht in verkiezingsdata, overzichtelijk en voor iedereen begrijpelijk.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -105,13 +106,26 @@ html {
 
 .about {
   background: #F0F0F7;
-  color: #15365F;
+  color: black;
   margin: 0 auto;
+}
+
+.about h2 {
+  font-size: 2rem;
+}
+
+.about p {
+  font-size: 1.2rem;
 }
 
 .features {
   background: #C3A456;
   color: #15365F;
+}
+
+.features h2 {
+  font-size: 3rem;
+  letter-spacing: 0.5px;
 }
 
 .points {
@@ -184,12 +198,12 @@ html {
 }
 
 .bg-image-hero {
-  background-image: url('/images/politieke-cultuur-nederland-e1634033497334-1024x567.jpgg');
+  background-image: url('/images/politieke-cultuur-nederland-e1634033497334-1024x567.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 
-  border: 6px solid #C3A456;
+  border: 20px solid #15365F;
   box-sizing: border-box;
 }
 
@@ -199,7 +213,6 @@ html {
   background-position: center;
   background-repeat: no-repeat;
 
-  border: 6px solid #15365F;
   box-sizing: border-box;
 }
 
@@ -213,6 +226,19 @@ html {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+}
+
+.text-box {
+  background: rgba(255, 255, 255, 0.9);
+  padding: 20px 30px;
+  border-radius: 8px;
+  display: inline-block;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+
+  color: #C3A456;
+}
+
+.text-box p {
+  color: black;
 }
 </style>
