@@ -14,7 +14,13 @@
 import { ref, onMounted } from 'vue'
 import { getAllMunicipalities } from '@/services/municipalityService'
 
-const municipalities = ref(null)
+interface Municipality {
+    id: number
+    name: string
+    electionId: string
+}
+
+const municipalities = ref<Municipality[] | null>(null)
 
 onMounted(async () => {
     try {
