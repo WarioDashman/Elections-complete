@@ -6,6 +6,9 @@ export interface Forum {
     author: Account
     dateCreated: string
     replyCount: number
+    viewCount: number
+    likeCount: number
+    likedByMe: boolean
 }
 
 export interface Reply {
@@ -15,6 +18,8 @@ export interface Reply {
     content: string
     dateCreated: string
     dateUpdated: string | null
+    likeCount: number
+    likedByMe: boolean
 }
 
 export enum Role {
