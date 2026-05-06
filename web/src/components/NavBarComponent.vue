@@ -4,9 +4,6 @@ import { useAuthStore } from '../stores/authStore';
 import { logout } from '../services/accountService';
 
 const router = useRouter();
-const goToLogin = () => router.push('/login');
-const goToHome = () => router.push('/');
-const goToCompare = () => router.push('/compare');
 const authStore = useAuthStore();
 
 async function handleLogout() {
@@ -25,7 +22,7 @@ async function handleLogout() {
       >
         Home
       </RouterLink>
-        <RouterLink to="/compare"><button @click="goToCompare"></button>
+        <RouterLink to="/compare">
           Compare
         </RouterLink>
       <RouterLink
