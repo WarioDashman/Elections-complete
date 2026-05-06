@@ -1,7 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(./mvnw compile:*)",
+      "Bash(./mvnw spring-boot:run)",
+      "Bash(curl -s http://localhost:8081/voting-guide/questions)",
+      "Bash(./mvnw test:*)"
     ]
   }
 }
