@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.ReplyRequest;
 import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
@@ -33,8 +34,9 @@ public class ReplyController {
 
     @GetMapping("/form/{forumId}")
     @Operation(summary = "Get all replies for a forum")
-    public ResponseEntity<List<ReplyResponse>> getRepliesByForumId(@PathVariable String forumId) {
-        return ResponseEntity.ok(replyService.getAllRepliesByForumId(forumId));
+    public ResponseEntity<List<ReplyResponse>> getRepliesByForumId(@PathVariable String forumId,
+            @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(replyService.getAllRepliesByForumId(forumId, jwtInfo));
     }
 
     @GetMapping("/{id}")
@@ -48,21 +50,28 @@ public class ReplyController {
     @PostMapping
     @Operation(summary = "Create a new reply")
     public ResponseEntity<ReplyResponse> createReply(
-        @Valid @RequestBody ReplyRequest request,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @Valid @RequestBody ReplyRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         ReplyResponse reply = replyService.createReply(request, jwtInfo);
         if (reply == null) throw new ResourceNotFoundException("Forum niet gevonden: " + request.getForumId());
         return ResponseEntity.status(201).body(reply);
     }
 
+    @PostMapping("/{id}/like")
+    @Operation(summary = "Toggle like on a reply")
+    public ResponseEntity<LikeResponse> toggleLike(@PathVariable String id,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        LikeResponse result = replyService.toggleLike(id, jwtInfo);
+        if (result == null) throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
+        return ResponseEntity.ok(result);
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update an existing reply")
     public ResponseEntity<ReplyResponse> updateReply(
-        @PathVariable String id,
-        @Valid @RequestBody ReplyRequest request,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @PathVariable String id,
+            @Valid @RequestBody ReplyRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         ReplyResponse reply = replyService.updateReply(id, request, jwtInfo);
         if (reply == null) throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
         return ResponseEntity.ok(reply);
@@ -71,9 +80,8 @@ public class ReplyController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a reply")
     public ResponseEntity<ReplyResponse> deleteReply(
-        @PathVariable String id,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @PathVariable String id,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         ReplyResponse reply = replyService.deleteReply(id, jwtInfo);
         if (reply == null) throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
         return ResponseEntity.ok(reply);
