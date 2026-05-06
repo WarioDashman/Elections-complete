@@ -1,12 +1,14 @@
 package com.sem3_5.elections.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
@@ -25,21 +27,21 @@ public class ForumService implements IForumService {
     private final AccountRepository accountRepository;
 
     @Override
-    @Transactional(readOnly = true)
-    public List<ForumResponse> getAllForums() {
+    public List<ForumResponse> getAllForums(JWToken jwtInfo) {
         return forumRepository.findAll()
                 .stream()
                 .filter(f -> !f.isDeleted())
-                .map(forumMapper::toResponse)
+                .map(f -> toResponseWithLike(f, jwtInfo))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public ForumResponse getForumById(String id) {
+    public ForumResponse getForumById(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
         if (forum == null || forum.isDeleted()) return null;
-        return forumMapper.toResponse(forum);
+        forum.setViewCount(forum.getViewCount() + 1);
+        forumRepository.save(forum);
+        return toResponseWithLike(forum, jwtInfo);
     }
 
     @Override
@@ -51,7 +53,7 @@ public class ForumService implements IForumService {
 
         Forum forum = forumMapper.toEntity(request);
         forum.setAuthor(author);
-        return forumMapper.toResponse(forumRepository.save(forum));
+        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
     }
 
     @Override
@@ -64,7 +66,7 @@ public class ForumService implements IForumService {
             forum.setDescription(request.getDescription());
             forum.setType(request.getType());
         }
-        return forumMapper.toResponse(forumRepository.save(forum));
+        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
     }
 
     @Override
@@ -78,5 +80,36 @@ public class ForumService implements IForumService {
             forumRepository.save(forum);
         }
         return forumMapper.toResponse(forum);
+    }
+
+    @Override
+    public LikeResponse toggleLike(String id, JWToken jwtInfo) {
+        Forum forum = forumRepository.findById(id);
+        if (forum == null || forum.isDeleted()) return null;
+
+        Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
+        if (account == null) return null;
+
+        UUID accountId = jwtInfo.getAccountId();
+        boolean alreadyLiked = forum.getLikedBy().stream()
+                .anyMatch(a -> a.getId().equals(accountId));
+
+        if (alreadyLiked) {
+            forum.getLikedBy().removeIf(a -> a.getId().equals(accountId));
+        } else {
+            forum.getLikedBy().add(account);
+        }
+        forumRepository.save(forum);
+        return new LikeResponse(forum.getLikedBy().size(), !alreadyLiked);
+    }
+
+    private ForumResponse toResponseWithLike(Forum forum, JWToken jwtInfo) {
+        ForumResponse response = forumMapper.toResponse(forum);
+        if (jwtInfo != null) {
+            UUID accountId = jwtInfo.getAccountId();
+            boolean liked = forum.getLikedBy().stream().anyMatch(a -> a.getId().equals(accountId));
+            response.setLikedByMe(liked);
+        }
+        return response;
     }
 }
