@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { getAllParties } from "@/services/partyService";
-import { getAllCandidates, getCandidatesByParty } from "@/services/candidateService";
+import { getAllCandidates } from "@/services/candidateService";
 import { getAllConstituencies } from "@/services/constituencyService";
 import { getAllMunicipalities } from "@/services/municipalityService";
 import type { Candidate, Party, Constituency, Municipality } from '@/types';
@@ -11,8 +11,8 @@ const candidates = ref<Candidate[]>([]);
 const constituencies = ref<Constituency[]>([]);
 const municipalities = ref<Municipality[]>([]);
 
-const selectedYear = ref("empty");
-const selectedDataset = ref("empty");
+const selectedYear = ref("");
+const selectedDataset = ref("");
 
 const selectedCandidateIdA = ref<number | null>(null);
 const selectedCandidateIdB = ref<number | null>(null);
@@ -53,7 +53,7 @@ onMounted(async () => {
         </select>
 
         <select v-model="selectedDataset">
-        <option value="" disabled selected>Wat wil je vergelijken?</option>
+        <option value="" disabled >Wat wil je vergelijken?</option>
         <option value="parties">Partijen</option>
         <option value="candidates">Kandidaten</option>
         <option value="constituencies">Kieskringen</option>
@@ -120,6 +120,15 @@ onMounted(async () => {
                 <option v-for="m in municipalities" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
         </div>
+
+        <Chart
+        :dataset="selectedDataset"
+        :idA="selectedPartyIdA || selectedCandidateIdA || selectedConstituencyIdA || selectedMunicipalityIdA"
+        :idB="selectedPartyIdB || selectedCandidateIdB || selectedConstituencyIdB || selectedMunicipalityIdB"
+        :candidates="candidates"
+        :constituencies="constituencies"
+        :municipalities="municipalities"
+        />
     </div>
 
 
@@ -148,7 +157,7 @@ onMounted(async () => {
             </td>
             <td>
                 <div v-for="municipality in municipalities" :key="municipality.id">
-                {{ municipality.name }} - {{ municipality.totalCounted.toLocaleString() }} stemmen
+                {{ municipality.name }} - {{ municipality.totalCounted }} stemmen
                 </div>
             </td>
         </tr>
@@ -184,12 +193,11 @@ header {
   margin: 30px 0;
 }
 
-/* Dropdowns */
 select {
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid #ddd;
-  color: #000;            /* 👈 force black text */
+  color: #000;
   background-color: #fff;
   font-size: 14px;
   transition: all 0.2s ease;
@@ -197,7 +205,7 @@ select {
 }
 
 select option {
-  color: #000;            /* dropdown list text */
+  color: #000;
 }
 
 select:hover {
@@ -211,17 +219,14 @@ select:focus {
 }
 
 /* Dataset selection rows */
-.candidatesets,
-.partysets,
-.constituencysets,
-.municipalitysets {
+.candidatesets, .partysets, .constituencysets, .municipalitysets {
   display: flex;
   justify-content: center;
   gap: 20px;
   margin-bottom: 30px;
 }
 
-/* Card-style container */
+/* Result box */
 .Resultbox {
   display: flex;
   justify-content: center;
@@ -238,7 +243,6 @@ table {
   box-shadow: 0 8px 25px rgba(0,0,0,0.08);
 }
 
-/* Header row */
 .table th {
   background: #1a1a1a;
   color: #fff;
@@ -247,7 +251,6 @@ table {
   text-transform: uppercase;
 }
 
-/* Table cells */
 .table td {
   padding: 12px;
   border-bottom: 1px solid #eee;
@@ -255,17 +258,15 @@ table {
   font-size: 14px;
 }
 
-/* Row hover */
 .table tbody tr:hover {
   background-color: #f9f9f9;
 }
 
-/* Bold first column */
 .table td:first-child {
   font-weight: bold;
+  color:#000;
 }
 
-/* Inner lists */
 .table td div {
   margin-bottom: 6px;
   color: #333;

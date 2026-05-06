@@ -22,7 +22,8 @@ async function handleLogout() {
       >
         Home
       </RouterLink>
-        <RouterLink to="/compare">
+        <RouterLink to="/compare"
+        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]">
           Compare
         </RouterLink>
       <RouterLink
