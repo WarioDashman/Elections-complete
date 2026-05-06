@@ -27,20 +27,19 @@ public class JWTRequestFilter extends OncePerRequestFilter {
                                  @NonNull FilterChain chain) throws IOException, ServletException {
 
         String servletPath = request.getServletPath();
-
         String method = request.getMethod();
 
-        // OPTIONS requests and non-secured paths pass through without a token check
-        boolean isSecured = this.apiConfig.getSecuredMethodPaths()
-                .getOrDefault(method, Set.of())
-                .stream().anyMatch(servletPath::startsWith);
-
-        if (HttpMethod.OPTIONS.matches(method) || !isSecured) {
+        if (HttpMethod.OPTIONS.matches(method)) {
             chain.doFilter(request, response);
             return;
         }
 
-        // extract the JWT from the HttpOnly cookie
+        boolean isSecured = this.apiConfig.getSecuredMethodPaths()
+                .getOrDefault(method, Set.of())
+                .stream().anyMatch(servletPath::startsWith);
+
+        // Always try to decode the JWT cookie if present — even on non-secured paths.
+        // This allows controllers to optionally read the current user (e.g. for likedByMe).
         String token = null;
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
@@ -52,28 +51,26 @@ public class JWTRequestFilter extends OncePerRequestFilter {
             }
         }
 
-        if (token == null) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "No token provided. You need to log in first.");
-            return;
-        }
-
         JWToken jwToken = null;
-        try {
-            jwToken = JWToken.decode(token, this.apiConfig.getIssuer(), this.apiConfig.getPassphrase());
-        } catch (RuntimeException e) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, e.getMessage() + " You need to log in first.");
-            return;
+        if (token != null) {
+            try {
+                JWToken decoded = JWToken.decode(token, this.apiConfig.getIssuer(), this.apiConfig.getPassphrase());
+                String sourceIpAddress = JWToken.getIpAddress(request);
+                if (sourceIpAddress != null && sourceIpAddress.equals(decoded.getIpAddress())) {
+                    jwToken = decoded;
+                    request.setAttribute(JWToken.JWT_ATTRIBUTE_NAME, jwToken);
+                }
+            } catch (RuntimeException ignored) {
+                // Invalid token — fine for non-secured paths, blocked below for secured ones
+            }
         }
 
-        String sourceIpAddress = JWToken.getIpAddress(request);
-
-        if (sourceIpAddress == null || !sourceIpAddress.equals(jwToken.getIpAddress())) {
+        if (isSecured && jwToken == null) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                    "Cannot identify or validate your source IP-Address.");
+                    token == null ? "No token provided. You need to log in first."
+                                 : "Invalid or expired token. You need to log in again.");
             return;
         }
-
-        request.setAttribute(JWToken.JWT_ATTRIBUTE_NAME, jwToken);
 
         chain.doFilter(request, response);
     }
