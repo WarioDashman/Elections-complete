@@ -1,10 +1,12 @@
 package com.sem3_5.elections.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.ReplyRequest;
 import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.mapper.ReplyMapper;
@@ -28,12 +30,11 @@ public class ReplyService implements IReplyService {
     private final AccountRepository accountRepository;
 
     @Override
-    @Transactional(readOnly = true)
-    public List<ReplyResponse> getAllRepliesByForumId(String forumId) {
+    public List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo) {
         return replyRepository.findByForumId(forumId)
                 .stream()
                 .filter(r -> !r.isDeleted())
-                .map(replyMapper::toResponse)
+                .map(r -> toResponseWithLike(r, jwtInfo))
                 .toList();
     }
 
@@ -57,7 +58,7 @@ public class ReplyService implements IReplyService {
 
         Reply reply = replyMapper.toEntity(request, forum);
         reply.setAuthor(author);
-        return replyMapper.toResponse(replyRepository.save(reply));
+        return toResponseWithLike(replyRepository.save(reply), jwtInfo);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class ReplyService implements IReplyService {
         if (jwtInfo.getAccountId().equals(reply.getAuthor().getId()) || jwtInfo.isAdmin()) {
             reply.setContent(request.getContent());
         }
-        return replyMapper.toResponse(replyRepository.save(reply));
+        return toResponseWithLike(replyRepository.save(reply), jwtInfo);
     }
 
     @Override
@@ -83,5 +84,36 @@ public class ReplyService implements IReplyService {
             replyRepository.save(reply);
         }
         return replyMapper.toResponse(reply);
+    }
+
+    @Override
+    public LikeResponse toggleLike(String id, JWToken jwtInfo) {
+        Reply reply = replyRepository.findById(id);
+        if (reply == null || reply.isDeleted()) return null;
+
+        Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
+        if (account == null) return null;
+
+        UUID accountId = jwtInfo.getAccountId();
+        boolean alreadyLiked = reply.getLikedBy().stream()
+                .anyMatch(a -> a.getId().equals(accountId));
+
+        if (alreadyLiked) {
+            reply.getLikedBy().removeIf(a -> a.getId().equals(accountId));
+        } else {
+            reply.getLikedBy().add(account);
+        }
+        replyRepository.save(reply);
+        return new LikeResponse(reply.getLikedBy().size(), !alreadyLiked);
+    }
+
+    private ReplyResponse toResponseWithLike(Reply reply, JWToken jwtInfo) {
+        ReplyResponse response = replyMapper.toResponse(reply);
+        if (jwtInfo != null) {
+            UUID accountId = jwtInfo.getAccountId();
+            boolean liked = reply.getLikedBy().stream().anyMatch(a -> a.getId().equals(accountId));
+            response.setLikedByMe(liked);
+        }
+        return response;
     }
 }
