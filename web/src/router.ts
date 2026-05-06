@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
-import LoginPage from "@/views/LoginPage.vue";
-import RegisterPage from '@/views/RegisterPage.vue'
+import LoginPage from "@/pages/LoginPage.vue";
+import RegisterPage from '@/pages/RegisterPage.vue'
 import HomePage from '@/views/HomePage.vue'
 import PartyMenu from '@/views/PartyMenu.vue'
 import PartyDetail from '@/views/PartyDetail.vue'
