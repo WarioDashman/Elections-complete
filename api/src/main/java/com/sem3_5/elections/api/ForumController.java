@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IForumService;
@@ -33,14 +34,16 @@ public class ForumController {
 
     @GetMapping
     @Operation(summary = "Get all forums")
-    public ResponseEntity<List<ForumResponse>> getForums() {
-        return ResponseEntity.ok(forumService.getAllForums());
+    public ResponseEntity<List<ForumResponse>> getForums(
+            @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(forumService.getAllForums(jwtInfo));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get forum by ID")
-    public ResponseEntity<ForumResponse> getForumById(@PathVariable String id) {
-        ForumResponse forum = forumService.getForumById(id);
+    public ResponseEntity<ForumResponse> getForumById(@PathVariable String id,
+            @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        ForumResponse forum = forumService.getForumById(id, jwtInfo);
         if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
     }
@@ -48,17 +51,24 @@ public class ForumController {
     @PostMapping
     @Operation(summary = "Create a new forum")
     public ResponseEntity<ForumResponse> createForum(@Valid @RequestBody ForumRequest request,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         return ResponseEntity.status(201).body(forumService.createForum(request, jwtInfo));
+    }
+
+    @PostMapping("/{id}/like")
+    @Operation(summary = "Toggle like on a forum")
+    public ResponseEntity<LikeResponse> toggleLike(@PathVariable String id,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        LikeResponse result = forumService.toggleLike(id, jwtInfo);
+        if (result == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
+        return ResponseEntity.ok(result);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update an existing forum")
     public ResponseEntity<ForumResponse> updateForum(@PathVariable String id,
-        @Valid @RequestBody ForumRequest request,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @Valid @RequestBody ForumRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         ForumResponse forum = forumService.updateForum(id, request, jwtInfo);
         if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
@@ -67,8 +77,7 @@ public class ForumController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a forum")
     public ResponseEntity<ForumResponse> deleteForum(@PathVariable String id,
-        @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo
-    ) {
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         ForumResponse forum = forumService.deleteForum(id, jwtInfo);
         if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         return ResponseEntity.ok(forum);
