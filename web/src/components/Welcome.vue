@@ -7,7 +7,14 @@
       <p class="fade-hidden delay">
         Inzicht in verkiezingsresultaten, simpel en duidelijk
       </p>
-      <button class="cta fade-hidden delay2" @click="scrollTo">
+
+      <img
+        src="web/public/images"
+        alt="Verkiezingen"
+        class="image fade-hidden delay2"
+      />
+
+      <button class="cta fade-hidden delay3" @click="scrollTo">
         Lees meer
       </button>
     </section>
@@ -16,7 +23,14 @@
     <section class="section about" ref="about">
       <div class="content">
         <h2 class="fade-hidden">Over dit project</h2>
-        <p class="fade-hidden delay">
+
+        <img
+          src="/images/about.jpg"
+          alt="Project"
+          class="image fade-hidden delay"
+        />
+
+        <p class="fade-hidden delay2">
           Deze website is gemaakt door studenten om jou zo veel mogelijk te informeren
           op een makkelijk verstaanbare manier, inclusief stemwijzer!
         </p>
@@ -179,5 +193,14 @@ html {
 
 .delay3 {
   transition-delay: 0.6s;
+}
+
+.image {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px 0;
+  border: 4px solid #C3A456;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
 }
 </style>
