@@ -2,6 +2,8 @@ package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.service.DutchElectionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")
+@Tag(name = "Votes", description = "Endpoints for retrieving vote results per election")
 public class VotesController {
     private final DutchElectionService electionService;
 
@@ -29,6 +32,7 @@ public class VotesController {
      * @return 200 OK with vote map if election exists, 404 NOT_FOUND if election does not exist.
      */
     @GetMapping("votes")
+    @Operation(summary = "Get all votes grouped by constituency and party")
     public ResponseEntity<Map<String, Map<String, Long>>> getVotes(@PathVariable String electionId) {
         log.debug("Fetching all votes for election: {}", electionId);
         Election election = electionService.getElection(electionId);
@@ -50,6 +54,7 @@ public class VotesController {
      * @return 200 OK with vote map if found, 404 NOT_FOUND if election or constituency does not exist.
      */
     @GetMapping("constituencies/{constituencyId}/votes")
+    @Operation(summary = "Get votes for a specific constituency")
     public ResponseEntity<Map<String, Long>> getVotesByConstituency(
             @PathVariable String electionId,
             @PathVariable String constituencyId) {

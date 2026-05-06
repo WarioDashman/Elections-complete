@@ -14,8 +14,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.sem3_5.elections.model.Account.Role;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -24,7 +27,7 @@ public class JWToken {
     private static final String JWT_ROLE_CLAIM = "role";
     private static final String JWT_IPADDRESS_CLAIM = "ipa";
 
-    public JWToken(String callName, Long accountId, String role) {
+    public JWToken(String callName, UUID accountId, String role) {
         this.callName = callName;
         this.accountId = accountId;
         this.role = role;
@@ -66,7 +69,7 @@ public class JWToken {
         // build our token from the extracted claims
         JWToken jwToken = new JWToken(
                 claims.getSubject(),
-                Long.valueOf(claims.getId()),
+                UUID.fromString(claims.getId()),
                 claims.get(JWT_ROLE_CLAIM).toString()
         );
         jwToken.setIpAddress((String) claims.get(JWT_IPADDRESS_CLAIM));
@@ -76,27 +79,26 @@ public class JWToken {
     public static final String JWT_ATTRIBUTE_NAME = "JWTokenInfo";
 
     private String callName = null;
-    private Long accountId = null;
+    private UUID accountId = null;
     private String role = null;
     private String ipAddress;
 
-    public JWToken(String callName, Long accountId, String role, String sourceIpAddress) {
+    public JWToken(String callName, UUID accountId, String role, String sourceIpAddress) {
         this(callName, accountId, role);
         this.setIpAddress(sourceIpAddress);
     }
 
-    public long validateImpersonation(long targetAccountId) {
-        // checks whether the current account is authorised to access or impersonate the targetAccountId
-        if (targetAccountId == 0)
+    public UUID validateImpersonation(UUID targetAccountId) {
+        if (targetAccountId == null)
             return this.getAccountId();
-        else if (targetAccountId == this.getAccountId() || this.isAdmin())
+        else if (targetAccountId.equals(this.getAccountId()) || this.isAdmin())
             return targetAccountId;
         else
-            return -1L;
+            return null;
     }
 
     public boolean isAdmin() {
-        return this.role.toLowerCase().contains("admin");
+        return Role.ADMIN.name().equals(this.role);
     }
 
     public static String getIpAddress(HttpServletRequest request) {

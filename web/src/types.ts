@@ -23,45 +23,45 @@ export interface Reply {
 }
 
 export enum Role {
-    USER = 'USER',
-    ADMIN = 'ADMIN',
-    DEV = 'DEV',
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+  DEV = 'DEV',
 }
 
 export interface Account {
-    id: string
-    name: string
-    email: string
-    role: Role
+  id: string
+  name: string
+  email: string
+  role: Role
 }
 
 export interface Candidate {
-    id: number
-    firstName: string
-    lastName: string
-    elected: boolean
-    nationalVotes: number
+  id: number
+  firstName: string
+  lastName: string
+  elected: boolean
+  nationalVotes: number
 }
 
 export interface Party {
-    id: number
-    name: string
-    abbreviation: string
+  id: number
+  name: string
+  abbreviation: string
 }
 
 export interface Constituency {
-    id: number
-    name: string
-    cast: number | null
-    totalCounted: number | null
-    invalidVotes: number | null
-    blankVotes: number | null
+  id: number
+  name: string
+  cast: number | null
+  totalCounted: number | null
+  invalidVotes: number | null
+  blankVotes: number | null
 }
 
 export interface Municipality {
-    id: number
-    name: string
-    totalCounted: number | null
-    invalidVotes: number | null
-    blankVotes: number | null
+  id: number
+  name: string
+  totalCounted: number | null
+  invalidVotes: number | null
+  blankVotes: number | null
 }

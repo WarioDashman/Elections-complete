@@ -1,14 +1,13 @@
 package com.sem3_5.elections.api;
 
-import com.sem3_5.elections.dto.CandidateDTO;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
-import com.sem3_5.elections.model.Candidate;
+import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
-import com.sem3_5.elections.service.ICandidateService;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,10 +22,10 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/elections")
+@RequestMapping("elections/{electionId}")
 public class CandidateController {
-    private final ICandidateService candidateService;
     private final DutchElectionService electionService;
+    private final CandidateMapper candidateMapper;
 
     /**
      * Returns all the unique candidates that are associated with a specific party for a specific election
@@ -34,37 +33,25 @@ public class CandidateController {
      * @param partyId the party-id for which the unique candidates are requested.
      * @return all the unique candidates associated with the specified party for the specified election.
      */
-    
     @GetMapping("/candidates")
-    public List<Candidate> getAllCandidates() {
-        return candidateService.getAllCandidates();
+    public List<Candidate> getAllCandidates(@PathVariable String electionId) {
+        return candidateService.getAllCandidates(electionId);
     }
 
-    @GetMapping("/{electionId}/parties/{partyId}/candidates")
-    public ResponseEntity<List<CandidateDTO>> getCandidates(
-        @PathVariable String electionId,
-        @PathVariable String partyId
-    ) {
+    @GetMapping("parties/{partyId}/candidates")
+    public ResponseEntity<List<Candidate>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
         Election election = electionService.getElection(electionId);
 
         if (election == null) {
             throw new ResourceNotFoundException("Election not found: " + electionId);
         }
 
-        if (election.getParty(partyId) == null) {
+        Party party = election.getParty(partyId);
+
+        if (party == null) {
             throw new ResourceNotFoundException("Party not found: " + partyId);
         }
 
-        List<CandidateDTO> result = election.getParty(partyId).getCandidates()
-            .stream()
-            .map(c -> new CandidateDTO(
-                c.getId(),
-                c.getFirstName(),
-                c.getLastName(),
-                c.getNationalVotes()
-            ))
-            .toList();
-
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(election.getParty(partyId).getCandidates());
     }
 }

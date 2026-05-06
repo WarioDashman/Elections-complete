@@ -13,12 +13,16 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Transforms election structure data into the appropriate model classes.
  * Handles the election metadata, region hierarchy (constituencies), and registered parties
  * from the Verkiezingsdefinitie XML file.
  */
 public class DutchDefinitionTransformer implements DefinitionTransformer, TagAndAttributeNames {
+    private static final Logger log = LoggerFactory.getLogger(DutchDefinitionTransformer.class);
     private final Election election;
     private final ConstituencyRepository constituencyRepository;
     private final ElectionRepository electionRepository;
@@ -65,7 +69,10 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
         Long contestId = parseLongOrNull(electionData.get(REGION_REGION_NUMBER));
         if (contestId == null) return;
 
-        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) return;
+        if (constituencyRepository.findByElectionIdAndContestId(election.getId(), contestId).isPresent()) {
+            log.warn("Constituency with contestId {} already exists, skipping", contestId);
+            return;
+        }
 
         Constituency constituency = new Constituency();
         constituency.setContestId(contestId);

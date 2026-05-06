@@ -1,6 +1,4 @@
 <script setup lang="ts">
-
-import FooterComponent from '../components/FooterComponent.vue';
 import { ref, onMounted } from "vue";
 import { getAllParties } from "@/services/partyService";
 import { getCandidatesByParty } from "@/services/candidateService";
@@ -9,65 +7,38 @@ import { getAllMunicipalities } from "@/services/municipalityService";
 import type { Candidate, Party, Constituency, Municipality } from '@/types';
 
 const parties = ref<Party[]>([]);
-
-onMounted(async () => {
-  try {
-    const data = await getAllParties("TK2023");
-    parties.value = data;
-  } catch (err) {
-    console.error("Failed to load parties:", err);
-  }
-});
-
 const candidates = ref<Candidate[]>([]);
-
-onMounted(async () => {
-  try {
-    const data = await getCandidatesByParty("TK2023", "VVD");
-    candidates.value = data;
-  } catch (err) {
-    console.error("Failed to load candidates:", err);
-  }
-});
-
 const constituencies = ref<Constituency[]>([]);
-
-onMounted(async () => {
-  try {
-    const data = await getAllConstituencies();
-    constituencies.value = data;
-  } catch (err) {
-    console.error("Failed to load constituencies:", err);
-  }
-});
-
 const municipalities = ref<Municipality[]>([]);
-
-onMounted(async () => {
-  try {
-    const data = await getAllMunicipalities();
-    municipalities.value = data;
-  } catch (err) {
-    console.error("Failed to load municipality data:", err);
-  }
-});
-
 
 const selectedYear = ref("empty");
 const selectedDataset = ref("empty");
 
-const selectedCandidateIdA = ref(null);
-const selectedCandidateIdB = ref(null);
+const selectedCandidateIdA = ref<number | null>(null);
+const selectedCandidateIdB = ref<number | null>(null);
+const selectedConstituencyIdA = ref<number | null>(null);
+const selectedConstituencyIdB = ref<number | null>(null);
+const selectedMunicipalityIdA = ref<number | null>(null);
+const selectedMunicipalityIdB = ref<number | null>(null);
+const selectedPartyIdA = ref<number | null>(null);
+const selectedPartyIdB = ref<number | null>(null);
 
-const selectedConstituencyIdA = ref(null);
-const selectedConstituencyIdB = ref(null);
-
-const selectedMunicipalityIdA = ref(null);
-const selectedMunicipalityIdB = ref(null);
-
-
-const selectedPartyIdA = ref(null);
-const selectedPartyIdB = ref(null);
+onMounted(async () => {
+  try {
+    const [partiesData, candidatesData, constituenciesData, municipalitiesData] = await Promise.all([
+      getAllParties("TK2023"),
+      getCandidatesByParty("TK2023", "VVD"),
+      getAllConstituencies(),
+      getAllMunicipalities(),
+    ]);
+    parties.value = partiesData;
+    candidates.value = candidatesData;
+    constituencies.value = constituenciesData;
+    municipalities.value = municipalitiesData;
+  } catch (err) {
+    console.error("Failed to load compare data:", err);
+  }
+});
 </script>
 
 <template>
@@ -94,15 +65,14 @@ const selectedPartyIdB = ref(null);
     <div class="partysets">
         <div class="datasets" v-if="selectedDataset === 'parties'">
             <select v-model="selectedPartyIdA" id="selectbox">
-            <option value="" disabled selected>Kies een partij</option>
-                <Parties/>
+                <option :value="null" disabled>Kies een partij</option>
+                <option v-for="p in parties" :key="p.id" :value="p.id">{{ p.name }}</option>
             </select>
         </div>
-
         <div class="datasets" v-if="selectedDataset === 'parties'">
             <select v-model="selectedPartyIdB" id="selectbox">
-                <option value="" disabled selected>Kies een partij</option>
-                <Parties/>
+                <option :value="null" disabled>Kies een partij</option>
+                <option v-for="p in parties" :key="p.id" :value="p.id">{{ p.name }}</option>
             </select>
         </div>
     </div>
@@ -110,15 +80,14 @@ const selectedPartyIdB = ref(null);
     <div class="candidatesets">
         <div class="datasets" v-if="selectedDataset === 'candidates'">
             <select v-model="selectedCandidateIdA" id="selectbox">
-            <option value="" disabled selected>Kies een kandidaat</option>
-                <Candidates/>
+                <option :value="null" disabled>Kies een kandidaat</option>
+                <option v-for="c in candidates" :key="c.id" :value="c.id">{{ c.firstName }} {{ c.lastName }}</option>
             </select>
         </div>
-
         <div class="datasets" v-if="selectedDataset === 'candidates'">
             <select v-model="selectedCandidateIdB" id="selectbox">
-                <option value="" disabled selected>Kies een kandidaat</option>
-                <Candidates/>
+                <option :value="null" disabled>Kies een kandidaat</option>
+                <option v-for="c in candidates" :key="c.id" :value="c.id">{{ c.firstName }} {{ c.lastName }}</option>
             </select>
         </div>
     </div>
@@ -126,15 +95,14 @@ const selectedPartyIdB = ref(null);
     <div class="constituencysets">
         <div class="datasets" v-if="selectedDataset === 'constituencies'">
             <select v-model="selectedConstituencyIdA" id="selectbox">
-            <option value="" disabled selected>Kies een kieskring</option>
-                <Constituencies/>
+                <option :value="null" disabled>Kies een kieskring</option>
+                <option v-for="c in constituencies" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
         </div>
-
         <div class="datasets" v-if="selectedDataset === 'constituencies'">
             <select v-model="selectedConstituencyIdB" id="selectbox">
-                <option value="" disabled selected>Kies een kieskring</option>
-                <Constituencies/>
+                <option :value="null" disabled>Kies een kieskring</option>
+                <option v-for="c in constituencies" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
         </div>
     </div>
@@ -142,15 +110,14 @@ const selectedPartyIdB = ref(null);
     <div class="municipalitysets">
         <div class="datasets" v-if="selectedDataset === 'municipalities'">
             <select v-model="selectedMunicipalityIdA" id="selectbox">
-            <option value="" disabled selected>Kies een gemeente</option>
-                <Municipalities/>
+                <option :value="null" disabled>Kies een gemeente</option>
+                <option v-for="m in municipalities" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
         </div>
-
         <div class="datasets" v-if="selectedDataset === 'municipalities'">
             <select v-model="selectedMunicipalityIdB" id="selectbox">
-                <option value="" disabled selected>Kies een gemeente</option>
-                <Municipalities/>
+                <option :value="null" disabled>Kies een gemeente</option>
+                <option v-for="m in municipalities" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
         </div>
     </div>
@@ -189,7 +156,6 @@ const selectedPartyIdB = ref(null);
     </table>
   </div>
 
-  <FooterComponent />
   </body>
 </template>
 
