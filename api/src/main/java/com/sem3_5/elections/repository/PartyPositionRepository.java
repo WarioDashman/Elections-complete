@@ -6,5 +6,7 @@ import java.util.List;
 
 @Repository
 public class PartyPositionRepository extends EntityRepository<PartyPosition> {
-    List<PartyPosition> findByQuestionId(Long questionId);
+    public PartyPositionRepository() {
+        super(PartyPosition.class);
+    }
 }
