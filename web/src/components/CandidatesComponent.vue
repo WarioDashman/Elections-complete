@@ -19,7 +19,6 @@ const candidates = ref<Candidate[]>([]);
 onMounted(async () => {
   try {
     const data = await getCandidatesByParty("TK2023", "VVD");
-    console.log("BACKEND DATA:", data);
     candidates.value = data;
   } catch (err) {
     console.error("Failed to load candidates:", err);

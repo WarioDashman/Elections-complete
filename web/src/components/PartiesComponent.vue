@@ -12,13 +12,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { getAllParties } from '@/services/partyService'
+import type { Party } from '../types';
 
-const parties = ref(null)
+const parties = ref<Party[]>([]);
 
 onMounted(async () => {
     try {
         const data = await getAllParties('TK2023')
-        console.log('BACKEND DATA:', data)
         parties.value = data
     } catch (err) {
         console.error('Failed to load parties:', err)

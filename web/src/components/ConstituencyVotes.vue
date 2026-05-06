@@ -2,7 +2,7 @@
     <div class="container">
         <h1>Kieskring overzicht</h1>
 
-        <table v-if="election.length" class="table">
+        <table v-if="constituencies.length" class="table">
             <thead>
                 <tr>
                     <th>Kieskring</th>
@@ -13,7 +13,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="item in election" :key="item.id">
+                <tr v-for="item in constituencies" :key="item.id">
                     <td>{{ item.name }}</td>
                     <td>{{ item.cast ?? '-' }}</td>
                     <td>{{ item.totalCounted ?? '-' }}</td>
@@ -30,23 +30,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { getAllConstituencies } from '@/services/constituencyService'
+import type { Constituency } from '../types';
 
-type Constituency = {
-    id: number
-    name: string
-    cast: number | null
-    totalCounted: number | null
-    invalidVotes: number | null
-    blankVotes: number | null
-}
-
-const election = ref<Constituency[]>([])
+const constituencies = ref<Constituency[]>([])
 
 onMounted(async () => {
     try {
         const data = await getAllConstituencies()
-        console.log('DATA:', data)
-        election.value = data
+        constituencies.value = data
     } catch (err) {
         console.error(err)
     }

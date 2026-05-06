@@ -37,10 +37,13 @@ export interface Party {
 }
 
 export interface Constituency {
-  id: number
-  name: string
+    id: number
+    name: string
+    cast: number | null
+    totalCounted: number | null
+    invalidVotes: number | null
+    blankVotes: number | null
 }
-
 export interface Municipality {
   id: number
   name: string

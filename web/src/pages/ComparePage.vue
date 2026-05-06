@@ -1,6 +1,5 @@
 <script setup lang="ts">
 
-import NavBarComponent from '../components/NavBarComponent.vue';
 import FooterComponent from '../components/FooterComponent.vue';
 import { ref, onMounted } from "vue";
 import { getAllParties } from "@/services/partyService";
@@ -46,7 +45,6 @@ const municipalities = ref(null);
 onMounted(async () => {
   try {
     const data = await getAllMunicipalities();
-    console.log("BACKEND DATA:", data);
     municipalities.value = data;
   } catch (err) {
     console.error("Failed to load municipality data:", err);
@@ -59,7 +57,7 @@ const selectedDataset = ref("empty");
 </script>
 
 <template>
-  <NavBarComponent />
+  <body>
   <header>Vergelijk Resultaten</header>
   <div class ="Selectboxes">
     <select v-model="selectedYear">
@@ -113,6 +111,7 @@ const selectedDataset = ref("empty");
   </div>
 
   <FooterComponent />
+  </body>
 </template>
 
 <style scoped>
@@ -122,6 +121,11 @@ header {
   font-size: 2rem;
   font-weight: bold;
   line-height: 1.5;
+  color: #000;
+}
+
+body {
+    background-color: var(--color-gray-100);
 }
 
 .Selectboxes {
