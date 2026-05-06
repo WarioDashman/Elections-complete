@@ -89,9 +89,18 @@ onMounted(async () => {
 
 .sidebar {
   flex: 1;
-  padding: 20px;
-  background: #f8fafc;
-  border-left: 1px solid #ddd;
-  font-family: sans-serif;
+  min-width: 380px;
+  padding: 32px;
+  background: white;
+  border-left: 1px solid #e5e7eb;
+  box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+  color: #1f2937;
+}
+
+.sidebar h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #111827;
 }
 </style>
