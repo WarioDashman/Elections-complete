@@ -14,7 +14,7 @@
 import { ref, onMounted } from 'vue'
 import { getCandidatesByParty } from '@/services/candidateService'
 
-const candidates = ref(null)
+const candidates = ref<unknown[] | null>(null)
 
 onMounted(async () => {
     try {

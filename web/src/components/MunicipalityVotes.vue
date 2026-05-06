@@ -26,7 +26,7 @@ onMounted(async () => {
     try {
         const data = await getAllMunicipalities()
         console.log('BACKEND DATA:', data)
-        municipalities.value = data
+        municipalities.value = data as Municipality[]
     } catch (err) {
         console.error('Failed to load municipality data:', err)
     }

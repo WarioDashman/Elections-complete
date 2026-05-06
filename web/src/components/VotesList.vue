@@ -14,7 +14,7 @@
 import { ref, onMounted } from 'vue'
 import { getAllVotes } from '@/services/votesService'
 
-const votes = ref(null)
+const votes = ref<unknown | null>(null)
 
 onMounted(async () => {
     try {
