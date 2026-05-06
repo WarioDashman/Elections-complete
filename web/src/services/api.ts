@@ -9,7 +9,8 @@ const api = axios.create({
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        const url = error.config?.url ?? ''
+        if (error.response?.status === 401 && !url.includes('/authentication/me')) {
             window.location.href = '/login'
         }
         return Promise.reject(error)
