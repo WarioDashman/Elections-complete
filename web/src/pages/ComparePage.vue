@@ -46,7 +46,7 @@ onMounted(async () => {
   <header>Vergelijk Resultaten</header>
     <div class ="Selectboxes">
         <select v-model="selectedYear">
-        <option value="" disabled selected>Kies het jaar</option>
+        <option value="" disabled>Kies het jaar</option>
         <option value="2025">2025</option>
         <option value="2023">2023</option>
         <option value="2021">2021</option>
@@ -134,24 +134,24 @@ onMounted(async () => {
       </tr>
       </thead>
       <tbody>
-    <tr v-for="party in parties" :key="party.id">
-      <td style="font-weight: bold;">{{ party.id }}</td>
-      <td>
-        <div v-for="candidate in candidates" :key="candidate.id">
-          {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes.toLocaleString() }} stemmen
-        </div>
-      </td>
-      <td>
-        <div v-for="constituency in constituencies" :key="constituency.id">
-          {{ constituency.name }} - {{ constituency.totalCounted}} stemmen
-        </div>
-      </td>
-      <td>
-        <div v-for="municipality in municipalities" :key="municipality.id">
-          {{ municipality.name }} - {{ municipality.totalCounted}} stemmen
-        </div>
-      </td>
-    </tr>
+        <tr v-for="party in parties" :key="party.id">
+            <td>{{ party.name }}</td>
+            <td>
+                <div v-for="candidate in candidates" :key="candidate.id">
+                {{ candidate.firstName }}, {{ candidate.lastName }} - {{ candidate.nationalVotes.toLocaleString() }} stemmen
+                </div>
+            </td>
+            <td>
+                <div v-for="constituency in constituencies" :key="constituency.id">
+                {{ constituency.name }} - {{ constituency.totalCounted }} stemmen
+                </div>
+            </td>
+            <td>
+                <div v-for="municipality in municipalities" :key="municipality.id">
+                {{ municipality.name }} - {{ municipality.totalCounted.toLocaleString() }} stemmen
+                </div>
+            </td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -160,60 +160,114 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-header {
-  display: flex;
-  justify-content: center;
-  font-size: 2rem;
-  font-weight: bold;
-  line-height: 1.5;
-  color: #000;
-}
-
+/* Page */
 body {
-    background-color: var(--color-gray-100);
+  background: #f5f7fa;
+  font-family: Arial, sans-serif;
+  margin: 0;
 }
 
+/* Header */
+header {
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-top: 30px;
+  color: #1a1a1a;
+}
+
+/* Top selectors */
 .Selectboxes {
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin: 20px 0 50px 0;
+  margin: 30px 0;
 }
 
-.Resultbox {
-  display: flex;
-  justify-content: center;
-  gap: 50px;
-  margin: 50px 0 50px 0;
-}
-
-.row-parties, .row-candidates {
-  border: 1px solid #ccc;
-}
-
-table {
-  border-collapse: collapse;
-  width: 80%;
-}
-
-.table th {
-  background-color: #000;
-}
-
+/* Dropdowns */
 select {
-  border-radius: 10px;
-  padding: 5px;
-  background-color: #000;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  color: #000;            /* 👈 force black text */
+  background-color: #fff;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  cursor: pointer;
 }
 
-option {
-  color: #fff;
+select option {
+  color: #000;            /* dropdown list text */
 }
 
-.candidatesets, .partysets, .constituencysets, .municipalitysets {
+select:hover {
+  border-color: #999;
+}
+
+select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.2);
+}
+
+/* Dataset selection rows */
+.candidatesets,
+.partysets,
+.constituencysets,
+.municipalitysets {
   display: flex;
   justify-content: center;
   gap: 20px;
+  margin-bottom: 30px;
+}
 
+/* Card-style container */
+.Resultbox {
+  display: flex;
+  justify-content: center;
+  margin: 40px 0;
+}
+
+/* Table */
+table {
+  border-collapse: collapse;
+  width: 85%;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+/* Header row */
+.table th {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 14px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+/* Table cells */
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+  font-size: 14px;
+}
+
+/* Row hover */
+.table tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+/* Bold first column */
+.table td:first-child {
+  font-weight: bold;
+}
+
+/* Inner lists */
+.table td div {
+  margin-bottom: 6px;
+  color: #333;
 }
 </style>
