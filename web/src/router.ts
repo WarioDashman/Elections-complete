@@ -6,8 +6,10 @@ import ForumView from './routes/ForumView.vue'
 import ForumDetailView from './routes/ForumDetailView.vue'
 import ForumCreateView from './routes/ForumCreateView.vue'
 import ForumEditView from './routes/ForumEditView.vue'
+import LandingPage from './pages/LandingPage.vue'
 
 const routes = [
+    { path: '/welcome', name: 'LandingPage', component: LandingPage },
     { path: '/', name: 'Home', component: HomePage },
     { path: '/login', name: 'LoginPage', component: LoginPage },
     { path: '/register', name: 'RegisterPage', component: RegisterPage },
