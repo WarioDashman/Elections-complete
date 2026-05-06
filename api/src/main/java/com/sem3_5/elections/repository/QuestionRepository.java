@@ -5,4 +5,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class QuestionRepository extends EntityRepository<Question> {
+    public QuestionRepository() {
+        super(Question.class);
+    }
 }
