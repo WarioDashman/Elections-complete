@@ -26,7 +26,7 @@ public class CandidateRepository extends EntityRepository<Candidate> {
 
     public Optional<Candidate> findByPartyIdAndName(String partyId, String firstName, String lastName){
         return entityManager.createQuery(
-                        "SELECT c FROM Candidate c WHERE c.partyId = :partyId AND c.firstName = :firstName AND c.lastName = :lastName",
+                        "SELECT c FROM Candidate c WHERE c.party.id = :partyId AND c.firstName = :firstName AND c.lastName = :lastName",
                         Candidate.class)
                 .setParameter("partyId", partyId)
                 .setParameter("firstName", firstName)
@@ -36,7 +36,7 @@ public class CandidateRepository extends EntityRepository<Candidate> {
 
     public Optional<Candidate> findByPartyIdAndId(String partyId, Long id){
         return entityManager.createQuery(
-                        "SELECT c FROM Candidate c WHERE c.partyId = :partyId AND c.id = :id",
+                        "SELECT c FROM Candidate c WHERE c.party.id = :partyId AND c.id = :id",
                         Candidate.class)
                 .setParameter("partyId", partyId)
                 .setParameter("id", id)
@@ -44,7 +44,6 @@ public class CandidateRepository extends EntityRepository<Candidate> {
     }
 
     public Candidate save(Candidate candidate){
-        entityManager.persist(candidate);
-        return candidate;
+        return entityManager.merge(candidate);
     }
 }
