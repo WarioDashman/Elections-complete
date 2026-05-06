@@ -6,6 +6,7 @@ import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.DutchElectionService;
+import com.sem3_5.elections.service.ICandidateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * A controller that is responsible for handling Candidate related requests for a specific Party or Constituency
- * for specific election based on the election id.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}")
@@ -28,13 +25,14 @@ import java.util.List;
 public class CandidateController {
     private final DutchElectionService electionService;
     private final CandidateMapper candidateMapper;
+    private final ICandidateService candidateService;
 
-    /**
-     * Returns all the unique candidates that are associated with a specific party for a specific election
-     * @param electionId the election-id for which the list of parties is requested.
-     * @param partyId the party-id for which the unique candidates are requested.
-     * @return all the unique candidates associated with the specified party for the specified election.
-     */
+    @GetMapping("/candidates")
+    @Operation(summary = "Get all candidates for an election")
+    public ResponseEntity<List<CandidateResponse>> getAllCandidates(@PathVariable String electionId) {
+        return ResponseEntity.ok(candidateMapper.toResponseList(candidateService.getAllCandidates()));
+    }
+
     @GetMapping("parties/{partyId}/candidates")
     @Operation(summary = "Get all candidates for a party in an election")
     public ResponseEntity<List<CandidateResponse>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {

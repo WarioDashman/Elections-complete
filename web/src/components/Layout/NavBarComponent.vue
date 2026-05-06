@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter, RouterLink } from 'vue-router';
-import { useAuthStore } from '../stores/authStore';
-import { logout } from '../services/accountService';
+import { useAuthStore } from '@/stores/authStore';
+import { logout } from '@/services/accountService';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -22,6 +22,14 @@ async function handleLogout() {
       >
         Home
       </RouterLink>
+
+      <RouterLink
+        to="/partylist"
+        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+      >
+        Parties
+      </RouterLink>
+
       <RouterLink
         to="/forums"
         class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"

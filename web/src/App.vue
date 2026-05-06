@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import FooterComponent from './components/FooterComponent.vue'
-import NavBarComponent from './components/NavBarComponent.vue'
+import FooterComponent from './components/Layout/FooterComponent.vue'
+import NavBarComponent from './components/Layout/NavBarComponent.vue'
 import { useAuthStore } from './stores/authStore'
 import { getMe } from './services/authenticationService'
 

@@ -34,3 +34,27 @@ export interface Account {
   email: string
   role: Role
 }
+
+export interface Candidate {
+  id: number
+  electionId?: string
+  listPosition?: number
+  partyName?: string
+  initials?: string
+  firstName?: string
+  lastName?: string
+  gender?: string
+  locality?: string
+  elected?: boolean
+  ranking?: number
+  shortCode?: string
+  nationalVotes?: number
+}
+
+export interface Party {
+  id: number
+  name: string
+  affiliationId?: number
+  electionId?: string
+  elected?: boolean
+}

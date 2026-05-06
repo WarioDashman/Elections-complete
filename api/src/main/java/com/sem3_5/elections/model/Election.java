@@ -87,7 +87,7 @@ public class Election {
 
         return normalized;
     }
- 
+
     public void addParty(Party party) {
         parties.add(party);
     }
