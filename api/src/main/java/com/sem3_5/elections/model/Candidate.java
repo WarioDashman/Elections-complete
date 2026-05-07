@@ -1,16 +1,12 @@
 package com.sem3_5.elections.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 /**
  * Currently a very minimal set of information is being tracked for each candidate.
  */
 @Entity
-@AllArgsConstructor
 @Table(name = "candidates", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "party_id", "list_position"})
 })
@@ -28,10 +24,6 @@ public class Candidate {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")
     private Party party;
-
-    @Column(name = "party_id", insertable = false, updatable = false)
-    private String partyId;
-
     private Long listPosition;    // position number on the party list in the XML, e.g. 1 = top of list
     private String initials;     // e.g. "D." or "S.T.M."
     private String firstName;
