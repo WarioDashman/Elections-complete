@@ -36,6 +36,7 @@ function isActive(path: string) {
         v-for="link in [
           { to: '/partylist', label: 'Partijen' },
           { to: '/forums', label: 'Forums' },
+          { to: '/nieuws', label: 'Nieuws' },
           { to: '/stemwijzer', label: 'Stemwijzer' },
         ]"
         :key="link.to"
