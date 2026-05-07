@@ -25,116 +25,57 @@ function formatVotes(votes?: number) {
 </script>
 
 <template>
-  <section class="candidatesCard">
-    <div class="headerRow">
-      <h2 class="h2">Kandidatenlijst</h2>
-      <span v-if="loading" class="hint">Laden…</span>
+  <section class="mt-8 px-6 pb-6">
+    <div class="flex items-center justify-between gap-3 mb-3.5">
+      <h2 class="text-[22px] font-semibold m-0">Kandidatenlijst</h2>
+      <span v-if="loading" class="text-[#6b7280] text-[0.95rem]">Laden…</span>
     </div>
 
-    <p v-if="error" class="errorBox">{{ error }}</p>
+    <p
+      v-if="error"
+      class="mb-3.5 px-3 py-2.5 border-l-4 border-amber-400 bg-orange-50 text-red-800"
+    >
+      {{ error }}
+    </p>
 
-    <table class="table">
+    <table class="w-full border-collapse">
       <thead>
         <tr>
-          <th>Positie</th>
-          <th>Naam</th>
-          <th>Resultaat 2023</th>
-          <th>Resultaat 2021</th>
+          <th class="text-left px-2.5 py-3 border-b border-[#dde1e7] font-semibold">Positie</th>
+          <th class="text-left px-2.5 py-3 border-b border-[#dde1e7] font-semibold">Naam</th>
+          <th class="text-right px-2.5 py-3 border-b border-[#dde1e7] font-semibold">Resultaat 2023</th>
+          <th class="text-right px-2.5 py-3 border-b border-[#dde1e7] font-semibold">Resultaat 2021</th>
         </tr>
       </thead>
 
       <tbody>
-        <tr v-for="candidate in candidates" :key="candidate.id">
-          <td>{{ candidate.listPosition }}</td>
-          <td>
-            <div class="candidateName">{{ fullName(candidate) }}</div>
-            <div class="candidateMeta" v-if="candidate.ranking">Rang: {{ candidate.ranking }}</div>
+        <tr v-for="candidate in candidates" :key="candidate.id" class="hover:bg-gray-50">
+          <td class="px-2.5 py-3 border-b border-[#dde1e7]">{{ candidate.listPosition }}</td>
+          <td class="px-2.5 py-3 border-b border-[#dde1e7]">
+            <div class="font-semibold">{{ fullName(candidate) }}</div>
+            <div v-if="candidate.ranking" class="mt-0.5 text-[#6b7280] text-[0.9rem]">
+              Rang: {{ candidate.ranking }}
+            </div>
           </td>
-          <td class="votesCell">
+          <td class="text-right px-2.5 py-3 border-b border-[#dde1e7] tabular-nums">
             {{ formatVotes(candidate.result2023 ?? candidate.nationalVotes) }}
           </td>
-          <td class="votesCell">{{ formatVotes(candidate.result2021) }}</td>
+          <td class="text-right px-2.5 py-3 border-b border-[#dde1e7] tabular-nums">
+            {{ formatVotes(candidate.result2021) }}
+          </td>
         </tr>
 
         <tr v-if="!loading && candidates.length === 0">
-          <td colspan="4" class="empty">Geen kandidaten gevonden voor deze partij.</td>
+          <td colspan="4" class="px-2.5 py-3 text-[#5b6472]">
+            Geen kandidaten gevonden voor deze partij.
+          </td>
         </tr>
       </tbody>
     </table>
 
-    <p class="note">
+    <p class="mt-3.5 text-[#6b7280] text-[0.95rem]">
       De kandidaten worden gesorteerd op basis van de resultaten uit 2023. Beide jaren (2021 en
       2023) tonen de totale nationale stemmen per kandidaat.
     </p>
   </section>
 </template>
-
-<style scoped>
-.candidatesCard {
-  margin-top: 32px;
-  padding: 20px 24px 24px;
-}
-
-.headerRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.hint {
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-.errorBox {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-left: 4px solid #f59e0b;
-  background: #fff7ed;
-  color: #9a3412;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 12px 10px;
-  border-bottom: 1px solid #dde1e7;
-}
-
-.votesCell {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.candidateName {
-  font-weight: 600;
-}
-
-.candidateMeta {
-  margin-top: 2px;
-  color: #6b7280;
-  font-size: 0.9rem;
-}
-
-.note {
-  margin: 14px 0 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-.empty {
-  color: #5b6472;
-}
-</style>
