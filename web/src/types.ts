@@ -57,4 +57,7 @@ export interface Party {
   affiliationId?: number
   electionId?: string
   elected?: boolean
+  logoUrl?: string | null
+  websiteUrl?: string | null
+  description?: string | null
 }
