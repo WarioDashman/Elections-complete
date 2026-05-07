@@ -6,27 +6,8 @@ defineProps<{
 </script>
 
 <template>
-  <header class="page-title">
-    <h1 class="title">{{ title }}</h1>
-    <p v-if="subtitle" class="subtitle">{{ subtitle }}</p>
+  <header class="grid gap-2 px-4 pt-6 pb-2">
+    <h1 class="text-4xl font-medium m-0">{{ title }}</h1>
+    <p v-if="subtitle" class="text-lg text-[#5b6472] m-0">{{ subtitle }}</p>
   </header>
 </template>
-
-<style scoped>
-.page-title {
-  display: grid;
-  gap: 8px;
-}
-
-.title {
-  margin: 0;
-  font-size: 40px;
-  font-weight: 500;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 18px;
-  color: #5b6472;
-}
-</style>
