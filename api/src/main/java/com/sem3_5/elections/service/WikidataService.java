@@ -13,7 +13,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,19 +24,28 @@ public class WikidataService {
 
     private static final Logger log = LoggerFactory.getLogger(WikidataService.class);
     private static final String SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
+    private static final String WIKIPEDIA_API = "https://nl.wikipedia.org/api/rest_v1/page/summary/";
 
-    // Fetches full label, short name (P1813), logo, website and Dutch description for all Dutch political parties.
     private static final String SPARQL_QUERY = """
-            SELECT DISTINCT ?partyLabel ?shortName (COALESCE(?logoImg, ?img) AS ?logo) ?website ?description WHERE {
+            SELECT DISTINCT ?partyLabel ?shortName
+              (COALESCE(?logoImg, ?img) AS ?logo)
+              ?website ?ideologyLabel ?positionLabel ?inception ?leaderLabel ?hqLabel ?article
+            WHERE {
               ?party wdt:P31 wd:Q7278;
                      wdt:P17 wd:Q55.
               OPTIONAL { ?party wdt:P1813 ?shortName. FILTER(LANG(?shortName) = "nl" || LANG(?shortName) = "") }
               OPTIONAL { ?party wdt:P154 ?logoImg. }
               OPTIONAL { ?party wdt:P18 ?img. }
               OPTIONAL { ?party wdt:P856 ?website. }
+              OPTIONAL { ?party wdt:P1142 ?ideology. }
+              OPTIONAL { ?party wdt:P1387 ?position. }
+              OPTIONAL { ?party wdt:P571 ?inception. }
+              OPTIONAL { ?party wdt:P488 ?leader. }
+              OPTIONAL { ?party wdt:P159 ?hq. }
               OPTIONAL {
-                ?party schema:description ?description.
-                FILTER(LANG(?description) = "nl")
+                ?article schema:about ?party;
+                         schema:inLanguage "nl";
+                         schema:isPartOf <https://nl.wikipedia.org/>.
               }
               SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
             }
@@ -47,12 +58,22 @@ public class WikidataService {
 
     private final Map<String, WikidataPartyInfo> cache = new ConcurrentHashMap<>();
     private volatile boolean loaded = false;
-    // Indexed by both full label (lowercase) and short name (lowercase) → same info object
     private Map<String, WikidataPartyInfo> wikidataIndex = new HashMap<>();
 
     public WikidataPartyInfo getPartyInfo(String partyName) {
         ensureLoaded();
-        return cache.computeIfAbsent(partyName, this::resolve);
+        WikidataPartyInfo info = cache.computeIfAbsent(partyName, this::resolve);
+
+        // Lazily fetch Wikipedia description on first per-party request
+        if (info.wikipediaTitle() != null && info.description() == null) {
+            String description = fetchWikipediaDescription(info.wikipediaTitle());
+            if (description != null) {
+                WikidataPartyInfo enriched = withDescription(info, description);
+                cache.put(partyName, enriched);
+                return enriched;
+            }
+        }
+        return info;
     }
 
     private synchronized void ensureLoaded() {
@@ -77,20 +98,30 @@ public class WikidataService {
             Map<String, WikidataPartyInfo> index = new HashMap<>();
 
             for (JsonNode row : bindings) {
-                String label = textOf(row, "partyLabel");
+                String label     = textOf(row, "partyLabel");
                 String shortName = textOf(row, "shortName");
-                String logo = textOf(row, "logo");
-                String website = textOf(row, "website");
-                String description = textOf(row, "description");
+                String logo      = textOf(row, "logo");
+                String website   = textOf(row, "website");
+                String ideology  = textOf(row, "ideologyLabel");
+                String position  = textOf(row, "positionLabel");
+                String inception = textOf(row, "inception");
+                String leader    = textOf(row, "leaderLabel");
+                String hq        = textOf(row, "hqLabel");
+                String article   = textOf(row, "article");
+
+                Integer foundingYear = parseYear(inception);
+                String wikipediaTitle = parseWikipediaTitle(article);
+                List<String> ideologies = ideology != null ? List.of(ideology) : List.of();
+
+                WikidataPartyInfo info = new WikidataPartyInfo(
+                        logo, website, null, ideologies, position, foundingYear, leader, hq, wikipediaTitle);
 
                 if (label != null) {
-                    index.merge(label.toLowerCase(), new WikidataPartyInfo(logo, website, description), WikidataService::mergeInfo);
+                    index.merge(label.toLowerCase(), info, WikidataService::mergeInfo);
                 }
                 if (shortName != null) {
-                    String shortKey = shortName.toLowerCase();
-                    // Point the short name at the same merged entry as the label
                     WikidataPartyInfo base = label != null ? index.get(label.toLowerCase()) : WikidataPartyInfo.empty();
-                    index.merge(shortKey, base, WikidataService::mergeInfo);
+                    index.merge(shortName.toLowerCase(), base, WikidataService::mergeInfo);
                 }
             }
 
@@ -106,39 +137,72 @@ public class WikidataService {
     private WikidataPartyInfo resolve(String partyName) {
         String key = partyName.toLowerCase();
 
-        // 1. Exact match on full name or short name
         WikidataPartyInfo hit = wikidataIndex.get(key);
-        if (hit != null) {
-            log.debug("Wikidata exact match for '{}'", partyName);
-            return hit;
+        if (hit != null) return hit;
+
+        for (Map.Entry<String, WikidataPartyInfo> entry : wikidataIndex.entrySet()) {
+            if (key.contains(entry.getKey())) return entry.getValue();
         }
 
-        // 2. Substring: our name contains the Wikidata key (e.g. "PVV (Partij voor de Vrijheid)" contains "pvv")
         for (Map.Entry<String, WikidataPartyInfo> entry : wikidataIndex.entrySet()) {
-            if (key.contains(entry.getKey())) {
-                log.debug("Wikidata substring match for '{}' via '{}'", partyName, entry.getKey());
-                return entry.getValue();
-            }
-        }
-
-        // 3. Reverse: Wikidata key contains our name (e.g. "groenlinks" contains "groen")
-        for (Map.Entry<String, WikidataPartyInfo> entry : wikidataIndex.entrySet()) {
-            if (entry.getKey().contains(key)) {
-                log.debug("Wikidata reverse match for '{}' via '{}'", partyName, entry.getKey());
-                return entry.getValue();
-            }
+            if (entry.getKey().contains(key)) return entry.getValue();
         }
 
         log.debug("No Wikidata match found for '{}'", partyName);
         return WikidataPartyInfo.empty();
     }
 
+    private String fetchWikipediaDescription(String title) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(WIKIPEDIA_API + title))
+                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .timeout(Duration.ofSeconds(10))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200) {
+                return objectMapper.readTree(response.body()).path("extract").asText(null);
+            }
+        } catch (Exception e) {
+            log.debug("Failed to fetch Wikipedia description for {}: {}", title, e.getMessage());
+        }
+        return null;
+    }
+
     private static WikidataPartyInfo mergeInfo(WikidataPartyInfo a, WikidataPartyInfo b) {
+        List<String> merged = new ArrayList<>(a.ideologies());
+        b.ideologies().forEach(i -> { if (!merged.contains(i)) merged.add(i); });
         return new WikidataPartyInfo(
-                a.logoUrl() != null ? a.logoUrl() : b.logoUrl(),
-                a.websiteUrl() != null ? a.websiteUrl() : b.websiteUrl(),
-                a.description() != null ? a.description() : b.description()
+                a.logoUrl()          != null ? a.logoUrl()          : b.logoUrl(),
+                a.websiteUrl()       != null ? a.websiteUrl()       : b.websiteUrl(),
+                a.description()      != null ? a.description()      : b.description(),
+                List.copyOf(merged),
+                a.politicalPosition() != null ? a.politicalPosition() : b.politicalPosition(),
+                a.foundingYear()     != null ? a.foundingYear()     : b.foundingYear(),
+                a.leader()           != null ? a.leader()           : b.leader(),
+                a.headquarters()     != null ? a.headquarters()     : b.headquarters(),
+                a.wikipediaTitle()   != null ? a.wikipediaTitle()   : b.wikipediaTitle()
         );
+    }
+
+    private static WikidataPartyInfo withDescription(WikidataPartyInfo info, String description) {
+        return new WikidataPartyInfo(
+                info.logoUrl(), info.websiteUrl(), description,
+                info.ideologies(), info.politicalPosition(), info.foundingYear(),
+                info.leader(), info.headquarters(), info.wikipediaTitle()
+        );
+    }
+
+    private static Integer parseYear(String inception) {
+        if (inception == null || inception.length() < 4) return null;
+        try { return Integer.parseInt(inception.substring(0, 4)); } catch (NumberFormatException e) { return null; }
+    }
+
+    private static String parseWikipediaTitle(String articleUrl) {
+        if (articleUrl == null) return null;
+        int slash = articleUrl.lastIndexOf('/');
+        return slash >= 0 ? articleUrl.substring(slash + 1) : null;
     }
 
     private String textOf(JsonNode row, String field) {

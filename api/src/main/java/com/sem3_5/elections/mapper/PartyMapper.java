@@ -15,6 +15,11 @@ public interface PartyMapper {
     @Mapping(target = "logoUrl", ignore = true)
     @Mapping(target = "websiteUrl", ignore = true)
     @Mapping(target = "description", ignore = true)
+    @Mapping(target = "ideologies", ignore = true)
+    @Mapping(target = "politicalPosition", ignore = true)
+    @Mapping(target = "foundingYear", ignore = true)
+    @Mapping(target = "leader", ignore = true)
+    @Mapping(target = "headquarters", ignore = true)
     PartyResponse toResponse(Party party);
 
     List<PartyResponse> toResponseList(List<Party> parties);
@@ -29,6 +34,11 @@ public interface PartyMapper {
                 .logoUrl(info.logoUrl())
                 .websiteUrl(info.websiteUrl())
                 .description(info.description())
+                .ideologies(info.ideologies())
+                .politicalPosition(info.politicalPosition())
+                .foundingYear(info.foundingYear())
+                .leader(info.leader())
+                .headquarters(info.headquarters())
                 .build();
     }
 }

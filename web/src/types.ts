@@ -60,4 +60,9 @@ export interface Party {
   logoUrl?: string | null
   websiteUrl?: string | null
   description?: string | null
+  ideologies?: string[]
+  politicalPosition?: string | null
+  foundingYear?: number | null
+  leader?: string | null
+  headquarters?: string | null
 }

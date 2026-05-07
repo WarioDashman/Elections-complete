@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @Builder
 @NoArgsConstructor
@@ -18,4 +20,9 @@ public class PartyResponse {
     private String logoUrl;
     private String websiteUrl;
     private String description;
+    private List<String> ideologies;
+    private String politicalPosition;
+    private Integer foundingYear;
+    private String leader;
+    private String headquarters;
 }

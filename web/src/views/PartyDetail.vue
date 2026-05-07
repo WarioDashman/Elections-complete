@@ -142,16 +142,16 @@ watch(() => props.id, loadParty, { immediate: true })
     <div class="max-w-6xl mx-auto px-6 py-8">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        <!-- Description -->
+        <!-- Wikipedia description -->
         <div v-if="party.description" class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm md:col-span-2">
           <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Over deze partij</h2>
           <p class="text-[#111827] leading-relaxed m-0">{{ party.description }}</p>
         </div>
 
-        <!-- Stats -->
+        <!-- Facts -->
         <div class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm">
-          <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-3">Statistieken</h2>
-          <div class="flex flex-col gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-3">Feiten</h2>
+          <div class="flex flex-col gap-2.5">
             <div class="flex justify-between text-sm">
               <span class="text-[#6b7280]">Verkiezing</span>
               <span class="font-medium text-[#111827]">{{ party.electionId }}</span>
@@ -162,32 +162,60 @@ watch(() => props.id, loadParty, { immediate: true })
             </div>
             <div class="flex justify-between text-sm">
               <span class="text-[#6b7280]">Status</span>
-              <span
-                class="font-medium"
-                :class="party.elected ? 'text-green-600' : 'text-[#6b7280]'"
-              >
+              <span class="font-medium" :class="party.elected ? 'text-green-600' : 'text-[#6b7280]'">
                 {{ party.elected ? 'Gekozen' : 'Niet gekozen' }}
               </span>
+            </div>
+            <div v-if="party.foundingYear" class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Opgericht</span>
+              <span class="font-medium text-[#111827]">{{ party.foundingYear }}</span>
+            </div>
+            <div v-if="party.leader" class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Leider</span>
+              <span class="font-medium text-[#111827]">{{ party.leader }}</span>
+            </div>
+            <div v-if="party.headquarters" class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Hoofdkantoor</span>
+              <span class="font-medium text-[#111827]">{{ party.headquarters }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Website card -->
-        <div v-if="party.websiteUrl" class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
-          <div>
-            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Website</h2>
-            <p class="text-sm text-[#111827] break-all m-0">{{ party.websiteUrl }}</p>
+        <!-- Ideology + position + website -->
+        <div class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm flex flex-col gap-4">
+          <div v-if="party.politicalPosition">
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Politieke positie</h2>
+            <span class="inline-block px-3 py-1 bg-[#15365F]/10 text-[#15365F] text-sm font-medium rounded-full">
+              {{ party.politicalPosition }}
+            </span>
           </div>
-          <a
-            :href="party.websiteUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15365F] text-white text-sm font-medium
-                   rounded-lg no-underline hover:bg-[#1d4a80] transition-colors w-fit"
-          >
-            Bezoek website →
-          </a>
+
+          <div v-if="party.ideologies?.length">
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Ideologie</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <span
+                v-for="ideology in party.ideologies"
+                :key="ideology"
+                class="px-2.5 py-1 bg-[#C3A456]/15 text-[#7a6330] text-xs font-medium rounded-full"
+              >
+                {{ ideology }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="party.websiteUrl" class="mt-auto pt-2">
+            <a
+              :href="party.websiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15365F] text-white text-sm font-medium
+                     rounded-lg no-underline hover:bg-[#1d4a80] transition-colors"
+            >
+              Bezoek website →
+            </a>
+          </div>
         </div>
+
       </div>
     </div>
 
