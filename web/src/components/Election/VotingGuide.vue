@@ -1,80 +1,11 @@
-<template>
-  <div class="voting-guide">
-    <!-- Introduction -->
-    <div v-if="step === 'intro'">
-      <h2>Stemwijzer</h2>
-      <p>
-        Beantwoord de stellingen en ontdek welke partij het beste bij jou past.
-        Je kunt het eens of oneens zijn met een stelling, of hem overslaan.
-      </p>
-      <button @click="startGuide" :disabled="loading">
-        {{ loading ? 'Laden...' : 'Start de stemwijzer' }}
-      </button>
-      <p v-if="error" class="error">{{ error }}</p>
-    </div>
-
-    <!-- Questions -->
-    <div v-else-if="step === 'questions'">
-      <div class="progress">
-        Stelling {{ currentIndex + 1 }} van {{ questions.length }}
-      </div>
-
-      <div class="question-card">
-        <p class="category">{{ currentQuestion?.category }}</p>
-        <h3>{{ currentQuestion?.text }}</h3>
-
-        <div class="answer-buttons">
-          <button class="btn-agree" @click="answer('AGREE')">Eens</button>
-          <button class="btn-skip" @click="answer('SKIP')">Overslaan</button>
-          <button class="btn-disagree" @click="answer('DISAGREE')">Oneens</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Results -->
-    <div v-else-if="step === 'results'">
-      <h2>Jouw resultaten</h2>
-      <p>Op basis van jouw antwoorden passen de partijen als volgt bij jou:</p>
-
-      <div v-if="loadingResults" class="loading">Resultaten berekenen...</div>
-
-      <ul v-else class="results-list">
-        <li
-          v-for="result in results"
-          :key="result.partyName"
-          class="result-item"
-        >
-          <span class="party-name">{{ result.partyName }}</span>
-          <div class="match-bar-container">
-            <div
-              class="match-bar"
-              :style="{ width: result.matchPercentage + '%' }"
-            ></div>
-          </div>
-          <span class="match-percentage">{{ result.matchPercentage }}%</span>
-        </li>
-      </ul>
-
-      <button @click="restart">Opnieuw starten</button>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-
-const API_BASE = 'http://localhost:8081'
-
-interface Question {
-  id: number
-  text: string
-  category: string
-}
-
-interface PartyMatchResult {
-  partyName: string
-  matchPercentage: number
-}
+import { computed, ref } from 'vue'
+import {
+  getQuestions,
+  submitAnswers,
+  type Question,
+  type PartyMatchResult,
+} from '@/services/votingGuideService'
 
 const step = ref<'intro' | 'questions' | 'results'>('intro')
 const questions = ref<Question[]>([])
@@ -91,9 +22,7 @@ async function startGuide() {
   loading.value = true
   error.value = ''
   try {
-    const response = await fetch(`${API_BASE}/voting-guide/questions`)
-    if (!response.ok) throw new Error('Kon vragen niet ophalen')
-    questions.value = await response.json()
+    questions.value = await getQuestions()
     currentIndex.value = 0
     answers.value = {}
     step.value = 'questions'
@@ -111,21 +40,15 @@ async function answer(choice: string) {
   if (currentIndex.value < questions.value.length - 1) {
     currentIndex.value++
   } else {
-    await submitAnswers()
+    await sendAnswers()
   }
 }
 
-async function submitAnswers() {
+async function sendAnswers() {
   step.value = 'results'
   loadingResults.value = true
   try {
-    const response = await fetch(`${API_BASE}/voting-guide/results`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(answers.value)
-    })
-    if (!response.ok) throw new Error('Kon resultaten niet berekenen')
-    results.value = await response.json()
+    results.value = await submitAnswers(answers.value)
   } catch {
     error.value = 'Kon resultaten niet laden.'
   } finally {
@@ -142,129 +65,94 @@ function restart() {
 }
 </script>
 
-<style scoped>
-.voting-guide {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-family: sans-serif;
-}
+<template>
+  <div class="max-w-2xl mx-auto px-8 py-8">
 
-h2 {
-  margin-bottom: 0.75rem;
-}
+    <!-- Introduction -->
+    <div v-if="step === 'intro'">
+      <h2 class="text-2xl font-semibold mb-3">Stemwijzer</h2>
+      <p class="text-[#5b6472] mb-6">
+        Beantwoord de stellingen en ontdek welke partij het beste bij jou past.
+        Je kunt het eens of oneens zijn met een stelling, of hem overslaan.
+      </p>
+      <button
+        class="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+        :disabled="loading"
+        @click="startGuide"
+      >
+        {{ loading ? 'Laden...' : 'Start de stemwijzer' }}
+      </button>
+      <p v-if="error" class="mt-3 text-red-600 text-sm">{{ error }}</p>
+    </div>
 
-.progress {
-  font-size: 0.875rem;
-  color: #666;
-  margin-bottom: 1rem;
-}
+    <!-- Questions -->
+    <div v-else-if="step === 'questions'">
+      <p class="text-sm text-[#6b7280] mb-4">
+        Stelling {{ currentIndex + 1 }} van {{ questions.length }}
+      </p>
 
-.question-card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-  background: #fafafa;
-}
+      <div class="border border-[#dde1e7] rounded-lg p-6 bg-[#fafafa]">
+        <p class="text-xs uppercase tracking-wide text-[#888] mb-2">
+          {{ currentQuestion?.category }}
+        </p>
+        <h3 class="text-lg font-medium mb-6">{{ currentQuestion?.text }}</h3>
 
-.category {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  color: #888;
-  margin-bottom: 0.5rem;
-}
+        <div class="flex gap-3 justify-center">
+          <button
+            class="px-5 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 cursor-pointer"
+            @click="answer('AGREE')"
+          >
+            Eens
+          </button>
+          <button
+            class="px-5 py-2 bg-[#e0e0e0] text-[#333] rounded-md hover:bg-[#bdbdbd] cursor-pointer"
+            @click="answer('SKIP')"
+          >
+            Overslaan
+          </button>
+          <button
+            class="px-5 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 cursor-pointer"
+            @click="answer('DISAGREE')"
+          >
+            Oneens
+          </button>
+        </div>
+      </div>
+    </div>
 
-.answer-buttons {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-  justify-content: center;
-}
+    <!-- Results -->
+    <div v-else-if="step === 'results'">
+      <h2 class="text-2xl font-semibold mb-2">Jouw resultaten</h2>
+      <p class="text-[#5b6472] mb-6">
+        Op basis van jouw antwoorden passen de partijen als volgt bij jou:
+      </p>
 
-button {
-  padding: 0.5rem 1.25rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 1rem;
-}
+      <p v-if="loadingResults" class="text-[#6b7280]">Resultaten berekenen...</p>
 
-.btn-agree {
-  background: #4caf50;
-  color: white;
-}
+      <ul v-else class="space-y-3 mb-8">
+        <li
+          v-for="result in results"
+          :key="result.partyName"
+          class="flex items-center gap-3"
+        >
+          <span class="w-40 font-semibold text-sm shrink-0">{{ result.partyName }}</span>
+          <div class="flex-1 bg-[#e0e0e0] rounded h-3 overflow-hidden">
+            <div
+              class="h-full bg-green-500 rounded transition-[width] duration-400"
+              :style="{ width: result.matchPercentage + '%' }"
+            />
+          </div>
+          <span class="w-10 text-right text-sm text-[#444]">{{ result.matchPercentage }}%</span>
+        </li>
+      </ul>
 
-.btn-agree:hover {
-  background: #43a047;
-}
+      <button
+        class="px-5 py-2 bg-[#e0e0e0] text-[#333] rounded-md hover:bg-[#bdbdbd] cursor-pointer"
+        @click="restart"
+      >
+        Opnieuw starten
+      </button>
+    </div>
 
-.btn-disagree {
-  background: #f44336;
-  color: white;
-}
-
-.btn-disagree:hover {
-  background: #e53935;
-}
-
-.btn-skip {
-  background: #e0e0e0;
-  color: #333;
-}
-
-.btn-skip:hover {
-  background: #bdbdbd;
-}
-
-.results-list {
-  list-style: none;
-  padding: 0;
-  margin: 1.5rem 0;
-}
-
-.result-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.party-name {
-  width: 160px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-.match-bar-container {
-  flex: 1;
-  background: #e0e0e0;
-  border-radius: 4px;
-  height: 12px;
-  overflow: hidden;
-}
-
-.match-bar {
-  height: 100%;
-  background: #4caf50;
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-
-.match-percentage {
-  width: 40px;
-  text-align: right;
-  font-size: 0.875rem;
-  color: #444;
-}
-
-.loading {
-  color: #666;
-  margin: 1rem 0;
-}
-
-.error {
-  color: #f44336;
-  margin-top: 0.5rem;
-}
-</style>
+  </div>
+</template>
