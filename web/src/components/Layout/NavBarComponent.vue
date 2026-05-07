@@ -1,73 +1,84 @@
 <script setup lang="ts">
-import { useRouter, RouterLink } from 'vue-router';
-import { useAuthStore } from '@/stores/authStore';
-import { logout } from '@/services/accountService';
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { logout } from '@/services/accountService'
 
-const router = useRouter();
-const authStore = useAuthStore();
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
 
 async function handleLogout() {
-  await logout();
-  authStore.clearAccount();
-  router.push('/login');
+  await logout()
+  authStore.clearAccount()
+  router.push('/login')
+}
+
+function isActive(path: string) {
+  if (path === '/') return route.path === '/'
+  return route.path.startsWith(path)
 }
 </script>
 
 <template>
-  <div class="flex items-center justify-end mb-4 px-6 py-4 bg-[#15365F] border-b border-white">
-    <div class="flex items-center gap-16">
-      <RouterLink
-        to="/"
-        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
-      >
-        Home
-      </RouterLink>
+  <nav class="bg-[#15365F] px-6 py-0 flex items-center justify-between h-14 shrink-0">
 
-      <RouterLink
-        to="/partylist"
-        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
-      >
-        Parties
-      </RouterLink>
+    <!-- Brand -->
+    <RouterLink
+      to="/"
+      class="text-white font-bold text-base tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200"
+    >
+      🇳🇱 NL Verkiezingen
+    </RouterLink>
 
+    <!-- Nav links -->
+    <div class="flex items-center">
       <RouterLink
-        to="/forums"
-        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+        v-for="link in [
+          { to: '/partylist', label: 'Partijen' },
+          { to: '/forums', label: 'Forums' },
+          { to: '/stemwijzer', label: 'Stemwijzer' },
+        ]"
+        :key="link.to"
+        :to="link.to"
+        class="relative px-4 h-14 flex items-center text-sm font-medium no-underline transition-colors duration-200"
+        :class="isActive(link.to)
+          ? 'text-[#C3A456] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C3A456]'
+          : 'text-white/70 hover:text-white'"
       >
-        Forums
+        {{ link.label }}
       </RouterLink>
+    </div>
 
-      <RouterLink
-        to="/stemwijzer"
-        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
-      >
-        Stemwijzer
-      </RouterLink>
-
+    <!-- Auth -->
+    <div class="flex items-center gap-3">
       <template v-if="authStore.isLoggedIn">
-        <span class="text-white text-lg">Hi, {{ authStore.account?.name }}</span>
+        <span class="text-white/70 text-sm">{{ authStore.account?.name }}</span>
         <button
+          class="px-3 py-1.5 text-sm font-medium text-white/80 border border-white/30 rounded
+                 hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
           @click="handleLogout"
-          class="bg-transparent border border-white text-white text-lg px-3 py-1.5 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-[var(--color-primary-hover)] hover:text-[var(--color-text-alt)]"
         >
-          Logout
+          Uitloggen
         </button>
       </template>
 
       <template v-else>
         <RouterLink
           to="/login"
-          class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+          class="px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200"
+          :class="isActive('/login') ? 'text-[#C3A456]' : 'text-white/70 hover:text-white'"
         >
-          Login
+          Inloggen
         </RouterLink>
         <RouterLink
           to="/register"
-          class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+          class="px-3 py-1.5 text-sm font-medium bg-[#C3A456] text-[#15365F] rounded no-underline
+                 hover:bg-[#d4b96a] transition-colors duration-200"
         >
-          Register
+          Registreren
         </RouterLink>
       </template>
     </div>
-  </div>
+
+  </nav>
 </template>
