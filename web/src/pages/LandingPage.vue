@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Welcome from '../components/Welcome.vue'
+import WelcomeSection from '../components/WelcomeSection.vue'
 </script>
 <template>
-  <Welcome/>
+  <WelcomeSection/>
 </template>
 
 <style scoped>

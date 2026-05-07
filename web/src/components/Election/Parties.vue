@@ -14,7 +14,7 @@
 import { ref, onMounted } from 'vue'
 import { getAllParties } from '@/services/partyService'
 
-const parties = ref(null)
+const parties = ref<unknown[] | null>(null)
 
 onMounted(async () => {
     try {

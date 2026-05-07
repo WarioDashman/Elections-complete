@@ -46,7 +46,7 @@ onMounted(async () => {
     try {
         const data = await getAllConstituencies()
         console.log('DATA:', data)
-        election.value = data
+        election.value = data as Constituency[]
     } catch (err) {
         console.error(err)
     }

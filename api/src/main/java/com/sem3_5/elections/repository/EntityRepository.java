@@ -1,5 +1,6 @@
 package com.sem3_5.elections.repository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
@@ -60,6 +61,30 @@ public abstract class EntityRepository<Entity> {
      */
     public Entity save(Entity entity) {
         return entityManager.merge(entity);
+    }
+
+    /**
+     * Count all entities.
+     *
+     * @return The total number of entities.
+     */
+    public long count() {
+        String queryString = String.format("SELECT COUNT(e) FROM %s e", entityClass.getSimpleName());
+        return entityManager.createQuery(queryString, Long.class).getSingleResult();
+    }
+
+    /**
+     * Save a list of entities.
+     *
+     * @param entities The entities to save.
+     * @return The saved entities.
+     */
+    public List<Entity> saveAll(List<Entity> entities) {
+        List<Entity> saved = new ArrayList<>();
+        for (Entity entity : entities) {
+            saved.add(save(entity));
+        }
+        return saved;
     }
 
     /**

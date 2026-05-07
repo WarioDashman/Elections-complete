@@ -9,6 +9,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * A political statement that users can agree or disagree with in the voting guide.
+ */
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
