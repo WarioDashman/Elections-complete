@@ -3,10 +3,9 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.PartyMapper;
-import com.sem3_5.elections.model.Election;
-import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.service.DutchElectionService;
+import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.service.IPartyService;
+import com.sem3_5.elections.service.WikidataService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,8 +29,9 @@ import java.util.List;
 @Tag(name = "Parties", description = "Endpoints for retrieving political parties per election")
 public class PartyController {
     private final IPartyService partyService;
-    private final DutchElectionService electionService;
     private final PartyMapper partyMapper;
+    private final PartyRepository partyRepository;
+    private final WikidataService wikidataService;
 
     /**
      * Returns a list of all the parties involved in a specific election.
@@ -42,30 +42,24 @@ public class PartyController {
     @GetMapping("{electionId}")
     @Operation(summary = "Get all parties for an election")
     public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
-        return ResponseEntity.ok(partyMapper.toResponseList(partyService.getAllParties(electionId)));
+        List<PartyResponse> parties = partyService.getAllParties(electionId).stream()
+                .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
+                .toList();
+        return ResponseEntity.ok(parties);
     }
 
     /**
-     * Returns the party with the specified id for a specific election.
+     * Returns the party with the specified name for a specific election.
      * @param electionId the election-id for which the party is requested.
-     * @param partyId the id of the party that is requested.
-     * @return the party with the specified id for the specified election, or null if there is no such party or election.
+     * @param partyId the name of the party that is requested.
+     * @return the party with the specified name for the specified election.
      */
     @GetMapping("{electionId}/{partyId}")
-    @Operation(summary = "Get a specific party by election and party ID")
+    @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
-        Election election = electionService.getElection(electionId);
-
-        if (election == null) {
-            throw new ResourceNotFoundException("Election not found: " + electionId);
-        }
-
-        Party party = election.getParty(partyId);
-
-        if (party == null) {
-            throw new ResourceNotFoundException("Party not found: " + partyId);
-        }
-
-        return ResponseEntity.ok(partyMapper.toResponse(party));
+        return partyRepository.findByElectionIdAndName(electionId, partyId)
+                .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new ResourceNotFoundException("Party not found: " + partyId));
     }
 }
