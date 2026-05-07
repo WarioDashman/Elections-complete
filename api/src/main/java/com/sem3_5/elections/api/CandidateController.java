@@ -1,11 +1,8 @@
 package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.dto.CandidateResponse;
-import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.CandidateMapper;
-import com.sem3_5.elections.model.Election;
-import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.service.DutchElectionService;
+import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.service.ICandidateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,9 +20,9 @@ import java.util.List;
 @RequestMapping("elections/{electionId}")
 @Tag(name = "Candidates", description = "Endpoints for retrieving candidates per party and election")
 public class CandidateController {
-    private final DutchElectionService electionService;
     private final CandidateMapper candidateMapper;
     private final ICandidateService candidateService;
+    private final CandidateRepository candidateRepository;
 
     @GetMapping("/candidates")
     @Operation(summary = "Get all candidates for an election")
@@ -36,18 +33,7 @@ public class CandidateController {
     @GetMapping("parties/{partyId}/candidates")
     @Operation(summary = "Get all candidates for a party in an election")
     public ResponseEntity<List<CandidateResponse>> getCandidates(@PathVariable String electionId, @PathVariable String partyId) {
-        Election election = electionService.getElection(electionId);
-
-        if (election == null) {
-            throw new ResourceNotFoundException("Election not found: " + electionId);
-        }
-
-        Party party = election.getParty(partyId);
-
-        if (party == null) {
-            throw new ResourceNotFoundException("Party not found: " + partyId);
-        }
-
-        return ResponseEntity.ok(candidateMapper.toResponseList(party.getCandidates()));
+        return ResponseEntity.ok(candidateMapper.toResponseList(
+                candidateRepository.findByElectionIdAndPartyName(electionId, partyId)));
     }
 }
