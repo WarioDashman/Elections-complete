@@ -57,7 +57,7 @@ public class DutchElectionService {
     @PostConstruct
     public void init() {
         try {
-            readResults("TK2023", "Verkiezingsuitslag Tweede Kamer 2023 (Deel 1)");
+            readResults("TK2023", "TK2023-Partial");
         } catch (Exception e) {
             log.warn("Failed to load election data during initialization: {}. " +
                     "Elections data will not be available until manually loaded or election data is found.",
