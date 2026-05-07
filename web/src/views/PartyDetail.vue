@@ -5,7 +5,6 @@ import type { Candidate, Party } from '@/types'
 import { getCandidatesByParty } from '@/services/candidateService'
 import { getParty } from '@/services/partyService'
 import CandidatesTable from '@/components/Election/CandidatesTable.vue'
-import PartyLogo from '@/components/Election/PartyLogo.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -20,12 +19,9 @@ const candidates = ref<CandidateWithHistory[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
-const logoUrl = computed(() => party.value?.logoUrl ?? '/favicon.ico')
-
-const electedText = computed(() => {
-  if (party.value == null) return ''
-  return party.value.elected ? 'Gekozen' : 'Niet gekozen'
-})
+const onLogoError = (event: Event) => {
+  ;(event.target as HTMLImageElement).src = '/favicon.ico'
+}
 
 const visibleCandidates = computed(() =>
   [...candidates.value].sort((a, b) => {
@@ -79,59 +75,128 @@ watch(() => props.id, loadParty, { immediate: true })
 </script>
 
 <template>
-  <main class="px-12 pt-8 pb-12 text-[#111827] max-md:px-4 max-md:pt-6 max-md:pb-10">
-    <section class="grid grid-cols-[minmax(220px,320px)_1fr] gap-8 items-start max-md:grid-cols-1">
-      <aside>
-        <PartyLogo :name="party?.name ?? props.id" :logo-url="logoUrl">
-          <div class="mt-3 text-center font-bold">{{ party?.name ?? props.id }}</div>
-          <div v-if="party" class="mt-1 text-center text-[#4b5563] text-[0.95rem]">
-            {{ electedText }}
-          </div>
-        </PartyLogo>
-      </aside>
+  <!-- Hero banner -->
+  <div class="bg-[#15365F] text-white px-8 py-10 max-md:px-4">
+    <div class="max-w-5xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
 
-      <section class="border border-[#c7cbd1] bg-[#f6f7f9] px-6 py-5">
-        <h1 class="text-4xl font-semibold mt-0 mb-4 max-md:text-3xl">
+      <!-- Logo -->
+      <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
+        <img
+          v-if="party?.logoUrl"
+          class="max-w-full max-h-full object-contain"
+          :src="party.logoUrl"
+          :alt="party.name"
+          @error="onLogoError"
+        />
+        <div v-else class="text-4xl text-[#15365F] font-bold select-none max-md:text-3xl">
+          {{ (party?.name ?? props.id).charAt(0) }}
+        </div>
+      </div>
+
+      <!-- Title + meta -->
+      <div class="flex flex-col gap-2">
+        <div v-if="loading" class="h-10 w-48 bg-white/20 rounded animate-pulse" />
+        <h1 v-else class="text-4xl font-bold leading-tight m-0 max-md:text-3xl">
           {{ party?.name ?? props.id }}
         </h1>
 
-        <div v-if="loading" class="text-[#6b7280]">Laden…</div>
-        <div
-          v-else-if="error"
-          class="px-3 py-2.5 border-l-4 border-amber-400 bg-orange-50 text-red-800"
-        >
-          {{ error }}
+        <div class="flex items-center gap-3 flex-wrap max-md:justify-center">
+          <span
+            v-if="party"
+            class="text-sm font-medium px-3 py-1 rounded-full"
+            :class="party.elected ? 'bg-green-500/20 text-green-300' : 'bg-white/10 text-white/60'"
+          >
+            {{ party.elected ? '✓ Gekozen' : 'Niet gekozen' }}
+          </span>
+          <span v-if="party?.electionId" class="text-white/50 text-sm">
+            {{ party.electionId }}
+          </span>
+          <a
+            v-if="party?.websiteUrl"
+            :href="party.websiteUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm text-[#C3A456] hover:text-[#d4b96a] transition-colors no-underline"
+          >
+            Website →
+          </a>
         </div>
-        <template v-else-if="party">
-          <div class="mt-4">
-            <h2 class="text-lg font-semibold mb-1.5">Status</h2>
-            <p class="text-base leading-relaxed m-0">{{ electedText }}</p>
-          </div>
-          <div class="mt-4">
-            <h2 class="text-lg font-semibold mb-1.5">Kieskring</h2>
-            <p class="text-base leading-relaxed m-0">{{ party.electionId }}</p>
-          </div>
-          <div v-if="party.description" class="mt-4">
-            <h2 class="text-lg font-semibold mb-1.5">Over deze partij</h2>
-            <p class="text-base leading-relaxed m-0">{{ party.description }}</p>
-          </div>
-          <div v-if="party.websiteUrl" class="mt-4">
-            <h2 class="text-lg font-semibold mb-1.5">Website</h2>
-            <p class="text-base leading-relaxed m-0">
-              <a
-                :href="party.websiteUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-blue-600 underline hover:text-blue-800"
-              >
-                {{ party.websiteUrl }}
-              </a>
-            </p>
-          </div>
-        </template>
-      </section>
-    </section>
+      </div>
+    </div>
+  </div>
 
+  <!-- Loading / error -->
+  <div v-if="loading" class="flex items-center justify-center py-20 text-[#6b7280]">
+    <span>Laden…</span>
+  </div>
+
+  <div
+    v-else-if="error"
+    class="mx-8 mt-8 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r max-md:mx-4"
+  >
+    {{ error }}
+  </div>
+
+  <template v-else-if="party">
+    <!-- Info cards row -->
+    <div class="px-8 py-8 max-md:px-4">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Description -->
+        <div v-if="party.description" class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm md:col-span-2">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Over deze partij</h2>
+          <p class="text-[#111827] leading-relaxed m-0">{{ party.description }}</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-3">Statistieken</h2>
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Verkiezing</span>
+              <span class="font-medium text-[#111827]">{{ party.electionId }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Kandidaten</span>
+              <span class="font-medium text-[#111827]">{{ visibleCandidates.length }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-[#6b7280]">Status</span>
+              <span
+                class="font-medium"
+                :class="party.elected ? 'text-green-600' : 'text-[#6b7280]'"
+              >
+                {{ party.elected ? 'Gekozen' : 'Niet gekozen' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Website card -->
+        <div v-if="party.websiteUrl" class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Website</h2>
+            <p class="text-sm text-[#111827] break-all m-0">{{ party.websiteUrl }}</p>
+          </div>
+          <a
+            :href="party.websiteUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15365F] text-white text-sm font-medium
+                   rounded-lg no-underline hover:bg-[#1d4a80] transition-colors w-fit"
+          >
+            Bezoek website →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="border-t border-[#e5e7eb] mx-8 max-md:mx-4" />
+  </template>
+
+  <!-- Candidates table -->
+  <div class="max-w-5xl mx-auto w-full py-8">
     <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
-  </main>
+  </div>
 </template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import PageTitle from '@/components/Layout/PageTitle.vue'
 import PartyCard from '@/components/Election/PartyCard.vue'
 import { getAllParties } from '@/services/partyService'
 import type { Party } from '@/types'
@@ -32,35 +31,53 @@ const visibleParties = computed(() => {
   }
   return items.sort((a, b) => a.name.localeCompare(b.name))
 })
+
+const electedCount = computed(() => parties.value.filter((p) => p.elected).length)
 </script>
 
 <template>
-  <PageTitle title="Alle partijen" subtitle="Kies een partij" />
+  <!-- Page header -->
+  <div class="bg-[#15365F] text-white px-8 py-10 max-md:px-4">
+    <h1 class="text-4xl font-bold mb-1 max-md:text-3xl">Alle partijen</h1>
+    <p class="text-white/70 text-lg">
+      Tweede Kamerverkiezingen 2023 ·
+      <span v-if="!loading">{{ electedCount }} partijen gekozen</span>
+    </p>
+  </div>
 
-  <div class="px-4 pt-3">
+  <!-- Search + filter bar -->
+  <div class="sticky top-0 z-10 bg-white border-b border-[#e5e7eb] px-8 py-3 max-md:px-4">
     <input
       v-model="query"
-      class="w-full max-w-xs px-3 py-2 border border-[#c7cbd1] rounded-md text-[0.95rem] focus:outline-none focus:ring-2 focus:ring-blue-300"
+      class="w-full max-w-sm px-4 py-2 border border-[#d1d5db] rounded-lg text-sm
+             focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F]"
       type="search"
       placeholder="Zoek een partij…"
     />
   </div>
 
-  <p v-if="loading" class="px-4 py-4 text-[#6b7280]">Partijen laden…</p>
-  <p v-else-if="error" class="px-4 py-4 text-red-800">{{ error }}</p>
-  <p v-else-if="visibleParties.length === 0" class="px-4 py-4 text-[#6b7280]">
-    Geen partijen gevonden.
-  </p>
+  <!-- States -->
+  <div v-if="loading" class="flex items-center justify-center py-24 text-[#6b7280]">
+    <span class="text-lg">Partijen laden…</span>
+  </div>
 
-  <section
-    v-else
-    class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 p-4"
-  >
-    <PartyCard
-      v-for="party in visibleParties"
-      :key="party.id"
-      :party="party"
-      :logo-url="party.logoUrl ?? '/favicon.ico'"
-    />
-  </section>
+  <div v-else-if="error" class="mx-8 mt-8 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 max-md:mx-4">
+    {{ error }}
+  </div>
+
+  <div v-else-if="visibleParties.length === 0" class="flex items-center justify-center py-24 text-[#6b7280]">
+    Geen partijen gevonden voor "{{ query }}".
+  </div>
+
+  <!-- Party grid -->
+  <div v-else class="px-8 py-8 max-md:px-4">
+    <p class="text-sm text-[#6b7280] mb-5">{{ visibleParties.length }} partijen</p>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
+      <PartyCard
+        v-for="party in visibleParties"
+        :key="party.id"
+        :party="party"
+      />
+    </div>
+  </div>
 </template>
