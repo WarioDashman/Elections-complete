@@ -25,13 +25,13 @@ function isActive(path: string) {
     <!-- Brand -->
     <RouterLink
       to="/"
-      class="text-white font-bold text-base tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200"
+      class="text-white font-bold text-base tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 shrink-0"
     >
-      🇳🇱 NL Verkiezingen
+      Democratie?
     </RouterLink>
 
     <!-- Nav links -->
-    <div class="flex items-center">
+    <div class="flex items-center gap-2">
       <RouterLink
         v-for="link in [
           { to: '/partylist', label: 'Partijen' },
@@ -40,7 +40,7 @@ function isActive(path: string) {
         ]"
         :key="link.to"
         :to="link.to"
-        class="relative px-4 h-14 flex items-center text-sm font-medium no-underline transition-colors duration-200"
+        class="relative px-6 h-14 flex items-center text-sm font-medium no-underline transition-colors duration-200"
         :class="isActive(link.to)
           ? 'text-[#C3A456] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C3A456]'
           : 'text-white/70 hover:text-white'"
