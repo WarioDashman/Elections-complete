@@ -33,6 +33,7 @@ public class WikidataService {
             WHERE {
               ?party wdt:P31 wd:Q7278;
                      wdt:P17 wd:Q55.
+              FILTER NOT EXISTS { ?party wdt:P576 ?dissolved. }
               OPTIONAL { ?party wdt:P1813 ?shortName. FILTER(LANG(?shortName) = "nl" || LANG(?shortName) = "") }
               OPTIONAL { ?party wdt:P154 ?logoImg. }
               OPTIONAL { ?party wdt:P18 ?img. }
