@@ -20,12 +20,12 @@ function isActive(path: string) {
 </script>
 
 <template>
-  <nav class="bg-[#15365F] px-6 py-0 flex items-center justify-between h-14 shrink-0">
+  <nav class="bg-[#15365F] px-8 py-0 flex items-center justify-between h-18 shrink-0">
 
     <!-- Brand -->
     <RouterLink
       to="/"
-      class="text-white font-bold text-base tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 shrink-0"
+      class="text-white font-bold text-lg tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 shrink-0"
     >
       Democratie?
     </RouterLink>
@@ -40,7 +40,7 @@ function isActive(path: string) {
         ]"
         :key="link.to"
         :to="link.to"
-        class="relative px-6 h-14 flex items-center text-sm font-medium no-underline transition-colors duration-200"
+        class="relative px-6 h-18 flex items-center text-base font-medium no-underline transition-colors duration-200"
         :class="isActive(link.to)
           ? 'text-[#C3A456] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C3A456]'
           : 'text-white/70 hover:text-white'"
@@ -52,9 +52,9 @@ function isActive(path: string) {
     <!-- Auth -->
     <div class="flex items-center gap-3">
       <template v-if="authStore.isLoggedIn">
-        <span class="text-white/70 text-sm">{{ authStore.account?.name }}</span>
+        <span class="text-white/70 text-base">{{ authStore.account?.name }}</span>
         <button
-          class="px-3 py-1.5 text-sm font-medium text-white/80 border border-white/30 rounded
+          class="px-4 py-2 text-base font-medium text-white/80 border border-white/30 rounded
                  hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
           @click="handleLogout"
         >
@@ -65,14 +65,14 @@ function isActive(path: string) {
       <template v-else>
         <RouterLink
           to="/login"
-          class="px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200"
+          class="px-4 py-2 text-base font-medium no-underline transition-colors duration-200"
           :class="isActive('/login') ? 'text-[#C3A456]' : 'text-white/70 hover:text-white'"
         >
           Inloggen
         </RouterLink>
         <RouterLink
           to="/register"
-          class="px-3 py-1.5 text-sm font-medium bg-[#C3A456] text-[#15365F] rounded no-underline
+          class="px-4 py-2 text-base font-medium bg-[#C3A456] text-[#15365F] rounded no-underline
                  hover:bg-[#d4b96a] transition-colors duration-200"
         >
           Registreren
