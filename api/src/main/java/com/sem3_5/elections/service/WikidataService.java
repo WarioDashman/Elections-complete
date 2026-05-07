@@ -31,10 +31,14 @@ public class WikidataService {
               (COALESCE(?logoImg, ?img) AS ?logo)
               ?website ?ideologyLabel ?positionLabel ?inception ?leaderLabel ?hqLabel ?article
             WHERE {
-              ?party wdt:P31 wd:Q7278;
-                     wdt:P17 wd:Q55.
-              FILTER NOT EXISTS { ?party wdt:P576 ?dissolved. }
-              OPTIONAL { ?party wdt:P1813 ?shortName. FILTER(LANG(?shortName) = "nl" || LANG(?shortName) = "") }
+              {
+                SELECT DISTINCT ?party WHERE {
+                  ?party wdt:P31 wd:Q7278;
+                         wdt:P17 wd:Q55.
+                  MINUS { ?party wdt:P576 []. }
+                }
+              }
+              OPTIONAL { ?party wdt:P1813 ?shortName. FILTER(LANG(?shortName) = "nl" || LANG(?shortName) = "" || LANG(?shortName) = "mul") }
               OPTIONAL { ?party wdt:P154 ?logoImg. }
               OPTIONAL { ?party wdt:P18 ?img. }
               OPTIONAL { ?party wdt:P856 ?website. }
