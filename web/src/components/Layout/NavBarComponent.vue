@@ -37,6 +37,13 @@ async function handleLogout() {
         Forums
       </RouterLink>
 
+      <RouterLink
+        to="/stemwijzer"
+        class="text-white text-lg px-3 py-1.5 rounded-2xl no-underline transition-all duration-200 hover:text-[var(--color-text-alt)] hover:bg-[var(--color-primary-hover)]"
+      >
+        Stemwijzer
+      </RouterLink>
+
       <template v-if="authStore.isLoggedIn">
         <span class="text-white text-lg">Hi, {{ authStore.account?.name }}</span>
         <button

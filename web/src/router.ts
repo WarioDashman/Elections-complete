@@ -9,6 +9,7 @@ import ForumView from './routes/ForumView.vue'
 import ForumDetailView from './routes/ForumDetailView.vue'
 import ForumCreateView from './routes/ForumCreateView.vue'
 import ForumEditView from './routes/ForumEditView.vue'
+import VotingGuide from '@/components/Election/VotingGuide.vue'
 
 const routes = [
     { path: '/', name: 'LandingPage', component: LandingPage },
@@ -21,6 +22,7 @@ const routes = [
     { path: '/forums/new', name: 'ForumCreatePage', component: ForumCreateView },
     { path: '/forums/:id/edit', name: 'ForumEditPage', component: ForumEditView },
     { path: '/forums/:id', name: 'ForumDetailPage', component: ForumDetailView },
+    { path: '/stemwijzer', name: 'VotingGuide', component: VotingGuide },
 ]
 
 const router = createRouter({
