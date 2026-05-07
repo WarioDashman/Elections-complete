@@ -1,80 +1,66 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import PageTitle from '@/components/Layout/PageTitle.vue'
 import PartyCard from '@/components/Election/PartyCard.vue'
+import { getAllParties } from '@/services/partyService'
+import type { Party } from '@/types'
 
-type Party = {
-  id: string
-  name: string
-  logoUrl: string
-  cityTags?: string[] // optioneel
-}
+const ELECTION_ID = 'TK2023'
 
-const selectedCity = ref<string>('all')
-const sortBy = ref<'name'>('name')
-const query = ref<string>('')
+const parties = ref<Party[]>([])
+const loading = ref(false)
+const error = ref<string | null>(null)
+const query = ref('')
 
-const parties = ref<Party[]>([
-  { id: '50plus', name: '50PLUS', logoUrl: '/50PLUS.png' },
-  { id: 'bbb', name: 'BBB', logoUrl: '/BBB.png' },
-  { id: 'bij1', name: 'BIJ1', logoUrl: '/BIJ1.png' },
-  { id: 'bvnl', name: 'BVNL', logoUrl: '/BVNL.png' },
-  { id: 'cda', name: 'CDA', logoUrl: '/CDA.png' },
-  { id: 'christenunie', name: 'ChristenUnie', logoUrl: '/ChristenUnie.png' },
-  { id: 'd66', name: 'D66', logoUrl: '/D66.png' },
-  { id: 'denk', name: 'DENK', logoUrl: '/DENK.png' },
-  { id: 'fvd', name: 'Forum voor Democratie', logoUrl: '/FvD.png' },
-  { id: 'groenlinks', name: 'GroenLinks', logoUrl: '/Groenlinks.png' },
-  { id: 'ja21', name: 'JA21', logoUrl: '/JA21.png' },
-  { id: 'lp', name: 'Libertaire Partij', logoUrl: '/LP.png' },
-  { id: 'nsc', name: 'Nieuw Sociaal Contract', logoUrl: '/NSC.jpg' },
-  { id: 'piratenpartij', name: 'Piratpartij', logoUrl: '/PiratenPartij.png' },
-  { id: 'pvda', name: 'PvdA', logoUrl: '/PVDA.png' },
-  { id: 'pvdd', name: 'PvdD', logoUrl: '/PvDD.png' },
-  { id: 'pvv', name: 'PVV', logoUrl: '/PVV.png' },
-  { id: 'sgp', name: 'SGP', logoUrl: '/SGP.png' },
-  { id: 'sp', name: 'SP', logoUrl: '/SP.webp' },
-  { id: 'volt', name: 'Volt', logoUrl: '/Volt.png' },
-  { id: 'vvd', name: 'VVD', logoUrl: '/VVD.jpg' },
-])
+onMounted(async () => {
+  loading.value = true
+  try {
+    parties.value = await getAllParties(ELECTION_ID)
+  } catch {
+    error.value = 'Kon partijen niet laden. Probeer het later opnieuw.'
+  } finally {
+    loading.value = false
+  }
+})
 
 const visibleParties = computed(() => {
   let items = [...parties.value]
-
-  // search
   if (query.value.trim()) {
     const q = query.value.toLowerCase()
     items = items.filter((p) => p.name.toLowerCase().includes(q))
   }
-
-  // city filter (placeholder)
-  if (selectedCity.value !== 'all') {
-    items = items.filter((p) => p.cityTags?.includes(selectedCity.value))
-  }
-
-  // sort
-  if (sortBy.value === 'name') {
-    items.sort((a, b) => a.name.localeCompare(b.name))
-  }
-
-  return items
+  return items.sort((a, b) => a.name.localeCompare(b.name))
 })
 </script>
 
 <template>
-  <PageTitle title="Alle partijen" subtitle="kies een Partij" />
-  <section class="party-grid">
-    <PartyCard v-for="party in visibleParties" :key="party.id" :party="party" />
+  <PageTitle title="Alle partijen" subtitle="Kies een partij" />
+
+  <div class="px-4 pt-3">
+    <input
+      v-model="query"
+      class="w-full max-w-xs px-3 py-2 border border-[#c7cbd1] rounded-md text-[0.95rem] focus:outline-none focus:ring-2 focus:ring-blue-300"
+      type="search"
+      placeholder="Zoek een partij…"
+    />
+  </div>
+
+  <p v-if="loading" class="px-4 py-4 text-[#6b7280]">Partijen laden…</p>
+  <p v-else-if="error" class="px-4 py-4 text-red-800">{{ error }}</p>
+  <p v-else-if="visibleParties.length === 0" class="px-4 py-4 text-[#6b7280]">
+    Geen partijen gevonden.
+  </p>
+
+  <section
+    v-else
+    class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 p-4"
+  >
+    <PartyCard
+      v-for="party in visibleParties"
+      :key="party.id"
+      :party="party"
+      :logo-url="party.logoUrl ?? '/favicon.ico'"
+    />
   </section>
-
 </template>
-
-<style scoped>
-.party-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  padding: 16px;
-}
-</style>
