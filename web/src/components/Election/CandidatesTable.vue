@@ -25,7 +25,7 @@ function formatVotes(votes?: number) {
 </script>
 
 <template>
-  <section class="px-8 pb-12 max-md:px-4">
+  <section class="px-6 pb-12">
     <!-- Section header -->
     <div class="flex items-center justify-between mb-6">
       <div>

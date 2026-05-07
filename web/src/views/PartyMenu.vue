@@ -37,23 +37,27 @@ const electedCount = computed(() => parties.value.filter((p) => p.elected).lengt
 
 <template>
   <!-- Page header -->
-  <div class="bg-[#15365F] text-white px-8 py-10 max-md:px-4">
-    <h1 class="text-4xl font-bold mb-1 max-md:text-3xl">Alle partijen</h1>
-    <p class="text-white/70 text-lg">
-      Tweede Kamerverkiezingen 2023 ·
-      <span v-if="!loading">{{ electedCount }} partijen gekozen</span>
-    </p>
+  <div class="bg-[#15365F] text-white px-6 py-10">
+    <div class="max-w-6xl mx-auto">
+      <h1 class="text-4xl font-bold mb-1 max-md:text-3xl">Alle partijen</h1>
+      <p class="text-white/70 text-lg">
+        Tweede Kamerverkiezingen 2023 ·
+        <span v-if="!loading">{{ electedCount }} partijen gekozen</span>
+      </p>
+    </div>
   </div>
 
-  <!-- Search + filter bar -->
-  <div class="sticky top-0 z-10 bg-white border-b border-[#e5e7eb] px-8 py-3 max-md:px-4">
-    <input
-      v-model="query"
-      class="w-full max-w-sm px-4 py-2 border border-[#d1d5db] rounded-lg text-sm
-             focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F]"
-      type="search"
-      placeholder="Zoek een partij…"
-    />
+  <!-- Search bar -->
+  <div class="sticky top-0 z-10 bg-white border-b border-[#e5e7eb] px-6 py-3">
+    <div class="max-w-6xl mx-auto">
+      <input
+        v-model="query"
+        class="w-full max-w-sm px-4 py-2 border border-[#d1d5db] rounded-lg text-sm
+               focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F]"
+        type="search"
+        placeholder="Zoek een partij…"
+      />
+    </div>
   </div>
 
   <!-- States -->
@@ -61,7 +65,7 @@ const electedCount = computed(() => parties.value.filter((p) => p.elected).lengt
     <span class="text-lg">Partijen laden…</span>
   </div>
 
-  <div v-else-if="error" class="mx-8 mt-8 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 max-md:mx-4">
+  <div v-else-if="error" class="max-w-6xl mx-auto px-6 mt-8 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800">
     {{ error }}
   </div>
 
@@ -70,7 +74,7 @@ const electedCount = computed(() => parties.value.filter((p) => p.elected).lengt
   </div>
 
   <!-- Party grid -->
-  <div v-else class="px-8 py-8 max-md:px-4">
+  <div v-else class="max-w-6xl mx-auto px-6 py-8">
     <p class="text-sm text-[#6b7280] mb-5">{{ visibleParties.length }} partijen</p>
     <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
       <PartyCard

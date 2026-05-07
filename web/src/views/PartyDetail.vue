@@ -76,8 +76,8 @@ watch(() => props.id, loadParty, { immediate: true })
 
 <template>
   <!-- Hero banner -->
-  <div class="bg-[#15365F] text-white px-8 py-10 max-md:px-4">
-    <div class="max-w-5xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
+  <div class="bg-[#15365F] text-white px-6 py-10">
+    <div class="max-w-6xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
 
       <!-- Logo -->
       <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
@@ -132,15 +132,15 @@ watch(() => props.id, loadParty, { immediate: true })
 
   <div
     v-else-if="error"
-    class="mx-8 mt-8 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r max-md:mx-4"
+    class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r"
   >
     {{ error }}
   </div>
 
   <template v-else-if="party">
     <!-- Info cards row -->
-    <div class="px-8 py-8 max-md:px-4">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="max-w-6xl mx-auto px-6 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
         <!-- Description -->
         <div v-if="party.description" class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm md:col-span-2">
@@ -192,11 +192,11 @@ watch(() => props.id, loadParty, { immediate: true })
     </div>
 
     <!-- Divider -->
-    <div class="border-t border-[#e5e7eb] mx-8 max-md:mx-4" />
+    <div class="border-t border-[#e5e7eb] max-w-6xl mx-auto px-6" />
   </template>
 
   <!-- Candidates table -->
-  <div class="max-w-5xl mx-auto w-full py-8">
+  <div class="max-w-6xl mx-auto w-full py-8">
     <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
   </div>
 </template>
