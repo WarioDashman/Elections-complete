@@ -5,8 +5,6 @@ import java.util.Random;
 public class StreamDemo {
 
     public static void main(String[] args) {
-
-        // Verschillende datasetgroottes
         int[] sizes = {100_000, 1_000_000, 10_000_000};
 
         for (int size : sizes) {

@@ -44,6 +44,7 @@ Het Java Collection Framework bestaat uit verschillende datastructuren zoals:
 ## 3.2 Wat zijn Streams? 
 
 Een Stream is een reeks operaties waarmee data verwerkt kan worden zonder de originele collectie aan te passen. Belangrijke methodes zijn: 
+
 | Methode | Functie | 
 |---|---| 
 | stream() | Maakt een stream | 
@@ -54,10 +55,13 @@ Een Stream is een reeks operaties waarmee data verwerkt kan worden zonder de ori
 
 Voorbeeld: 
 
-```java 
-List<String> namen = List.of("Jan", "Piet", "Klaas"); 
+```java
+List<String> namen = List.of("Jan", "Piet", "Klaas");
 
-namen.stream().filter(naam -> naam.startsWith("J")).forEach(System.out::println); 
+namen.stream()
+        .filter(naam -> naam.startsWith("J"))
+        .forEach(System.out::println);
+
 ``` 
 
 ---
@@ -66,13 +70,23 @@ namen.stream().filter(naam -> naam.startsWith("J")).forEach(System.out::println)
 ### Traditionele loop 
 
 ```java 
-List<Integer> resultaat = new ArrayList<>(); for (Integer getal : lijst) { if (getal % 2 == 0) { resultaat.add(getal * 2); } } 
+List<Integer> resultaat = new ArrayList<>();
+
+for (Integer getal : lijst) {
+        if (getal % 2 == 0) {
+        resultaat.add(getal * 2);
+    }
+}
+
 ```
 
 ### Stream 
 
 ```java 
-List<Integer> resultaat = lijst.stream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); 
+List<Integer> resultaat = lijst.stream() 
+        .filter(getal -> getal % 2 == 0) 
+        .map(getal -> getal * 2) 
+        .toList(); 
 ```
 
 ---
@@ -92,7 +106,7 @@ De prestaties zijn gemeten met behulp van een Java-programma waarin:
 - drie datasetgroottes zijn gebruikt (100.000, 1.000.000 en 10.000.000 elementen)
 - elke meting 5 keer is uitgevoerd
 - het gemiddelde van deze 5 metingen is berekend
-- gebruik is gemaakt van System.nanoTime() voor nauwkeurige tijdsmetingen
+- gebruik gemaakt van System.nanoTime() voor nauwkeurige tijdsmetingen
 
 ## Warmup fase
 
@@ -124,8 +138,6 @@ import java.util.Random;
 public class StreamDemo {
 
     public static void main(String[] args) {
-
-        // Verschillende datasetgroottes
         int[] sizes = {100_000, 1_000_000, 10_000_000};
 
         for (int size : sizes) {
