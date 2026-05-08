@@ -170,3 +170,15 @@ Bij grotere datasets werden Parallel Streams sneller doordat meerdere CPU-cores 
 | Leesbare business logica | Stream | 
 
 ---
+
+# 9. Conclusie 
+
+Streams zorgen voor kortere en beter leesbare code. Bij kleine datasets zijn traditionele loops vaak sneller, maar bij grote datasets kunnen Parallel Streams betere prestaties leveren. 
+
+---
+
+# 10. Bronnenlijst 
+
+1. Oracle Documentation - Stream API https://docs.oracle.com/javase/8/docs/api/java/util/stream/package-summary.html 
+2. Oracle Tutorials - Streams https://docs.oracle.com/javase/tutorial/collections/streams/ 
+3. Baeldung - Java Streams https://www.baeldung.com/java-8-streams
