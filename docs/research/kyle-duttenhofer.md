@@ -28,3 +28,66 @@ Binnen Java bestaan verschillende manieren om data te verwerken. Sinds Java 8 is
 Wat zijn de verschillen tussen traditionele loops en Java Streams binnen het Java Collection Framework? 
 
 --- 
+
+# 3. Theorie 
+
+## 3.1 Java Collection Framework 
+
+Het Java Collection Framework bestaat uit verschillende datastructuren zoals: 
+- List 
+- Set 
+- Map 
+- Queue 
+
+---
+
+## 3.2 Wat zijn Streams? 
+
+Een Stream is een reeks operaties waarmee data verwerkt kan worden zonder de originele collectie aan te passen. Belangrijke methodes zijn: 
+| Methode | Functie | 
+|---|---| 
+| stream() | Maakt een stream | 
+| filter() | Filtert elementen | 
+| map() | Wijzigt elementen | 
+| sorted() | Sorteert elementen | 
+| collect() | Verzamelt resultaten | 
+
+Voorbeeld: 
+
+```java 
+List<String> namen = List.of("Jan", "Piet", "Klaas"); 
+
+namen.stream().filter(naam -> naam.startsWith("J")).forEach(System.out::println); 
+``` 
+
+---
+
+## 3.3 Streams versus traditionele loops 
+### Traditionele loop 
+
+```java 
+List<Integer> resultaat = new ArrayList<>(); for (Integer getal : lijst) { if (getal % 2 == 0) { resultaat.add(getal * 2); } } 
+```
+
+### Stream 
+
+```java 
+List<Integer> resultaat = lijst.stream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); 
+```
+
+---
+
+# 4. Onderzoeksmethode 
+
+Voor het onderzoek zijn drie methodes met elkaar vergeleken: 
+1. Traditionele for-loop 
+2. Stream 
+3. Parallel Stream 
+
+De uitvoeringstijd werd gemeten met:
+
+```java 
+System.currentTimeMillis() 
+```
+
+---
