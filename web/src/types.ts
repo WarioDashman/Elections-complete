@@ -3,6 +3,7 @@ export interface Forum {
     title: string
     description: string
     type: string
+    electionId: string
     author: Account
     dateCreated: string
     replyCount: number
