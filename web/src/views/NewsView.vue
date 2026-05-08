@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { getLatestNews, type NewsArticle } from '@/services/newsService'
+
+const articles = ref<NewsArticle[]>([])
+const featured = computed(() => articles.value[0] ?? null)
+const rest = computed(() => articles.value.slice(1))
+const loading = ref(true)
+const error = ref<string | null>(null)
+
+function formatDate(iso: string | null): string {
+  if (!iso) return ''
+  try {
+    return new Date(iso).toLocaleDateString('nl-NL', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  } catch {
+    return iso
+  }
+}
+
+onMounted(async () => {
+  try {
+    articles.value = await getLatestNews()
+  } catch {
+    error.value = 'Kon het nieuws niet laden. Probeer het later opnieuw.'
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
+<template>
+  <!-- Header banner -->
+  <div class="bg-[#15365F] text-white px-6 py-10">
+    <div class="max-w-6xl mx-auto">
+      <h1 class="text-4xl font-bold leading-tight m-0">Politiek Nieuws</h1>
+      <p class="text-white/60 mt-2 text-base m-0">
+        Laatste berichten van NOS Politiek en NU.nl
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-16 flex justify-center text-[#6b7280]">
+    <span>Laden…</span>
+  </div>
+
+  <!-- Error -->
+  <div
+    v-else-if="error"
+    class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r"
+  >
+    {{ error }}
+  </div>
+
+  <!-- Articles grid -->
+  <div v-else class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- Featured article (first item) -->
+    <a
+      v-if="featured"
+      :href="featured.url"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="no-underline block mb-6 group"
+    >
+      <div class="bg-white border border-[#e5e7eb] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex flex-col md:flex-row">
+          <div
+            v-if="featured.imageUrl"
+            class="md:w-96 shrink-0 bg-[#f3f4f6] overflow-hidden"
+          >
+            <img
+              :src="featured.imageUrl"
+              :alt="featured.title"
+              class="w-full h-56 md:h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+          <div class="p-6 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-widest text-[#C3A456]">
+                {{ featured.source }}
+              </span>
+              <h2 class="text-2xl font-bold text-[#111827] mt-1 leading-snug group-hover:text-[#15365F] transition-colors">
+                {{ featured.title }}
+              </h2>
+              <p v-if="featured.summary" class="text-[#6b7280] text-sm leading-relaxed mt-2 line-clamp-3">
+                {{ featured.summary }}
+              </p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[#9ca3af]">{{ formatDate(featured.publishedAt) }}</span>
+              <span class="text-sm text-[#15365F] font-medium">Lees meer →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Remaining articles grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a
+        v-for="article in rest"
+        :key="article.url"
+        :href="article.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="no-underline group"
+      >
+        <div class="bg-white border border-[#e5e7eb] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full flex flex-col">
+          <div v-if="article.imageUrl" class="overflow-hidden bg-[#f3f4f6]">
+            <img
+              :src="article.imageUrl"
+              :alt="article.title"
+              class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <span class="text-xs font-semibold uppercase tracking-widest text-[#C3A456]">
+              {{ article.source }}
+            </span>
+            <h3 class="text-base font-semibold text-[#111827] leading-snug group-hover:text-[#15365F] transition-colors line-clamp-3">
+              {{ article.title }}
+            </h3>
+            <p v-if="article.summary" class="text-[#6b7280] text-sm leading-relaxed line-clamp-2 flex-1">
+              {{ article.summary }}
+            </p>
+            <span class="text-xs text-[#9ca3af] mt-auto pt-1">{{ formatDate(article.publishedAt) }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <p v-if="articles.length === 0" class="text-[#6b7280] text-center py-12">
+      Geen artikelen gevonden.
+    </p>
+  </div>
+</template>
