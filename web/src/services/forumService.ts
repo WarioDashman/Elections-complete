@@ -5,6 +5,7 @@ export interface ForumRequest {
     title: string
     description: string
     type: string
+    electionId: string
 }
 
 export const getAllForums = () =>
