@@ -1,28 +1,26 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import LoginPage from '@/pages/LoginPage.vue'
-import RegisterPage from '@/pages/RegisterPage.vue'
-import HomePage from '@/views/HomePage.vue'
-import LandingPage from './pages/LandingPage.vue'
-import PartyMenu from '@/views/PartyMenu.vue'
-import PartyDetail from '@/views/PartyDetail.vue'
-import ForumView from './routes/ForumView.vue'
-import ForumDetailView from './routes/ForumDetailView.vue'
-import ForumCreateView from './routes/ForumCreateView.vue'
-import ForumEditView from './routes/ForumEditView.vue'
-import VotingGuide from '@/components/Election/VotingGuide.vue'
+import LandingView from '@/views/LandingView.vue'
+import LoginView from '@/views/LoginView.vue'
+import RegisterView from '@/views/RegisterView.vue'
+import PartyMenuView from '@/views/PartyMenuView.vue'
+import PartyDetailView from '@/views/PartyDetailView.vue'
+import ForumView from '@/views/ForumView.vue'
+import ForumDetailView from '@/views/ForumDetailView.vue'
+import ForumCreateView from '@/views/ForumCreateView.vue'
+import ForumEditView from '@/views/ForumEditView.vue'
+import StemwijzerView from '@/views/StemwijzerView.vue'
 
 const routes = [
-    { path: '/', name: 'LandingPage', component: LandingPage },
-    { path: '/welcome', name: 'Home', component: HomePage },
-    { path: '/login', name: 'LoginPage', component: LoginPage },
-    { path: '/register', name: 'RegisterPage', component: RegisterPage },
-    { path: '/partylist', name: 'PartyMenu', component: PartyMenu },
-    { path: '/parties/:id', name: 'PartyDetail', component: PartyDetail, props: true },
+    { path: '/', name: 'LandingPage', component: LandingView },
+    { path: '/login', name: 'LoginPage', component: LoginView },
+    { path: '/register', name: 'RegisterPage', component: RegisterView },
+    { path: '/partylist', name: 'PartyMenu', component: PartyMenuView },
+    { path: '/parties/:id', name: 'PartyDetail', component: PartyDetailView, props: true },
     { path: '/forums', name: 'ForumPage', component: ForumView },
     { path: '/forums/new', name: 'ForumCreatePage', component: ForumCreateView },
     { path: '/forums/:id/edit', name: 'ForumEditPage', component: ForumEditView },
     { path: '/forums/:id', name: 'ForumDetailPage', component: ForumDetailView },
-    { path: '/stemwijzer', name: 'VotingGuide', component: VotingGuide },
+    { path: '/stemwijzer', name: 'VotingGuide', component: StemwijzerView },
 ]
 
 const router = createRouter({
@@ -32,11 +30,7 @@ const router = createRouter({
 
 router.beforeEach(async (to, _from, next) => {
     const requiresAdmin = to.meta.requiresAdmin
-
-    if (!requiresAdmin) {
-        return next()
-    }
-
+    if (!requiresAdmin) return next()
     return next('/')
 })
 
