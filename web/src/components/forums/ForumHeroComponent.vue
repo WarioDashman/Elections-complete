@@ -44,17 +44,14 @@ function selectYear(year: number) {
                 <!-- Year dropdown -->
                 <div class="text-center relative">
                     <button
-                        class="flex items-center justify-center gap-1 cursor-pointer bg-transparent border-none p-0"
+                        class="flex items-center justify-center gap-3 cursor-pointer bg-transparent border-none p-0"
                         @click.stop="yearOpen = !yearOpen"
                     >
                         <p class="text-3xl font-bold">{{ props.selectedYear }}</p>
-                        <svg
-                            class="w-3 h-3 text-blue-400 mt-1.5 transition-transform duration-200"
+                        <i
+                            class="fas fa-chevron-down text-xs text-[#C3A456] mt-1.5 transition-transform duration-200"
                             :class="yearOpen ? 'rotate-180' : ''"
-                            viewBox="0 0 10 6" fill="currentColor"
-                        >
-                            <path d="M0 0l5 6 5-6z" />
-                        </svg>
+                        ></i>
                     </button>
                     <p class="text-blue-300 text-xs mt-0.5 uppercase tracking-wider">Seizoen</p>
 
