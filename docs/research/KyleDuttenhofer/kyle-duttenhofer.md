@@ -145,19 +145,23 @@ long startParallel = System.currentTimeMillis(); List<Integer> resultParallel = 
 
 # 6. Resultaten 
 
-| Methode | 100.000 elementen | 1.000.000 elementen | 10.000.000 elementen | 
-|---|---|---|---| 
-| Loop | 10 ms | 120 ms | 1400 ms |
-| Stream | 15 ms | 160 ms | 1800 ms |
-| Parallel Stream | 30 ms | 90 ms | 700 ms | 
+| Elementen | Loop | Stream | Parallel Stream |
+|---|---|---|---|
+| 100.000 | 7.55 ms | 8.61 ms | 10.80 ms |
+| 1.000.000 | 87.85 ms | 45.07 ms | 27.82 ms |
+| 10.000.000 | 421.91 ms | 651.25 ms | 312.92 ms |
 
 ---
 
 # 7. Analyse 
 
-Uit de resultaten blijkt dat traditionele loops bij kleine datasets vaak sneller zijn dan Streams. 
+Uit de resultaten blijkt dat traditionele loops bij kleinere datasets relatief snel presteren. Bij 100.000 elementen was de traditionele loop iets sneller dan de Stream implementatie.
 
-Bij grotere datasets werden Parallel Streams sneller doordat meerdere CPU-cores gebruikt worden. 
+Bij 1.000.000 elementen presteerden Streams en vooral Parallel Streams beter. Dit komt waarschijnlijk doordat de JVM optimalisaties toepast en Parallel Streams meerdere CPU-cores gebruiken.
+
+Bij 10.000.000 elementen werd zichtbaar dat gewone Streams juist trager werden dan traditionele loops. De Parallel Stream bleef echter de snelste oplossing doordat de verwerking verdeeld werd over meerdere threads.
+
+De resultaten tonen aan dat de prestaties van Streams afhankelijk zijn van de grootte van de dataset en de overhead van de gebruikte implementatie. 
 
 ---
 
