@@ -20,7 +20,7 @@ function isActive(path: string) {
 </script>
 
 <template>
-  <nav class="bg-[#15365F] px-8 py-0 flex items-center justify-between h-18 shrink-0">
+  <nav class="bg-[#15365F] px-8 py-0 flex items-center justify-between h-18 shrink-0 sticky top-0 z-50">
 
     <!-- Brand -->
     <RouterLink
