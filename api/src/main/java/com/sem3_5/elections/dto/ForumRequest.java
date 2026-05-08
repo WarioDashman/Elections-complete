@@ -23,5 +23,8 @@ public class ForumRequest {
     @NotBlank(message = "Type mag niet leeg zijn")
     private String type;
 
+    @NotBlank(message = "Verkiezingsjaar mag niet leeg zijn")
+    private String electionId;
+
     private UUID authorId;
 }
