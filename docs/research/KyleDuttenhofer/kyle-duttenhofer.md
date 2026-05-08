@@ -77,83 +77,191 @@ List<Integer> resultaat = lijst.stream() .filter(getal -> getal % 2 == 0) .map(g
 
 ---
 
-# 4. Onderzoeksmethode 
+# 4. Onderzoeksmethode
 
-Voor het onderzoek zijn drie methodes met elkaar vergeleken: 
-1. Traditionele for-loop 
-2. Stream 
-3. Parallel Stream 
+Voor dit onderzoek zijn drie verschillende implementaties van data-verwerking binnen Java vergeleken:
 
-De uitvoeringstijd werd gemeten met:
+- Traditionele for-loop
+- Stream API
+- Parallel Stream API
 
-```java 
-System.currentTimeMillis() 
-```
+## Testopzet
 
----
+De prestaties zijn gemeten met behulp van een Java-programma waarin:
 
-# 5. Implementatie en code 
+- drie datasetgroottes zijn gebruikt (100.000, 1.000.000 en 10.000.000 elementen)
+- elke meting 5 keer is uitgevoerd
+- het gemiddelde van deze 5 metingen is berekend
+- gebruik is gemaakt van System.nanoTime() voor nauwkeurige tijdsmetingen
 
-## Genereren van testdata 
+## Warmup fase
+
+Voorafgaand aan de metingen is een warmup uitgevoerd. Tijdens deze fase zijn alle implementaties meerdere keren uitgevoerd zonder resultaten op te slaan. Dit zorgt ervoor dat de JVM optimalisaties (zoals Just-In-Time compilation en caching) actief worden, waardoor de metingen betrouwbaarder zijn.
+
+De gemeten bewerking bestond uit:
+
+- filteren van even getallen
+- vermenigvuldigen met 2
+
+# 5. Implementatie en code
+
+De volgende Java-implementatie is gebruikt voor het uitvoeren van de benchmarks:
+
+## Genereren van data
+De dataset bestaat uit willekeurige integers.
+
+## Warmup
+Voorafgaand aan de metingen wordt een warmup uitgevoerd om JVM-optimalisaties te activeren.
+
+## Metingen
+Elke implementatie wordt 5 keer uitgevoerd en het gemiddelde wordt berekend.
 
 ```java
- List<Integer> lijst = new ArrayList<>(); 
- 
- Random random = new Random(); 
- 
- for (int i = 0; i < 10_000_000; i++) { lijst.add(random.nextInt(1000)); } 
- 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class StreamDemo {
+
+    public static void main(String[] args) {
+
+        // Verschillende datasetgroottes
+        int[] sizes = {100_000, 1_000_000, 10_000_000};
+
+        for (int size : sizes) {
+
+            System.out.println("\n==============================");
+            System.out.println("Test met " + size + " elementen");
+            System.out.println("==============================");
+
+            List<Integer> lijst = generateData(size);
+
+            warmup(lijst);
+
+            double avgLoop = averageLoopTest(lijst);
+            double avgStream = averageStreamTest(lijst);
+            double avgParallel = averageParallelTest(lijst);
+
+            System.out.printf("Gemiddelde Loop tijd: %.2f ms%n", avgLoop);
+            System.out.printf("Gemiddelde Stream tijd: %.2f ms%n", avgStream);
+            System.out.printf("Gemiddelde Parallel Stream tijd: %.2f ms%n", avgParallel);
+        }
+    }
+
+    public static List<Integer> generateData(int size) {
+
+        List<Integer> lijst = new ArrayList<>();
+
+        Random random = new Random();
+
+        for (int i = 0; i < size; i++) {
+            lijst.add(random.nextInt(1000));
+        }
+
+        return lijst;
+    }
+
+    // JVM Warmup
+
+    public static void warmup(List<Integer> lijst) {
+
+        for (int i = 0; i < 3; i++) {
+
+            List<Integer> loopResult = new ArrayList<>();
+
+            for (Integer getal : lijst) {
+                if (getal % 2 == 0) {
+                    loopResult.add(getal * 2);
+                }
+            }
+
+            lijst.stream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
+
+            lijst.parallelStream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
+        }
+    }
+
+    // Traditionele Loop
+
+    public static double averageLoopTest(List<Integer> lijst) {
+
+        double total = 0;
+
+        for (int i = 0; i < 5; i++) {
+
+            long start = System.nanoTime();
+
+            List<Integer> result = new ArrayList<>();
+
+            for (Integer getal : lijst) {
+                if (getal % 2 == 0) {
+                    result.add(getal * 2);
+                }
+            }
+
+            long end = System.nanoTime();
+
+            total += (end - start) / 1_000_000.0;
+        }
+
+        return total / 5;
+    }
+
+    // Stream
+
+    public static double averageStreamTest(List<Integer> lijst) {
+
+        double total = 0;
+
+        for (int i = 0; i < 5; i++) {
+
+            long start = System.nanoTime();
+
+            List<Integer> result = lijst.stream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
+
+            long end = System.nanoTime();
+
+            total += (end - start) / 1_000_000.0;
+        }
+
+        return total / 5;
+    }
+
+    // Parallel Stream
+
+    public static double averageParallelTest(List<Integer> lijst) {
+
+        double total = 0;
+
+        for (int i = 0; i < 5; i++) {
+
+            long start = System.nanoTime();
+
+            List<Integer> result = lijst.parallelStream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
+
+            long end = System.nanoTime();
+
+            total += (end - start) / 1_000_000.0;
+        }
+
+        return total / 5;
+    }
+}
+
+
 ```
-
----
-
-## Traditionele loop 
-
-```java 
-long startLoop = System.currentTimeMillis(); 
-
-List<Integer> resultLoop = new ArrayList<>(); 
-
-for (Integer getal : lijst){
-    if (getal % 2 == 0) {resultLoop.add(getal * 2);}
-} 
-  
-  long endLoop = System.currentTimeMillis(); 
-  
-  System.out.println("Loop tijd: " + (endLoop - startLoop) + " ms"); 
-  ``` 
-
----
-
-## Stream 
-
-```java 
-long startStream = System.currentTimeMillis(); 
-
-List<Integer> resultStream = lijst.stream()
-        .filter(getal -> getal % 2 == 0)
-        .map(getal -> getal * 2) .toList(); 
-
-long endStream = System.currentTimeMillis(); 
-
-System.out.println("Stream tijd: " + (endStream - startStream) + " ms"); 
-``` 
-
----
-
-## Parallel Stream 
-
-```java 
-long startParallel = System.currentTimeMillis(); 
-
-List<Integer> resultParallel = lijst.parallelStream()
-        .filter(getal -> getal % 2 == 0)
-        .map(getal -> getal * 2) .toList(); 
-
-long endParallel = System.currentTimeMillis(); 
-
-System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " ms"); 
-``` 
 
 ---
 
@@ -161,41 +269,43 @@ System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " 
 
 | Elementen | Loop | Stream | Parallel Stream |
 |---|---|---|---|
-| 100.000 | 7.55 ms | 8.61 ms | 10.80 ms |
-| 1.000.000 | 87.85 ms | 45.07 ms | 27.82 ms |
-| 10.000.000 | 421.91 ms | 651.25 ms | 312.92 ms |
+| 100.000 | 3.78 ms | 3.57 ms | 1.46 ms |
+| 1.000.000 | 23.65 ms | 14.17 ms | 17.77 ms |
+| 10.000.000 | 283.12 ms | 181.47 ms | 114.74 ms |
 
 ---
 
-# 7. Analyse 
+# 7. Analyse
 
-Uit de resultaten blijkt dat traditionele loops bij kleinere datasets relatief snel presteren. Bij 100.000 elementen was de traditionele loop iets sneller dan de Stream implementatie.
+Uit de resultaten blijkt dat de prestaties van de verschillende implementaties afhankelijk zijn van de grootte van de dataset.
 
-Bij 1.000.000 elementen presteerden Streams en vooral Parallel Streams beter. Dit komt waarschijnlijk doordat de JVM optimalisaties toepast en Parallel Streams meerdere CPU-cores gebruiken.
+Bij kleinere datasets is het verschil tussen de implementaties minimaal. De traditionele loop presteert hier vergelijkbaar met Streams.
 
-Bij 10.000.000 elementen werd zichtbaar dat gewone Streams juist trager werden dan traditionele loops. De Parallel Stream bleef echter de snelste oplossing doordat de verwerking verdeeld werd over meerdere threads.
+Bij grotere datasets worden duidelijke verschillen zichtbaar. De Stream API presteert beter dan de traditionele loop, waarschijnlijk door interne optimalisaties van het Java Collection Framework.
 
-De resultaten tonen aan dat de prestaties van Streams afhankelijk zijn van de grootte van de dataset en de overhead van de gebruikte implementatie. 
+De Parallel Stream laat de beste prestaties zien bij de grootste dataset. Dit komt doordat de verwerking wordt verdeeld over meerdere CPU-cores.
+
+De resultaten laten ook zien dat Parallel Streams niet altijd de snelste optie zijn bij kleinere datasets. Dit komt door de overhead van het opzetten van meerdere threads.
 
 ---
 
-# 8. Praktijkvoorbeelden 
+# 8. Praktijkvoorbeelden
 
-| Situatie | Beste keuze | 
+| Situatie | Beste keuze |
 |---|---|
-| Kleine eenvoudige verwerking | For-loop | 
-| Grote datasets | Parallel Stream | 
-| Leesbare business logica | Stream | 
+| Kleine datasets | For-loop |
+| Grote datasets | Parallel Stream |
+| Complexe leesbare data-transformaties | Stream |
 
 ---
 
-# 9. Conclusie 
+# 9. Conclusie
 
-Uit het onderzoek blijkt dat Streams zorgen voor kortere en beter leesbare code. De prestaties verschillen echter afhankelijk van de grootte van de dataset.
+Uit dit onderzoek blijkt dat de keuze tussen een traditionele loop, Stream en Parallel Stream afhankelijk is van de situatie en de grootte van de dataset.
 
-Bij kleinere datasets presteerde de traditionele loop beter of vergelijkbaar. Bij grotere datasets leverde de Parallel Stream de beste prestaties doordat meerdere CPU-cores gebruikt werden.
+Streams bieden betere leesbaarheid en presteren vaak beter bij grotere datasets. Parallel Streams bieden de beste prestaties bij zeer grote datasets doordat gebruik wordt gemaakt van meerdere CPU-cores.
 
-Hieruit blijkt dat de keuze voor Streams afhankelijk is van de situatie, de grootte van de dataset en de gewenste prestaties.
+Hieruit blijkt dat Streams niet alleen een modernere manier van programmeren zijn, maar ook performance voordelen kunnen bieden in de juiste context.
 
 ---
 
