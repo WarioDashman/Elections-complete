@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ForumHeroComponent from '@/components/forums/ForumHeroComponent.vue'
 import ForumControlsComponent from '@/components/forums/ForumControlsComponent.vue'
 import ForumMyForumsComponent from '@/components/forums/ForumMyForumsComponent.vue'
@@ -79,11 +79,6 @@ function handleSelectYear(year: number) {
 
 onMounted(() => {
     fetchForums()
-    window.addEventListener('click', () => {})
-})
-
-onUnmounted(() => {
-    window.removeEventListener('click', () => {})
 })
 </script>
 
