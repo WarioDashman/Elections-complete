@@ -53,7 +53,15 @@ function isActive(path: string) {
     <!-- Auth -->
     <div class="flex items-center gap-3">
       <template v-if="authStore.isLoggedIn">
-        <span class="text-white/70 text-base">{{ authStore.account?.name }}</span>
+        <RouterLink
+          to="/account"
+          class="flex items-center gap-2 text-white/70 text-base no-underline hover:text-white transition-colors duration-200"
+        >
+          <span class="w-7 h-7 rounded-full bg-[#C3A456] flex items-center justify-center text-xs font-bold text-[#15365F]">
+            {{ authStore.account?.name?.charAt(0).toUpperCase() }}
+          </span>
+          {{ authStore.account?.name }}
+        </RouterLink>
         <button
           class="px-4 py-2 text-base font-medium text-white/80 border border-white/30 rounded
                  hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
