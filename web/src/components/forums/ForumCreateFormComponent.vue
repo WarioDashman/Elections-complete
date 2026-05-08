@@ -31,6 +31,19 @@
         </div>
 
         <div class="flex flex-col gap-2">
+            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Verkiezingsjaar</label>
+            <select
+                v-model="electionYear"
+                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+            >
+                <option value="" disabled>Kies een verkiezingsjaar</option>
+                <option value="TK2023">TK2023</option>
+                <option value="TK2021">TK2021</option>
+            </select>
+            <p v-if="errors.electionYear" class="text-xs text-red-500">{{ errors.electionYear }}</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
             <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Beschrijving</label>
             <textarea
                 v-model="description"
@@ -64,19 +77,21 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-    submit: [payload: { title: string; description: string; type: string }]
+    submit: [payload: { title: string; description: string; type: string; electionId: string }]
     cancel: []
 }>()
 
 const title = ref('')
 const description = ref('')
 const type = ref('')
-const errors = ref<{ title?: string; description?: string; type?: string }>({})
+const electionYear = ref('')
+const errors = ref<{ title?: string; description?: string; type?: string; electionYear?: string }>({})
 
 function validate() {
     const e: typeof errors.value = {}
     if (!title.value.trim()) e.title = 'Titel is verplicht.'
     if (!type.value) e.type = 'Kies een categorie.'
+    if (!electionYear.value) e.electionYear = 'Kies een verkiezingsjaar.'
     if (!description.value.trim()) e.description = 'Beschrijving is verplicht.'
     errors.value = e
     return Object.keys(e).length === 0
@@ -88,6 +103,7 @@ function handleSubmit() {
         title: title.value.trim(),
         description: description.value.trim(),
         type: type.value,
+        electionId: electionYear.value,
     })
 }
 </script>
