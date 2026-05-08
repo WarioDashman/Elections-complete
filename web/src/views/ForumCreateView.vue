@@ -24,7 +24,7 @@ const router = useRouter()
 const isSubmitting = ref(false)
 const submitError = ref<string | null>(null)
 
-async function handleSubmit(payload: { title: string; description: string; type: string }) {
+async function handleSubmit(payload: { title: string; description: string; type: string; electionId: string }) {
     isSubmitting.value = true
     submitError.value = null
     try {
