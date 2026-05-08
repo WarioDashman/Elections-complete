@@ -42,6 +42,8 @@ public class Forum {
 
     private String type;
 
+    private String electionId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")
     private Account author;
