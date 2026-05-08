@@ -25,5 +25,6 @@ public interface ForumMapper {
     @Mapping(target = "dateUpdated", ignore = true)
     @Mapping(target = "viewCount", ignore = true)
     @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "likedBy", ignore = true)
     Forum toEntity(ForumRequest request);
 }
