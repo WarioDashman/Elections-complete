@@ -1,59 +1,106 @@
-import java.util.*;
-import java.util.stream.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 public class StreamDemo {
 
     public static void main(String[] args) {
+        int[] sizes = {100_000, 1_000_000, 10_000_000};
 
+        for (int size : sizes) {
+
+            System.out.println("\n==============================");
+            System.out.println("Test met " + size + " elementen");
+            System.out.println("==============================");
+
+            List<Integer> lijst = generateData(size);
+
+            double avgLoop = averageLoopTest(lijst);
+            double avgStream = averageStreamTest(lijst);
+            double avgParallel = averageParallelTest(lijst);
+
+            System.out.printf("Gemiddelde Loop tijd: %.2f ms%n", avgLoop);
+            System.out.printf("Gemiddelde Stream tijd: %.2f ms%n", avgStream);
+            System.out.printf("Gemiddelde Parallel Stream tijd: %.2f ms%n", avgParallel);
+        }
+    }
+
+    // Testdata genereren
+    public static List<Integer> generateData(int size) {
         List<Integer> lijst = new ArrayList<>();
-
         Random random = new Random();
 
-        // Testdata genereren
-        for (int i = 0; i < 10_000_000; i++) {
+        for (int i = 0; i < size; i++) {
             lijst.add(random.nextInt(1000));
         }
 
-        // Traditionele loop
+        return lijst;
+    }
 
-        long startLoop = System.currentTimeMillis();
 
-        List<Integer> resultLoop = new ArrayList<>();
+    // Traditionele Loop
 
-        for (Integer getal : lijst) {
-            if (getal % 2 == 0) {
-                resultLoop.add(getal * 2);
+    public static double averageLoopTest(List<Integer> lijst) {
+        double total = 0;
+
+        for (int i = 0; i < 5; i++) {
+            long start = System.nanoTime();
+
+            List<Integer> result = new ArrayList<>();
+
+            for (Integer getal : lijst) {
+                if (getal % 2 == 0) {
+                    result.add(getal * 2);
+                }
             }
+
+            long end = System.nanoTime();
+
+            total += (end - start) / 1_000_000.0;
         }
 
-        long endLoop = System.currentTimeMillis();
+        return total / 5;
+    }
 
-        System.out.println("Loop tijd: " + (endLoop - startLoop) + " ms");
+    // Stream
 
-        // Stream
+    public static double averageStreamTest(List<Integer> lijst) {
+        double total = 0;
 
-        long startStream = System.currentTimeMillis();
+        for (int i = 0; i < 5; i++) {
+            long start = System.nanoTime();
 
-        List<Integer> resultStream = lijst.stream()
-                .filter(getal -> getal % 2 == 0)
-                .map(getal -> getal * 2)
-                .toList();
+            List<Integer> result = lijst.stream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
 
-        long endStream = System.currentTimeMillis();
+            long end = System.nanoTime();
 
-        System.out.println("Stream tijd: " + (endStream - startStream) + " ms");
+            total += (end - start) / 1_000_000.0;
+        }
 
-        // Parallel Stream
+        return total / 5;
+    }
 
-        long startParallel = System.currentTimeMillis();
+    // Parallel Stream
 
-        List<Integer> resultParallel = lijst.parallelStream()
-                .filter(getal -> getal % 2 == 0)
-                .map(getal -> getal * 2)
-                .toList();
+    public static double averageParallelTest(List<Integer> lijst) {
+        double total = 0;
 
-        long endParallel = System.currentTimeMillis();
+        for (int i = 0; i < 5; i++) {
+            long start = System.nanoTime();
 
-        System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " ms");
+            List<Integer> result = lijst.parallelStream()
+                    .filter(getal -> getal % 2 == 0)
+                    .map(getal -> getal * 2)
+                    .toList();
+
+            long end = System.nanoTime();
+
+            total += (end - start) / 1_000_000.0;
+        }
+
+        return total / 5;
     }
 }
