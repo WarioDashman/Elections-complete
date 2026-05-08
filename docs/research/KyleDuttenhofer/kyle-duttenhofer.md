@@ -114,11 +114,9 @@ long startLoop = System.currentTimeMillis();
 
 List<Integer> resultLoop = new ArrayList<>(); 
 
-for (Integer getal : lijst) {
- if (getal % 2 == 0) { 
- resultLoop.add(getal * 2);
-  } 
-  } 
+for (Integer getal : lijst){
+    if (getal % 2 == 0) {resultLoop.add(getal * 2);}
+} 
   
   long endLoop = System.currentTimeMillis(); 
   
@@ -130,7 +128,15 @@ for (Integer getal : lijst) {
 ## Stream 
 
 ```java 
-long startStream = System.currentTimeMillis(); List<Integer> resultStream = lijst.stream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); long endStream = System.currentTimeMillis(); System.out.println("Stream tijd: " + (endStream - startStream) + " ms"); 
+long startStream = System.currentTimeMillis(); 
+
+List<Integer> resultStream = lijst.stream()
+        .filter(getal -> getal % 2 == 0)
+        .map(getal -> getal * 2) .toList(); 
+
+long endStream = System.currentTimeMillis(); 
+
+System.out.println("Stream tijd: " + (endStream - startStream) + " ms"); 
 ``` 
 
 ---
@@ -138,7 +144,15 @@ long startStream = System.currentTimeMillis(); List<Integer> resultStream = lijs
 ## Parallel Stream 
 
 ```java 
-long startParallel = System.currentTimeMillis(); List<Integer> resultParallel = lijst.parallelStream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); long endParallel = System.currentTimeMillis(); System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " ms"); 
+long startParallel = System.currentTimeMillis(); 
+
+List<Integer> resultParallel = lijst.parallelStream()
+        .filter(getal -> getal % 2 == 0)
+        .map(getal -> getal * 2) .toList(); 
+
+long endParallel = System.currentTimeMillis(); 
+
+System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " ms"); 
 ``` 
 
 ---
