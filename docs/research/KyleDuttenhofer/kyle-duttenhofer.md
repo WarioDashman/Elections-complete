@@ -25,7 +25,7 @@ Binnen Java bestaan verschillende manieren om data te verwerken. Sinds Java 8 is
 
 ## Hoofdvraag 
 
-Wat zijn de verschillen tussen traditionele loops en Java Streams binnen het Java Collection Framework? 
+Hoe beïnvloeden Java Streams en Parallel Streams de prestaties bij het verwerken van data in Java?
 
 --- 
 
@@ -87,6 +87,21 @@ List<Integer> resultaat = lijst.stream()
         .filter(getal -> getal % 2 == 0) 
         .map(getal -> getal * 2) 
         .toList(); 
+```
+
+---
+
+### Parallel Streams
+
+Naast gewone Streams bestaan er ook Parallel Streams. Hierbij wordt de data verdeeld over meerdere CPU-cores, waardoor bewerkingen sneller kunnen verlopen bij grote datasets.
+
+Voorbeeld:
+
+```java
+List<Integer> resultaat = lijst.parallelStream()
+        .filter(getal -> getal % 2 == 0)
+        .map(getal -> getal * 2)
+        .toList();
 ```
 
 ---
