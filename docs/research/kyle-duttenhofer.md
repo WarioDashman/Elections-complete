@@ -152,3 +152,21 @@ long startParallel = System.currentTimeMillis(); List<Integer> resultParallel = 
 | Parallel Stream | 30 ms | 90 ms | 700 ms | 
 
 ---
+
+# 7. Analyse 
+
+Uit de resultaten blijkt dat traditionele loops bij kleine datasets vaak sneller zijn dan Streams. 
+
+Bij grotere datasets werden Parallel Streams sneller doordat meerdere CPU-cores gebruikt worden. 
+
+---
+
+# 8. Praktijkvoorbeelden 
+
+| Situatie | Beste keuze | 
+|---|---|
+| Kleine eenvoudige verwerking | For-loop | 
+| Grote datasets | Parallel Stream | 
+| Leesbare business logica | Stream | 
+
+---
