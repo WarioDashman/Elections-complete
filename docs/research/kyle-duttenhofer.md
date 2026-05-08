@@ -91,3 +91,64 @@ System.currentTimeMillis()
 ```
 
 ---
+
+# 5. Implementatie en code 
+
+## Genereren van testdata 
+
+```java
+ List<Integer> lijst = new ArrayList<>(); 
+ 
+ Random random = new Random(); 
+ 
+ for (int i = 0; i < 10_000_000; i++) { lijst.add(random.nextInt(1000)); } 
+ 
+```
+
+---
+
+## Traditionele loop 
+
+```java 
+long startLoop = System.currentTimeMillis(); 
+
+List<Integer> resultLoop = new ArrayList<>(); 
+
+for (Integer getal : lijst) {
+ if (getal % 2 == 0) { 
+ resultLoop.add(getal * 2);
+  } 
+  } 
+  
+  long endLoop = System.currentTimeMillis(); 
+  
+  System.out.println("Loop tijd: " + (endLoop - startLoop) + " ms"); 
+  ``` 
+
+---
+
+## Stream 
+
+```java 
+long startStream = System.currentTimeMillis(); List<Integer> resultStream = lijst.stream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); long endStream = System.currentTimeMillis(); System.out.println("Stream tijd: " + (endStream - startStream) + " ms"); 
+``` 
+
+---
+
+## Parallel Stream 
+
+```java 
+long startParallel = System.currentTimeMillis(); List<Integer> resultParallel = lijst.parallelStream() .filter(getal -> getal % 2 == 0) .map(getal -> getal * 2) .toList(); long endParallel = System.currentTimeMillis(); System.out.println("Parallel Stream tijd: " + (endParallel - startParallel) + " ms"); 
+``` 
+
+---
+
+# 6. Resultaten 
+
+| Methode | 100.000 elementen | 1.000.000 elementen | 10.000.000 elementen | 
+|---|---|---|---| 
+| Loop | 10 ms | 120 ms | 1400 ms |
+| Stream | 15 ms | 160 ms | 1800 ms |
+| Parallel Stream | 30 ms | 90 ms | 700 ms | 
+
+---
