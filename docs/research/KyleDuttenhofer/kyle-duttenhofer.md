@@ -177,7 +177,11 @@ De resultaten tonen aan dat de prestaties van Streams afhankelijk zijn van de gr
 
 # 9. Conclusie 
 
-Streams zorgen voor kortere en beter leesbare code. Bij kleine datasets zijn traditionele loops vaak sneller, maar bij grote datasets kunnen Parallel Streams betere prestaties leveren. 
+Uit het onderzoek blijkt dat Streams zorgen voor kortere en beter leesbare code. De prestaties verschillen echter afhankelijk van de grootte van de dataset.
+
+Bij kleinere datasets presteerde de traditionele loop beter of vergelijkbaar. Bij grotere datasets leverde de Parallel Stream de beste prestaties doordat meerdere CPU-cores gebruikt werden.
+
+Hieruit blijkt dat de keuze voor Streams afhankelijk is van de situatie, de grootte van de dataset en de gewenste prestaties.
 
 ---
 
