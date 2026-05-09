@@ -1,12 +1,50 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { getLatestNews, type NewsArticle } from '@/services/newsService'
+import { getMyBookmarks, toggleNewsBookmark } from '@/services/bookmarkService'
+import { useAuthStore } from '@/stores/authStore'
 
+const authStore = useAuthStore()
 const articles = ref<NewsArticle[]>([])
 const featured = computed(() => articles.value[0] ?? null)
 const rest = computed(() => articles.value.slice(1))
 const loading = ref(true)
 const error = ref<string | null>(null)
+
+// Set of bookmarked news URLs
+const bookmarkedUrls = ref<Set<string>>(new Set())
+const bookmarkLoading = ref<Set<string>>(new Set())
+
+function isBookmarked(url: string) {
+  return bookmarkedUrls.value.has(url)
+}
+
+async function handleNewsBookmark(article: NewsArticle, e: Event) {
+  e.preventDefault()
+  e.stopPropagation()
+  if (bookmarkLoading.value.has(article.url)) return
+  bookmarkLoading.value = new Set([...bookmarkLoading.value, article.url])
+  try {
+    const result = await toggleNewsBookmark({
+      url: article.url,
+      title: article.title,
+      imageUrl: article.imageUrl ?? null,
+      source: article.source ?? null,
+      publishedAt: article.publishedAt ?? null,
+    })
+    if (result.bookmarked) {
+      bookmarkedUrls.value = new Set([...bookmarkedUrls.value, article.url])
+    } else {
+      const next = new Set(bookmarkedUrls.value)
+      next.delete(article.url)
+      bookmarkedUrls.value = next
+    }
+  } finally {
+    const next = new Set(bookmarkLoading.value)
+    next.delete(article.url)
+    bookmarkLoading.value = next
+  }
+}
 
 function formatDate(iso: string | null): string {
   if (!iso) return ''
@@ -28,6 +66,12 @@ onMounted(async () => {
     error.value = 'Kon het nieuws niet laden. Probeer het later opnieuw.'
   } finally {
     loading.value = false
+  }
+  if (authStore.isLoggedIn) {
+    try {
+      const bookmarks = await getMyBookmarks()
+      bookmarkedUrls.value = new Set(bookmarks.news.map((n) => n.url))
+    } catch { /* non-critical */ }
   }
 })
 </script>
@@ -93,7 +137,18 @@ onMounted(async () => {
             </div>
             <div class="flex items-center justify-between">
               <span class="text-xs text-[#9ca3af]">{{ formatDate(featured.publishedAt) }}</span>
-              <span class="text-sm text-[#15365F] font-medium">Lees meer →</span>
+              <div class="flex items-center gap-3">
+                <button
+                  v-if="authStore.isLoggedIn"
+                  @click="(e) => handleNewsBookmark(featured!, e)"
+                  :title="isBookmarked(featured.url) ? 'Verwijder bladwijzer' : 'Sla op'"
+                  class="transition-colors duration-150"
+                  :class="isBookmarked(featured.url) ? 'text-[#C3A456]' : 'text-[#9ca3af] hover:text-[#C3A456]'"
+                >
+                  <i class="fas fa-bookmark text-sm"></i>
+                </button>
+                <span class="text-sm text-[#15365F] font-medium">Lees meer →</span>
+              </div>
             </div>
           </div>
         </div>
@@ -128,7 +183,18 @@ onMounted(async () => {
             <p v-if="article.summary" class="text-[#6b7280] text-sm leading-relaxed line-clamp-2 flex-1">
               {{ article.summary }}
             </p>
-            <span class="text-xs text-[#9ca3af] mt-auto pt-1">{{ formatDate(article.publishedAt) }}</span>
+            <div class="flex items-center justify-between mt-auto pt-1">
+              <span class="text-xs text-[#9ca3af]">{{ formatDate(article.publishedAt) }}</span>
+              <button
+                v-if="authStore.isLoggedIn"
+                @click="(e) => handleNewsBookmark(article, e)"
+                :title="isBookmarked(article.url) ? 'Verwijder bladwijzer' : 'Sla op'"
+                class="transition-colors duration-150"
+                :class="isBookmarked(article.url) ? 'text-[#C3A456]' : 'text-[#9ca3af] hover:text-[#C3A456]'"
+              >
+                <i class="fas fa-bookmark text-xs"></i>
+              </button>
+            </div>
           </div>
         </div>
       </a>
