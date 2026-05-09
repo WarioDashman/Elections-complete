@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, watch, ref } from "vue";
 import { Chart, ArcElement, Tooltip, Legend } from "chart.js";
-import type { Candidate, Constituency, Municipality } from "@/types";
+import type { Candidate, Constituency, Municipality, Party } from "@/types";
 
 Chart.register(ArcElement, Tooltip, Legend);
 
@@ -10,6 +10,7 @@ const props = defineProps<{
   idA: number | null;
   idB: number | null;
 
+  parties?: Party[];
   candidates?: Candidate[];
   constituencies?: Constituency[];
   municipalities?: Municipality[];
@@ -19,6 +20,22 @@ const canvasRef = ref<HTMLCanvasElement | null>(null);
 let chart: Chart | null = null;
 
 function getVotes() {
+  if (props.dataset === "parties") {
+    const partyA = props.parties?.find(p => p.id === props.idA);
+    const partyB = props.parties?.find(p => p.id === props.idB);
+
+    const votesForParty = (partyName: string | undefined) =>
+      (props.candidates ?? []).reduce(
+        (sum, c) => sum + (c.partyName === partyName ? (c.nationalVotes ?? 0) : 0),
+        0,
+      );
+
+    return {
+      labels: [partyA?.name ?? "A", partyB?.name ?? "B"],
+      data: [votesForParty(partyA?.name), votesForParty(partyB?.name)],
+    };
+  }
+
   if (props.dataset === "candidates") {
     const a = props.candidates?.find(c => c.id === props.idA);
     const b = props.candidates?.find(c => c.id === props.idB);
@@ -83,6 +100,9 @@ function renderChart() {
       datasets: [
         {
           data,
+          backgroundColor: ["#15365F", "#C3A456"],
+          borderColor: ["#ffffff", "#ffffff"],
+          borderWidth: 2,
         }
       ]
     },
@@ -90,10 +110,19 @@ function renderChart() {
       responsive: true,
       plugins: {
         legend: {
-          position: "bottom"
-        }
-      }
-    }
+          position: "bottom",
+          labels: {
+            padding: 16,
+            font: { size: 13 },
+          },
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.label}: ${Number(ctx.raw).toLocaleString('nl-NL')} stemmen`,
+          },
+        },
+      },
+    },
   });
 }
 
@@ -102,14 +131,7 @@ watch(() => [props.dataset, props.idA, props.idB], renderChart);
 </script>
 
 <template>
-  <div class="chart-container">
+  <div class="w-full max-w-sm mx-auto">
     <canvas ref="canvasRef"></canvas>
   </div>
 </template>
-
-<style scoped>
-.chart-container {
-  width: 300px;
-  margin: 0 auto;
-}
-</style>
