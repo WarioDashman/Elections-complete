@@ -33,7 +33,7 @@ public class ReplyService implements IReplyService {
     public List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo) {
         return replyRepository.findByForumId(forumId)
                 .stream()
-                .filter(r -> !r.isDeleted())
+                .filter(r -> !r.isDeleted() && r.getReported() < 4)
                 .map(r -> toResponseWithLike(r, jwtInfo))
                 .toList();
     }
@@ -42,7 +42,7 @@ public class ReplyService implements IReplyService {
     @Transactional(readOnly = true)
     public ReplyResponse getReplyById(String id) {
         Reply reply = replyRepository.findById(id);
-        if (reply == null || reply.isDeleted()) return null;
+        if (reply == null || reply.isDeleted() || reply.getReported() >= 4) return null;
         return replyMapper.toResponse(reply);
     }
 

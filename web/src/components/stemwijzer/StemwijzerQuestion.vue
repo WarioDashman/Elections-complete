@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Question } from '@/services/votingGuideService'
+import type { Question } from '@/types'
 
 defineProps<{
   question: Question | undefined

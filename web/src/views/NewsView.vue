@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { getLatestNews, type NewsArticle } from '@/services/newsService'
+import { getLatestNews } from '@/services/newsService'
+import type { NewsArticle } from '@/types'
 
 const articles = ref<NewsArticle[]>([])
 const featured = computed(() => articles.value[0] ?? null)
