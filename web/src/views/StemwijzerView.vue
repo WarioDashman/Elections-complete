@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { getQuestions, submitAnswers, type Question, type PartyMatchResult } from '@/services/votingGuideService'
+import { getQuestions, submitAnswers } from '@/services/votingGuideService'
+import type { Question, PartyMatchResult } from '@/types'
 import StemwijzerIntro from '@/components/stemwijzer/StemwijzerIntro.vue'
 import StemwijzerQuestion from '@/components/stemwijzer/StemwijzerQuestion.vue'
 import StemwijzerResults from '@/components/stemwijzer/StemwijzerResults.vue'

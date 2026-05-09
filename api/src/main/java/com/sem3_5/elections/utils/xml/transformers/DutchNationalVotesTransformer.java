@@ -70,7 +70,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             log.warn("Invalid national votes: {}", votesStr);
         }
 
-        election.addConstituencyVotes("national", partyName, votes);
+        // National party totals are derived from candidate.nationalVotes — no separate storage needed.
     }
 
     @Override

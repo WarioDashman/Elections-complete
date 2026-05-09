@@ -1,12 +1,55 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { getLatestNews, type NewsArticle } from '@/services/newsService'
+import { getLatestNews } from '@/services/newsService'
+import type { NewsArticle } from '@/types'
+import SearchInputComponent from '@/components/SearchInputComponent.vue'
+import FilterDropdownComponent from '@/components/FilterDropdownComponent.vue'
+import SortDropdownComponent from '@/components/SortDropdownComponent.vue'
+import type { SortOption } from '@/components/SortDropdownComponent.vue'
 
 const articles = ref<NewsArticle[]>([])
-const featured = computed(() => articles.value[0] ?? null)
-const rest = computed(() => articles.value.slice(1))
+const query = ref('')
+const activeSource = ref('')
+const sort = ref('newest')
 const loading = ref(true)
 const error = ref<string | null>(null)
+
+const sources = computed(() => [...new Set(articles.value.map((a) => a.source).filter(Boolean))])
+
+const sortOptions: SortOption[] = [
+  { value: 'newest', label: 'Nieuwste eerst', icon: 'fas fa-clock' },
+  { value: 'oldest', label: 'Oudste eerst',   icon: 'fas fa-clock-rotate-left' },
+]
+
+const filteredArticles = computed(() => {
+  let result = articles.value
+
+  if (query.value.trim()) {
+    const q = query.value.toLowerCase()
+    result = result.filter(
+      (a) => a.title?.toLowerCase().includes(q) || a.summary?.toLowerCase().includes(q)
+    )
+  }
+
+  if (activeSource.value) {
+    result = result.filter((a) => a.source === activeSource.value)
+  }
+
+  if (sort.value === 'oldest') {
+    result = [...result].sort((a, b) =>
+      new Date(a.publishedAt ?? 0).getTime() - new Date(b.publishedAt ?? 0).getTime()
+    )
+  } else {
+    result = [...result].sort((a, b) =>
+      new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime()
+    )
+  }
+
+  return result
+})
+
+const featured = computed(() => filteredArticles.value[0] ?? null)
+const rest = computed(() => filteredArticles.value.slice(1))
 
 function formatDate(iso: string | null): string {
   if (!iso) return ''
@@ -40,6 +83,22 @@ onMounted(async () => {
       <p class="text-white/60 mt-2 text-base m-0">
         Laatste berichten van NOS Politiek en NU.nl
       </p>
+    </div>
+  </div>
+
+  <!-- Controls bar -->
+  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center gap-3">
+      <div class="flex-1">
+        <SearchInputComponent v-model="query" placeholder="Zoek een artikel…" />
+      </div>
+      <FilterDropdownComponent
+        v-model="activeSource"
+        :options="sources"
+        label="Bron"
+        icon="fas fa-newspaper"
+      />
+      <SortDropdownComponent v-model="sort" :options="sortOptions" />
     </div>
   </div>
 
@@ -134,8 +193,8 @@ onMounted(async () => {
       </a>
     </div>
 
-    <p v-if="articles.length === 0" class="text-[#6b7280] text-center py-12">
-      Geen artikelen gevonden.
+    <p v-if="filteredArticles.length === 0" class="text-[#6b7280] text-center py-12">
+      {{ query ? `Geen artikelen gevonden voor "${query}".` : 'Geen artikelen gevonden.' }}
     </p>
   </div>
 </template>
