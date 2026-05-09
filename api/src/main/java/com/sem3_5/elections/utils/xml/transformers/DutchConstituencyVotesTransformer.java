@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,6 +32,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     private final VotesRepository votesRepository;
     private Party currentParty;
     private Constituency currentConstituency;
+    private final Set<String> savedPartyVoteKeys = new HashSet<>();
     private final Set<String> savedCandidateVoteKeys = new HashSet<>();
 
     /**
@@ -74,17 +76,12 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                     });
         }
 
-        // Check before adding so we can detect if this file is a duplicate
-        boolean alreadyProcessed = election.getConstituencyVotes()
-                .getOrDefault(constituencyName, Map.of())
-                .containsKey(partyName);
-
-        election.addConstituencyVotes(constituencyName, partyName, voteCount);
-
         try {
             Party party = election.getParty(partyName);
             currentParty = party;
-            if (!alreadyProcessed) {
+            String dedupeKey = constituencyName + ":" + partyName;
+            if (!savedPartyVoteKeys.contains(dedupeKey)) {
+                savedPartyVoteKeys.add(dedupeKey);
                 Votes votes = new Votes();
                 votes.setConstituency(currentConstituency);
                 votes.setParty(party);

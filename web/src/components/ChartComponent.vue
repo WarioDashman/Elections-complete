@@ -1,137 +1,74 @@
 <script setup lang="ts">
-import { onMounted, watch, ref } from "vue";
-import { Chart, ArcElement, Tooltip, Legend } from "chart.js";
-import type { Candidate, Constituency, Municipality, Party } from "@/types";
+import { onMounted, onUnmounted, watch, ref } from 'vue'
+import { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js'
 
-Chart.register(ArcElement, Tooltip, Legend);
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend)
 
 const props = defineProps<{
-  dataset: string;
-  idA: number | null;
-  idB: number | null;
+    labelA: string
+    labelB: string
+    votesA: number
+    votesB: number
+}>()
 
-  parties?: Party[];
-  candidates?: Candidate[];
-  constituencies?: Constituency[];
-  municipalities?: Municipality[];
-}>();
-
-const canvasRef = ref<HTMLCanvasElement | null>(null);
-let chart: Chart | null = null;
-
-function getVotes() {
-  if (props.dataset === "parties") {
-    const partyA = props.parties?.find(p => p.id === props.idA);
-    const partyB = props.parties?.find(p => p.id === props.idB);
-
-    const votesForParty = (partyName: string | undefined) =>
-      (props.candidates ?? []).reduce(
-        (sum, c) => sum + (c.partyName === partyName ? (c.nationalVotes ?? 0) : 0),
-        0,
-      );
-
-    return {
-      labels: [partyA?.name ?? "A", partyB?.name ?? "B"],
-      data: [votesForParty(partyA?.name), votesForParty(partyB?.name)],
-    };
-  }
-
-  if (props.dataset === "candidates") {
-    const a = props.candidates?.find(c => c.id === props.idA);
-    const b = props.candidates?.find(c => c.id === props.idB);
-
-    return {
-      labels: [
-        a ? `${a.firstName} ${a.lastName}` : "A",
-        b ? `${b.firstName} ${b.lastName}` : "B"
-      ],
-      data: [
-        a?.nationalVotes || 0,
-        b?.nationalVotes || 0
-      ]
-    };
-  }
-
-  if (props.dataset === "constituencies") {
-    const a = props.constituencies?.find(c => c.id === props.idA);
-    const b = props.constituencies?.find(c => c.id === props.idB);
-
-    return {
-      labels: [a?.name || "A", b?.name || "B"],
-      data: [
-        a?.totalCounted || 0,
-        b?.totalCounted || 0
-      ]
-    };
-  }
-
-  if (props.dataset === "municipalities") {
-    const a = props.municipalities?.find(m => m.id === props.idA);
-    const b = props.municipalities?.find(m => m.id === props.idB);
-
-    return {
-      labels: [a?.name || "A", b?.name || "B"],
-      data: [
-        a?.totalCounted || 0,
-        b?.totalCounted || 0
-      ]
-    };
-  }
-
-  return {
-    labels: ["A", "B"],
-    data: [0, 0]
-  };
-}
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+let chart: Chart | null = null
 
 function renderChart() {
-  if (!canvasRef.value) return;
+    if (!canvasRef.value) return
+    if (chart) chart.destroy()
 
-  const { labels, data } = getVotes();
-
-  if (chart) {
-    chart.destroy();
-  }
-
-  chart = new Chart(canvasRef.value, {
-    type: "pie",
-    data: {
-      labels,
-      datasets: [
-        {
-          data,
-          backgroundColor: ["#15365F", "#C3A456"],
-          borderColor: ["#ffffff", "#ffffff"],
-          borderWidth: 2,
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          position: "bottom",
-          labels: {
-            padding: 16,
-            font: { size: 13 },
-          },
+    chart = new Chart(canvasRef.value, {
+        type: 'bar',
+        data: {
+            labels: [props.labelA, props.labelB],
+            datasets: [
+                {
+                    label: 'Stemmen',
+                    data: [props.votesA, props.votesB],
+                    backgroundColor: ['#15365F', '#C3A456'],
+                    borderColor: ['#15365F', '#C3A456'],
+                    borderRadius: 6,
+                    borderWidth: 0,
+                },
+            ],
         },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => ` ${ctx.label}: ${Number(ctx.raw).toLocaleString('nl-NL')} stemmen`,
-          },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${Number(ctx.raw).toLocaleString('nl-NL')} stemmen`,
+                    },
+                },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f3f4f6' },
+                    ticks: {
+                        font: { size: 12 },
+                        callback: (v) => Number(v).toLocaleString('nl-NL'),
+                    },
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { size: 13, weight: 'bold' } },
+                },
+            },
         },
-      },
-    },
-  });
+    })
 }
 
-onMounted(renderChart);
-watch(() => [props.dataset, props.idA, props.idB], renderChart);
+onMounted(renderChart)
+watch(() => [props.labelA, props.labelB, props.votesA, props.votesB], renderChart)
+onUnmounted(() => { if (chart) chart.destroy() })
 </script>
 
 <template>
-  <div class="w-full max-w-sm mx-auto">
-    <canvas ref="canvasRef"></canvas>
-  </div>
+    <div class="w-full" style="height: 260px">
+        <canvas ref="canvasRef"></canvas>
+    </div>
 </template>

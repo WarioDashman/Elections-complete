@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import ForumHeroComponent from '@/components/forums/ForumHeroComponent.vue'
+import { RouterLink } from 'vue-router'
+import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import ForumControlsComponent from '@/components/forums/ForumControlsComponent.vue'
 import ForumMyForumsComponent from '@/components/forums/ForumMyForumsComponent.vue'
 import TopForumsComponent from '@/components/forums/TopForumsComponent.vue'
@@ -84,14 +85,24 @@ onMounted(() => {
 
 <template>
     <div class="min-h-screen bg-gray-50">
-        <ForumHeroComponent
-            :forum-count="filteredForums.length"
+        <PageHeroComponent
+            title="Politieke Discussies"
+            :description="`Discussieer mee over verkiezingen, formatie en coalitievorming rondom TK${selectedYear}.`"
             :error="error"
-            :is-logged-in="authStore.isLoggedIn"
+            :stat-value="filteredForums.length"
+            stat-label="Onderwerpen"
             :selected-year="selectedYear"
             :years="YEARS"
             @select-year="handleSelectYear"
-        />
+        >
+            <RouterLink
+                v-if="authStore.isLoggedIn"
+                to="/forums/new"
+                class="ml-4 px-5 py-2.5 bg-white text-[#15365f] text-sm font-bold rounded-lg hover:bg-blue-50 transition-colors no-underline"
+            >
+                + Nieuw onderwerp
+            </RouterLink>
+        </PageHeroComponent>
 
         <ForumControlsComponent
             v-model:search="search"
