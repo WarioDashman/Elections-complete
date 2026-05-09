@@ -40,6 +40,7 @@
                 v-for="forum in paginatedForums"
                 :key="forum.id"
                 :forum="forum"
+                :bookmarked="(bookmarkedForumIds ?? []).includes(forum.id)"
             />
         </div>
     </section>
@@ -53,7 +54,7 @@ import ForumRowComponent from './ForumRowComponent.vue'
 
 const PAGE_SIZE = 5
 
-const props = defineProps<{ forums: Forum[] }>()
+const props = defineProps<{ forums: Forum[]; bookmarkedForumIds?: number[] }>()
 
 const page = ref(0)
 
