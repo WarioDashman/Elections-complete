@@ -55,7 +55,9 @@
                     :like-count="forum.likeCount"
                     :liked="forum.likedByMe"
                     :is-logged-in="authStore.isLoggedIn"
+                    :is-own-forum="isOwnForum"
                     @toggle-like="handleForumLike"
+                    @report="openReportModal('forum', forum.id)"
                 />
 
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col gap-6">
@@ -68,6 +70,7 @@
                         :current-account-id="authStore.account?.id ?? null"
                         :is-logged-in="authStore.isLoggedIn"
                         @toggle-like="handleReplyLike"
+                        @report="(replyId) => openReportModal('reply', replyId)"
                     />
 
                     <hr class="border-gray-100" />
@@ -114,6 +117,73 @@
                 </div>
             </div>
         </div>
+
+        <!-- Report modal -->
+        <div
+            v-if="showReportModal"
+            class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4"
+            @click.self="closeReportModal"
+        >
+            <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full flex flex-col gap-5">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 mb-1">
+                        {{ reportTarget.type === 'forum' ? 'Onderwerp melden' : 'Reactie melden' }}
+                    </h3>
+                    <p class="text-sm text-gray-500">Selecteer een reden voor je melding.</p>
+                </div>
+
+                <!-- Reason options -->
+                <div class="flex flex-col gap-2">
+                    <label
+                        v-for="option in reportReasons"
+                        :key="option"
+                        class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
+                        :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
+                    >
+                        <input type="radio" :value="option" v-model="reportReason" class="accent-[#15365f]" />
+                        <span class="text-sm text-gray-700">{{ option }}</span>
+                    </label>
+                </div>
+
+                <!-- Anonymous toggle -->
+                <label class="flex items-center gap-3 cursor-pointer select-none">
+                    <div
+                        @click="reportAnonymous = !reportAnonymous"
+                        :class="[
+                            'w-10 h-5 rounded-full transition-colors duration-200 relative shrink-0',
+                            reportAnonymous ? 'bg-[#15365f]' : 'bg-gray-200'
+                        ]"
+                    >
+                        <span
+                            :class="[
+                                'absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200',
+                                reportAnonymous ? 'translate-x-5' : 'translate-x-0.5'
+                            ]"
+                        ></span>
+                    </div>
+                    <span class="text-sm text-gray-600">Anoniem melden</span>
+                </label>
+
+                <p v-if="reportError" class="text-xs text-red-500">{{ reportError }}</p>
+                <p v-if="reportSuccess" class="text-xs text-green-600">Melding ingediend. Bedankt!</p>
+
+                <div class="flex gap-3">
+                    <button
+                        @click="closeReportModal"
+                        class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+                    >
+                        Annuleren
+                    </button>
+                    <button
+                        @click="submitReport"
+                        :disabled="!reportReason || isReporting"
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition-colors disabled:opacity-50"
+                    >
+                        {{ isReporting ? 'Verzenden...' : 'Melden' }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -124,6 +194,7 @@ import { RouterLink } from 'vue-router'
 import type { Reply, Forum } from '@/types'
 import { getForumById, deleteForum, toggleForumLike } from '@/services/forumService'
 import { getAllRepliesByForumId, createReply, toggleReplyLike } from '@/services/replyService'
+import { reportForum, reportReply } from '@/services/reportService'
 import { useAuthStore } from '@/stores/authStore'
 import ForumDetailHeaderComponent from '@/components/forums/ForumDetailHeaderComponent.vue'
 import ForumMetaCardComponent from '@/components/forums/ForumMetaCardComponent.vue'
@@ -145,9 +216,53 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
+// Report modal state
+const showReportModal = ref(false)
+const reportTarget = ref<{ type: 'forum' | 'reply'; id: number }>({ type: 'forum', id: 0 })
+const reportReason = ref('')
+const reportAnonymous = ref(false)
+const reportError = ref<string | null>(null)
+const reportSuccess = ref(false)
+const isReporting = ref(false)
+
+const reportReasons = ['Beledigend', 'Spam', 'Misinformatie', 'Haatzaaiend', 'Anders']
+
 const isOwnForum = computed(() =>
     !!authStore.account && !!forum.value && forum.value.author?.id === authStore.account.id
 )
+
+function openReportModal(type: 'forum' | 'reply', id: number) {
+    reportTarget.value = { type, id }
+    reportReason.value = ''
+    reportAnonymous.value = false
+    reportError.value = null
+    reportSuccess.value = false
+    showReportModal.value = true
+}
+
+function closeReportModal() {
+    showReportModal.value = false
+}
+
+async function submitReport() {
+    if (!reportReason.value) return
+    isReporting.value = true
+    reportError.value = null
+    try {
+        const payload = { reason: reportReason.value, anonymous: reportAnonymous.value }
+        if (reportTarget.value.type === 'forum') {
+            await reportForum(reportTarget.value.id, payload)
+        } else {
+            await reportReply(reportTarget.value.id, payload)
+        }
+        reportSuccess.value = true
+        setTimeout(() => closeReportModal(), 1500)
+    } catch {
+        reportError.value = 'Melding kon niet worden verstuurd. Probeer opnieuw.'
+    } finally {
+        isReporting.value = false
+    }
+}
 
 async function fetchForum() {
     if (!formId.value) {

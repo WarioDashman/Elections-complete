@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import type { Candidate } from '@/types'
+
+const router = useRouter()
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -60,8 +63,9 @@ function formatVotes(votes?: number) {
           <tr
             v-for="(candidate, index) in candidates"
             :key="candidate.id"
-            class="border-t border-[#e5e7eb] transition-colors hover:bg-[#f0f4ff]"
+            class="border-t border-[#e5e7eb] transition-colors hover:bg-[#f0f4ff] cursor-pointer"
             :class="index % 2 === 0 ? 'bg-white' : 'bg-[#f9fafb]'"
+            @click="router.push(`/candidates/${candidate.electionId ?? 'TK2023'}/${candidate.id}`)"
           >
             <td class="px-4 py-3 text-[#6b7280] font-mono">{{ candidate.listPosition }}</td>
             <td class="px-4 py-3">
