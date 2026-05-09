@@ -28,15 +28,24 @@ public class Report {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** "FORUM" or "REPLY" */
-    private String targetType;
-
-    /** The id of the reported Forum or Reply */
-    private Long targetId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forum_id", nullable = true)
+    private Forum forum;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reporter_id")
+    @JoinColumn(name = "reply_id", nullable = true)
+    private Reply reply;
+
+    /**
+     * The account that filed the report.
+     * Null when the user chose to report anonymously.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reporter_id", nullable = true)
     private Account reporter;
+
+    /** True when the reporter chose to stay anonymous */
+    private boolean anonymous = false;
 
     private String reason;
 
