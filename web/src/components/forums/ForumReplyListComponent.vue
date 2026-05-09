@@ -26,6 +26,29 @@
                     <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[#15365f]/10 text-[#15365f]">jouw reactie</span>
                 </div>
                 <span class="text-xs text-gray-400 ml-auto">{{ formattedDate(reply.dateCreated) }}</span>
+
+                <!-- 3-dots menu (only for logged-in users on others' replies) -->
+                <div v-if="isLoggedIn && !isOwn(reply)" class="relative ml-1" @click.stop>
+                    <button
+                        @click="toggleMenu(reply.id)"
+                        class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                        title="Opties"
+                    >
+                        <i class="fas fa-ellipsis-v text-xs"></i>
+                    </button>
+                    <div
+                        v-if="openMenuId === reply.id"
+                        class="absolute right-0 top-8 z-20 bg-white border border-gray-100 rounded-xl shadow-lg py-1 min-w-[140px]"
+                    >
+                        <button
+                            @click="onReport(reply.id)"
+                            class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                        >
+                            <i class="fas fa-flag text-xs"></i>
+                            Melden
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <p class="text-sm text-gray-600 leading-relaxed pl-10">{{ reply.content }}</p>
@@ -64,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
 import type { Reply } from '@/types'
 
 const props = defineProps<{
@@ -72,7 +96,25 @@ const props = defineProps<{
     isLoggedIn: boolean
 }>()
 
-defineEmits<{ toggleLike: [replyId: number] }>()
+const emit = defineEmits<{
+    toggleLike: [replyId: number]
+    report: [replyId: number]
+}>()
+
+const openMenuId = ref<number | null>(null)
+
+function toggleMenu(replyId: number) {
+    openMenuId.value = openMenuId.value === replyId ? null : replyId
+}
+
+function closeMenus() {
+    openMenuId.value = null
+}
+
+function onReport(replyId: number) {
+    openMenuId.value = null
+    emit('report', replyId)
+}
 
 function isOwn(reply: Reply): boolean {
     return !!props.currentAccountId && reply.author?.id === props.currentAccountId
@@ -85,4 +127,7 @@ function formattedDate(dateStr: string) {
         year: 'numeric',
     })
 }
+
+onMounted(() => window.addEventListener('click', closeMenus))
+onUnmounted(() => window.removeEventListener('click', closeMenus))
 </script>
