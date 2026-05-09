@@ -1,63 +1,58 @@
-<script setup lang="ts">
-import { useRouter, RouterLink } from 'vue-router'
-
-const router = useRouter()
-const goToLogin = () => router.push('/login')
-const goToRegister = () => router.push('/register')
-const goToHome = () => router.push('/')
-const goToPartymenu = () => router.push('/parties')
-</script>
-
 <template>
-  <div class="footer">
-    <div class="left-section">
-      <div class="footer-links">
-        <RouterLink to="/"
-          ><button @click="goToHome"></button>
-          Home
-        </RouterLink>
-        <RouterLink to="/parties"
-          ><button @click="goToPartymenu"></button>
-          Parties
-        </RouterLink>
-        <RouterLink to="/login"
-          ><button @click="goToLogin"></button>
-          Login
-        </RouterLink>
-        <RouterLink to="/register"
-          ><button @click="goToRegister"></button>
-          Register
+  <footer class="bg-[#0d2240] text-white px-6 py-10 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start justify-between gap-8">
+
+      <!-- Brand -->
+      <div class="flex flex-col gap-2">
+        <span class="text-white font-bold text-lg tracking-wide">Democratie?</span>
+        <p class="text-blue-300 text-xs max-w-[220px] leading-relaxed">
+          Verkiezingsdata inzichtelijk voor iedereen. Bekijk resultaten, vergelijk partijen en gebruik de stemwijzer.
+        </p>
+      </div>
+
+      <!-- Nav links -->
+      <div class="flex flex-col gap-1.5">
+        <p class="text-blue-400 text-xs font-semibold uppercase tracking-widest mb-1">Navigatie</p>
+        <RouterLink
+          v-for="link in [
+            { to: '/', label: 'Home' },
+            { to: '/partylist', label: 'Partijen' },
+            { to: '/forums', label: 'Forums' },
+            { to: '/nieuws', label: 'Nieuws' },
+            { to: '/stemwijzer', label: 'Stemwijzer' },
+            { to: '/compare', label: 'Vergelijken' },
+          ]"
+          :key="link.to"
+          :to="link.to"
+          class="text-sm text-white/60 hover:text-white no-underline transition-colors duration-150 w-fit"
+        >
+          {{ link.label }}
         </RouterLink>
       </div>
+
+      <!-- Account links -->
+      <div class="flex flex-col gap-1.5">
+        <p class="text-blue-400 text-xs font-semibold uppercase tracking-widest mb-1">Account</p>
+        <RouterLink
+          to="/login"
+          class="text-sm text-white/60 hover:text-white no-underline transition-colors duration-150 w-fit"
+        >
+          Inloggen
+        </RouterLink>
+        <RouterLink
+          to="/register"
+          class="text-sm text-white/60 hover:text-white no-underline transition-colors duration-150 w-fit"
+        >
+          Registreren
+        </RouterLink>
+      </div>
+
     </div>
-  </div>
+
+    <!-- Bottom bar -->
+    <div class="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/10 flex items-center justify-between flex-wrap gap-2">
+      <p class="text-white/30 text-xs">© {{ new Date().getFullYear() }} Democratie? — Schoolproject</p>
+      <p class="text-white/20 text-xs">Tweede Kamerverkiezingen 2023 &amp; 2021</p>
+    </div>
+  </footer>
 </template>
-
-<style scoped>
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  background-color: #15365f;
-}
-
-.footer-links {
-    display: flex;
-    gap: 2px;
-}
-
-.footer-links a {
-    text-decoration: none;
-    color: #ffffff;
-    font-size: 18px;
-    padding: 6px 12px;
-    border-radius: 1rem;
-    transition: all 0.2s ease;
-}
-
-.footer-links a:hover {
-    color: var(--color-text-alt);
-    background-color: var(--color-primary-hover);
-}
-</style>
