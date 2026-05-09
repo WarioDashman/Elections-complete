@@ -7,6 +7,7 @@
                 v-for="forum in paginatedForums"
                 :key="forum.id"
                 :forum="forum"
+                :bookmarked="(bookmarkedForumIds ?? []).includes(forum.id)"
             />
             <div v-if="!forums.length" class="px-6 py-12 text-center text-gray-400 text-sm">
                 Geen onderwerpen gevonden.
@@ -69,7 +70,7 @@ import ForumRowComponent from './ForumRowComponent.vue'
 
 const PAGE_SIZE = 10
 
-const props = defineProps<{ forums: Forum[] }>()
+const props = defineProps<{ forums: Forum[]; bookmarkedForumIds?: number[] }>()
 
 const page = ref(0)
 
