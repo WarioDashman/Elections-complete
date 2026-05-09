@@ -24,6 +24,8 @@
                 @submit="handlePasswordSubmit"
             />
 
+            <AccountBookmarksComponent />
+
         </div>
     </div>
 </template>
@@ -37,6 +39,7 @@ import AccountHeaderComponent from '@/components/account/AccountHeaderComponent.
 import AccountProfileFormComponent from '@/components/account/AccountProfileFormComponent.vue'
 import AccountPasswordFormComponent from '@/components/account/AccountPasswordFormComponent.vue'
 import AccountStatsComponent from '@/components/account/AccountStatsComponent.vue'
+import AccountBookmarksComponent from '@/components/account/AccountBookmarksComponent.vue'
 import type { Forum } from '@/types'
 
 const authStore = useAuthStore()
