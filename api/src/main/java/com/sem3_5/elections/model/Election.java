@@ -10,9 +10,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
  
  
 /**
@@ -44,12 +42,6 @@ public class Election {
     @Transient
     private final List<Party> parties = new ArrayList<>();
 
-    @Transient
-    private final Map<String, Map<String, Long>> constituencyVotes = new HashMap<>();
-
-    @Transient
-    private final Map<String, Map<String, Long>> municipalityVotes = new HashMap<>();
- 
     public Election(String id) {
         this.id = id;
     }
@@ -99,18 +91,6 @@ public class Election {
             }
         }
         return null;
-    }
-
-    public void addConstituencyVotes(String constituency, String party, Long votes) {
-        constituencyVotes
-                .computeIfAbsent(constituency, k -> new HashMap<>())
-                .put(party, votes);
-    }
-
-    public void addMunicipalityVotes(String municipality, String party, Long votes) {
-        municipalityVotes
-                .computeIfAbsent(municipality, k -> new HashMap<>())
-                .put(party, votes);
     }
 
     public Candidate getCandidateByShortCode(String shortCode) {
