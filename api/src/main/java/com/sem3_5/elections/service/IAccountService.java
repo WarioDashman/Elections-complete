@@ -2,6 +2,9 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+import com.sem3_5.elections.dto.BookmarkToggleResponse;
+import com.sem3_5.elections.dto.MyBookmarksResponse;
+import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.model.Account;
 
 public interface IAccountService {
@@ -19,4 +22,10 @@ public interface IAccountService {
     Account updateAccount(String accountId, String name, String email);
 
     Account changePassword(String accountId, String currentPassword, String newPassword);
+
+    MyBookmarksResponse getMyBookmarks(String accountId);
+
+    BookmarkToggleResponse toggleForumBookmark(String accountId, Long forumId);
+
+    BookmarkToggleResponse toggleNewsBookmark(String accountId, NewsBookmarkRequest request);
 }
