@@ -1,7 +1,27 @@
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router'
+import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
+
+const AVATAR_COLORS: Record<string, string> = {
+    '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
+    '#16a34a': '#ffffff', '#dc2626': '#ffffff', '#9333ea': '#ffffff',
+    '#0891b2': '#ffffff', '#374151': '#ffffff',
+}
+const avatarColor = ref('#C3A456')
+const avatarTextColor = computed(() => AVATAR_COLORS[avatarColor.value] ?? '#15365F')
+
+function syncAvatarColor() {
+    const saved = localStorage.getItem('account_avatar_color')
+    if (saved && AVATAR_COLORS[saved]) avatarColor.value = saved
+}
+
+onMounted(() => {
+    syncAvatarColor()
+    window.addEventListener('storage', syncAvatarColor)
+})
+onUnmounted(() => window.removeEventListener('storage', syncAvatarColor))
 
 const router = useRouter()
 const route = useRoute()
@@ -57,7 +77,10 @@ function isActive(path: string) {
           to="/account"
           class="flex items-center gap-2 text-white/70 text-base no-underline hover:text-white transition-colors duration-200"
         >
-          <span class="w-7 h-7 rounded-full bg-[#C3A456] flex items-center justify-center text-xs font-bold text-[#15365F]">
+          <span
+            class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
+            :style="{ backgroundColor: avatarColor, color: avatarTextColor }"
+          >
             {{ authStore.account?.name?.charAt(0).toUpperCase() }}
           </span>
           {{ authStore.account?.name }}
