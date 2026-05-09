@@ -39,6 +39,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
     private Municipality currentMunicipality;
     private PollingStation currentPollingStation;
     private Party currentParty;
+    private final Set<String> savedMunicipalityPartyVoteKeys = new HashSet<>();
     private final Set<String> savedCandidateVoteKeys = new HashSet<>();
     private final Set<String> savedPollingStationPartyVoteKeys = new HashSet<>();
     private final Set<String> savedPollingStationCandidateVoteKeys = new HashSet<>();
@@ -75,16 +76,12 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
         if (aggregated) {
             if (currentMunicipalityName == null) return;
 
-            boolean alreadyProcessed = election.getMunicipalityVotes()
-                    .getOrDefault(currentMunicipalityName, Map.of())
-                    .containsKey(partyName);
-
-            election.addMunicipalityVotes(currentMunicipalityName, partyName, voteCount);
-
             try {
                 Party party = election.getParty(partyName);
                 currentParty = party;
-                if (!alreadyProcessed) {
+                String dedupeKey = currentMunicipalityName + ":" + partyName;
+                if (!savedMunicipalityPartyVoteKeys.contains(dedupeKey)) {
+                    savedMunicipalityPartyVoteKeys.add(dedupeKey);
                     Votes votes = new Votes();
                     votes.setMunicipality(currentMunicipality);
                     votes.setParty(party);
