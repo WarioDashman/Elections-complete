@@ -30,7 +30,7 @@ public class ForumService implements IForumService {
     public List<ForumResponse> getAllForums(JWToken jwtInfo) {
         return forumRepository.findAll()
                 .stream()
-                .filter(f -> !f.isDeleted())
+                .filter(f -> !f.isDeleted() && f.getReported() < 4)
                 .map(f -> toResponseWithLike(f, jwtInfo))
                 .toList();
     }
@@ -38,7 +38,7 @@ public class ForumService implements IForumService {
     @Override
     public ForumResponse getForumById(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted()) return null;
+        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
         forum.setViewCount(forum.getViewCount() + 1);
         forumRepository.save(forum);
         return toResponseWithLike(forum, jwtInfo);
@@ -85,7 +85,7 @@ public class ForumService implements IForumService {
     @Override
     public LikeResponse toggleLike(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted()) return null;
+        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
 
         Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
         if (account == null) return null;
