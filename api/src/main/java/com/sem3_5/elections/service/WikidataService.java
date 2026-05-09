@@ -57,7 +57,7 @@ public class WikidataService {
             """;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
+            .connectTimeout(Duration.ofSeconds(20))
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -89,11 +89,16 @@ public class WikidataService {
                     .uri(URI.create(url))
                     .header("Accept", "application/sparql-results+json")
                     .header("User-Agent", "ElectionsApp/1.0 (educational project)")
-                    .timeout(Duration.ofSeconds(20))
+                    .timeout(Duration.ofSeconds(45))
                     .GET()
                     .build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 429) {
+                log.warn("Wikidata rate-limited (429), retrying in 5 seconds…");
+                Thread.sleep(5000);
+                response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            }
             if (response.statusCode() != 200) {
                 log.warn("Wikidata SPARQL returned HTTP {}: {}", response.statusCode(), response.body());
                 return;

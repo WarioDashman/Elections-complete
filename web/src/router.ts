@@ -11,6 +11,7 @@ import ForumEditView from '@/views/ForumEditView.vue'
 import StemwijzerView from '@/views/StemwijzerView.vue'
 import NewsView from '@/views/NewsView.vue'
 import MyAccountView from '@/views/MyAccountView.vue'
+import CandidateDetailView from '@/views/CandidateDetailView.vue'
 import CompareView from '@/views/CompareView.vue'
 
 const routes = [
@@ -26,6 +27,7 @@ const routes = [
     { path: '/stemwijzer', name: 'VotingGuide', component: StemwijzerView },
     { path: '/nieuws', name: 'NewsPage', component: NewsView },
     { path: '/account', name: 'MyAccount', component: MyAccountView },
+    { path: '/candidates/:electionId/:id', name: 'CandidateDetail', component: CandidateDetailView, props: true },
     { path: '/compare', name: 'ComparePage', component: CompareView },
 ]
 
