@@ -107,6 +107,15 @@ public class ReplyService implements IReplyService {
         return new LikeResponse(reply.getLikedBy().size(), !alreadyLiked);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReplyResponse> getAllRepliesByAccountId(String accountId) {
+        return replyRepository.findByAuthorId(accountId)
+                .stream()
+                .map(replyMapper::toResponse)
+                .toList();
+    }
+
     private ReplyResponse toResponseWithLike(Reply reply, JWToken jwtInfo) {
         ReplyResponse response = replyMapper.toResponse(reply);
         if (jwtInfo != null) {

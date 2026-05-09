@@ -25,4 +25,11 @@ public class ReplyRepository extends EntityRepository<Reply> {
                 .setParameter("forumId", Long.valueOf(forumId))
                 .getResultList();
     }
+
+    public List<Reply> findByAuthorId(String authorId) {
+        return entityManager
+                .createQuery("SELECT r FROM Reply r WHERE r.author.id = :authorId AND r.deleted = false", Reply.class)
+                .setParameter("authorId", java.util.UUID.fromString(authorId))
+                .getResultList();
+    }
 }

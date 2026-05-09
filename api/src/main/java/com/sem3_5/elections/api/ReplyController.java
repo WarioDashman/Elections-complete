@@ -32,6 +32,13 @@ import lombok.RequiredArgsConstructor;
 public class ReplyController {
     private final IReplyService replyService;
 
+    @GetMapping("/me")
+    @Operation(summary = "Get all replies by the currently authenticated user")
+    public ResponseEntity<List<ReplyResponse>> getMyReplies(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(replyService.getAllRepliesByAccountId(jwtInfo.getAccountId().toString()));
+    }
+
     @GetMapping("/form/{forumId}")
     @Operation(summary = "Get all replies for a forum")
     public ResponseEntity<List<ReplyResponse>> getRepliesByForumId(@PathVariable String forumId,

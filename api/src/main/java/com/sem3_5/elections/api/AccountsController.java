@@ -67,6 +67,14 @@ public class AccountsController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping(path = "me")
+    @Operation(summary = "Delete the currently authenticated account")
+    public ResponseEntity<Void> deleteMe(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        accountService.deleteAccountById(jwtInfo.getAccountId().toString());
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping(path = "{id}")
     @Operation(summary = "Delete account by ID", description = "Requires admin role")
     public ResponseEntity<AccountResponse> deleteOneAccount(@PathVariable() String id,
