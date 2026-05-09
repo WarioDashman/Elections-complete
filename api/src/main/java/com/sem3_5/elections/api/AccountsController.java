@@ -1,7 +1,10 @@
 package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.dto.AccountResponse;
+import com.sem3_5.elections.dto.BookmarkToggleResponse;
 import com.sem3_5.elections.dto.ChangePasswordRequest;
+import com.sem3_5.elections.dto.MyBookmarksResponse;
+import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.dto.UpdateAccountRequest;
 import com.sem3_5.elections.exceptions.*;
 import com.sem3_5.elections.mapper.AccountMapper;
@@ -64,6 +67,14 @@ public class AccountsController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping(path = "me")
+    @Operation(summary = "Delete the currently authenticated account")
+    public ResponseEntity<Void> deleteMe(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        accountService.deleteAccountById(jwtInfo.getAccountId().toString());
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping(path = "{id}")
     @Operation(summary = "Delete account by ID", description = "Requires admin role")
     public ResponseEntity<AccountResponse> deleteOneAccount(@PathVariable() String id,
@@ -80,5 +91,28 @@ public class AccountsController {
         }
 
         return ResponseEntity.ok().body(accountMapper.toResponse(account));
+    }
+
+    @GetMapping(path = "me/bookmarks")
+    @Operation(summary = "Get bookmarked forum IDs and saved news articles")
+    public ResponseEntity<MyBookmarksResponse> getMyBookmarks(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(accountService.getMyBookmarks(jwtInfo.getAccountId().toString()));
+    }
+
+    @PostMapping(path = "me/bookmarks/forums/{forumId}")
+    @Operation(summary = "Toggle bookmark on a forum")
+    public ResponseEntity<BookmarkToggleResponse> toggleForumBookmark(
+            @PathVariable Long forumId,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(accountService.toggleForumBookmark(jwtInfo.getAccountId().toString(), forumId));
+    }
+
+    @PostMapping(path = "me/bookmarks/news")
+    @Operation(summary = "Toggle bookmark on a news article")
+    public ResponseEntity<BookmarkToggleResponse> toggleNewsBookmark(
+            @jakarta.validation.Valid @RequestBody NewsBookmarkRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(accountService.toggleNewsBookmark(jwtInfo.getAccountId().toString(), request));
     }
 }

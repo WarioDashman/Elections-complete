@@ -42,25 +42,53 @@
             </div>
         </div>
 
-        <!-- Arrow -->
-        <div class="shrink-0 self-center pr-5 text-gray-300 group-hover:text-[#15365f] group-hover:translate-x-0.5 transition-all duration-150">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+        <!-- Right side: bookmark + arrow -->
+        <div class="shrink-0 self-center pr-5 flex items-center gap-3">
+            <button
+                v-if="authStore.isLoggedIn"
+                @click.stop="handleBookmark"
+                :title="isBookmarked ? 'Verwijder bladwijzer' : 'Sla op'"
+                class="transition-colors duration-150"
+                :class="isBookmarked ? 'text-[#C3A456]' : 'text-gray-300 hover:text-[#C3A456]'"
+            >
+                <i class="fas fa-bookmark text-xs"></i>
+            </button>
+            <span class="text-gray-300 group-hover:text-[#15365f] group-hover:translate-x-0.5 transition-all duration-150">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </span>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Forum } from '@/types'
+import { useAuthStore } from '@/stores/authStore'
+import { toggleForumBookmark } from '@/services/bookmarkService'
 
-const props = defineProps<{ forum: Forum }>()
+const props = defineProps<{ forum: Forum; bookmarked?: boolean }>()
 const router = useRouter()
+const authStore = useAuthStore()
+
+const isBookmarked = ref(props.bookmarked ?? false)
+const bookmarkLoading = ref(false)
 
 function navigate() {
     router.push({ name: 'ForumDetailPage', params: { id: props.forum.id } })
+}
+
+async function handleBookmark() {
+    if (bookmarkLoading.value) return
+    bookmarkLoading.value = true
+    try {
+        const result = await toggleForumBookmark(props.forum.id)
+        isBookmarked.value = result.bookmarked
+    } finally {
+        bookmarkLoading.value = false
+    }
 }
 
 const formattedDate = computed(() => {

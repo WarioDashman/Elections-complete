@@ -20,4 +20,6 @@ public interface IReplyService {
     ReplyResponse deleteReply(String id, JWToken jwtInfo);
 
     LikeResponse toggleLike(String id, JWToken jwtInfo);
+
+    List<ReplyResponse> getAllRepliesByAccountId(String accountId);
 }

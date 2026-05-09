@@ -9,7 +9,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -34,6 +36,17 @@ public class Account {
 
     @JsonIgnore
     private String hashedPassword = null;
+
+    @JsonIgnore
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "account_bookmarked_forums", joinColumns = @JoinColumn(name = "account_id"))
+    @Column(name = "forum_id")
+    private Set<Long> bookmarkedForumIds = new HashSet<>();
+
+    @JsonIgnore
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "account_bookmarked_news", joinColumns = @JoinColumn(name = "account_id"))
+    private Set<SavedNews> bookmarkedNews = new HashSet<>();
 
     public Account(String email, String name) {
         this.setEmail(email);

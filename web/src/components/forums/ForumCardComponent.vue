@@ -27,23 +27,52 @@
                 </svg>
                 {{ forum.author?.name ?? 'Anoniem' }}
             </span>
-            <span class="text-[#15365f] text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                Lees meer →
-            </span>
+            <div class="flex items-center gap-3">
+                <button
+                    v-if="authStore.isLoggedIn"
+                    @click="handleBookmark"
+                    :title="isBookmarked ? 'Verwijder bladwijzer' : 'Sla op'"
+                    class="transition-colors duration-150"
+                    :class="isBookmarked ? 'text-[#C3A456]' : 'text-gray-300 hover:text-[#C3A456]'"
+                >
+                    <i class="fas fa-bookmark text-xs"></i>
+                </button>
+                <span class="text-[#15365f] text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                    Lees meer →
+                </span>
+            </div>
         </div>
     </div>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Forum } from '@/types'
+import { useAuthStore } from '@/stores/authStore'
+import { toggleForumBookmark } from '@/services/bookmarkService'
 
-const props = defineProps<{ forum: Forum }>()
+const props = defineProps<{ forum: Forum; bookmarked?: boolean }>()
 const router = useRouter()
+const authStore = useAuthStore()
+
+const isBookmarked = ref(props.bookmarked ?? false)
+const bookmarkLoading = ref(false)
 
 function navigate() {
     router.push({ name: 'ForumDetailPage', params: { id: props.forum.id } })
+}
+
+async function handleBookmark(e: Event) {
+    e.stopPropagation()
+    if (bookmarkLoading.value) return
+    bookmarkLoading.value = true
+    try {
+        const result = await toggleForumBookmark(props.forum.id)
+        isBookmarked.value = result.bookmarked
+    } finally {
+        bookmarkLoading.value = false
+    }
 }
 
 const formattedDate = computed(() => {

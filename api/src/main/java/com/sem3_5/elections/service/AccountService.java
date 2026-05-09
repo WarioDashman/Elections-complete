@@ -6,8 +6,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sem3_5.elections.dto.BookmarkToggleResponse;
+import com.sem3_5.elections.dto.MyBookmarksResponse;
+import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.SavedNews;
 import com.sem3_5.elections.repository.AccountRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -74,5 +78,48 @@ public class AccountService implements IAccountService {
         }
         account.setHashedPassword(passwordEncoder.encode(newPassword));
         return accountRepository.save(account);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyBookmarksResponse getMyBookmarks(String accountId) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        return new MyBookmarksResponse(account.getBookmarkedForumIds(), account.getBookmarkedNews());
+    }
+
+    @Override
+    public BookmarkToggleResponse toggleForumBookmark(String accountId, Long forumId) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        boolean wasBookmarked = account.getBookmarkedForumIds().contains(forumId);
+        if (wasBookmarked) {
+            account.getBookmarkedForumIds().remove(forumId);
+        } else {
+            account.getBookmarkedForumIds().add(forumId);
+        }
+        accountRepository.save(account);
+        return new BookmarkToggleResponse(!wasBookmarked);
+    }
+
+    @Override
+    public BookmarkToggleResponse toggleNewsBookmark(String accountId, NewsBookmarkRequest request) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        boolean wasBookmarked = account.getBookmarkedNews().stream()
+                .anyMatch(n -> n.getUrl().equals(request.getUrl()));
+        if (wasBookmarked) {
+            account.getBookmarkedNews().removeIf(n -> n.getUrl().equals(request.getUrl()));
+        } else {
+            account.getBookmarkedNews().add(new SavedNews(
+                    request.getUrl(),
+                    request.getTitle(),
+                    request.getImageUrl(),
+                    request.getSource(),
+                    request.getPublishedAt()
+            ));
+        }
+        accountRepository.save(account);
+        return new BookmarkToggleResponse(!wasBookmarked);
     }
 }

@@ -1,4 +1,4 @@
-import type { Account, UpdateAccountRequest, ChangePasswordRequest } from '@/types'
+import type { Account, UpdateAccountRequest, ChangePasswordRequest, Reply } from '@/types'
 import api from './api'
 
 export const updateMe = (data: UpdateAccountRequest) =>
@@ -9,3 +9,6 @@ export const changePassword = (data: ChangePasswordRequest) =>
 
 export const deleteMe = () =>
     api.delete('/accounts/me')
+
+export const getMyReplies = () =>
+    api.get<Reply[]>('/replies/me').then((r) => r.data)

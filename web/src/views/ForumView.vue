@@ -7,6 +7,7 @@ import ForumMyForumsComponent from '@/components/forums/ForumMyForumsComponent.v
 import TopForumsComponent from '@/components/forums/TopForumsComponent.vue'
 import AllForumsComponent from '@/components/forums/AllForumsComponent.vue'
 import { getAllForums } from '@/services/forumService'
+import { getMyBookmarks } from '@/services/bookmarkService'
 import { useAuthStore } from '@/stores/authStore'
 import { type Forum } from '@/types'
 
@@ -15,6 +16,7 @@ const CATEGORIES = ['Uitslag', 'Coalitie', 'Formatie', 'Stemgedrag', 'Partijen',
 
 const authStore = useAuthStore()
 const allForums = ref<Forum[]>([])
+const bookmarkedForumIds = ref<number[]>([])
 const error = ref<string | null>(null)
 const selectedYear = ref(2023)
 const search = ref('')
@@ -72,6 +74,14 @@ async function fetchForums() {
     }
 }
 
+async function fetchBookmarks() {
+    if (!authStore.isLoggedIn) return
+    try {
+        const bookmarks = await getMyBookmarks()
+        bookmarkedForumIds.value = bookmarks.forumIds
+    } catch { /* non-critical */ }
+}
+
 function handleSelectYear(year: number) {
     selectedYear.value = year
     search.value = ''
@@ -80,6 +90,7 @@ function handleSelectYear(year: number) {
 
 onMounted(() => {
     fetchForums()
+    fetchBookmarks()
 })
 </script>
 
@@ -113,9 +124,9 @@ onMounted(() => {
         />
 
         <div class="max-w-6xl mx-auto px-6 py-12 flex flex-col gap-14">
-            <ForumMyForumsComponent v-if="myForums.length && !search && !activeCategory" :forums="myForums" />
-            <TopForumsComponent v-if="topForums.length" :forums="topForums" />
-            <AllForumsComponent :forums="filteredForums" />
+            <ForumMyForumsComponent v-if="myForums.length && !search && !activeCategory" :forums="myForums" :bookmarked-forum-ids="bookmarkedForumIds" />
+            <TopForumsComponent v-if="topForums.length" :forums="topForums" :bookmarked-forum-ids="bookmarkedForumIds" />
+            <AllForumsComponent :forums="filteredForums" :bookmarked-forum-ids="bookmarkedForumIds" />
         </div>
     </div>
 </template>
