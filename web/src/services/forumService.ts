@@ -1,12 +1,5 @@
-import type { Forum } from '@/types'
+import type { Forum, ForumRequest } from '@/types'
 import api from './api'
-
-export interface ForumRequest {
-    title: string
-    description: string
-    type: string
-    electionId: string
-}
 
 export const getAllForums = () =>
     api.get<Forum[]>('/forums').then((r) => r.data)

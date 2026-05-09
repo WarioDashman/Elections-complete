@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { getLatestNews, type NewsArticle } from '@/services/newsService'
+import { getLatestNews } from '@/services/newsService'
+import type { NewsArticle } from '@/types'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import FilterDropdownComponent from '@/components/FilterDropdownComponent.vue'
 import SortDropdownComponent from '@/components/SortDropdownComponent.vue'

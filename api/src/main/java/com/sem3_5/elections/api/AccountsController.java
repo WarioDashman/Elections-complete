@@ -1,6 +1,8 @@
 package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.dto.AccountResponse;
+import com.sem3_5.elections.dto.ChangePasswordRequest;
+import com.sem3_5.elections.dto.UpdateAccountRequest;
 import com.sem3_5.elections.exceptions.*;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
@@ -9,6 +11,7 @@ import com.sem3_5.elections.service.IAccountService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +42,26 @@ public class AccountsController {
         }
 
         return ResponseEntity.ok().body(accountMapper.toResponse(account));
+    }
+
+    @PutMapping(path = "me")
+    @Operation(summary = "Update the current user's name and email")
+    public ResponseEntity<AccountResponse> updateMe(
+            @Valid @RequestBody UpdateAccountRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.updateAccount(
+                jwtInfo.getAccountId().toString(), request.getName(), request.getEmail());
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
+
+    @PutMapping(path = "me/password")
+    @Operation(summary = "Change the current user's password")
+    public ResponseEntity<Void> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        accountService.changePassword(
+                jwtInfo.getAccountId().toString(), request.getCurrentPassword(), request.getNewPassword());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping(path = "{id}")

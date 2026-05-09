@@ -1,10 +1,5 @@
-import type { Reply } from "@/types"
-import api from "./api"
-
-export interface ReplyRequest {
-    forumId: number | string
-    content: string
-}
+import type { Reply, ReplyRequest } from '@/types'
+import api from './api'
 
 export const getAllRepliesByForumId = (forumId: string) =>
     api.get<Reply[]>(`/replies/form/${forumId}`).then((r) => r.data)
@@ -23,4 +18,3 @@ export const deleteReply = (id: string) =>
 
 export const toggleReplyLike = (id: string) =>
     api.post<{ likeCount: number; liked: boolean }>(`/replies/${id}/like`).then((r) => r.data)
-

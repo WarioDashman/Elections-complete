@@ -67,6 +67,8 @@ public class Forum {
 
     private boolean deleted = false;
 
+    private int reported = 0;
+
     @PrePersist
     protected void onCreate() {
         dateCreated = LocalDateTime.now();

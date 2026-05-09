@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PartyMatchResult } from '@/services/votingGuideService'
+import type { PartyMatchResult } from '@/types'
 
 defineProps<{
   results: PartyMatchResult[]

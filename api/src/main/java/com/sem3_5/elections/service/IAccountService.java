@@ -15,4 +15,8 @@ public interface IAccountService {
     Account findByEmail(String email);
 
     Account registerAccount(String name, String email, String password);
+
+    Account updateAccount(String accountId, String name, String email);
+
+    Account changePassword(String accountId, String currentPassword, String newPassword);
 }

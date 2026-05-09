@@ -51,4 +51,28 @@ public class AccountService implements IAccountService {
         account.setHashedPassword(passwordEncoder.encode(password));
         return accountRepository.save(account);
     }
+
+    @Override
+    public Account updateAccount(String accountId, String name, String email) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        Account existing = accountRepository.findByEmail(email);
+        if (existing != null && !existing.getId().toString().equals(accountId)) {
+            throw new NotAcceptableException("An account with email=" + email + " already exists.");
+        }
+        account.setName(name);
+        account.setEmail(email);
+        return accountRepository.save(account);
+    }
+
+    @Override
+    public Account changePassword(String accountId, String currentPassword, String newPassword) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        if (!passwordEncoder.matches(currentPassword, account.getHashedPassword())) {
+            throw new NotAcceptableException("Huidig wachtwoord is onjuist.");
+        }
+        account.setHashedPassword(passwordEncoder.encode(newPassword));
+        return accountRepository.save(account);
+    }
 }
