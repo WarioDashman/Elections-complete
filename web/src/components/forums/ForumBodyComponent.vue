@@ -29,17 +29,60 @@
                 </svg>
                 <span>{{ likeCount }} {{ likeCount === 1 ? 'like' : 'likes' }}</span>
             </button>
+
+            <!-- 3-dots report menu (logged-in, not own forum) -->
+            <div v-if="isLoggedIn && !isOwnForum" class="relative ml-auto" @click.stop>
+                <button
+                    @click="menuOpen = !menuOpen"
+                    class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                    title="Opties"
+                >
+                    <i class="fas fa-ellipsis-v text-sm"></i>
+                </button>
+                <div
+                    v-if="menuOpen"
+                    class="absolute right-0 top-9 z-20 bg-white border border-gray-100 rounded-xl shadow-lg py-1 min-w-[140px]"
+                >
+                    <button
+                        @click="onReport"
+                        class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                    >
+                        <i class="fas fa-flag text-xs"></i>
+                        Melden
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
+
 defineProps<{
     description: string
     likeCount: number
     liked: boolean
     isLoggedIn: boolean
+    isOwnForum: boolean
 }>()
 
-defineEmits<{ toggleLike: [] }>()
+const emit = defineEmits<{
+    toggleLike: []
+    report: []
+}>()
+
+const menuOpen = ref(false)
+
+function onReport() {
+    menuOpen.value = false
+    emit('report')
+}
+
+function closeMenu() {
+    menuOpen.value = false
+}
+
+onMounted(() => window.addEventListener('click', closeMenu))
+onUnmounted(() => window.removeEventListener('click', closeMenu))
 </script>
