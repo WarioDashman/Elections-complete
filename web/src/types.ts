@@ -12,6 +12,13 @@ export interface Forum {
     likedByMe: boolean
 }
 
+export interface ForumRequest {
+    title: string
+    description: string
+    type: string
+    electionId: string
+}
+
 export interface Reply {
     id: number
     forumId: number
@@ -21,6 +28,11 @@ export interface Reply {
     dateUpdated: string | null
     likeCount: number
     likedByMe: boolean
+}
+
+export interface ReplyRequest {
+    forumId: number | string
+    content: string
 }
 
 export enum Role {
@@ -34,6 +46,51 @@ export interface Account {
   name: string
   email: string
   role: Role
+}
+
+export interface UpdateAccountRequest {
+    name: string
+    email: string
+}
+
+export interface ChangePasswordRequest {
+    currentPassword: string
+    newPassword: string
+}
+
+export interface ReportRequest {
+    reason: string
+    anonymous: boolean
+}
+
+export interface ReportResponse {
+    id: number
+    forumId: number | null
+    replyId: number | null
+    reporterName: string | null
+    reason: string
+    anonymous: boolean
+    createdAt: string
+}
+
+export interface NewsArticle {
+    title: string
+    url: string
+    summary: string | null
+    imageUrl: string | null
+    publishedAt: string | null
+    source: string
+}
+
+export interface Question {
+    id: number
+    text: string
+    category: string
+}
+
+export interface PartyMatchResult {
+    partyName: string
+    matchPercentage: number
 }
 
 export interface Candidate {
@@ -66,4 +123,39 @@ export interface Party {
   foundingYear?: number | null
   leader?: string | null
   headquarters?: string | null
+}
+
+export interface Election {
+    id: string
+    name: string
+    electionDate: string
+    electionCategory: string
+    numberOfSeats: number | null
+    preferenceThreshold: number | null
+    nationalCast: number | null
+    nationalTotalCounted: number | null
+    nationalBlankVotes: number | null
+    nationalInvalidVotes: number | null
+}
+
+export interface Votes {
+    partyName: string
+    votes: number
+}
+
+export interface Constituency {
+  id: number
+  name: string
+  cast: number | null
+  totalCounted: number | null
+  invalidVotes: number | null
+  blankVotes: number | null
+}
+
+export interface Municipality {
+  id: number
+  name: string
+  totalCounted: number | null
+  invalidVotes: number | null
+  blankVotes: number | null
 }
