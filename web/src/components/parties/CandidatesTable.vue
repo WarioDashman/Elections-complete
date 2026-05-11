@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import LoadingComponent from '@/components/LoadingComponent.vue'
 import type { Candidate } from '@/types'
+import { formatNumber } from '@/utils/formatters'
 
 const router = useRouter()
 
@@ -24,7 +25,7 @@ function fullName(candidate: CandidateWithHistory) {
 }
 
 function formatVotes(votes?: number) {
-  return typeof votes === 'number' ? votes.toLocaleString('nl-NL') : '—'
+  return formatNumber(votes)
 }
 </script>
 
