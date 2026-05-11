@@ -5,16 +5,30 @@ import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import PartyCard from '@/components/parties/PartyCard.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import { getAllParties } from '@/services/partyService'
-import type { Party } from '@/types'
+import { getFractieByAfkorting } from '@/services/fractieService'
+import type { Party, Fractie } from '@/types'
 
 const YEARS: (number | string)[] = ['all', 2023, 2021]
 const ALL_YEARS = [2023, 2021]
 
 const selectedYear = ref<number | string>(2023)
-const parties = ref<Party[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
-const query = ref('')
+const parties  = ref<Party[]>([])
+const fracties = ref<Map<string, Fractie>>(new Map())
+const loading  = ref(false)
+const error    = ref<string | null>(null)
+const query    = ref('')
+
+function getLiveSeats(party: Party): number | null {
+  // Try by party name words to find matching fractie
+  const nameLower = party.name.toLowerCase()
+  for (const [, f] of fracties.value) {
+    if ((f.naamNL ?? '').toLowerCase().includes(nameLower) ||
+        nameLower.includes((f.afkorting ?? '').toLowerCase())) {
+      return f.aantalZetels
+    }
+  }
+  return null
+}
 
 async function fetchParties() {
   loading.value = true
@@ -44,6 +58,7 @@ function selectYear(year: number | string) {
 
 onMounted(() => {
   fetchParties()
+  getFractieByAfkorting().then((m) => { fracties.value = m }).catch(() => {})
 })
 
 watch(selectedYear, fetchParties)
@@ -94,6 +109,7 @@ const visibleParties = computed(() => {
         v-for="party in visibleParties"
         :key="party.id"
         :party="party"
+        :live-seats="getLiveSeats(party)"
       />
     </div>
   </div>
