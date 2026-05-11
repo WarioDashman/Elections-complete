@@ -3,6 +3,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
+import ModalComponent from '@/components/ModalComponent.vue'
 
 const AVATAR_COLORS: Record<string, string> = {
     '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
@@ -27,10 +28,19 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-async function handleLogout() {
-  await logout()
-  authStore.clearAccount()
-  router.push('/login')
+const showLogoutModal = ref(false)
+const isLoggingOut = ref(false)
+
+async function confirmLogout() {
+  isLoggingOut.value = true
+  try {
+    await logout()
+    authStore.clearAccount()
+    router.push('/login')
+  } finally {
+    isLoggingOut.value = false
+    showLogoutModal.value = false
+  }
 }
 
 function isActive(path: string) {
@@ -89,7 +99,7 @@ function isActive(path: string) {
         <button
           class="px-4 py-2 text-base font-medium text-white/80 border border-white/30 rounded
                  hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
-          @click="handleLogout"
+          @click="showLogoutModal = true"
         >
           Uitloggen
         </button>
@@ -114,4 +124,15 @@ function isActive(path: string) {
     </div>
 
   </nav>
+
+  <!-- Logout confirmation -->
+  <ModalComponent
+    v-if="showLogoutModal"
+    title="Uitloggen?"
+    description="Weet je zeker dat je wilt uitloggen?"
+    confirm-text="Uitloggen"
+    :loading="isLoggingOut"
+    @confirm="confirmLogout"
+    @cancel="showLogoutModal = false"
+  />
 </template>

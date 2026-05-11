@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import PageHeroComponent from '@/components/PageHeroComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import { getAllParties } from '@/services/partyService'
 import { getAllCandidates } from '@/services/candidateService'
 import { getAllConstituencies } from '@/services/constituencyService'
@@ -33,10 +34,14 @@ const scopeVotes            = ref<Record<string, number> | null>(null)
 const scopeLoading          = ref(false)
 const scopeError            = ref(false)
 
-const YEARS = ['2023', '2021']
+const YEARS: (number | string)[] = ['all', '2023', '2021']
+const ALL_YEARS = ['2023', '2021']
 
 // ─── computed ─────────────────────────────────────────────────────────────────
-const electionId = computed(() => `TK${selectedYear.value}`)
+// When 'all' is selected, vote data falls back to TK2023 (most recent)
+const electionId = computed(() =>
+    selectedYear.value === 'all' ? 'TK2023' : `TK${selectedYear.value}`
+)
 
 const bothSelected = computed(() =>
     compareType.value === 'parties'
@@ -135,14 +140,28 @@ watch(selectedMunicipality, (m) => { if (m) loadScopeVotes() })
 async function loadData() {
     loading.value = true
     try {
-        const [p, c, co, m] = await Promise.all([
-            getAllParties(electionId.value),
-            getAllCandidates(electionId.value),
+        const yearsToLoad = selectedYear.value === 'all' ? ALL_YEARS : [String(selectedYear.value)]
+
+        const [partyResults, candidateResults, co, m] = await Promise.all([
+            Promise.all(yearsToLoad.map((y) => getAllParties(`TK${y}`))),
+            Promise.all(yearsToLoad.map((y) => getAllCandidates(`TK${y}`))),
             getAllConstituencies(),
             getAllMunicipalities(),
         ])
-        parties.value = p
-        candidates.value = c
+
+        // Deduplicate by id when combining multiple years
+        const seenP = new Set<number>()
+        parties.value = partyResults.flat().filter((p) => {
+            if (seenP.has(p.id)) return false
+            seenP.add(p.id)
+            return true
+        })
+        const seenC = new Set<number>()
+        candidates.value = candidateResults.flat().filter((c) => {
+            if (seenC.has(c.id)) return false
+            seenC.add(c.id)
+            return true
+        })
         constituencies.value = co
         municipalities.value = m
     } catch {
@@ -186,7 +205,7 @@ onMounted(loadData)
         stat-label="Partijen"
         :selected-year="selectedYear"
         :years="YEARS"
-        @select-year="(y) => { selectedYear = String(y) }"
+        @select-year="(y) => { selectedYear.value = String(y) }"
     />
 
     <!-- ── Controls bar ───────────────────────────────────────────────────── -->
@@ -214,9 +233,7 @@ onMounted(loadData)
     </div>
 
     <!-- ── Loading ────────────────────────────────────────────────────────── -->
-    <div v-if="loading" class="flex items-center justify-center py-24 text-[#6b7280]">
-        <span class="animate-pulse">Gegevens laden…</span>
-    </div>
+    <LoadingComponent v-if="loading" size="lg" message="Gegevens laden…" />
 
     <template v-else>
         <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col gap-8">
@@ -375,7 +392,7 @@ onMounted(loadData)
                     </div>
 
                     <!-- Scope loading / error -->
-                    <p v-if="scopeLoading" class="text-sm text-[#6b7280] animate-pulse">Stemmen laden…</p>
+                    <LoadingComponent v-if="scopeLoading" size="sm" message="Stemmen laden…" />
                     <p v-if="scopeError" class="text-sm text-red-500">Geen stemdata gevonden voor deze selectie.</p>
                 </div>
             </template>

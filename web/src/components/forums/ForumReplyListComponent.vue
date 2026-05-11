@@ -55,15 +55,13 @@
 
             <div class="pl-10 flex items-center">
                 <button
-                    @click="$emit('toggleLike', reply.id)"
-                    :disabled="!isLoggedIn"
+                    @click="handleLikeClick(reply.id)"
                     :title="isLoggedIn ? (reply.likedByMe ? 'Like verwijderen' : 'Like geven') : 'Log in om te liken'"
                     :class="[
                         'flex items-center gap-1.5 text-xs font-medium rounded-lg px-3 py-1.5 transition-all duration-150',
                         reply.likedByMe
                             ? 'bg-red-50 text-red-500 hover:bg-red-100'
                             : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
-                        !isLoggedIn && 'cursor-default opacity-60'
                     ]"
                 >
                     <svg
@@ -99,6 +97,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     toggleLike: [replyId: number]
     report: [replyId: number]
+    requireLogin: []
 }>()
 
 const openMenuId = ref<number | null>(null)
@@ -114,6 +113,14 @@ function closeMenus() {
 function onReport(replyId: number) {
     openMenuId.value = null
     emit('report', replyId)
+}
+
+function handleLikeClick(replyId: number) {
+    if (!props.isLoggedIn) {
+        emit('requireLogin')
+    } else {
+        emit('toggleLike', replyId)
+    }
 }
 
 function isOwn(reply: Reply): boolean {

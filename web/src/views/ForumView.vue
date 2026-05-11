@@ -11,20 +11,22 @@ import { getMyBookmarks } from '@/services/bookmarkService'
 import { useAuthStore } from '@/stores/authStore'
 import { type Forum } from '@/types'
 
-const YEARS = [2023, 2021]
+const YEARS: (number | string)[] = ['all', 2023, 2021]
 const CATEGORIES = ['Uitslag', 'Coalitie', 'Formatie', 'Stemgedrag', 'Partijen', 'Overig']
 
 const authStore = useAuthStore()
 const allForums = ref<Forum[]>([])
 const bookmarkedForumIds = ref<number[]>([])
 const error = ref<string | null>(null)
-const selectedYear = ref(2023)
+const selectedYear = ref<number | string>(2023)
 const search = ref('')
 const activeCategory = ref('')
 const sort = ref('newest')
 
 const byYear = computed(() =>
-    allForums.value.filter((f) => f.electionId === `TK${selectedYear.value}`),
+    selectedYear.value === 'all'
+        ? allForums.value
+        : allForums.value.filter((f) => f.electionId === `TK${selectedYear.value}`),
 )
 
 const filteredForums = computed(() => {
@@ -82,7 +84,7 @@ async function fetchBookmarks() {
     } catch { /* non-critical */ }
 }
 
-function handleSelectYear(year: number) {
+function handleSelectYear(year: number | string) {
     selectedYear.value = year
     search.value = ''
     activeCategory.value = ''
@@ -98,7 +100,7 @@ onMounted(() => {
     <div class="min-h-screen bg-gray-50">
         <PageHeroComponent
             title="Politieke Discussies"
-            :description="`Discussieer mee over verkiezingen, formatie en coalitievorming rondom TK${selectedYear}.`"
+            :description="selectedYear === 'all' ? 'Discussieer mee over alle Tweede Kamerverkiezingen.' : `Discussieer mee over verkiezingen, formatie en coalitievorming rondom TK${selectedYear}.`"
             :error="error"
             :stat-value="filteredForums.length"
             stat-label="Onderwerpen"
