@@ -177,6 +177,8 @@ import { getMyBookmarks, toggleForumBookmark } from '@/services/bookmarkService'
 import { getAllRepliesByForumId, createReply, toggleReplyLike } from '@/services/replyService'
 import { reportForum, reportReply } from '@/services/reportService'
 import { useAuthStore } from '@/stores/authStore'
+import { formatDateLong } from '@/utils/formatters'
+import { REPORT_REASONS } from '@/utils/constants'
 import ForumDetailHeaderComponent from '@/components/forums/ForumDetailHeaderComponent.vue'
 import ForumMetaCardComponent from '@/components/forums/ForumMetaCardComponent.vue'
 import ForumBodyComponent from '@/components/forums/ForumBodyComponent.vue'
@@ -210,7 +212,7 @@ const reportError = ref<string | null>(null)
 const reportSuccess = ref(false)
 const isReporting = ref(false)
 
-const reportReasons = ['Beledigend', 'Spam', 'Misinformatie', 'Haatzaaiend', 'Anders']
+const reportReasons = REPORT_REASONS
 
 const isOwnForum = computed(() =>
     !!authStore.account && !!forum.value && forum.value.author?.id === authStore.account.id
@@ -350,14 +352,9 @@ async function confirmDelete() {
     }
 }
 
-const formattedDate = computed(() => {
-    if (!forum.value?.dateCreated) return '—'
-    return new Date(forum.value.dateCreated).toLocaleDateString('nl-NL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    })
-})
+const formattedDate = computed(() =>
+    forum.value?.dateCreated ? formatDateLong(forum.value.dateCreated) : '—'
+)
 
 onMounted(() => {
     const id = route.params.id as string
