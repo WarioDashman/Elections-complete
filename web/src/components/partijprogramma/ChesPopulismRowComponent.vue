@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { barPct, populismBadge } from '@/utils/chesHelpers'
-import type { Column } from '@/utils/chesHelpers'
+import { barPct, populismBadge } from '@/utils/formatters'
+import type { Column } from '@/utils/formatters'
 
 defineProps<{ columns: Column[] }>()
 </script>
