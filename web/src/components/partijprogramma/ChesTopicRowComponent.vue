@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { barPct } from '@/utils/chesHelpers'
-import type { Column, TopicRow } from '@/utils/chesHelpers'
+import { barPct } from '@/utils/formatters'
+import type { Column, TopicRow } from '@/utils/formatters'
 import type { ChesParty } from '@/types'
 
 defineProps<{
