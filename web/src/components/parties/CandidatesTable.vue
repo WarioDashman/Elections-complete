@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import type { Candidate } from '@/types'
 
 const router = useRouter()
@@ -37,7 +38,7 @@ function formatVotes(votes?: number) {
           {{ candidates.length }} kandidaten · gesorteerd op resultaat 2023
         </p>
       </div>
-      <span v-if="loading" class="text-sm text-[#6b7280] animate-pulse">Laden…</span>
+      <LoadingComponent v-if="loading" size="sm" message="Kandidaten laden…" />
     </div>
 
     <div
@@ -91,7 +92,7 @@ function formatVotes(votes?: number) {
             </td>
           </tr>
 
-          <tr v-if="!loading && candidates.length === 0">
+          <tr v-if="candidates.length === 0 && !loading">
             <td colspan="4" class="px-4 py-12 text-center text-[#6b7280]">
               Geen kandidaten gevonden voor deze partij.
             </td>
