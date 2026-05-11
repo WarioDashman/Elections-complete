@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { lrgenToPercent } from '@/services/chesService'
-import { barPct, galtanBadge, POSITION_COLORS, POSITION_LABELS } from '@/utils/chesHelpers'
-import type { Column } from '@/utils/chesHelpers'
+import { barPct, galtanBadge } from '@/utils/formatters'
+import { POSITION_COLORS, POSITION_LABELS } from '@/utils/constants'
+import type { Column } from '@/utils/formatters'
 
 defineProps<{ columns: Column[] }>()
 </script>
