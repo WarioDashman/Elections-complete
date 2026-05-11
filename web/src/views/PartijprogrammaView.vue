@@ -10,14 +10,14 @@ import ChesPopulismRowComponent from '@/components/partijprogramma/ChesPopulismR
 import { getAllParties } from '@/services/partyService'
 import { getNlChesParties, findChesByDutchName } from '@/services/chesService'
 import { getFractieByAfkorting } from '@/services/fractieService'
-import { POSITION_COLORS, TOPIC_ROWS } from '@/utils/chesHelpers'
-import type { Column } from '@/utils/chesHelpers'
+import { POSITION_COLORS, TOPIC_ROWS, MAX_COMPARE_PARTIES, ELECTION_YEARS } from '@/utils/constants'
+import type { Column } from '@/utils/formatters'
 import type { Party, ChesParty, Fractie } from '@/types'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const YEARS: (number | string)[] = [2023, 2021]
-const MAX_PARTIES = 4
+const YEARS = ELECTION_YEARS
+const MAX_PARTIES = MAX_COMPARE_PARTIES
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
