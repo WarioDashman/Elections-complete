@@ -7,9 +7,10 @@ import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import { getAllParties } from '@/services/partyService'
 import { getFractieByAfkorting } from '@/services/fractieService'
 import type { Party, Fractie } from '@/types'
+import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 
-const YEARS: (number | string)[] = ['all', 2023, 2021]
-const ALL_YEARS = [2023, 2021]
+const YEARS = ELECTION_YEARS_WITH_ALL
+const ALL_YEARS = ELECTION_YEARS
 
 const selectedYear = ref<number | string>(2023)
 const parties  = ref<Party[]>([])
