@@ -1,38 +1,23 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import type { SavedReminder } from '@/types'
 
 const STORAGE_KEY = 'debate_reminders'
 
 const router = useRouter()
-const reminders = ref<string[]>([])
+const reminders = ref<SavedReminder[]>([])
 const showDropdown = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 
-const DEBATE_TITLES: Record<string, { title: string; date: string; time: string }> = {
-  'tk-2026-05-13-klimaat':   { title: 'Klimaat en energietransitie',          date: '2026-05-13', time: '10:15' },
-  'tk-2026-05-14-wonen':     { title: 'Woningbouw en volkshuisvesting',        date: '2026-05-14', time: '14:00' },
-  'tk-2026-05-19-migratie':  { title: 'Migratiebeleid 2026',                  date: '2026-05-19', time: '13:00' },
-  'tk-2026-05-21-vragenuur': { title: 'Vragenuur',                            date: '2026-05-21', time: '14:00' },
-  'tk-2026-05-26-zorg':      { title: 'Wachtlijsten GGZ en toegang tot zorg', date: '2026-05-26', time: '10:00' },
-  'tk-2026-06-03-begroting': { title: 'Begrotingsdebat: Hoofdlijnen',         date: '2026-06-03', time: '10:00' },
-  'tk-2026-06-10-onderwijs': { title: 'Lerarentekort en onderwijskwaliteit',  date: '2026-06-10', time: '13:00' },
-  'tk-2026-06-17-stikstof':  { title: 'Stikstof en landelijk gebied',         date: '2026-06-17', time: '10:15' },
-  'tk-2026-06-24-eu':        { title: 'EU-Raad debat: Europese Raad',         date: '2026-06-24', time: '10:00' },
-  'tk-2026-07-01-veiligheid':{ title: 'Openbare orde en criminaliteit',       date: '2026-07-01', time: '14:00' },
-}
+const today = new Date()
+today.setHours(0, 0, 0, 0)
 
-const upcomingReminders = computed(() => {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return reminders.value
-    .filter((id) => {
-      const info = DEBATE_TITLES[id]
-      return info && new Date(info.date) >= today
-    })
-    .map((id) => ({ id, ...DEBATE_TITLES[id] }))
+const upcomingReminders = computed(() =>
+  reminders.value
+    .filter((r) => new Date(r.date) >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
-})
+)
 
 const count = computed(() => upcomingReminders.value.length)
 
@@ -41,7 +26,7 @@ function formatDate(iso: string): string {
 }
 
 function removeReminder(id: string) {
-  reminders.value = reminders.value.filter((r) => r !== id)
+  reminders.value = reminders.value.filter((r) => r.id !== id)
   localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders.value))
 }
 
@@ -49,7 +34,9 @@ function loadReminders() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     reminders.value = saved ? JSON.parse(saved) : []
-  } catch { reminders.value = [] }
+  } catch {
+    reminders.value = []
+  }
 }
 
 function onStorageChange(e: StorageEvent) {
@@ -67,6 +54,7 @@ onMounted(() => {
   window.addEventListener('storage', onStorageChange)
   document.addEventListener('mousedown', onClickOutside)
 })
+
 onUnmounted(() => {
   window.removeEventListener('storage', onStorageChange)
   document.removeEventListener('mousedown', onClickOutside)
@@ -106,7 +94,10 @@ onUnmounted(() => {
             <i class="fas fa-bell text-[#15365F] text-sm" />
             <span class="text-sm font-bold text-gray-800">Debat herinneringen</span>
           </div>
-          <button @click="showDropdown = false; router.push('/debattenkalender')" class="text-xs text-[#15365F] font-medium hover:underline">
+          <button
+            @click="showDropdown = false; router.push('/debattenkalender')"
+            class="text-xs text-[#15365F] font-medium hover:underline"
+          >
             Kalender →
           </button>
         </div>
@@ -114,20 +105,30 @@ onUnmounted(() => {
         <div v-if="upcomingReminders.length === 0" class="px-4 py-6 text-center text-sm text-gray-400">
           <i class="far fa-bell text-2xl mb-2 block" />
           Geen herinneringen ingesteld.
-          <button @click="showDropdown = false; router.push('/debattenkalender')" class="block mx-auto mt-2 text-[#15365F] font-medium hover:underline text-xs">
+          <button
+            @click="showDropdown = false; router.push('/debattenkalender')"
+            class="block mx-auto mt-2 text-[#15365F] font-medium hover:underline text-xs"
+          >
             Bekijk de debattenkalender
           </button>
         </div>
 
         <div v-else class="flex flex-col divide-y divide-gray-50 max-h-72 overflow-y-auto">
-          <div v-for="reminder in upcomingReminders" :key="reminder.id" class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors">
+          <div
+            v-for="reminder in upcomingReminders"
+            :key="reminder.id"
+            class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors"
+          >
             <div class="shrink-0 flex flex-col items-center bg-[#15365F]/8 rounded-xl px-2 py-1.5 min-w-[48px]">
               <span class="text-xs font-bold text-[#15365F]">{{ formatDate(reminder.date) }}</span>
-              <span class="text-[10px] text-gray-400">{{ reminder.time }}</span>
+              <span class="text-[10px] text-gray-400">{{ reminder.time ?? '' }}</span>
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-gray-800 truncate">{{ reminder.title }}</p>
-              <button @click="removeReminder(reminder.id)" class="text-xs text-red-400 hover:text-red-600 mt-0.5">
+              <button
+                @click="removeReminder(reminder.id)"
+                class="text-xs text-red-400 hover:text-red-600 mt-0.5"
+              >
                 Verwijder herinnering
               </button>
             </div>
@@ -136,7 +137,10 @@ onUnmounted(() => {
         </div>
 
         <div class="px-4 py-3 border-t border-gray-100 bg-gray-50">
-          <button @click="showDropdown = false; router.push('/debattenkalender')" class="w-full text-center text-xs font-semibold text-[#15365F] hover:underline">
+          <button
+            @click="showDropdown = false; router.push('/debattenkalender')"
+            class="w-full text-center text-xs font-semibold text-[#15365F] hover:underline"
+          >
             Beheer herinneringen in de debattenkalender
           </button>
         </div>
