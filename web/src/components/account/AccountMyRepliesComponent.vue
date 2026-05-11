@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import type { Reply } from '@/types'
 import SectionPanelComponent from '@/components/SectionPanelComponent.vue'
 import LoadingComponent from '@/components/LoadingComponent.vue'
+import { formatDate } from '@/utils/formatters'
 
 const PAGE_SIZE = 5
 const props = defineProps<{ replies: Reply[]; loading: boolean }>()
@@ -12,10 +13,6 @@ const showAll = ref(false)
 const visibleReplies = computed(() =>
     showAll.value ? props.replies : props.replies.slice(0, PAGE_SIZE)
 )
-
-function formatDate(date: string) {
-    return new Date(date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
-}
 </script>
 
 <template>
