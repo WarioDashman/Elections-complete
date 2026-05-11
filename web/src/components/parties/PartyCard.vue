@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { Party } from '@/types'
+import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 
-const props = defineProps<{
-  party: Party
-}>()
+const props = defineProps<{ party: Party }>()
 
 const onLogoError = (event: Event) => {
   ;(event.target as HTMLImageElement).src = '/favicon.ico'
@@ -18,27 +17,14 @@ const onLogoError = (event: Event) => {
   >
     <!-- Logo area -->
     <div class="h-32 flex items-center justify-center p-4 bg-[#f9fafb] rounded-t-xl border-b border-[#e5e7eb]">
-      <img
-        class="max-h-20 max-w-[80%] object-contain"
-        :src="party.logoUrl ?? '/favicon.ico'"
-        :alt="party.name"
-        @error="onLogoError"
-      />
+      <img class="max-h-20 max-w-[80%] object-contain"
+           :src="party.logoUrl ?? '/favicon.ico'" :alt="party.name" @error="onLogoError" />
     </div>
 
     <!-- Info area -->
     <div class="flex flex-col gap-1.5 px-4 py-3">
-      <span class="text-sm font-semibold text-[#111827] leading-tight line-clamp-2">
-        {{ party.name }}
-      </span>
-      <span
-        class="text-xs font-medium w-fit px-2 py-0.5 rounded-full"
-        :class="party.elected
-          ? 'bg-green-100 text-green-700'
-          : 'bg-gray-100 text-gray-500'"
-      >
-        {{ party.elected ? 'Gekozen' : 'Niet gekozen' }}
-      </span>
+      <span class="text-sm font-semibold text-[#111827] leading-tight line-clamp-2">{{ party.name }}</span>
+      <StatusBadgeComponent :elected="party.elected" variant="light" class="text-xs px-2 py-0.5" />
     </div>
   </RouterLink>
 </template>
