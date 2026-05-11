@@ -10,9 +10,10 @@ import { getAllForums } from '@/services/forumService'
 import { getMyBookmarks } from '@/services/bookmarkService'
 import { useAuthStore } from '@/stores/authStore'
 import { type Forum } from '@/types'
+import { ELECTION_YEARS_WITH_ALL, FORUM_CATEGORIES } from '@/utils/constants'
 
-const YEARS: (number | string)[] = ['all', 2023, 2021]
-const CATEGORIES = ['Uitslag', 'Coalitie', 'Formatie', 'Stemgedrag', 'Partijen', 'Overig']
+const YEARS = ELECTION_YEARS_WITH_ALL
+const CATEGORIES = FORUM_CATEGORIES
 
 const authStore = useAuthStore()
 const allForums = ref<Forum[]>([])
