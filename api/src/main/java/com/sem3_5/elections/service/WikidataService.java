@@ -69,14 +69,14 @@ public class WikidataService {
         ensureLoaded();
         WikidataPartyInfo info = cache.computeIfAbsent(partyName, this::resolve);
 
-        // Lazily fetch Wikipedia description on first per-party request
-        if (info.wikipediaTitle() != null && info.description() == null) {
+        // Lazily fetch Wikipedia content on first per-party request
+        if (info.wikipediaTitle() != null && info.description() == null && info.historyText() == null) {
             String description = fetchWikipediaDescription(info.wikipediaTitle());
-            if (description != null) {
-                WikidataPartyInfo enriched = withDescription(info, description);
-                cache.put(partyName, enriched);
-                return enriched;
-            }
+            String historyText = fetchWikipediaHistory(info.wikipediaTitle());
+            String wikipediaUrl = "https://nl.wikipedia.org/wiki/" + info.wikipediaTitle();
+            WikidataPartyInfo enriched = withWikipediaContent(info, description, historyText, wikipediaUrl);
+            cache.put(partyName, enriched);
+            return enriched;
         }
         return info;
     }
@@ -124,7 +124,7 @@ public class WikidataService {
                 List<String> ideologies = ideology != null ? List.of(ideology) : List.of();
 
                 WikidataPartyInfo info = new WikidataPartyInfo(
-                        logo, website, null, ideologies, position, foundingYear, leader, hq, wikipediaTitle);
+                        logo, website, null, ideologies, position, foundingYear, leader, hq, wikipediaTitle, null, null);
 
                 if (label != null) {
                     index.merge(label.toLowerCase(), info, WikidataService::mergeInfo);
@@ -180,27 +180,68 @@ public class WikidataService {
         return null;
     }
 
+    private String fetchWikipediaHistory(String title) {
+        try {
+            String url = "https://nl.wikipedia.org/w/api.php?action=query&titles="
+                    + URLEncoder.encode(title, StandardCharsets.UTF_8)
+                    + "&prop=extracts&explaintext=true&format=json";
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .timeout(Duration.ofSeconds(10))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return null;
+
+            JsonNode pages = objectMapper.readTree(response.body()).path("query").path("pages");
+            String fullText = pages.path(pages.fieldNames().next()).path("extract").asText(null);
+            if (fullText == null || fullText.isBlank()) return null;
+
+            // Split on top-level section headers (== Title ==)
+            String[] parts = fullText.split("(?m)^(?===)");
+            for (String part : parts) {
+                String firstLine = part.split("\n")[0]
+                        .replaceAll("=", "").trim().toLowerCase();
+                if (firstLine.matches("geschiedenis|oprichting|achtergrond|history")) {
+                    // Strip the header line, then strip any sub-section headers
+                    String text = part.substring(part.indexOf('\n') + 1)
+                            .replaceAll("(?m)^==+[^=\n]+==+\\s*\\n?", "")
+                            .trim();
+                    return text.length() > 1500 ? text.substring(0, 1500).trim() + "…" : text;
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Failed to fetch Wikipedia history for {}: {}", title, e.getMessage());
+        }
+        return null;
+    }
+
     private static WikidataPartyInfo mergeInfo(WikidataPartyInfo a, WikidataPartyInfo b) {
         List<String> merged = new ArrayList<>(a.ideologies());
         b.ideologies().forEach(i -> { if (!merged.contains(i)) merged.add(i); });
         return new WikidataPartyInfo(
-                a.logoUrl()          != null ? a.logoUrl()          : b.logoUrl(),
-                a.websiteUrl()       != null ? a.websiteUrl()       : b.websiteUrl(),
-                a.description()      != null ? a.description()      : b.description(),
+                a.logoUrl()           != null ? a.logoUrl()           : b.logoUrl(),
+                a.websiteUrl()        != null ? a.websiteUrl()        : b.websiteUrl(),
+                a.description()       != null ? a.description()       : b.description(),
                 List.copyOf(merged),
                 a.politicalPosition() != null ? a.politicalPosition() : b.politicalPosition(),
-                a.foundingYear()     != null ? a.foundingYear()     : b.foundingYear(),
-                a.leader()           != null ? a.leader()           : b.leader(),
-                a.headquarters()     != null ? a.headquarters()     : b.headquarters(),
-                a.wikipediaTitle()   != null ? a.wikipediaTitle()   : b.wikipediaTitle()
+                a.foundingYear()      != null ? a.foundingYear()      : b.foundingYear(),
+                a.leader()            != null ? a.leader()            : b.leader(),
+                a.headquarters()      != null ? a.headquarters()      : b.headquarters(),
+                a.wikipediaTitle()    != null ? a.wikipediaTitle()    : b.wikipediaTitle(),
+                a.historyText()       != null ? a.historyText()       : b.historyText(),
+                a.wikipediaUrl()      != null ? a.wikipediaUrl()      : b.wikipediaUrl()
         );
     }
 
-    private static WikidataPartyInfo withDescription(WikidataPartyInfo info, String description) {
+    private static WikidataPartyInfo withWikipediaContent(
+            WikidataPartyInfo info, String description, String historyText, String wikipediaUrl) {
         return new WikidataPartyInfo(
                 info.logoUrl(), info.websiteUrl(), description,
                 info.ideologies(), info.politicalPosition(), info.foundingYear(),
-                info.leader(), info.headquarters(), info.wikipediaTitle()
+                info.leader(), info.headquarters(), info.wikipediaTitle(),
+                historyText, wikipediaUrl
         );
     }
 

@@ -164,6 +164,8 @@ export interface Party {
   foundingYear?: number | null
   leader?: string | null
   headquarters?: string | null
+  historyText?: string | null
+  wikipediaUrl?: string | null
 }
 
 export interface Election {

@@ -8,6 +8,7 @@ import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
+import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -143,6 +144,10 @@ watch(() => props.id, loadParty, { immediate: true })
 
       </div>
     </div>
+    <div class="max-w-6xl mx-auto px-6 pb-6">
+      <PartyTimelineComponent :party="party" />
+    </div>
+
     <div class="border-t border-[#e5e7eb] max-w-6xl mx-auto px-6" />
   </template>
 

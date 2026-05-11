@@ -25,4 +25,6 @@ public class PartyResponse {
     private Integer foundingYear;
     private String leader;
     private String headquarters;
+    private String historyText;
+    private String wikipediaUrl;
 }
