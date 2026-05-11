@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { lrgenToPercent } from '@/services/chesService'
+import { barPct, galtanBadge, POSITION_COLORS, POSITION_LABELS } from '@/utils/chesHelpers'
+import type { Column } from '@/utils/chesHelpers'
+
+defineProps<{ columns: Column[] }>()
+</script>
+
+<template>
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <!-- Row header -->
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-[#15365F]/10 flex items-center justify-center">
+        <i class="fas fa-balance-scale text-[#15365F] text-sm" />
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">Politieke positie</h3>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Links-rechts (lrgen) en progressief-traditioneel (GAL-TAN) · CHES 2024
+        </p>
+      </div>
+    </div>
+
+    <!-- Columns -->
+    <div
+      class="grid divide-x divide-gray-100"
+      :style="{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }"
+    >
+      <div v-for="col in columns" :key="col.party.id" class="p-5 flex flex-col gap-3">
+        <template v-if="col.ches">
+          <!-- Position badge -->
+          <span
+            class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full text-white"
+            :style="{ backgroundColor: POSITION_COLORS[col.ches.position] ?? col.color }"
+          >
+            {{ POSITION_LABELS[col.ches.position] ?? col.ches.position }}
+          </span>
+
+          <!-- L/R bar -->
+          <div>
+            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+              <span>Links</span><span>Rechts</span>
+            </div>
+            <div class="h-2 rounded-full bg-gradient-to-r from-red-200 via-gray-100 to-indigo-200 relative">
+              <div
+                class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md"
+                :style="{
+                  left: `calc(${lrgenToPercent(col.ches.lrgen ?? 5)}% - 6px)`,
+                  backgroundColor: col.color,
+                }"
+              />
+            </div>
+            <p class="text-[10px] text-gray-400 mt-0.5">
+              {{ col.ches.lrgen?.toFixed(1) ?? '—' }} / 10
+            </p>
+          </div>
+
+          <!-- GAL-TAN bar -->
+          <div v-if="col.ches.galtan != null">
+            <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+              <span>Progressief</span><span>Traditioneel</span>
+            </div>
+            <div class="h-2 rounded-full bg-gradient-to-r from-green-200 via-gray-100 to-purple-200 relative">
+              <div
+                class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-md bg-gray-500"
+                :style="{ left: `calc(${barPct(col.ches.galtan)}% - 6px)` }"
+              />
+            </div>
+            <div class="flex items-center justify-between mt-0.5">
+              <span
+                class="text-[10px] font-semibold px-1.5 py-0.5 rounded text-white"
+                :style="{ backgroundColor: galtanBadge(col.ches.galtan).color }"
+              >{{ galtanBadge(col.ches.galtan).label }}</span>
+              <span class="text-[10px] text-gray-400">{{ col.ches.galtan.toFixed(1) }}/10</span>
+            </div>
+          </div>
+        </template>
+
+        <p v-else class="text-sm text-gray-400 italic">Geen CHES-data beschikbaar.</p>
+        <div class="h-0.5 w-8 rounded-full mt-auto" :style="{ backgroundColor: col.color }" />
+      </div>
+    </div>
+  </div>
+</template>
