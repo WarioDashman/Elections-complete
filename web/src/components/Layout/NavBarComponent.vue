@@ -68,7 +68,8 @@ function isActive(path: string) {
           { to: '/forums', label: 'Forums' },
           { to: '/nieuws', label: 'Nieuws' },
           { to: '/stemwijzer', label: 'Stemwijzer' },
-          { to: '/compare', label: 'Vergelijken' }
+          { to: '/compare', label: 'Vergelijken' },
+          { to: '/partijprogramma', label: 'Programma&#39;s' }
         ]"
         :key="link.to"
         :to="link.to"
