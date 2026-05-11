@@ -23,9 +23,26 @@
                     </span>
                     <span class="text-blue-300 text-xs">{{ formattedDate }}</span>
                 </div>
-                <h1 class="text-3xl font-bold leading-snug max-w-3xl">
-                    {{ forum?.title ?? 'Onderwerp niet gevonden' }}
-                </h1>
+
+                <div class="flex items-start justify-between gap-4">
+                    <h1 class="text-3xl font-bold leading-snug max-w-3xl">
+                        {{ forum?.title ?? 'Onderwerp niet gevonden' }}
+                    </h1>
+
+                    <!-- Bookmark button -->
+                    <button
+                        v-if="forum"
+                        @click="$emit('bookmark')"
+                        :title="bookmarked ? 'Verwijder bladwijzer' : 'Opslaan'"
+                        class="shrink-0 mt-1 w-9 h-9 flex items-center justify-center rounded-xl transition-colors"
+                        :class="bookmarked
+                            ? 'bg-[#C3A456] text-[#15365F] hover:bg-[#d4b96a]'
+                            : 'bg-white/10 text-white/60 hover:bg-white/20 hover:text-white'"
+                    >
+                        <i class="fas fa-bookmark text-sm"></i>
+                    </button>
+                </div>
+
                 <p v-if="forum?.author" class="text-blue-300 text-sm mt-3">
                     Door <span class="text-white font-medium">{{ forum.author.name }}</span>
                 </p>
@@ -42,7 +59,10 @@ defineProps<{
     forum: Forum | null
     isLoading: boolean
     formattedDate: string
+    bookmarked?: boolean
 }>()
+
+defineEmits<{ bookmark: [] }>()
 
 const router = useRouter()
 </script>
