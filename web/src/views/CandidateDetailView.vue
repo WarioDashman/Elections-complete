@@ -8,6 +8,7 @@ import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
+import { formatDateLong, formatDateMonthYear, formatNumber } from '@/utils/formatters'
 
 const props = defineProps<{ electionId: string; id: string }>()
 const router = useRouter()
@@ -21,12 +22,9 @@ const fullName = computed(() =>
     [candidate.value?.firstName, candidate.value?.lastName].filter(Boolean).join(' ')
 )
 
-const formattedBirthDate = computed(() => {
-    const d = candidate.value?.birthDate
-    if (!d) return null
-    try { return new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) }
-    catch { return d }
-})
+const formattedBirthDate = computed(() =>
+    candidate.value?.birthDate ? formatDateLong(candidate.value.birthDate) : null
+)
 
 const avatarLetter = computed(() =>
     (candidate.value?.firstName ?? candidate.value?.lastName ?? '?').charAt(0).toUpperCase()
@@ -48,7 +46,7 @@ const electionItems = computed(() => [
     { label: 'Partij',              value: candidate.value?.partyName,    hidden: !candidate.value?.partyName },
     { label: 'Lid van partij sinds', value: candidate.value?.partyStartYear, hidden: !candidate.value?.partyStartYear },
     { label: 'Lijstpositie',        value: candidate.value?.listPosition ? `#${candidate.value.listPosition}` : null, hidden: !candidate.value?.listPosition },
-    { label: `Stemmen (${candidate.value?.electionId})`, value: candidate.value?.nationalVotes?.toLocaleString('nl-NL'), hidden: !candidate.value?.nationalVotes },
+    { label: `Stemmen (${candidate.value?.electionId})`, value: candidate.value?.nationalVotes != null ? formatNumber(candidate.value.nationalVotes) : undefined, hidden: !candidate.value?.nationalVotes },
     { label: 'Status',              value: candidate.value?.elected ? 'Gekozen' : 'Niet gekozen',
       valueClass: candidate.value?.elected ? 'text-green-600' : '' },
 ])
@@ -214,9 +212,9 @@ onMounted(async () => {
                     </div>
                     <div v-if="n.van" class="text-right shrink-0">
                         <span class="text-xs text-gray-400">
-                            {{ new Date(n.van).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }) }}
+                            {{ formatDateMonthYear(n.van) }}
                             <template v-if="n.totEnMet">
-                                – {{ new Date(n.totEnMet).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }) }}
+                                – {{ formatDateMonthYear(n.totEnMet) }}
                             </template>
                             <template v-else>– heden</template>
                         </span>
