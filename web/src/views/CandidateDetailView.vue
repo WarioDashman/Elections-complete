@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { CandidateDetail } from '@/types'
+import type { CandidateDetail, TkPersonProfile } from '@/types'
 import { getCandidateById } from '@/services/candidateService'
+import { getTkPersonProfile } from '@/services/tkProfileService'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
@@ -12,6 +13,7 @@ const props = defineProps<{ electionId: string; id: string }>()
 const router = useRouter()
 
 const candidate = ref<CandidateDetail | null>(null)
+const tkProfile  = ref<TkPersonProfile | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
@@ -54,6 +56,11 @@ const electionItems = computed(() => [
 onMounted(async () => {
     try {
         candidate.value = await getCandidateById(props.electionId, props.id)
+        // Non-blocking: try to fetch TK profile after candidate loads
+        if (candidate.value?.firstName && candidate.value?.lastName) {
+            getTkPersonProfile(candidate.value.firstName, candidate.value.lastName)
+                .then((profile) => { tkProfile.value = profile })
+        }
     } catch {
         error.value = 'Kandidaatinformatie kon niet worden geladen.'
     } finally {
@@ -166,5 +173,58 @@ onMounted(async () => {
              class="bg-white border border-[#e5e7eb] rounded-xl p-8 shadow-sm text-center text-[#6b7280] text-sm">
             Geen aanvullende informatie gevonden voor deze kandidaat via Wikipedia/Wikidata.
         </div>
+
+        <!-- TK committee memberships -->
+        <InfoCardComponent v-if="tkProfile?.committees?.length" title="Commissies (Tweede Kamer)">
+            <div class="flex flex-col gap-2">
+                <div
+                    v-for="c in tkProfile.committees"
+                    :key="c.naamNL"
+                    class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
+                >
+                    <div class="w-8 h-8 rounded-lg bg-[#15365F]/8 flex items-center justify-center shrink-0">
+                        <i class="fas fa-users text-[#15365F] text-xs" />
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ c.naamNL }}</p>
+                        <p v-if="c.functie" class="text-xs text-gray-400 mt-0.5">{{ c.functie }}</p>
+                    </div>
+                    <span v-if="c.afkorting" class="ml-auto text-xs font-semibold text-[#15365F] bg-[#15365F]/8 px-2 py-0.5 rounded-full shrink-0">
+                        {{ c.afkorting }}
+                    </span>
+                </div>
+            </div>
+        </InfoCardComponent>
+
+        <!-- TK nevenfuncties (side positions) -->
+        <InfoCardComponent v-if="tkProfile?.nevenfuncties?.length" title="Nevenfuncties (Tweede Kamer)">
+            <div class="flex flex-col gap-2">
+                <div
+                    v-for="(n, i) in tkProfile.nevenfuncties"
+                    :key="i"
+                    class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
+                >
+                    <div class="w-8 h-8 rounded-lg bg-[#C3A456]/10 flex items-center justify-center shrink-0">
+                        <i class="fas fa-briefcase text-[#C3A456] text-xs" />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ n.functie ?? 'Functie onbekend' }}</p>
+                        <p v-if="n.werkgever" class="text-xs text-gray-500 mt-0.5">{{ n.werkgever }}</p>
+                        <p v-if="n.vergoedingSoort" class="text-xs text-gray-400 mt-0.5">{{ n.vergoedingSoort }}</p>
+                    </div>
+                    <div v-if="n.van" class="text-right shrink-0">
+                        <span class="text-xs text-gray-400">
+                            {{ new Date(n.van).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }) }}
+                            <template v-if="n.totEnMet">
+                                – {{ new Date(n.totEnMet).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }) }}
+                            </template>
+                            <template v-else>– heden</template>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 mt-3">Bron: Tweede Kamer OData API</p>
+        </InfoCardComponent>
+
     </div>
 </template>
