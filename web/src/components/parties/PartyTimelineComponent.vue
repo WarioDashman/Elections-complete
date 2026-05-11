@@ -167,11 +167,26 @@ const wikiLoading = ref(false)
 const normalizedName = computed(() => props.partyName.toLowerCase().trim())
 
 const timeline = computed<PartyTimeline | null>(() => {
-  if (TIMELINES[normalizedName.value]) return TIMELINES[normalizedName.value]
-  const key = Object.keys(TIMELINES).find(
-    (k) => normalizedName.value.includes(k) || k.includes(normalizedName.value),
+  const name = normalizedName.value
+
+  // 1. Exact match
+  if (TIMELINES[name]) return TIMELINES[name]
+
+  // 2. One string contains the other
+  const containsMatch = Object.keys(TIMELINES).find(
+    (k) => name.includes(k) || k.includes(name),
   )
-  return key ? TIMELINES[key] : null
+  if (containsMatch) return TIMELINES[containsMatch]
+
+  // 3. Word overlap: share at least 2 significant words
+  const nameWords = name.split(/\s+/).filter((w) => w.length > 2)
+  const wordMatch = Object.keys(TIMELINES).find((k) => {
+    const kWords = k.split(/\s+/).filter((w) => w.length > 2)
+    return nameWords.filter((w) => kWords.includes(w)).length >= 2
+  })
+  if (wordMatch) return TIMELINES[wordMatch]
+
+  return null
 })
 
 const visibleEvents = computed(() => {
@@ -204,8 +219,20 @@ function toggle() {
 </script>
 
 <template>
-  <div v-if="timeline" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <!-- No data fallback -->
+    <div v-if="!timeline" class="px-6 py-4 flex items-center gap-3 text-gray-400">
+      <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center text-sm">
+        <i class="fas fa-clock-rotate-left" />
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500">Partijgeschiedenis</h3>
+        <p class="text-xs text-gray-400">Geen historische data beschikbaar voor deze partij.</p>
+      </div>
+    </div>
+
     <button
+      v-else
       @click="toggle"
       class="w-full px-6 py-4 flex items-center justify-between gap-3 hover:bg-gray-50 transition-colors text-left"
     >
@@ -226,7 +253,7 @@ function toggle() {
       <i class="fas fa-chevron-down text-gray-400 text-sm transition-transform duration-200" :class="isExpanded ? 'rotate-180' : ''" />
     </button>
 
-    <Transition
+    <Transition v-if="timeline"
       enter-active-class="transition-all duration-300 ease-out"
       enter-from-class="opacity-0 max-h-0"
       enter-to-class="opacity-100 max-h-[2000px]"
