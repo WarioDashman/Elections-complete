@@ -1,0 +1,33 @@
+<script setup lang="ts">
+/**
+ * Renders a list of string tags as pill badges.
+ *
+ * color variants:
+ *   'blue' (default) → navy bg, used for languages, occupations
+ *   'gold'           → gold bg, used for ideologies
+ *   'gray'           → gray bg, used for neutral labels
+ */
+withDefaults(defineProps<{
+    tags: string[]
+    color?: 'blue' | 'gold' | 'gray'
+}>(), {
+    color: 'blue',
+})
+</script>
+
+<template>
+    <div class="flex flex-wrap gap-1.5">
+        <span
+            v-for="tag in tags"
+            :key="tag"
+            class="px-2.5 py-1 text-xs font-medium rounded-full"
+            :class="{
+                'bg-[#15365F]/10 text-[#15365F]': color === 'blue',
+                'bg-[#C3A456]/15 text-[#7a6330]': color === 'gold',
+                'bg-gray-100 text-gray-500':       color === 'gray',
+            }"
+        >
+            {{ tag }}
+        </span>
+    </div>
+</template>
