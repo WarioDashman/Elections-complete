@@ -4,6 +4,8 @@
             :forum="forum"
             :is-loading="isLoading"
             :formatted-date="formattedDate"
+            :bookmarked="isBookmarked"
+            @bookmark="handleBookmark"
         />
 
         <div class="max-w-4xl mx-auto px-6 py-10 flex flex-col gap-8">
@@ -58,6 +60,7 @@
                     :is-own-forum="isOwnForum"
                     @toggle-like="handleForumLike"
                     @report="openReportModal('forum', forum.id)"
+                    @require-login="showLoginModal = true"
                 />
 
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col gap-6">
@@ -71,6 +74,7 @@
                         :is-logged-in="authStore.isLoggedIn"
                         @toggle-like="handleReplyLike"
                         @report="(replyId) => openReportModal('reply', replyId)"
+                        @require-login="showLoginModal = true"
                     />
 
                     <hr class="border-gray-100" />
@@ -90,100 +94,76 @@
         </div>
 
         <!-- Delete confirmation modal -->
-        <div
+        <ModalComponent
             v-if="showDeleteModal"
-            class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4"
-            @click.self="showDeleteModal = false"
-        >
-            <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full flex flex-col gap-5">
-                <div>
-                    <h3 class="text-base font-bold text-gray-900 mb-1">Onderwerp verwijderen?</h3>
-                    <p class="text-sm text-gray-500">Dit kan niet ongedaan worden gemaakt.</p>
-                </div>
-                <div class="flex gap-3">
-                    <button
-                        @click="showDeleteModal = false"
-                        class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors"
-                    >
-                        Annuleren
-                    </button>
-                    <button
-                        @click="confirmDelete"
-                        :disabled="isDeleting"
-                        class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition-colors disabled:opacity-50"
-                    >
-                        {{ isDeleting ? 'Verwijderen...' : 'Verwijderen' }}
-                    </button>
-                </div>
-            </div>
-        </div>
+            variant="danger"
+            title="Onderwerp verwijderen?"
+            description="Dit kan niet ongedaan worden gemaakt."
+            confirm-text="Verwijderen"
+            :loading="isDeleting"
+            @confirm="confirmDelete"
+            @cancel="showDeleteModal = false"
+        />
 
         <!-- Report modal -->
-        <div
+        <ModalComponent
             v-if="showReportModal"
-            class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4"
-            @click.self="closeReportModal"
+            variant="danger"
+            :title="reportTarget.type === 'forum' ? 'Onderwerp melden' : 'Reactie melden'"
+            description="Selecteer een reden voor je melding."
+            confirm-text="Melden"
+            :confirm-disabled="!reportReason || reportSuccess"
+            :loading="isReporting"
+            @confirm="submitReport"
+            @cancel="closeReportModal"
         >
-            <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full flex flex-col gap-5">
-                <div>
-                    <h3 class="text-base font-bold text-gray-900 mb-1">
-                        {{ reportTarget.type === 'forum' ? 'Onderwerp melden' : 'Reactie melden' }}
-                    </h3>
-                    <p class="text-sm text-gray-500">Selecteer een reden voor je melding.</p>
-                </div>
-
-                <!-- Reason options -->
-                <div class="flex flex-col gap-2">
-                    <label
-                        v-for="option in reportReasons"
-                        :key="option"
-                        class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
-                        :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
-                    >
-                        <input type="radio" :value="option" v-model="reportReason" class="accent-[#15365f]" />
-                        <span class="text-sm text-gray-700">{{ option }}</span>
-                    </label>
-                </div>
-
-                <!-- Anonymous toggle -->
-                <label class="flex items-center gap-3 cursor-pointer select-none">
-                    <div
-                        @click="reportAnonymous = !reportAnonymous"
-                        :class="[
-                            'w-10 h-5 rounded-full transition-colors duration-200 relative shrink-0',
-                            reportAnonymous ? 'bg-[#15365f]' : 'bg-gray-200'
-                        ]"
-                    >
-                        <span
-                            :class="[
-                                'absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200',
-                                reportAnonymous ? 'translate-x-5' : 'translate-x-0.5'
-                            ]"
-                        ></span>
-                    </div>
-                    <span class="text-sm text-gray-600">Anoniem melden</span>
+            <!-- Reason options -->
+            <div class="flex flex-col gap-2">
+                <label
+                    v-for="option in reportReasons"
+                    :key="option"
+                    class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
+                    :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
+                >
+                    <input type="radio" :value="option" v-model="reportReason" class="accent-[#15365f]" />
+                    <span class="text-sm text-gray-700">{{ option }}</span>
                 </label>
-
-                <p v-if="reportError" class="text-xs text-red-500">{{ reportError }}</p>
-                <p v-if="reportSuccess" class="text-xs text-green-600">Melding ingediend. Bedankt!</p>
-
-                <div class="flex gap-3">
-                    <button
-                        @click="closeReportModal"
-                        class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors"
-                    >
-                        Annuleren
-                    </button>
-                    <button
-                        @click="submitReport"
-                        :disabled="!reportReason || isReporting"
-                        class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition-colors disabled:opacity-50"
-                    >
-                        {{ isReporting ? 'Verzenden...' : 'Melden' }}
-                    </button>
-                </div>
             </div>
-        </div>
+
+            <!-- Anonymous toggle -->
+            <label class="flex items-center gap-3 cursor-pointer select-none mt-1">
+                <div
+                    @click="reportAnonymous = !reportAnonymous"
+                    :class="[
+                        'w-10 h-5 rounded-full transition-colors duration-200 relative shrink-0',
+                        reportAnonymous ? 'bg-[#15365f]' : 'bg-gray-200'
+                    ]"
+                >
+                    <span
+                        :class="[
+                            'absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200',
+                            reportAnonymous ? 'translate-x-5' : 'translate-x-0.5'
+                        ]"
+                    ></span>
+                </div>
+                <span class="text-sm text-gray-600">Anoniem melden</span>
+            </label>
+
+            <p v-if="reportError" class="text-xs text-red-500 -mt-1">{{ reportError }}</p>
+            <p v-if="reportSuccess" class="text-xs text-green-600 -mt-1">Melding ingediend. Bedankt!</p>
+        </ModalComponent>
+
+        <!-- Login required modal -->
+        <ModalComponent
+            v-if="showLoginModal"
+            variant="info"
+            title="Inloggen vereist"
+            description="Je moet ingelogd zijn om te liken of op te slaan."
+            confirm-text="Inloggen"
+            cancel-text="Sluiten"
+            @confirm="router.push('/login')"
+            @cancel="showLoginModal = false"
+        />
     </div>
 </template>
 
@@ -193,6 +173,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { RouterLink } from 'vue-router'
 import type { Reply, Forum } from '@/types'
 import { getForumById, deleteForum, toggleForumLike } from '@/services/forumService'
+import { getMyBookmarks, toggleForumBookmark } from '@/services/bookmarkService'
 import { getAllRepliesByForumId, createReply, toggleReplyLike } from '@/services/replyService'
 import { reportForum, reportReply } from '@/services/reportService'
 import { useAuthStore } from '@/stores/authStore'
@@ -202,6 +183,7 @@ import ForumBodyComponent from '@/components/forums/ForumBodyComponent.vue'
 import ForumReplyListComponent from '@/components/forums/ForumReplyListComponent.vue'
 import ForumReplyFormComponent from '@/components/forums/ForumReplyFormComponent.vue'
 import ForumOwnerMenuComponent from '@/components/forums/ForumOwnerMenuComponent.vue'
+import ModalComponent from '@/components/ModalComponent.vue'
 
 const forum = ref<Forum | null>(null)
 const replies = ref<Reply[]>([])
@@ -212,6 +194,9 @@ const isSubmitting = ref(false)
 const submitError = ref<string | null>(null)
 const showDeleteModal = ref(false)
 const isDeleting = ref(false)
+const showLoginModal = ref(false)
+const isBookmarked = ref(false)
+const bookmarkLoading = ref(false)
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -276,6 +261,13 @@ async function fetchForum() {
     } finally {
         isLoading.value = false
     }
+
+    if (authStore.isLoggedIn && forum.value) {
+        try {
+            const bookmarks = await getMyBookmarks()
+            isBookmarked.value = bookmarks.forumIds.includes(forum.value.id)
+        } catch { /* non-critical */ }
+    }
 }
 
 async function fetchReplies() {
@@ -320,6 +312,21 @@ async function handleReplyLike(replyId: number) {
             replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
         }
     } catch { /* silent */ }
+}
+
+async function handleBookmark() {
+    if (!authStore.isLoggedIn) {
+        showLoginModal.value = true
+        return
+    }
+    if (bookmarkLoading.value || !forum.value) return
+    bookmarkLoading.value = true
+    try {
+        const result = await toggleForumBookmark(forum.value.id)
+        isBookmarked.value = result.bookmarked
+    } finally {
+        bookmarkLoading.value = false
+    }
 }
 
 function handleEdit() {
