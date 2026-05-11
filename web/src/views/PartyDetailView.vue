@@ -145,7 +145,7 @@ watch(() => props.id, loadParty, { immediate: true })
       </div>
     </div>
     <div class="max-w-6xl mx-auto px-6 pb-6">
-      <PartyTimelineComponent :party-name="party.name" />
+      <PartyTimelineComponent :party="party" />
     </div>
 
     <div class="border-t border-[#e5e7eb] max-w-6xl mx-auto px-6" />
