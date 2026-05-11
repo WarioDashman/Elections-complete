@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
+import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
 
 const AVATAR_COLORS: Record<string, string> = {
     '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
@@ -68,7 +69,8 @@ function isActive(path: string) {
           { to: '/forums', label: 'Forums' },
           { to: '/nieuws', label: 'Nieuws' },
           { to: '/stemwijzer', label: 'Stemwijzer' },
-          { to: '/compare', label: 'Vergelijken' }
+          { to: '/compare', label: 'Vergelijken' },
+          { to: '/debattenkalender', label: 'Debatten' }
         ]"
         :key="link.to"
         :to="link.to"
@@ -83,6 +85,8 @@ function isActive(path: string) {
 
     <!-- Auth -->
     <div class="flex items-center gap-3">
+      <NotificationBellComponent v-if="authStore.isLoggedIn" />
+
       <template v-if="authStore.isLoggedIn">
         <RouterLink
           to="/account"
