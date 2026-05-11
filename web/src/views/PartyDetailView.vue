@@ -5,6 +5,7 @@ import { getCandidatesByParty } from '@/services/candidateService'
 import { getParty } from '@/services/partyService'
 import { getNlChesParties, findChesByDutchName, lrgenToPercent } from '@/services/chesService'
 import { getActiveFracties } from '@/services/fractieService'
+import { formatNumber } from '@/utils/formatters'
 import CandidatesTable from '@/components/parties/CandidatesTable.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
@@ -228,7 +229,7 @@ watch(() => props.id, loadParty, { immediate: true })
             </div>
           </div>
           <p v-if="fractie.aantalStemmen" class="text-xs text-gray-400 mt-3">
-            {{ fractie.aantalStemmen.toLocaleString('nl-NL') }} stemmen ontvangen bij de verkiezing.
+            {{ formatNumber(fractie.aantalStemmen) }} stemmen ontvangen bij de verkiezing.
             Bron: Tweede Kamer OData API.
           </p>
         </InfoCardComponent>
