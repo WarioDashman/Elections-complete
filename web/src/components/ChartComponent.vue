@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, watch, ref } from 'vue'
 import { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js'
+import { formatNumber } from '@/utils/formatters'
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend)
 
@@ -40,7 +41,7 @@ function renderChart() {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        label: (ctx) => ` ${Number(ctx.raw).toLocaleString('nl-NL')} stemmen`,
+                        label: (ctx) => ` ${formatNumber(Number(ctx.raw))} stemmen`,
                     },
                 },
             },
@@ -50,7 +51,7 @@ function renderChart() {
                     grid: { color: '#f3f4f6' },
                     ticks: {
                         font: { size: 12 },
-                        callback: (v) => Number(v).toLocaleString('nl-NL'),
+                        callback: (v) => formatNumber(Number(v)),
                     },
                 },
                 x: {

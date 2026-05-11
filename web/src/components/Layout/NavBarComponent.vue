@@ -48,6 +48,16 @@ function isActive(path: string) {
   if (path === '/') return route.path === '/'
   return route.path.startsWith(path)
 }
+
+const navLinks = [
+  { to: '/partylist', label: 'Partijen' },
+  { to: '/forums', label: 'Forums' },
+  { to: '/nieuws', label: 'Nieuws' },
+  { to: '/stemwijzer', label: 'Stemwijzer' },
+  { to: '/compare', label: 'Vergelijken' },
+  { to: '/partijprogramma', label: "Programma's" },
+  { to: '/debattenkalender', label: 'Debatten' },
+]
 </script>
 
 <template>
@@ -64,14 +74,7 @@ function isActive(path: string) {
     <!-- Nav links -->
     <div class="flex items-center gap-2">
       <RouterLink
-        v-for="link in [
-          { to: '/partylist', label: 'Partijen' },
-          { to: '/forums', label: 'Forums' },
-          { to: '/nieuws', label: 'Nieuws' },
-          { to: '/stemwijzer', label: 'Stemwijzer' },
-          { to: '/compare', label: 'Vergelijken' },
-          { to: '/debattenkalender', label: 'Debatten' }
-        ]"
+        v-for="link in navLinks"
         :key="link.to"
         :to="link.to"
         class="relative px-6 h-18 flex items-center text-base font-medium no-underline transition-colors duration-200"

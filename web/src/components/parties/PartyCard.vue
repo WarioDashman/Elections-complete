@@ -2,7 +2,7 @@
 import type { Party } from '@/types'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 
-const props = defineProps<{ party: Party }>()
+const props = defineProps<{ party: Party; liveSeats?: number | null }>()
 
 const onLogoError = (event: Event) => {
   ;(event.target as HTMLImageElement).src = '/favicon.ico'
@@ -24,7 +24,12 @@ const onLogoError = (event: Event) => {
     <!-- Info area -->
     <div class="flex flex-col gap-1.5 px-4 py-3">
       <span class="text-sm font-semibold text-[#111827] leading-tight line-clamp-2">{{ party.name }}</span>
-      <StatusBadgeComponent :elected="party.elected" variant="light" class="text-xs px-2 py-0.5" />
+      <div class="flex items-center justify-between gap-2">
+        <StatusBadgeComponent :elected="party.elected" variant="light" class="text-xs px-2 py-0.5" />
+        <span v-if="liveSeats != null" class="text-xs font-semibold text-[#15365F] bg-[#15365F]/8 px-2 py-0.5 rounded-full shrink-0">
+          {{ liveSeats }} zetels
+        </span>
+      </div>
     </div>
   </RouterLink>
 </template>

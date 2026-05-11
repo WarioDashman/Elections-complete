@@ -12,6 +12,7 @@ import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import FilterDropdownComponent from '@/components/FilterDropdownComponent.vue'
 import SortDropdownComponent from '@/components/SortDropdownComponent.vue'
 import type { SortOption } from '@/components/SortDropdownComponent.vue'
+import { formatDateLong } from '@/utils/formatters'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -98,14 +99,7 @@ async function handleNewsBookmark(article: NewsArticle, e: Event) {
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return ''
-  try {
-    return new Date(iso).toLocaleDateString('nl-NL', {
-      day: 'numeric', month: 'long', year: 'numeric',
-    })
-  } catch {
-    return iso
-  }
+  return formatDateLong(iso)
 }
 
 onMounted(async () => {

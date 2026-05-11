@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Forum } from '@/types'
 import SectionPanelComponent from '@/components/SectionPanelComponent.vue'
+import { formatDate } from '@/utils/formatters'
 
 const PAGE_SIZE = 5
 const props = defineProps<{ forums: Forum[] }>()
@@ -11,10 +12,6 @@ const showAll = ref(false)
 const visibleForums = computed(() =>
     showAll.value ? props.forums : props.forums.slice(0, PAGE_SIZE)
 )
-
-function formatDate(date: string) {
-    return new Date(date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
-}
 </script>
 
 <template>

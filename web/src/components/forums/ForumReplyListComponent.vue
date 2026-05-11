@@ -87,6 +87,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import type { Reply } from '@/types'
+import { formatDate } from '@/utils/formatters'
 
 const props = defineProps<{
     replies: Reply[]
@@ -128,11 +129,7 @@ function isOwn(reply: Reply): boolean {
 }
 
 function formattedDate(dateStr: string) {
-    return new Date(dateStr).toLocaleDateString('nl-NL', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    })
+    return formatDate(dateStr)
 }
 
 onMounted(() => window.addEventListener('click', closeMenus))

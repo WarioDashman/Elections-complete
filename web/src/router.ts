@@ -14,6 +14,7 @@ import MyAccountView from '@/views/MyAccountView.vue'
 import CandidateDetailView from '@/views/CandidateDetailView.vue'
 import CompareView from '@/views/CompareView.vue'
 import DebattenkalenderView from '@/views/DebattenkalenderView.vue'
+import PartijprogrammaView from '@/views/PartijprogrammaView.vue'
 
 const routes = [
     { path: '/', name: 'LandingPage', component: LandingView },
@@ -31,6 +32,7 @@ const routes = [
     { path: '/candidates/:electionId/:id', name: 'CandidateDetail', component: CandidateDetailView, props: true },
     { path: '/compare', name: 'ComparePage', component: CompareView },
     { path: '/debattenkalender', name: 'DebattenkalenderPage', component: DebattenkalenderView },
+    { path: '/partijprogramma', name: 'PartijprogrammaPage', component: PartijprogrammaView },
 ]
 
 const router = createRouter({

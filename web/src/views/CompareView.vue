@@ -9,6 +9,8 @@ import { getAllMunicipalities } from '@/services/municipalityService'
 import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality } from '@/services/votesService'
 import ChartComponent from '@/components/ChartComponent.vue'
 import type { Party, Candidate, Constituency, Municipality } from '@/types'
+import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
+import { formatNumber } from '@/utils/formatters'
 
 // ─── data ────────────────────────────────────────────────────────────────────
 const parties        = ref<Party[]>([])
@@ -34,8 +36,8 @@ const scopeVotes            = ref<Record<string, number> | null>(null)
 const scopeLoading          = ref(false)
 const scopeError            = ref(false)
 
-const YEARS: (number | string)[] = ['all', '2023', '2021']
-const ALL_YEARS = ['2023', '2021']
+const YEARS = ELECTION_YEARS_WITH_ALL
+const ALL_YEARS = ELECTION_YEARS
 
 // ─── computed ─────────────────────────────────────────────────────────────────
 // When 'all' is selected, vote data falls back to TK2023 (most recent)
@@ -445,7 +447,7 @@ onMounted(loadData)
                                 </div>
                                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                                     <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
-                                    <span class="font-bold text-[#15365F] text-base">{{ votesA.toLocaleString('nl-NL') }}</span>
+                                    <span class="font-bold text-[#15365F] text-base">{{ formatNumber(votesA) }}</span>
                                 </div>
                             </div>
                             <div v-if="partyA.ideologies?.length" class="flex flex-wrap gap-1.5 mt-4">
@@ -477,7 +479,7 @@ onMounted(loadData)
                                 </div>
                                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                                     <span class="text-[#6b7280]">Stemmen (nationaal)</span>
-                                    <span class="font-bold text-[#15365F] text-base">{{ votesA.toLocaleString('nl-NL') }}</span>
+                                    <span class="font-bold text-[#15365F] text-base">{{ formatNumber(votesA) }}</span>
                                 </div>
                             </div>
                             <span v-if="candidateA.elected" class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium mt-4">
@@ -510,7 +512,7 @@ onMounted(loadData)
                                 </div>
                                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                                     <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
-                                    <span class="font-bold text-[#C3A456] text-base">{{ votesB.toLocaleString('nl-NL') }}</span>
+                                    <span class="font-bold text-[#C3A456] text-base">{{ formatNumber(votesB) }}</span>
                                 </div>
                             </div>
                             <div v-if="partyB.ideologies?.length" class="flex flex-wrap gap-1.5 mt-4">
@@ -541,7 +543,7 @@ onMounted(loadData)
                                 </div>
                                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                                     <span class="text-[#6b7280]">Stemmen (nationaal)</span>
-                                    <span class="font-bold text-[#C3A456] text-base">{{ votesB.toLocaleString('nl-NL') }}</span>
+                                    <span class="font-bold text-[#C3A456] text-base">{{ formatNumber(votesB) }}</span>
                                 </div>
                             </div>
                             <span v-if="candidateB.elected" class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium mt-4">

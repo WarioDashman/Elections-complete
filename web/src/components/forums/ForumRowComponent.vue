@@ -6,6 +6,7 @@ import { toggleForumBookmark } from '@/services/bookmarkService'
 import { useRouter } from 'vue-router'
 import CardComponent from '@/components/CardComponent.vue'
 import ModalComponent from '@/components/ModalComponent.vue'
+import { formatDate } from '@/utils/formatters'
 
 const props = defineProps<{ forum: Forum; bookmarked?: boolean }>()
 const authStore = useAuthStore()
@@ -15,12 +16,7 @@ const isBookmarked = ref(props.bookmarked ?? false)
 const bookmarkLoading = ref(false)
 const showLoginModal = ref(false)
 
-const formattedDate = computed(() => {
-    if (!props.forum.dateCreated) return ''
-    return new Date(props.forum.dateCreated).toLocaleDateString('nl-NL', {
-        day: 'numeric', month: 'short', year: 'numeric',
-    })
-})
+const formattedDate = computed(() => formatDate(props.forum.dateCreated))
 
 async function handleBookmark() {
     if (!authStore.isLoggedIn) {
