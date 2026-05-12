@@ -61,6 +61,36 @@ export function formatDateLong(dateStr: string | null | undefined): string {
 }
 
 /**
+ * Formats a date string as "maandag 12 januari 2024" (weekday long, day numeric, month long, year numeric).
+ * Used for debate calendar date group headers.
+ */
+export function formatDateWeekday(dateStr: string | null | undefined): string {
+  if (!dateStr) return ''
+  try {
+    return new Date(dateStr).toLocaleDateString('nl-NL', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+/**
+ * Formats a date string as "12 jan" (day numeric, month short, no year).
+ * Used for compact reminder date badges in the notification bell.
+ */
+export function formatDateDayMonth(dateStr: string | null | undefined): string {
+  if (!dateStr) return ''
+  try {
+    return new Date(dateStr).toLocaleDateString('nl-NL', {
+      day: 'numeric', month: 'short',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+/**
  * Formats a date string as "jan 2024" (month short, year numeric).
  * Used for MP side-role start/end dates.
  */
