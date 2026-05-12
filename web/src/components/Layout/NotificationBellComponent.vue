@@ -1,43 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import type { SavedReminder } from '@/types'
+import { useDebateStore } from '@/stores/debateStore'
 import { formatDateDayMonth } from '@/utils/formatters'
-import { DEBATE_DEBATE_STORAGE_KEY } from '@/utils/constants'
 
+const debateStore = useDebateStore()
 const router = useRouter()
-const reminders = ref<SavedReminder[]>([])
 const showDropdown = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 
-const today = new Date()
-today.setHours(0, 0, 0, 0)
-
-const upcomingReminders = computed(() =>
-  reminders.value
-    .filter((r) => new Date(r.date) >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-)
-
-const count = computed(() => upcomingReminders.value.length)
-
-function removeReminder(id: string) {
-  reminders.value = reminders.value.filter((r) => r.id !== id)
-  localStorage.setItem(DEBATE_STORAGE_KEY, JSON.stringify(reminders.value))
-}
-
-function loadReminders() {
-  try {
-    const saved = localStorage.getItem(DEBATE_STORAGE_KEY)
-    reminders.value = saved ? JSON.parse(saved) : []
-  } catch {
-    reminders.value = []
-  }
-}
-
-function onStorageChange(e: StorageEvent) {
-  if (e.key === DEBATE_STORAGE_KEY) loadReminders()
-}
+const count = computed(() => debateStore.upcomingReminders.length)
 
 function onClickOutside(e: MouseEvent) {
   if (dropdownRef.value && !dropdownRef.value.contains(e.target as Node)) {
@@ -45,16 +17,8 @@ function onClickOutside(e: MouseEvent) {
   }
 }
 
-onMounted(() => {
-  loadReminders()
-  window.addEventListener('storage', onStorageChange)
-  document.addEventListener('mousedown', onClickOutside)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('storage', onStorageChange)
-  document.removeEventListener('mousedown', onClickOutside)
-})
+onMounted(() => document.addEventListener('mousedown', onClickOutside))
+onUnmounted(() => document.removeEventListener('mousedown', onClickOutside))
 </script>
 
 <template>
@@ -98,7 +62,7 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div v-if="upcomingReminders.length === 0" class="px-4 py-6 text-center text-sm text-gray-400">
+        <div v-if="debateStore.upcomingReminders.length === 0" class="px-4 py-6 text-center text-sm text-gray-400">
           <i class="far fa-bell text-2xl mb-2 block" />
           Geen herinneringen ingesteld.
           <button
@@ -111,7 +75,7 @@ onUnmounted(() => {
 
         <div v-else class="flex flex-col divide-y divide-gray-50 max-h-72 overflow-y-auto">
           <div
-            v-for="reminder in upcomingReminders"
+            v-for="reminder in debateStore.upcomingReminders"
             :key="reminder.id"
             class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors"
           >
@@ -122,7 +86,7 @@ onUnmounted(() => {
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-gray-800 truncate">{{ reminder.title }}</p>
               <button
-                @click="removeReminder(reminder.id)"
+                @click="debateStore.removeReminder(reminder.id)"
                 class="text-xs text-red-400 hover:text-red-600 mt-0.5"
               >
                 Verwijder herinnering
