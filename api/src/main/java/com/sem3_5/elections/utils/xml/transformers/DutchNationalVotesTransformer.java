@@ -10,7 +10,9 @@ import com.sem3_5.elections.utils.xml.VotesTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -29,6 +31,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
     // ShortCodes are not yet set on candidates when aggregated data arrives, so we store
     // the votes here keyed by shortCode and apply them once we can match candidates.
     private final Map<String, Long> deferredNationalVotes = new HashMap<>();
+    private final List<Candidate> pendingCandidates = new ArrayList<>();
     private Party currentParty;
 
     /**
@@ -104,7 +107,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             candidate.setNationalVotes(nationalVotes);
         }
 
-        candidateRepository.save(candidate);
+        pendingCandidates.add(candidate);
     }
 
     @Override
@@ -116,6 +119,14 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         election.setNationalBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
         election.setNationalInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
         electionRepository.save(election);
+    }
+
+    @Override
+    public void flush() {
+        if (!pendingCandidates.isEmpty()) {
+            candidateRepository.saveAll(pendingCandidates);
+            pendingCandidates.clear();
+        }
     }
 
     private Long parseLongOrNull(String value) {

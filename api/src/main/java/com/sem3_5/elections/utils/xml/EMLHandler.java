@@ -338,5 +338,6 @@ public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
 
     public void flush() {
         if (votesTransformer != null) votesTransformer.flush();
+        if (candidatesListTransformer != null) candidatesListTransformer.flush();
     }
 }

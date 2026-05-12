@@ -8,6 +8,8 @@ import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.utils.xml.CandidatesListTransformer;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -26,6 +28,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
     private Party currentParty;
+    private final List<Candidate> pendingCandidates = new ArrayList<>();
 
 
     /**
@@ -89,8 +92,19 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         candidate.setLocality(electionData.get(LOCALITY_NAME));      // qualifying address city
         candidate.setShortCode(electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE));
 
-        candidate = candidateRepository.save(candidate); // use the returned managed entity which has the generated ID set
-        currentParty.addCandidate(candidate); // still needed for in-memory lookups by other transformers
+        pendingCandidates.add(candidate); // batched — flushed with IDs after the file is fully parsed
+    }
+
+    @Override
+    public void flush() {
+        if (!pendingCandidates.isEmpty()) {
+            List<Candidate> saved = candidateRepository.saveAll(pendingCandidates);
+            // saveAll returns managed entities with generated IDs — add them to the party's in-memory map
+            for (Candidate c : saved) {
+                c.getParty().addCandidate(c);
+            }
+            pendingCandidates.clear();
+        }
     }
 
     private Long parseLongOrNull(String value) {
