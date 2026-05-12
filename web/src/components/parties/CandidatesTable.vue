@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import LoadingComponent from '@/components/LoadingComponent.vue'
 import PaginationComponent from '@/components/PaginationComponent.vue'
 import type { Candidate } from '@/types'
-import { formatNumber } from '@/utils/formatters'
+import { formatNumber, candidateDisplayName } from '@/utils/formatters'
 
 const PAGE_SIZE = 5
 
@@ -31,10 +31,7 @@ const paginatedCandidates = computed(() =>
 watch(() => props.candidates, () => { page.value = 0 })
 
 function fullName(candidate: CandidateWithHistory) {
-  return (
-    [candidate.firstName, candidate.lastName].filter(Boolean).join(' ').trim() ||
-    `Kandidaat ${candidate.listPosition}`
-  )
+  return candidateDisplayName(candidate, `Kandidaat ${candidate.listPosition}`)
 }
 </script>
 
