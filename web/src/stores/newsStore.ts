@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getLatestNews } from '@/services/newsService'
 import { getMyBookmarks, toggleNewsBookmark } from '@/services/bookmarkService'
+import { useToastStore } from '@/stores/toastStore'
 import type { NewsArticle } from '@/types'
 
 export const useNewsStore = defineStore('news', () => {
@@ -42,7 +43,20 @@ export const useNewsStore = defineStore('news', () => {
   }
 
   async function toggleBookmark(article: NewsArticle) {
+    const toast = useToastStore()
     if (bookmarkLoading.value.has(article.url)) return
+
+    const wasBookmarked = bookmarkedUrls.value.has(article.url)
+
+    // Optimistic update
+    if (wasBookmarked) {
+      const next = new Set(bookmarkedUrls.value)
+      next.delete(article.url)
+      bookmarkedUrls.value = next
+    } else {
+      bookmarkedUrls.value = new Set([...bookmarkedUrls.value, article.url])
+    }
+
     bookmarkLoading.value = new Set([...bookmarkLoading.value, article.url])
     try {
       const result = await toggleNewsBookmark({
@@ -52,6 +66,7 @@ export const useNewsStore = defineStore('news', () => {
         source: article.source ?? null,
         publishedAt: article.publishedAt ?? null,
       })
+      // Reconcile with server response
       if (result.bookmarked) {
         bookmarkedUrls.value = new Set([...bookmarkedUrls.value, article.url])
       } else {
@@ -59,6 +74,17 @@ export const useNewsStore = defineStore('news', () => {
         next.delete(article.url)
         bookmarkedUrls.value = next
       }
+      toast.show(result.bookmarked ? 'Artikel opgeslagen' : 'Bladwijzer verwijderd', result.bookmarked ? 'success' : 'info')
+    } catch {
+      // Revert on error
+      if (wasBookmarked) {
+        bookmarkedUrls.value = new Set([...bookmarkedUrls.value, article.url])
+      } else {
+        const next = new Set(bookmarkedUrls.value)
+        next.delete(article.url)
+        bookmarkedUrls.value = next
+      }
+      toast.show('Kon bladwijzer niet opslaan', 'error')
     } finally {
       const next = new Set(bookmarkLoading.value)
       next.delete(article.url)

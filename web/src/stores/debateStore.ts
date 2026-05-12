@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getUpcomingDebates } from '@/services/debateService'
 import { DEBATE_STORAGE_KEY } from '@/utils/constants'
+import { useToastStore } from '@/stores/toastStore'
 import type { Debate, SavedReminder } from '@/types'
 
 export const useDebateStore = defineStore('debates', () => {
@@ -49,11 +50,13 @@ export const useDebateStore = defineStore('debates', () => {
       time: debate.time,
     })
     persistReminders()
+    useToastStore().show('Herinnering ingesteld')
   }
 
   function removeReminder(id: string) {
     reminders.value = reminders.value.filter((r) => r.id !== id)
     persistReminders()
+    useToastStore().show('Herinnering verwijderd', 'info')
   }
 
   const upcomingReminders = computed(() => {
