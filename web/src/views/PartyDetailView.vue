@@ -5,7 +5,7 @@ import { useCandidateStore } from '@/stores/candidateStore'
 import { getParty } from '@/services/partyService'
 import { getNlChesParties, findChesByDutchName, lrgenToPercent } from '@/services/chesService'
 import { getActiveFracties } from '@/services/fractieService'
-import { formatNumber } from '@/utils/formatters'
+import { formatNumber, imageProxyUrl } from '@/utils/formatters'
 import CandidatesTable from '@/components/parties/CandidatesTable.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
@@ -106,7 +106,7 @@ watch(() => props.id, loadParty, { immediate: true })
       <!-- Logo -->
       <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
         <img v-if="party?.logoUrl" class="max-w-full max-h-full object-contain"
-             :src="party.logoUrl" :alt="party.name" @error="onLogoError" />
+             :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" @error="onLogoError" />
         <div v-else class="text-4xl text-[#15365F] font-bold select-none max-md:text-3xl">
           {{ (party?.name ?? props.id).charAt(0) }}
         </div>
