@@ -24,9 +24,6 @@ function fullName(candidate: CandidateWithHistory) {
   )
 }
 
-function formatVotes(votes?: number) {
-  return formatNumber(votes)
-}
 </script>
 
 <template>
@@ -86,10 +83,10 @@ function formatVotes(votes?: number) {
               </div>
             </td>
             <td class="px-4 py-3 text-right tabular-nums font-medium text-[#111827]">
-              {{ formatVotes(candidate.result2023 ?? candidate.nationalVotes) }}
+              {{ formatNumber(candidate.result2023 ?? candidate.nationalVotes) }}
             </td>
             <td class="px-4 py-3 text-right tabular-nums text-[#6b7280]">
-              {{ formatVotes(candidate.result2021) }}
+              {{ formatNumber(candidate.result2021) }}
             </td>
           </tr>
 
