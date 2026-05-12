@@ -98,10 +98,6 @@ async function handleNewsBookmark(article: NewsArticle, e: Event) {
   }
 }
 
-function formatDate(iso: string | null): string {
-  return formatDateLong(iso)
-}
-
 onMounted(async () => {
   try {
     articles.value = await getLatestNews()
@@ -159,7 +155,7 @@ onMounted(async () => {
         :badge="featured.source"
         :title="featured.title"
         :description="featured.summary"
-        :date="formatDate(featured.publishedAt)"
+        :date="formatDateLong(featured.publishedAt)"
         :href="featured.url"
         :bookmarked="isBookmarked(featured.url)"
         :show-bookmark="true"
@@ -178,7 +174,7 @@ onMounted(async () => {
         :badge="article.source"
         :title="article.title"
         :description="article.summary"
-        :date="formatDate(article.publishedAt)"
+        :date="formatDateLong(article.publishedAt)"
         :href="article.url"
         :bookmarked="isBookmarked(article.url)"
         :show-bookmark="true"
