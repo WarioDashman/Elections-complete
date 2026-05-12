@@ -36,8 +36,6 @@ const scopeVotes            = ref<Record<string, number> | null>(null)
 const scopeLoading          = ref(false)
 const scopeError            = ref(false)
 
-const YEARS = ELECTION_YEARS_WITH_ALL
-const ALL_YEARS = ELECTION_YEARS
 
 // ─── computed ─────────────────────────────────────────────────────────────────
 // When 'all' is selected, vote data falls back to TK2023 (most recent)
@@ -142,7 +140,7 @@ watch(selectedMunicipality, (m) => { if (m) loadScopeVotes() })
 async function loadData() {
     loading.value = true
     try {
-        const yearsToLoad = selectedYear.value === 'all' ? ALL_YEARS : [String(selectedYear.value)]
+        const yearsToLoad = selectedYear.value === 'all' ? ELECTION_YEARS : [String(selectedYear.value)]
 
         const [partyResults, candidateResults, co, m] = await Promise.all([
             Promise.all(yearsToLoad.map((y) => getAllParties(`TK${y}`))),
@@ -206,7 +204,7 @@ onMounted(loadData)
         :stat-value="loading ? '—' : parties.length"
         stat-label="Partijen"
         :selected-year="selectedYear"
-        :years="YEARS"
+        :years="ELECTION_YEARS_WITH_ALL"
         @select-year="(y) => { selectedYear.value = String(y) }"
     />
 
