@@ -9,8 +9,6 @@ import { getFractieByAfkorting } from '@/services/fractieService'
 import type { Party, Fractie } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 
-const YEARS = ELECTION_YEARS_WITH_ALL
-const ALL_YEARS = ELECTION_YEARS
 
 const selectedYear = ref<number | string>(2023)
 const parties  = ref<Party[]>([])
@@ -36,7 +34,7 @@ async function fetchParties() {
   error.value = null
   try {
     if (selectedYear.value === 'all') {
-      const results = await Promise.all(ALL_YEARS.map((y) => getAllParties(`TK${y}`)))
+      const results = await Promise.all(ELECTION_YEARS.map((y) => getAllParties(`TK${y}`)))
       const seen = new Set<number>()
       parties.value = results.flat().filter((p) => {
         if (seen.has(p.id)) return false
@@ -81,7 +79,7 @@ const visibleParties = computed(() => {
     :stat-value="loading ? '—' : parties.length"
     stat-label="Partijen"
     :selected-year="selectedYear"
-    :years="YEARS"
+    :years="ELECTION_YEARS_WITH_ALL"
     @select-year="selectYear"
   />
 
