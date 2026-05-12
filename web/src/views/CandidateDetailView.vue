@@ -8,7 +8,7 @@ import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
-import { formatDateLong, formatDateMonthYear, formatNumber } from '@/utils/formatters'
+import { formatDateLong, formatDateMonthYear, formatNumber, imageProxyUrl, candidateDisplayName } from '@/utils/formatters'
 
 const props = defineProps<{ electionId: string; id: string }>()
 const router = useRouter()
@@ -20,7 +20,7 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 const fullName = computed(() =>
-    [candidate.value?.firstName, candidate.value?.lastName].filter(Boolean).join(' ')
+    candidate.value ? candidateDisplayName(candidate.value) : ''
 )
 
 const formattedBirthDate = computed(() =>
@@ -28,7 +28,7 @@ const formattedBirthDate = computed(() =>
 )
 
 const avatarLetter = computed(() =>
-    (candidate.value?.firstName ?? candidate.value?.lastName ?? '?').charAt(0).toUpperCase()
+    (candidate.value?.firstName ?? candidate.value?.initials ?? candidate.value?.lastName ?? '?').charAt(0).toUpperCase()
 )
 
 const personalItems = computed(() => [
@@ -75,7 +75,7 @@ onMounted(async () => {
 
             <!-- Avatar / photo -->
             <div class="shrink-0 w-32 h-32 rounded-2xl overflow-hidden shadow-lg bg-white flex items-center justify-center max-md:w-24 max-md:h-24">
-                <img v-if="candidate?.imageUrl" :src="candidate.imageUrl" :alt="fullName" class="w-full h-full object-cover" />
+                <img v-if="candidate?.imageUrl" :src="imageProxyUrl(candidate.imageUrl)!" :alt="fullName" class="w-full h-full object-cover" />
                 <span v-else class="text-4xl font-bold text-[#15365F] select-none">{{ avatarLetter }}</span>
             </div>
 
@@ -116,7 +116,7 @@ onMounted(async () => {
     <!-- Content -->
     <div v-else-if="candidate" class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
-        <InfoCardComponent v-if="candidate.description" :title="`Over ${candidate.firstName}`">
+        <InfoCardComponent v-if="candidate.description" :title="`Over ${candidate.firstName ?? candidate.initials ?? candidate.lastName}`">
             <p class="text-[#111827] leading-relaxed m-0">{{ candidate.description }}</p>
         </InfoCardComponent>
 
