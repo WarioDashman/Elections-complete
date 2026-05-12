@@ -12,8 +12,6 @@ import { useAuthStore } from '@/stores/authStore'
 import { type Forum } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, FORUM_CATEGORIES } from '@/utils/constants'
 
-const YEARS = ELECTION_YEARS_WITH_ALL
-const CATEGORIES = FORUM_CATEGORIES
 
 const authStore = useAuthStore()
 const allForums = ref<Forum[]>([])
@@ -106,7 +104,7 @@ onMounted(() => {
             :stat-value="filteredForums.length"
             stat-label="Onderwerpen"
             :selected-year="selectedYear"
-            :years="YEARS"
+            :years="ELECTION_YEARS_WITH_ALL"
             @select-year="handleSelectYear"
         >
             <RouterLink
@@ -123,7 +121,7 @@ onMounted(() => {
             v-model:category="activeCategory"
             v-model:sort="sort"
             :active-category="activeCategory"
-            :categories="CATEGORIES"
+            :categories="FORUM_CATEGORIES"
         />
 
         <div class="max-w-6xl mx-auto px-6 py-12 flex flex-col gap-14">
