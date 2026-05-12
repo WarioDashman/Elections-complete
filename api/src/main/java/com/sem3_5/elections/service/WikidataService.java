@@ -2,8 +2,11 @@ package com.sem3_5.elections.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sem3_5.elections.model.WikidataPartyCache;
+import com.sem3_5.elections.repository.WikidataPartyCacheRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -61,29 +64,77 @@ public class WikidataService {
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    @Autowired
+    private WikidataPartyCacheRepository partyCacheRepository;
+
     private final Map<String, WikidataPartyInfo> cache = new ConcurrentHashMap<>();
     private volatile boolean loaded = false;
     private Map<String, WikidataPartyInfo> wikidataIndex = new HashMap<>();
 
     public WikidataPartyInfo getPartyInfo(String partyName) {
         ensureLoaded();
+
+        // Return from in-memory cache if fully enriched (or has no wikipedia title to fetch)
+        WikidataPartyInfo cached = cache.get(partyName);
+        if (cached != null) {
+            boolean needsWikipedia = cached.wikipediaTitle() != null
+                    && cached.description() == null
+                    && cached.historyText() == null;
+            if (!needsWikipedia) return cached;
+        }
+
         WikidataPartyInfo info = cache.computeIfAbsent(partyName, this::resolve);
 
-        // Lazily fetch Wikipedia content on first per-party request
+        // Lazily fetch Wikipedia content if not yet enriched
         if (info.wikipediaTitle() != null && info.description() == null && info.historyText() == null) {
-            String description = fetchWikipediaDescription(info.wikipediaTitle());
-            String historyText = fetchWikipediaHistory(info.wikipediaTitle());
-            String wikipediaUrl = "https://nl.wikipedia.org/wiki/" + info.wikipediaTitle();
-            WikidataPartyInfo enriched = withWikipediaContent(info, description, historyText, wikipediaUrl);
-            cache.put(partyName, enriched);
-            return enriched;
+            String key = partyName.toLowerCase();
+            WikidataPartyCache dbEntry = partyCacheRepository.findById(key).orElse(null);
+
+            if (dbEntry != null && dbEntry.isWikipediaFetched()) {
+                // Already fetched previously — use persisted result (may be null if page not found)
+                info = withWikipediaContent(info, dbEntry.getDescription(), dbEntry.getHistoryText(), dbEntry.getWikipediaUrl());
+            } else {
+                // Fetch from Wikipedia with rate-limiting delays
+                sleep(500);
+                String description = fetchWikipediaDescription(info.wikipediaTitle());
+                sleep(500);
+                String historyText = fetchWikipediaHistory(info.wikipediaTitle());
+                String wikipediaUrl = "https://nl.wikipedia.org/wiki/" + info.wikipediaTitle();
+                info = withWikipediaContent(info, description, historyText, wikipediaUrl);
+
+                // Persist enriched data
+                if (dbEntry != null) {
+                    dbEntry.setDescription(description);
+                    dbEntry.setHistoryText(historyText);
+                    dbEntry.setWikipediaUrl(wikipediaUrl);
+                    dbEntry.setWikipediaFetched(true);
+                    partyCacheRepository.save(dbEntry);
+                } else {
+                    partyCacheRepository.save(WikidataPartyCache.fromInfo(key, info, true));
+                }
+            }
+            cache.put(partyName, info);
         }
+
         return info;
     }
 
     private synchronized void ensureLoaded() {
         if (loaded) return;
         try {
+            // Load from DB if data is already cached there
+            if (partyCacheRepository.existsByWikidataFetchedTrue()) {
+                Map<String, WikidataPartyInfo> index = new HashMap<>();
+                for (WikidataPartyCache entry : partyCacheRepository.findAll()) {
+                    index.put(entry.getNameKey(), entry.toInfo());
+                }
+                wikidataIndex = index;
+                log.info("Loaded {} Wikidata party index entries from database cache", index.size());
+                return;
+            }
+
+            // DB is empty — fetch from Wikidata SPARQL
+            log.info("Wikidata party cache is empty, fetching from SPARQL endpoint…");
             String url = SPARQL_ENDPOINT + "?query=" + URLEncoder.encode(SPARQL_QUERY, StandardCharsets.UTF_8) + "&format=json";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -96,7 +147,7 @@ public class WikidataService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 429) {
                 log.warn("Wikidata rate-limited (429), retrying in 5 seconds…");
-                Thread.sleep(5000);
+                sleep(5000);
                 response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             }
             if (response.statusCode() != 200) {
@@ -136,7 +187,16 @@ public class WikidataService {
             }
 
             wikidataIndex = index;
-            log.info("Loaded {} Wikidata index entries for Dutch parties", index.size());
+            log.info("Loaded {} Wikidata index entries for Dutch parties from SPARQL", index.size());
+
+            // Persist all index entries to DB so future restarts skip the SPARQL call
+            List<WikidataPartyCache> toSave = new ArrayList<>();
+            for (Map.Entry<String, WikidataPartyInfo> e : index.entrySet()) {
+                toSave.add(WikidataPartyCache.fromInfo(e.getKey(), e.getValue(), false));
+            }
+            partyCacheRepository.saveAll(toSave);
+            log.info("Saved {} Wikidata party entries to database cache", toSave.size());
+
         } catch (Exception e) {
             log.warn("Failed to load Wikidata party data: {}", e.getMessage());
         } finally {
@@ -198,13 +258,11 @@ public class WikidataService {
             String fullText = pages.path(pages.fieldNames().next()).path("extract").asText(null);
             if (fullText == null || fullText.isBlank()) return null;
 
-            // Split on top-level section headers (== Title ==)
             String[] parts = fullText.split("(?m)^(?===)");
             for (String part : parts) {
                 String firstLine = part.split("\n")[0]
                         .replaceAll("=", "").trim().toLowerCase();
                 if (firstLine.matches("geschiedenis|oprichting|achtergrond|history")) {
-                    // Strip the header line, then strip any sub-section headers
                     String text = part.substring(part.indexOf('\n') + 1)
                             .replaceAll("(?m)^==+[^=\n]+==+\\s*\\n?", "")
                             .trim();
@@ -259,5 +317,13 @@ public class WikidataService {
     private String textOf(JsonNode row, String field) {
         JsonNode node = row.path(field).path("value");
         return node.isMissingNode() ? null : node.asText(null);
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

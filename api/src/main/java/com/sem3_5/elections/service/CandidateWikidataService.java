@@ -2,8 +2,11 @@ package com.sem3_5.elections.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sem3_5.elections.model.WikidataCandidateCache;
+import com.sem3_5.elections.repository.WikidataCandidateCacheRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -31,30 +34,49 @@ public class CandidateWikidataService {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Autowired
+    private WikidataCandidateCacheRepository candidateCacheRepository;
+
     private final Map<String, WikidataCandidateInfo> cache = new ConcurrentHashMap<>();
 
     public WikidataCandidateInfo getCandidateInfo(String firstName, String lastName) {
         String fullName = (firstName + " " + lastName).trim();
-        return cache.computeIfAbsent(fullName.toLowerCase(), k -> fetchInfo(fullName));
+        String key = fullName.toLowerCase();
+
+        // In-memory cache (fast path within a single run)
+        WikidataCandidateInfo cached = cache.get(key);
+        if (cached != null) return cached;
+
+        // DB cache (survives restarts)
+        WikidataCandidateCache dbEntry = candidateCacheRepository.findById(key).orElse(null);
+        if (dbEntry != null) {
+            WikidataCandidateInfo info = dbEntry.toInfo();
+            cache.put(key, info);
+            return info;
+        }
+
+        // Not in DB — fetch from API (rate-limited), then persist
+        WikidataCandidateInfo info = fetchInfo(fullName);
+        candidateCacheRepository.save(WikidataCandidateCache.fromInfo(key, info));
+        cache.put(key, info);
+        return info;
     }
 
     private WikidataCandidateInfo fetchInfo(String fullName) {
-        // Step 1: find the Wikidata entity ID by name
         String entityId = searchEntityId(fullName);
         if (entityId == null) {
             log.debug("No Wikidata entity found for '{}'", fullName);
             return WikidataCandidateInfo.empty();
         }
-
-        // Step 2: targeted SPARQL query using the known entity ID
         return fetchFromWikidata(fullName, entityId);
     }
 
     /**
-     * Uses the Wikidata search API to quickly resolve a name to an entity ID (e.g. "Q12345").
-     * This is a simple keyword search — much faster than scanning all humans in SPARQL.
+     * Uses the Wikidata search API to resolve a name to an entity ID (e.g. "Q12345").
      */
     private String searchEntityId(String fullName) {
+        sleep(1000); // rate-limit: 1 s before each search API call
         try {
             String url = SEARCH_API + "?action=wbsearchentities"
                     + "&search=" + URLEncoder.encode(fullName, StandardCharsets.UTF_8)
@@ -75,7 +97,6 @@ public class CandidateWikidataService {
 
             JsonNode results = objectMapper.readTree(response.body()).path("search");
             for (JsonNode item : results) {
-                // Take the first result that looks like a person (description contains "politician" or similar)
                 String id = item.path("id").asText(null);
                 if (id != null) return id;
             }
@@ -86,10 +107,11 @@ public class CandidateWikidataService {
     }
 
     /**
-     * Runs a targeted SPARQL query for a specific Wikidata entity ID — fast because it's a point lookup.
+     * Runs a targeted SPARQL query for a specific Wikidata entity ID.
      */
     private WikidataCandidateInfo fetchFromWikidata(String fullName, String entityId) {
         String sparql = buildQuery(entityId);
+        sleep(1000); // rate-limit: 1 s before each SPARQL call
         try {
             String url = SPARQL_ENDPOINT + "?query=" + URLEncoder.encode(sparql, StandardCharsets.UTF_8) + "&format=json";
             HttpRequest request = HttpRequest.newBuilder()
@@ -102,8 +124,8 @@ public class CandidateWikidataService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 429) {
-                log.warn("Wikidata rate-limited (429) for '{}', retrying in 5 seconds…", fullName);
-                Thread.sleep(5000);
+                log.warn("Wikidata rate-limited (429) for '{}', retrying in 10 seconds…", fullName);
+                sleep(10000);
                 response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             }
             if (response.statusCode() != 200) {
@@ -173,7 +195,6 @@ public class CandidateWikidataService {
                 birthDate = birthDate.substring(0, birthDate.indexOf('T'));
             }
 
-            // Format height from raw value (e.g. "1.73" -> "1.73 m")
             if (height != null && !height.isBlank()) {
                 try {
                     double h = Double.parseDouble(height);
@@ -181,6 +202,7 @@ public class CandidateWikidataService {
                 } catch (NumberFormatException ignored) {}
             }
 
+            sleep(500); // rate-limit before Wikipedia call
             String description = wikipediaTitle != null ? fetchWikipediaDescription(wikipediaTitle) : null;
 
             return new WikidataCandidateInfo(
@@ -266,5 +288,13 @@ public class CandidateWikidataService {
     private String textOf(JsonNode row, String field) {
         JsonNode node = row.path(field).path("value");
         return node.isMissingNode() ? null : node.asText(null);
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
