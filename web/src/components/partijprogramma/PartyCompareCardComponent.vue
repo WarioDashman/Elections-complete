@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LoadingComponent from '@/components/LoadingComponent.vue'
 import { lrgenToPercent } from '@/services/chesService'
+import { imageProxyUrl } from '@/utils/formatters'
 import type { Party, ChesParty } from '@/types'
 
 defineProps<{
@@ -27,7 +28,7 @@ const emit = defineEmits<{ remove: [] }>()
           v-if="party.logoUrl"
           class="w-10 h-10 shrink-0 rounded-lg bg-white p-1 flex items-center justify-center"
         >
-          <img :src="party.logoUrl" :alt="party.name" class="max-w-full max-h-full object-contain" />
+          <img :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" class="max-w-full max-h-full object-contain" />
         </div>
         <div class="min-w-0">
           <h2 class="text-base font-bold leading-tight truncate">{{ party.name }}</h2>
