@@ -1,31 +1,24 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
+import { useDebateStore } from '@/stores/debateStore'
 import ModalComponent from '@/components/ModalComponent.vue'
 import { useRouter } from 'vue-router'
-import { getUpcomingDebates } from '@/services/debateService'
-import type { Debate, SavedReminder } from '@/types'
+import type { Debate } from '@/types'
 import { formatDateWeekday } from '@/utils/formatters'
-import { DEBATE_DEBATE_STORAGE_KEY, DEBATE_DEBATE_TYPE_META, DEBATE_DEBATE_TYPE_FILTERS } from '@/utils/constants'
-
+import { DEBATE_TYPE_META, DEBATE_TYPE_FILTERS } from '@/utils/constants'
 
 const authStore = useAuthStore()
+const debateStore = useDebateStore()
 const router = useRouter()
 
-const debates = ref<Debate[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
 const activeFilter = ref('Alle')
-const reminders = ref<SavedReminder[]>([])
 const showLoginModal = ref(false)
 const showReminderConfirm = ref(false)
 const pendingDebate = ref<Debate | null>(null)
 
-const today = new Date()
-today.setHours(0, 0, 0, 0)
-
 const filteredDebates = computed(() => {
-  let list = debates.value
+  let list = debateStore.debates
   if (activeFilter.value !== 'Alle') {
     list = list.filter((d) => d.type === activeFilter.value)
   }
@@ -55,29 +48,10 @@ function timeLabel(debate: Debate): string {
   return debate.time
 }
 
-function isReminded(id: string): boolean {
-  return reminders.value.some((r) => r.id === id)
-}
-
-function loadReminders() {
-  try {
-    const saved = localStorage.getItem(DEBATE_STORAGE_KEY)
-    reminders.value = saved ? JSON.parse(saved) : []
-  } catch {
-    reminders.value = []
-  }
-}
-
-function saveReminders() {
-  localStorage.setItem(DEBATE_STORAGE_KEY, JSON.stringify(reminders.value))
-  window.dispatchEvent(new StorageEvent('storage', { key: DEBATE_STORAGE_KEY }))
-}
-
 function handleReminderClick(debate: Debate) {
   if (!authStore.isLoggedIn) { showLoginModal.value = true; return }
-  if (isReminded(debate.id)) {
-    reminders.value = reminders.value.filter((r) => r.id !== debate.id)
-    saveReminders()
+  if (debateStore.isReminded(debate.id)) {
+    debateStore.removeReminder(debate.id)
   } else {
     pendingDebate.value = debate
     showReminderConfirm.value = true
@@ -85,34 +59,12 @@ function handleReminderClick(debate: Debate) {
 }
 
 function confirmReminder() {
-  if (pendingDebate.value) {
-    reminders.value = [
-      ...reminders.value,
-      {
-        id: pendingDebate.value.id,
-        title: pendingDebate.value.title,
-        date: pendingDebate.value.date,
-        time: pendingDebate.value.time,
-      },
-    ]
-    saveReminders()
-  }
+  if (pendingDebate.value) debateStore.addReminder(pendingDebate.value)
   showReminderConfirm.value = false
   pendingDebate.value = null
 }
 
-onMounted(async () => {
-  loadReminders()
-  loading.value = true
-  error.value = null
-  try {
-    debates.value = await getUpcomingDebates()
-  } catch {
-    error.value = 'Kon debattenkalender niet laden. Probeer het later opnieuw.'
-  } finally {
-    loading.value = false
-  }
-})
+onMounted(() => debateStore.fetchDebates())
 </script>
 
 <template>
@@ -149,23 +101,23 @@ onMounted(async () => {
   </div>
 
   <!-- Reminder badge -->
-  <div v-if="reminders.length > 0 && authStore.isLoggedIn" class="max-w-6xl mx-auto px-6 mt-6">
+  <div v-if="debateStore.reminders.length > 0 && authStore.isLoggedIn" class="max-w-6xl mx-auto px-6 mt-6">
     <div class="flex items-center gap-3 bg-[#15365F]/5 border border-[#15365F]/20 rounded-xl px-5 py-3">
       <i class="fas fa-bell text-[#15365F] text-sm" />
       <p class="text-sm text-[#15365F] font-medium">
-        Je hebt {{ reminders.length }} herinnering{{ reminders.length === 1 ? '' : 'en' }} ingesteld.
+        Je hebt {{ debateStore.reminders.length }} herinnering{{ debateStore.reminders.length === 1 ? '' : 'en' }} ingesteld.
       </p>
     </div>
   </div>
 
   <!-- Loading -->
-  <div v-if="loading" class="flex items-center justify-center py-24 text-gray-400 text-sm">
+  <div v-if="debateStore.loading" class="flex items-center justify-center py-24 text-gray-400 text-sm">
     <i class="fas fa-spinner fa-spin mr-2" /> Debattenkalender laden…
   </div>
 
   <!-- Error -->
-  <div v-else-if="error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r text-sm">
-    {{ error }}
+  <div v-else-if="debateStore.error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r text-sm">
+    {{ debateStore.error }}
   </div>
 
   <!-- Empty -->
@@ -249,12 +201,12 @@ onMounted(async () => {
                 <button
                   @click="handleReminderClick(debate)"
                   class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all"
-                  :class="isReminded(debate.id)
+                  :class="debateStore.isReminded(debate.id)
                     ? 'bg-[#15365F] text-white border-[#15365F]'
                     : 'bg-white text-gray-500 border-gray-200 hover:border-[#15365F] hover:text-[#15365F]'"
                 >
-                  <i :class="isReminded(debate.id) ? 'fas fa-bell text-[#C3A456]' : 'far fa-bell'" />
-                  {{ isReminded(debate.id) ? 'Herinnering actief' : 'Herinner mij' }}
+                  <i :class="debateStore.isReminded(debate.id) ? 'fas fa-bell text-[#C3A456]' : 'far fa-bell'" />
+                  {{ debateStore.isReminded(debate.id) ? 'Herinnering actief' : 'Herinner mij' }}
                 </button>
               </div>
 
