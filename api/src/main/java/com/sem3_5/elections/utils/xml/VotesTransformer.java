@@ -35,4 +35,9 @@ public interface VotesTransformer {
      * @param electionData the tags and values.
      */
     void registerMetadata(boolean aggregated, Map<String, String> electionData);
+
+    /**
+     * Called after each file is fully parsed. Implementations should flush any pending batched writes here.
+     */
+    default void flush() {}
 }
