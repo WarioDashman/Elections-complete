@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LoadingComponent from '@/components/LoadingComponent.vue'
+import PaginationComponent from '@/components/PaginationComponent.vue'
 import type { Candidate } from '@/types'
 import { formatNumber } from '@/utils/formatters'
+
+const PAGE_SIZE = 5
 
 const router = useRouter()
 
@@ -11,11 +15,20 @@ type CandidateWithHistory = Candidate & {
   result2021?: number
 }
 
-defineProps<{
+const props = defineProps<{
   candidates: CandidateWithHistory[]
   loading: boolean
   error: string | null
 }>()
+
+const page = ref(0)
+
+const paginatedCandidates = computed(() =>
+  props.candidates.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE)
+)
+
+// Reset to first page whenever the list changes (e.g. party navigation)
+watch(() => props.candidates, () => { page.value = 0 })
 
 function fullName(candidate: CandidateWithHistory) {
   return (
@@ -23,7 +36,6 @@ function fullName(candidate: CandidateWithHistory) {
     `Kandidaat ${candidate.listPosition}`
   )
 }
-
 </script>
 
 <template>
@@ -60,7 +72,7 @@ function fullName(candidate: CandidateWithHistory) {
 
         <tbody>
           <tr
-            v-for="(candidate, index) in candidates"
+            v-for="(candidate, index) in paginatedCandidates"
             :key="candidate.id"
             class="border-t border-[#e5e7eb] transition-colors hover:bg-[#f0f4ff] cursor-pointer"
             :class="index % 2 === 0 ? 'bg-white' : 'bg-[#f9fafb]'"
@@ -98,5 +110,12 @@ function fullName(candidate: CandidateWithHistory) {
         </tbody>
       </table>
     </div>
+
+    <PaginationComponent
+      :page="page"
+      :total="candidates.length"
+      :page-size="PAGE_SIZE"
+      @update:page="page = $event"
+    />
   </section>
 </template>

@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import FooterComponent from './components/Layout/FooterComponent.vue'
 import NavBarComponent from './components/Layout/NavBarComponent.vue'
+import ToastContainerComponent from './components/ToastContainerComponent.vue'
 import { useAuthStore } from './stores/authStore'
 import { getMe } from './services/authenticationService'
 
@@ -21,4 +22,5 @@ onMounted(async () => {
   <NavBarComponent />
   <RouterView />
   <FooterComponent />
+  <ToastContainerComponent />
 </template>

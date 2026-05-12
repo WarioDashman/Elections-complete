@@ -46,6 +46,10 @@ export interface Account {
   name: string
   email: string
   role: Role
+  profileColor?: string
+  emailReplies?: boolean
+  emailLikes?: boolean
+  emailNews?: boolean
 }
 
 export interface UpdateAccountRequest {

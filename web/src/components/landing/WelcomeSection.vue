@@ -1,148 +1,280 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted } from 'vue'
 
-const about = ref<HTMLElement | null>(null)
-const router = useRouter()
+const features = [
+  {
+    icon: 'fa-chart-bar',
+    label: 'Partijresultaten',
+    desc: 'Bekijk de volledige uitslag van TK2023 per partij en kandidaat.',
+    to: '/partylist',
+    color: '#15365F',
+  },
+  {
+    icon: 'fa-scale-balanced',
+    label: 'Stemwijzer',
+    desc: 'Beantwoord stellingen en ontdek welke partij bij jou past.',
+    to: '/stemwijzer',
+    color: '#C3A456',
+  },
+  {
+    icon: 'fa-newspaper',
+    label: 'Politiek nieuws',
+    desc: 'Blijf op de hoogte van het laatste nieuws uit Den Haag.',
+    to: '/nieuws',
+    color: '#15365F',
+  },
+  {
+    icon: 'fa-calendar-days',
+    label: 'Debattenkalender',
+    desc: 'Volg aankomende debatten in de Tweede Kamer live.',
+    to: '/debattenkalender',
+    color: '#C3A456',
+  },
+  {
+    icon: 'fa-comments',
+    label: 'Forums',
+    desc: 'Discussieer mee over de politiek van vandaag.',
+    to: '/forums',
+    color: '#15365F',
+  },
+  {
+    icon: 'fa-code-compare',
+    label: 'Vergelijken',
+    desc: 'Vergelijk partijstandpunten naast elkaar in één overzicht.',
+    to: '/compare',
+    color: '#C3A456',
+  },
+]
 
-const scrollToAbout = () => about.value?.scrollIntoView({ behavior: 'smooth' })
-const goToParties = () => router.push('/partylist')
+const heroStats = [
+  { value: '150', label: 'Kamerzetels' },
+  { value: '26', label: 'Partijen TK2023' },
+  { value: '78,7%', label: 'Opkomst' },
+  { value: '10,5M', label: 'Stemmen uitgebracht' },
+]
 
 onMounted(() => {
   const observer = new IntersectionObserver(
     (entries, obs) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('fade-show')
+          entry.target.classList.add('reveal-in')
           obs.unobserve(entry.target)
         }
       })
     },
-    { threshold: 0.2 },
+    { threshold: 0.12 },
   )
-  document.querySelectorAll('.fade-hidden').forEach((el) => observer.observe(el))
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
 })
 </script>
 
 <template>
-  <!-- HERO -->
-  <section
-    class="relative h-screen flex flex-col justify-center items-center text-center px-6
-           bg-[url('/images/politieke-cultuur-nederland-e1634033497334-1024x567.jpg')]
-           bg-cover bg-center"
-  >
-    <!-- dark overlay -->
-    <div class="absolute inset-0 bg-[#15365F]/75" />
 
-    <div class="relative z-10 flex flex-col items-center gap-6">
-      <h1 class="fade-hidden text-6xl font-bold text-white tracking-tight max-md:text-4xl">
-        Democratie inzichtelijk
-      </h1>
-      <p class="fade-hidden delay text-xl text-white/80 max-w-lg max-md:text-base">
-        Verken verkiezingsresultaten, vergelijk partijen en ontdek welke partij bij jou past.
-      </p>
-      <button
-        class="fade-hidden delay2 mt-2 px-8 py-3 bg-[#C3A456] text-[#15365F] font-bold rounded-sm
-               hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 cursor-pointer"
-        @click="scrollToAbout"
-      >
-        Ontdek meer
-      </button>
-    </div>
+  <!-- ═══════════════════════════════════ HERO ═══════════════════════════════════ -->
+  <section class="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#0c1f3a]">
 
-    <!-- scroll indicator -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-white/50 text-sm">
-      <span>↓</span>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section
-    ref="about"
-    class="relative h-screen flex flex-col justify-center items-center px-6
-           bg-[url('/images/b0e69f67-c32a-34de-a08b-2f41f599a1f9.jpg')]
-           bg-cover bg-center"
-  >
-    <div class="absolute inset-0 bg-black/40" />
-
+    <!-- Blurred parliament photo — very subtle -->
     <div
-      class="relative z-10 fade-hidden max-w-xl w-full bg-white/90 rounded-lg px-10 py-8
-             shadow-2xl text-center"
-    >
-      <h2 class="text-3xl font-bold text-[#15365F] mb-4">Over dit project</h2>
-      <p class="text-[#333] text-lg leading-relaxed">
-        Dit platform maakt verkiezingsdata toegankelijk voor iedereen. Bekijk resultaten per
-        gemeente, vergelijk partijen door de jaren heen en gebruik de stemwijzer om jouw
-        politieke voorkeur te ontdekken.
-      </p>
+      class="absolute inset-0 bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1589262804704-c5aa9e6def89?w=1600&auto=format&fit=crop&q=60'); opacity: .12;"
+    />
+
+    <!-- Gradient vignette so edges stay dark -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0c1f3a]/60 via-transparent to-[#0c1f3a]/80" />
+
+    <!-- Subtle grid lines -->
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 72px 72px;"
+    />
+
+    <!-- Gold side accent -->
+    <div class="absolute left-0 top-[15%] bottom-[15%] w-1 bg-gradient-to-b from-transparent via-[#C3A456] to-transparent rounded-full" />
+
+    <div class="relative z-10 max-w-6xl mx-auto w-full px-6 pt-20 pb-32">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-20 items-center">
+
+        <!-- ── Left: headline + CTAs ── -->
+        <div class="flex flex-col gap-7">
+
+          <div class="flex items-center gap-3">
+            <div class="h-px w-10 bg-[#C3A456]" />
+            <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.2em]">Tweede Kamerverkiezingen 2023</span>
+          </div>
+
+          <h1 class="text-[clamp(2.6rem,6vw,4.5rem)] font-black text-white leading-[1.06] tracking-tight">
+            Politiek<br />
+            <span class="text-[#C3A456]">inzichtelijk</span><br />
+            gemaakt.
+          </h1>
+
+          <p class="text-white/55 text-lg max-w-lg leading-relaxed">
+            Verken verkiezingsresultaten, vergelijk partijen, volg debatten en ontdek welke partij bij jou past — alles op één platform.
+          </p>
+
+          <div class="flex flex-wrap gap-3 mt-1">
+            <RouterLink
+              to="/partylist"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-[#C3A456] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#C3A456]/25"
+            >
+              Bekijk partijen <i class="fas fa-arrow-right text-xs" />
+            </RouterLink>
+            <RouterLink
+              to="/stemwijzer"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-white/8 text-white font-semibold rounded-xl no-underline text-sm border border-white/15 hover:bg-white/15 transition-all"
+            >
+              Doe de stemwijzer
+            </RouterLink>
+          </div>
+
+        </div>
+
+        <!-- ── Right: floating stat tiles ── -->
+        <div class="hidden lg:grid grid-cols-2 gap-4">
+          <div
+            v-for="(stat, i) in heroStats"
+            :key="stat.label"
+            class="rounded-2xl border backdrop-blur-sm p-6"
+            :class="i % 2 === 1 ? 'mt-6 bg-[#C3A456]/10 border-[#C3A456]/25' : 'bg-white/5 border-white/10'"
+          >
+            <p class="text-3xl font-black" :class="i % 2 === 1 ? 'text-[#C3A456]' : 'text-white'">
+              {{ stat.value }}
+            </p>
+            <p class="text-white/40 text-xs uppercase tracking-wider mt-1">{{ stat.label }}</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/25 text-[10px] tracking-[.2em] uppercase">
+      <span>Scroll</span>
+      <div class="w-px h-7 bg-gradient-to-b from-white/30 to-transparent" />
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <section class="min-h-screen flex flex-col justify-center items-center px-6 py-20 bg-[#F0F0F7]">
-    <h2 class="fade-hidden text-4xl font-bold text-[#15365F] mb-4 text-center max-md:text-3xl">
-      Wat kun je doen?
-    </h2>
-    <p class="fade-hidden delay text-[#5b6472] text-lg mb-12 text-center max-w-md">
-      Alles op één plek om de Nederlandse verkiezingen te begrijpen.
-    </p>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl mb-14">
-      <div
-        class="fade-hidden delay group bg-white rounded-lg p-6 shadow-sm border border-[#dde1e7]
-               hover:shadow-md hover:-translate-y-1 transition-all duration-200"
-      >
-        <div class="text-3xl mb-3">🗳️</div>
-        <h3 class="text-lg font-semibold text-[#15365F] mb-2">Resultaten bekijken</h3>
-        <p class="text-[#5b6472] text-sm leading-relaxed">
-          Bekijk de uitslag van de Tweede Kamerverkiezingen 2023 per partij en kandidaat.
-        </p>
+  <!-- ═══════════════════════════════ FEATURES GRID ═══════════════════════════════ -->
+  <section class="bg-[#f5f6f8] py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="reveal mb-14">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-px w-8 bg-[#C3A456]" />
+          <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.18em]">Wat kun je doen?</span>
+        </div>
+        <h2 class="text-4xl font-black text-[#0c1f3a] leading-tight max-md:text-3xl">
+          Alles over de Nederlandse politiek<br class="max-md:hidden" />
+          <span class="text-[#15365F]"> op één plek.</span>
+        </h2>
       </div>
 
-      <div
-        class="fade-hidden delay2 group bg-white rounded-lg p-6 shadow-sm border border-[#dde1e7]
-               hover:shadow-md hover:-translate-y-1 transition-all duration-200"
-      >
-        <div class="text-3xl mb-3">🏙️</div>
-        <h3 class="text-lg font-semibold text-[#15365F] mb-2">Gemeenten vergelijken</h3>
-        <p class="text-[#5b6472] text-sm leading-relaxed">
-          Vergelijk hoe er per gemeente gestemd is en ontdek regionale verschillen.
-        </p>
-      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <RouterLink
+          v-for="(f, i) in features"
+          :key="f.to"
+          :to="f.to"
+          class="reveal group relative bg-white rounded-2xl p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 no-underline overflow-hidden cursor-pointer"
+          :style="{ '--delay': `${i * 75}ms` }"
+        >
+          <!-- Top accent bar -->
+          <div
+            class="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+            :style="{ backgroundColor: f.color }"
+          />
+          <!-- Left edge on hover -->
+          <div
+            class="absolute top-0 left-0 bottom-0 w-0 group-hover:w-[3px] transition-all duration-300 rounded-l-2xl"
+            :style="{ backgroundColor: f.color }"
+          />
 
-      <div
-        class="fade-hidden delay3 group bg-white rounded-lg p-6 shadow-sm border border-[#dde1e7]
-               hover:shadow-md hover:-translate-y-1 transition-all duration-200"
-      >
-        <div class="text-3xl mb-3">📋</div>
-        <h3 class="text-lg font-semibold text-[#15365F] mb-2">Stemwijzer gebruiken</h3>
-        <p class="text-[#5b6472] text-sm leading-relaxed">
-          Beantwoord stellingen en ontdek welke partij het beste bij jouw standpunten past.
-        </p>
+          <div
+            class="w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-colors duration-300"
+            :style="{ backgroundColor: f.color + '18' }"
+          >
+            <i :class="`fas ${f.icon} text-base`" :style="{ color: f.color }" />
+          </div>
+
+          <h3 class="text-sm font-bold text-[#0c1f3a] mb-2 group-hover:text-[#15365F] transition-colors">
+            {{ f.label }}
+          </h3>
+          <p class="text-sm text-gray-400 leading-relaxed">{{ f.desc }}</p>
+
+          <div class="absolute bottom-5 right-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
+            <i class="fas fa-arrow-right text-xs" :style="{ color: f.color }" />
+          </div>
+        </RouterLink>
       </div>
     </div>
-
-    <button
-      class="fade-hidden delay3 px-8 py-3 bg-[#15365F] text-[#C3A456] font-bold rounded-sm
-             hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 cursor-pointer"
-      @click="goToParties"
-    >
-      Bekijk alle partijen
-    </button>
   </section>
+
+
+  <!-- ═══════════════════════════════ ABOUT STRIP ═══════════════════════════════ -->
+  <section class="relative py-24 px-6 overflow-hidden bg-[#15365F]">
+
+    <!-- Background texture -->
+    <div
+      class="absolute inset-0 bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=1600&auto=format&fit=crop&q=50'); opacity: .08;"
+    />
+    <div class="absolute inset-0 bg-gradient-to-r from-[#15365F] via-[#15365F]/80 to-[#15365F]" />
+
+    <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: text -->
+      <div class="reveal">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="h-px w-8 bg-[#C3A456]" />
+          <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.18em]">Over dit platform</span>
+        </div>
+        <h2 class="text-4xl font-black text-white leading-tight mb-6 max-md:text-3xl">
+          Transparantie begint met<br />
+          <span class="text-[#C3A456]">toegankelijke data.</span>
+        </h2>
+        <p class="text-white/55 text-base leading-relaxed mb-8">
+          Dit platform maakt officiële verkiezingsdata, parlementaire activiteit en politieke standpunten toegankelijk voor iedereen. Van stemresultaten per kandidaat tot live debatkalenders — volledig gratis en open.
+        </p>
+        <RouterLink
+          to="/partylist"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C3A456] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all"
+        >
+          Verken de data <i class="fas fa-arrow-right text-xs" />
+        </RouterLink>
+      </div>
+
+      <!-- Right: mini stat grid -->
+      <div class="reveal grid grid-cols-2 gap-4">
+        <div
+          v-for="stat in [
+            { n: 'TK2023', sub: 'Meest recente verkiezing' },
+            { n: '1.000+', sub: 'Kandidaten in de database' },
+            { n: 'Live', sub: 'Parlementaire data via Tweede Kamer OData API' },
+            { n: 'Open', sub: 'Data & bronnen volledig transparant' },
+          ]"
+          :key="stat.sub"
+          class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/8 transition-colors"
+        >
+          <p class="text-2xl font-black text-[#C3A456] mb-1">{{ stat.n }}</p>
+          <p class="text-white/40 text-xs leading-snug">{{ stat.sub }}</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
 </template>
 
 <style scoped>
-.fade-hidden {
+.reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transform: translateY(26px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+  transition-delay: var(--delay, 0ms);
 }
-.fade-show {
+.reveal-in {
   opacity: 1;
   transform: translateY(0);
 }
-.delay  { transition-delay: 0.2s; }
-.delay2 { transition-delay: 0.4s; }
-.delay3 { transition-delay: 0.6s; }
 </style>

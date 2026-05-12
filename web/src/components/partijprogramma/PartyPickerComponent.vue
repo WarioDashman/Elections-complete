@@ -16,7 +16,7 @@ const emit = defineEmits<{ toggle: [id: number] }>()
 </script>
 
 <template>
-  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-4">
+  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-4">
     <div class="max-w-6xl mx-auto">
       <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
         Selecteer partijen ({{ selectedCount }}/{{ maxParties }})

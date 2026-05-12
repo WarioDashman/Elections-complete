@@ -112,3 +112,14 @@ export const TOPIC_ROWS: TopicRow[] = [
     min: 1, max: 7, maxDisplay: 7,
   },
 ]
+
+export const accountColors = [
+    { value: '#C3A456', label: 'Goud', text: '#15365F' },
+    { value: '#15365F', label: 'Marine', text: '#ffffff' },
+    { value: '#2563eb', label: 'Blauw', text: '#ffffff' },
+    { value: '#16a34a', label: 'Groen', text: '#ffffff' },
+    { value: '#dc2626', label: 'Rood', text: '#ffffff' },
+    { value: '#9333ea', label: 'Paars', text: '#ffffff' },
+    { value: '#0891b2', label: 'Cyaan', text: '#ffffff' },
+    { value: '#374151', label: 'Grijs', text: '#ffffff' },
+]
