@@ -16,8 +16,6 @@ import type { Party, ChesParty, Fractie } from '@/types'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const YEARS = ELECTION_YEARS
-const MAX_PARTIES = MAX_COMPARE_PARTIES
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
@@ -46,7 +44,7 @@ async function load() {
     allParties.value  = parties.filter((p) => p.elected).sort((a, b) => a.name.localeCompare(b.name))
     allChes.value     = ches
     fractieMap.value  = fracties
-    selectedIds.value = allParties.value.slice(0, MAX_PARTIES).map((p) => p.id)
+    selectedIds.value = allParties.value.slice(0, MAX_COMPARE_PARTIES).map((p) => p.id)
   } catch {
     error.value = 'Kon partijgegevens niet laden. Probeer het later opnieuw.'
   } finally {
@@ -129,7 +127,7 @@ const partyOptions = computed(() =>
     color:    cardColor(p),
     seats:    getLiveSeats(p),
     selected: selectedIds.value.includes(p.id),
-    disabled: !selectedIds.value.includes(p.id) && selectedIds.value.length >= MAX_PARTIES,
+    disabled: !selectedIds.value.includes(p.id) && selectedIds.value.length >= MAX_COMPARE_PARTIES,
   })),
 )
 
@@ -138,7 +136,7 @@ const partyOptions = computed(() =>
 function toggleParty(id: number) {
   if (selectedIds.value.includes(id)) {
     selectedIds.value = selectedIds.value.filter((x) => x !== id)
-  } else if (selectedIds.value.length < MAX_PARTIES) {
+  } else if (selectedIds.value.length < MAX_COMPARE_PARTIES) {
     selectedIds.value = [...selectedIds.value, id]
   }
 }
@@ -148,11 +146,11 @@ function toggleParty(id: number) {
   <!-- Hero -->
   <PageHeroComponent
     title="Partijprogramma Vergelijker"
-    :description="`Vergelijk tot ${MAX_PARTIES} partijen op basis van de Chapel Hill Expert Survey (CHES) 2024 — expertscores op meer dan 20 politieke dimensies.`"
+    :description="`Vergelijk tot ${MAX_COMPARE_PARTIES} partijen op basis van de Chapel Hill Expert Survey (CHES) 2024 — expertscores op meer dan 20 politieke dimensies.`"
     :stat-value="loading ? '—' : allParties.length"
     stat-label="Partijen"
     :selected-year="selectedYear"
-    :years="YEARS"
+    :years="ELECTION_YEARS"
     @select-year="selectedYear = $event"
   />
 
@@ -163,7 +161,7 @@ function toggleParty(id: number) {
     <!-- Party picker -->
     <PartyPickerComponent
       :party-options="partyOptions"
-      :max-parties="MAX_PARTIES"
+      :max-parties="MAX_COMPARE_PARTIES"
       :selected-count="selectedIds.length"
       @toggle="toggleParty"
     />
