@@ -1,5 +1,23 @@
 import type { ChesParty, Party } from '@/types'
 
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8081'
+
+/** Routes an external image URL through the backend proxy to avoid browser-side rate limiting. */
+export function imageProxyUrl(url: string | null | undefined): string | null {
+  if (!url) return null
+  return `${API_BASE}/image-proxy?url=${encodeURIComponent(url)}`
+}
+
+/** Returns a display name for a candidate, falling back to initials when firstName is absent (e.g. FvD). */
+export function candidateDisplayName(
+  candidate: { firstName?: string | null; initials?: string | null; lastName?: string | null },
+  fallback = 'Onbekende kandidaat',
+): string {
+  const first = candidate.firstName?.trim() || candidate.initials?.trim() || null
+  const last  = candidate.lastName?.trim() || null
+  return [first, last].filter(Boolean).join(' ') || fallback
+}
+
 // ── Shared types ──────────────────────────────────────────────────────────────
 
 export type Badge = { label: string; color: string }
