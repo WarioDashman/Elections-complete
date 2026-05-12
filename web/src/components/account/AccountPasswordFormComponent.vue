@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import SectionPanelComponent from '@/components/SectionPanelComponent.vue'
 import FormFieldComponent from '@/components/FormFieldComponent.vue'
 
@@ -12,6 +12,12 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const errors = ref<{ currentPassword?: string; newPassword?: string; confirmPassword?: string }>({})
 const successMessage = ref('')
+
+const isDirty = computed(() =>
+    currentPassword.value.length > 0 &&
+    newPassword.value.length > 0 &&
+    confirmPassword.value.length > 0
+)
 
 watch(() => props.isSubmitting, (submitting) => {
     if (!submitting && !props.errorMessage) {
@@ -54,7 +60,7 @@ function handleSubmit() {
                     <i class="fas fa-check-circle"></i> {{ successMessage }}
                 </p>
                 <p v-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
-                <button type="submit" :disabled="isSubmitting"
+                <button type="submit" :disabled="isSubmitting || !isDirty"
                     class="ml-auto px-5 py-2.5 bg-[#15365F] text-white text-sm font-semibold rounded-xl hover:bg-[#0d2240] disabled:opacity-50 transition-colors">
                     <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-1.5"></i>
                     Wachtwoord wijzigen
