@@ -2,8 +2,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import LoadingComponent from '@/components/LoadingComponent.vue'
-import { getAllParties } from '@/services/partyService'
-import { getAllCandidates } from '@/services/candidateService'
+import { usePartyStore } from '@/stores/partyStore'
+import { useCandidateStore } from '@/stores/candidateStore'
 import { getAllConstituencies } from '@/services/constituencyService'
 import { getAllMunicipalities } from '@/services/municipalityService'
 import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality } from '@/services/votesService'
@@ -11,6 +11,10 @@ import ChartComponent from '@/components/ChartComponent.vue'
 import type { Party, Candidate, Constituency, Municipality } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 import { formatNumber } from '@/utils/formatters'
+
+// ─── stores ───────────────────────────────────────────────────────────────────
+const partyStore     = usePartyStore()
+const candidateStore = useCandidateStore()
 
 // ─── data ────────────────────────────────────────────────────────────────────
 const parties        = ref<Party[]>([])
@@ -142,22 +146,21 @@ async function loadData() {
     try {
         const yearsToLoad = selectedYear.value === 'all' ? ELECTION_YEARS : [String(selectedYear.value)]
 
-        const [partyResults, candidateResults, co, m] = await Promise.all([
-            Promise.all(yearsToLoad.map((y) => getAllParties(`TK${y}`))),
-            Promise.all(yearsToLoad.map((y) => getAllCandidates(`TK${y}`))),
+        const [, , co, m] = await Promise.all([
+            Promise.all(yearsToLoad.map((y) => partyStore.fetchParties(`TK${y}`))),
+            Promise.all(yearsToLoad.map((y) => candidateStore.fetchAllCandidates(`TK${y}`))),
             getAllConstituencies(),
             getAllMunicipalities(),
         ])
 
-        // Deduplicate by id when combining multiple years
         const seenP = new Set<number>()
-        parties.value = partyResults.flat().filter((p) => {
+        parties.value = yearsToLoad.flatMap((y) => partyStore.getParties(`TK${y}`)).filter((p) => {
             if (seenP.has(p.id)) return false
             seenP.add(p.id)
             return true
         })
         const seenC = new Set<number>()
-        candidates.value = candidateResults.flat().filter((c) => {
+        candidates.value = yearsToLoad.flatMap((y) => candidateStore.getCandidates(`TK${y}`)).filter((c) => {
             if (seenC.has(c.id)) return false
             seenC.add(c.id)
             return true
@@ -209,7 +212,7 @@ onMounted(loadData)
     />
 
     <!-- ── Controls bar ───────────────────────────────────────────────────── -->
-    <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+    <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-3">
 
             <!-- Compare type toggle -->

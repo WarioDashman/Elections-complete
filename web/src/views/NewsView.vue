@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useNewsStore } from '@/stores/newsStore'
 import CardComponent from '@/components/CardComponent.vue'
 import ModalComponent from '@/components/ModalComponent.vue'
-import LoadingComponent from '@/components/LoadingComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import FilterDropdownComponent from '@/components/FilterDropdownComponent.vue'
 import SortDropdownComponent from '@/components/SortDropdownComponent.vue'
+import SkeletonNewsCardComponent from '@/components/skeletons/SkeletonNewsCardComponent.vue'
+import SkeletonNewsHeroComponent from '@/components/skeletons/SkeletonNewsHeroComponent.vue'
 import type { SortOption } from '@/components/SortDropdownComponent.vue'
 import { formatDateLong } from '@/utils/formatters'
 
@@ -20,6 +21,12 @@ const showLoginModal = ref(false)
 const query = ref('')
 const activeSource = ref('')
 const sort = ref('newest')
+
+// ── Infinite scroll ───────────────────────────────────────────────────────────
+const PAGE_SIZE = 12
+const displayCount = ref(PAGE_SIZE)
+const sentinelRef = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
 
 const sources = computed(() => [...new Set(newsStore.articles.map((a) => a.source).filter(Boolean))])
 
@@ -51,22 +58,40 @@ const filteredArticles = computed(() => {
       new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime()
     )
   }
-
   return result
 })
 
+// Reset scroll when filters change
+watch([query, activeSource, sort], () => { displayCount.value = PAGE_SIZE })
+
 const featured = computed(() => filteredArticles.value[0] ?? null)
-const rest = computed(() => filteredArticles.value.slice(1))
+const displayedRest = computed(() => filteredArticles.value.slice(1, displayCount.value))
+const hasMore = computed(() => displayCount.value < filteredArticles.value.length)
 
 function handleBookmark(article: typeof newsStore.articles[number]) {
   if (!authStore.isLoggedIn) { showLoginModal.value = true; return }
   newsStore.toggleBookmark(article)
 }
 
+function setupObserver() {
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting && hasMore.value) {
+        displayCount.value += PAGE_SIZE
+      }
+    },
+    { rootMargin: '200px' }
+  )
+  if (sentinelRef.value) observer.observe(sentinelRef.value)
+}
+
 onMounted(async () => {
   await newsStore.fetchArticles()
   if (authStore.isLoggedIn) newsStore.fetchBookmarks()
+  setupObserver()
 })
+
+onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
@@ -79,7 +104,7 @@ onMounted(async () => {
   </div>
 
   <!-- Controls bar -->
-  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto flex items-center gap-3">
       <div class="flex-1">
         <SearchInputComponent v-model="query" placeholder="Zoek een artikel…" />
@@ -89,8 +114,15 @@ onMounted(async () => {
     </div>
   </div>
 
-  <!-- Loading -->
-  <LoadingComponent v-if="newsStore.loading" size="lg" message="Nieuws laden…" />
+  <!-- Skeleton loading -->
+  <div v-if="newsStore.loading" class="max-w-6xl mx-auto px-6 py-8">
+    <div class="mb-6">
+      <SkeletonNewsHeroComponent />
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <SkeletonNewsCardComponent v-for="n in 6" :key="n" />
+    </div>
+  </div>
 
   <!-- Error -->
   <div v-else-if="newsStore.error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r">
@@ -99,7 +131,6 @@ onMounted(async () => {
 
   <!-- Articles -->
   <div v-else class="max-w-6xl mx-auto px-6 py-8">
-
     <!-- Featured article -->
     <div v-if="featured" class="mb-6">
       <CardComponent
@@ -120,7 +151,7 @@ onMounted(async () => {
     <!-- Grid articles -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <CardComponent
-        v-for="article in rest"
+        v-for="article in displayedRest"
         :key="article.url"
         variant="grid"
         badge-color="gold"
@@ -136,12 +167,19 @@ onMounted(async () => {
       />
     </div>
 
+    <!-- Sentinel for infinite scroll -->
+    <div ref="sentinelRef" class="h-1 mt-4" />
+
+    <!-- Loading more indicator -->
+    <div v-if="hasMore" class="flex justify-center py-8">
+      <div class="w-6 h-6 rounded-full border-2 border-[#15365F] border-t-transparent animate-spin" />
+    </div>
+
     <p v-if="filteredArticles.length === 0" class="text-[#6b7280] text-center py-12">
       {{ query ? `Geen artikelen gevonden voor "${query}".` : 'Geen artikelen gevonden.' }}
     </p>
   </div>
 
-  <!-- Login required modal -->
   <ModalComponent
     v-if="showLoginModal"
     variant="info"

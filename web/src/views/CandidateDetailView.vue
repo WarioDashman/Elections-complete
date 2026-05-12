@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { CandidateDetail, TkPersonProfile } from '@/types'
-import { getCandidateById } from '@/services/candidateService'
+import { useCandidateStore } from '@/stores/candidateStore'
 import { getTkPersonProfile } from '@/services/tkProfileService'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
@@ -12,6 +12,7 @@ import { formatDateLong, formatDateMonthYear, formatNumber } from '@/utils/forma
 
 const props = defineProps<{ electionId: string; id: string }>()
 const router = useRouter()
+const candidateStore = useCandidateStore()
 
 const candidate = ref<CandidateDetail | null>(null)
 const tkProfile  = ref<TkPersonProfile | null>(null)
@@ -53,8 +54,8 @@ const electionItems = computed(() => [
 
 onMounted(async () => {
     try {
-        candidate.value = await getCandidateById(props.electionId, props.id)
-        // Non-blocking: try to fetch TK profile after candidate loads
+        await candidateStore.fetchCandidateDetail(props.electionId, props.id)
+        candidate.value = candidateStore.getCandidateDetail(props.electionId, props.id)
         if (candidate.value?.firstName && candidate.value?.lastName) {
             getTkPersonProfile(candidate.value.firstName, candidate.value.lastName)
                 .then((profile) => { tkProfile.value = profile })

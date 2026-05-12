@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Candidate, Party, ChesParty, Fractie } from '@/types'
-import { getCandidatesByParty } from '@/services/candidateService'
+import { useCandidateStore } from '@/stores/candidateStore'
 import { getParty } from '@/services/partyService'
 import { getNlChesParties, findChesByDutchName, lrgenToPercent } from '@/services/chesService'
 import { getActiveFracties } from '@/services/fractieService'
@@ -12,6 +12,7 @@ import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
+import PartyActivityFeedComponent from '@/components/parties/PartyActivityFeedComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -20,6 +21,8 @@ type CandidateWithHistory = Candidate & {
 
 const props = defineProps<{ id: string }>()
 const ELECTION_ID = 'TK2023'
+
+const candidateStore = useCandidateStore()
 
 const party = ref<Party | null>(null)
 const candidates = ref<CandidateWithHistory[]>([])
@@ -54,26 +57,27 @@ async function loadParty() {
   loading.value = true
   error.value = null
   try {
-    const [partyResponse, candidateResponse, allChes, allFracties] = await Promise.all([
+    const [partyResponse, , allChes, allFracties] = await Promise.all([
       getParty(ELECTION_ID, props.id),
-      getCandidatesByParty(ELECTION_ID, props.id),
+      Promise.all([
+        candidateStore.fetchCandidatesByParty(ELECTION_ID, props.id),
+        candidateStore.fetchCandidatesByParty('TK2021', props.id),
+      ]),
       getNlChesParties().catch(() => [] as ChesParty[]),
       getActiveFracties().catch(() => []),
     ])
     party.value = partyResponse
 
-    // Match CHES by Dutch party name using abbreviation map + fallbacks
     const nameLower = partyResponse.name?.toLowerCase() ?? ''
     ches.value = findChesByDutchName(nameLower, allChes)
 
-    // Match Fractie by name (live seat count)
     fractie.value = allFracties.find(
       (f) => (f.naamNL ?? '').toLowerCase().includes(nameLower) ||
               nameLower.includes((f.afkorting ?? '').toLowerCase()),
     ) ?? null
 
-    let candidates2021: Candidate[] = []
-    try { candidates2021 = await getCandidatesByParty('TK2021', props.id) } catch {}
+    const candidateResponse = candidateStore.getPartyCandidates(ELECTION_ID, props.id)
+    const candidates2021    = candidateStore.getPartyCandidates('TK2021', props.id)
 
     candidates.value = candidateResponse.map((cand2023) => {
       const match2021 = candidates2021.find(
@@ -237,15 +241,20 @@ watch(() => props.id, loadParty, { immediate: true })
 
       </div>
     </div>
+    <!-- Candidates table — sits right below the info cards -->
+    <div class="max-w-6xl mx-auto px-6 pb-2">
+      <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
+    </div>
+
     <div class="max-w-6xl mx-auto px-6 pb-6">
       <PartyTimelineComponent :party="party" />
     </div>
 
-    <div class="border-t border-[#e5e7eb] max-w-6xl mx-auto px-6" />
-  </template>
+    <!-- Activity feed: committees, upcoming debates, news -->
+    <div v-if="party.elected" class="max-w-6xl mx-auto px-6 pb-8">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Partij in de Kamer</h2>
+      <PartyActivityFeedComponent :party="party" :candidates="candidates" />
+    </div>
 
-  <!-- Candidates table -->
-  <div class="max-w-6xl mx-auto w-full py-8">
-    <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
-  </div>
+  </template>
 </template>

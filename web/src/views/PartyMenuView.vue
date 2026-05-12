@@ -4,11 +4,12 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import PartyCard from '@/components/parties/PartyCard.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
-import { getAllParties } from '@/services/partyService'
+import { usePartyStore } from '@/stores/partyStore'
 import { getFractieByAfkorting } from '@/services/fractieService'
 import type { Party, Fractie } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 
+const partyStore = usePartyStore()
 
 const selectedYear = ref<number | string>(2023)
 const parties  = ref<Party[]>([])
@@ -18,7 +19,6 @@ const error    = ref<string | null>(null)
 const query    = ref('')
 
 function getLiveSeats(party: Party): number | null {
-  // Try by party name words to find matching fractie
   const nameLower = party.name.toLowerCase()
   for (const [, f] of fracties.value) {
     if ((f.naamNL ?? '').toLowerCase().includes(nameLower) ||
@@ -34,15 +34,16 @@ async function fetchParties() {
   error.value = null
   try {
     if (selectedYear.value === 'all') {
-      const results = await Promise.all(ELECTION_YEARS.map((y) => getAllParties(`TK${y}`)))
+      await Promise.all(ELECTION_YEARS.map((y) => partyStore.fetchParties(`TK${y}`)))
       const seen = new Set<number>()
-      parties.value = results.flat().filter((p) => {
+      parties.value = ELECTION_YEARS.flatMap((y) => partyStore.getParties(`TK${y}`)).filter((p) => {
         if (seen.has(p.id)) return false
         seen.add(p.id)
         return true
       })
     } else {
-      parties.value = await getAllParties(`TK${selectedYear.value}`)
+      await partyStore.fetchParties(`TK${selectedYear.value}`)
+      parties.value = partyStore.getParties(`TK${selectedYear.value}`)
     }
   } catch {
     error.value = 'Kon partijen niet laden. Probeer het later opnieuw.'
@@ -84,7 +85,7 @@ const visibleParties = computed(() => {
   />
 
   <!-- Search bar -->
-  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto">
       <div class="max-w-sm">
         <SearchInputComponent v-model="query" placeholder="Zoek een partij…" />

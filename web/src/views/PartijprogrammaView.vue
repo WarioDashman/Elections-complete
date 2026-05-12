@@ -7,7 +7,7 @@ import PartyCompareCardComponent from '@/components/partijprogramma/PartyCompare
 import ChesPositionRowComponent from '@/components/partijprogramma/ChesPositionRowComponent.vue'
 import ChesTopicRowComponent from '@/components/partijprogramma/ChesTopicRowComponent.vue'
 import ChesPopulismRowComponent from '@/components/partijprogramma/ChesPopulismRowComponent.vue'
-import { getAllParties } from '@/services/partyService'
+import { usePartyStore } from '@/stores/partyStore'
 import { getNlChesParties, findChesByDutchName } from '@/services/chesService'
 import { getFractieByAfkorting } from '@/services/fractieService'
 import { POSITION_COLORS, TOPIC_ROWS, MAX_COMPARE_PARTIES, ELECTION_YEARS } from '@/utils/constants'
@@ -18,6 +18,8 @@ import type { Party, ChesParty, Fractie } from '@/types'
 
 
 // ── State ─────────────────────────────────────────────────────────────────────
+
+const partyStore = usePartyStore()
 
 const selectedYear = ref<number | string>(2023)
 const allParties   = ref<Party[]>([])
@@ -36,11 +38,13 @@ async function load() {
   error.value   = null
   wikiExtracts.value = {}
   try {
-    const [parties, ches, fracties] = await Promise.all([
-      getAllParties(`TK${selectedYear.value}`),
+    const electionId = `TK${selectedYear.value}`
+    const [, ches, fracties] = await Promise.all([
+      partyStore.fetchParties(electionId),
       getNlChesParties().catch(() => [] as ChesParty[]),
       getFractieByAfkorting().catch(() => new Map<string, Fractie>()),
     ])
+    const parties     = partyStore.getParties(electionId)
     allParties.value  = parties.filter((p) => p.elected).sort((a, b) => a.name.localeCompare(b.name))
     allChes.value     = ches
     fractieMap.value  = fracties

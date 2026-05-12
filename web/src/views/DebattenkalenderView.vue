@@ -6,13 +6,16 @@ import ModalComponent from '@/components/ModalComponent.vue'
 import { useRouter } from 'vue-router'
 import type { Debate } from '@/types'
 import { formatDateWeekday } from '@/utils/formatters'
+import SkeletonDebateItemComponent from '@/components/skeletons/SkeletonDebateItemComponent.vue'
 import { DEBATE_TYPE_META, DEBATE_TYPE_FILTERS } from '@/utils/constants'
+import SearchInputComponent from '@/components/SearchInputComponent.vue'
 
 const authStore = useAuthStore()
 const debateStore = useDebateStore()
 const router = useRouter()
 
 const activeFilter = ref('Alle')
+const searchQuery = ref('')
 const showLoginModal = ref(false)
 const showReminderConfirm = ref(false)
 const pendingDebate = ref<Debate | null>(null)
@@ -21,6 +24,10 @@ const filteredDebates = computed(() => {
   let list = debateStore.debates
   if (activeFilter.value !== 'Alle') {
     list = list.filter((d) => d.type === activeFilter.value)
+  }
+  const q = searchQuery.value.trim().toLowerCase()
+  if (q) {
+    list = list.filter((d) => cleanTitle(d.title).toLowerCase().includes(q))
   }
   return list
 })
@@ -84,19 +91,32 @@ onMounted(() => debateStore.fetchDebates())
   </div>
 
   <!-- Type filter bar -->
-  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
-    <div class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto pb-0.5">
-      <button
-        v-for="f in DEBATE_TYPE_FILTERS"
-        :key="f"
-        @click="activeFilter = f"
-        class="shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all"
-        :class="activeFilter === f
-          ? 'bg-[#15365F] text-white border-[#15365F]'
-          : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'"
-      >
-        {{ f === 'Alle' ? 'Alle' : DEBATE_TYPE_META[f]?.label ?? f }}
-      </button>
+  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center gap-3 flex-wrap sm:flex-nowrap">
+
+      <!-- Search input -->
+      <div class="shrink-0 w-full sm:w-56">
+        <SearchInputComponent v-model="searchQuery" placeholder="Debat zoeken…" />
+      </div>
+
+      <!-- Divider -->
+      <div class="hidden sm:block w-px h-5 bg-gray-200 shrink-0" />
+
+      <!-- Type pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5 flex-1">
+        <button
+          v-for="f in DEBATE_TYPE_FILTERS"
+          :key="f"
+          @click="activeFilter = f"
+          class="shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all"
+          :class="activeFilter === f
+            ? 'bg-[#15365F] text-white border-[#15365F]'
+            : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'"
+        >
+          {{ f === 'Alle' ? 'Alle' : DEBATE_TYPE_META[f]?.label ?? f }}
+        </button>
+      </div>
+
     </div>
   </div>
 
@@ -110,9 +130,18 @@ onMounted(() => debateStore.fetchDebates())
     </div>
   </div>
 
-  <!-- Loading -->
-  <div v-if="debateStore.loading" class="flex items-center justify-center py-24 text-gray-400 text-sm">
-    <i class="fas fa-spinner fa-spin mr-2" /> Debattenkalender laden…
+  <!-- Skeleton loading -->
+  <div v-if="debateStore.loading" class="max-w-6xl mx-auto px-6 py-8">
+    <div v-for="n in 3" :key="n" class="flex gap-5 mb-10">
+      <div class="flex flex-col items-center shrink-0 pt-0.5">
+        <div class="w-4 h-4 rounded-full bg-gray-200 animate-pulse" />
+        <div class="w-px flex-1 bg-gray-200 mt-1" />
+      </div>
+      <div class="flex-1 flex flex-col gap-3 pb-2">
+        <div class="h-6 w-48 bg-gray-200 rounded-full animate-pulse mb-1" />
+        <SkeletonDebateItemComponent v-for="m in 2" :key="m" />
+      </div>
+    </div>
   </div>
 
   <!-- Error -->
