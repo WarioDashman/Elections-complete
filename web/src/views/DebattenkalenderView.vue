@@ -5,17 +5,9 @@ import ModalComponent from '@/components/ModalComponent.vue'
 import { useRouter } from 'vue-router'
 import { getUpcomingDebates } from '@/services/debateService'
 import type { Debate, SavedReminder } from '@/types'
+import { formatDateWeekday } from '@/utils/formatters'
+import { DEBATE_DEBATE_STORAGE_KEY, DEBATE_DEBATE_TYPE_META, DEBATE_DEBATE_TYPE_FILTERS } from '@/utils/constants'
 
-const TYPE_META: Record<string, { label: string; color: string; bg: string }> = {
-  plenair:   { label: 'Plenair debat',        color: 'text-[#15365F]',  bg: 'bg-[#15365F]/10' },
-  commissie: { label: 'Commissievergadering',  color: 'text-[#007B5F]',  bg: 'bg-[#007B5F]/10' },
-  debat:     { label: 'Debat',                color: 'text-[#C3A456]',  bg: 'bg-[#C3A456]/15' },
-  stemming:  { label: 'Stemming',             color: 'text-purple-700', bg: 'bg-purple-100' },
-  vragenuur: { label: 'Vragenuur',            color: 'text-gray-600',   bg: 'bg-gray-100' },
-}
-
-const TYPE_FILTERS = ['Alle', 'plenair', 'commissie', 'debat', 'stemming', 'vragenuur']
-const STORAGE_KEY = 'debate_reminders'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -49,12 +41,6 @@ const groupedDebates = computed(() => {
   return groups
 })
 
-function formatDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('nl-NL', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-  })
-}
-
 function isToday(isoDate: string): boolean {
   return new Date(isoDate).toDateString() === new Date().toDateString()
 }
@@ -75,7 +61,7 @@ function isReminded(id: string): boolean {
 
 function loadReminders() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = localStorage.getItem(DEBATE_STORAGE_KEY)
     reminders.value = saved ? JSON.parse(saved) : []
   } catch {
     reminders.value = []
@@ -83,8 +69,8 @@ function loadReminders() {
 }
 
 function saveReminders() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders.value))
-  window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
+  localStorage.setItem(DEBATE_STORAGE_KEY, JSON.stringify(reminders.value))
+  window.dispatchEvent(new StorageEvent('storage', { key: DEBATE_STORAGE_KEY }))
 }
 
 function handleReminderClick(debate: Debate) {
@@ -149,7 +135,7 @@ onMounted(async () => {
   <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto pb-0.5">
       <button
-        v-for="f in TYPE_FILTERS"
+        v-for="f in DEBATE_TYPE_FILTERS"
         :key="f"
         @click="activeFilter = f"
         class="shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all"
@@ -157,7 +143,7 @@ onMounted(async () => {
           ? 'bg-[#15365F] text-white border-[#15365F]'
           : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'"
       >
-        {{ f === 'Alle' ? 'Alle' : TYPE_META[f]?.label ?? f }}
+        {{ f === 'Alle' ? 'Alle' : DEBATE_TYPE_META[f]?.label ?? f }}
       </button>
     </div>
   </div>
@@ -211,7 +197,7 @@ onMounted(async () => {
             class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
             :class="isToday(date as string) ? 'bg-[#C3A456] text-[#15365F]' : 'bg-gray-100 text-gray-500'"
           >
-            {{ isToday(date as string) ? 'Vandaag' : formatDate(date as string) }}
+            {{ isToday(date as string) ? 'Vandaag' : formatDateWeekday(date as string) }}
           </div>
         </div>
 
@@ -251,9 +237,9 @@ onMounted(async () => {
                 <div class="flex flex-col gap-1 flex-1 min-w-0">
                   <span
                     class="text-xs font-semibold px-2 py-0.5 rounded-full w-fit"
-                    :class="[TYPE_META[debate.type]?.color ?? 'text-gray-600', TYPE_META[debate.type]?.bg ?? 'bg-gray-100']"
+                    :class="[DEBATE_TYPE_META[debate.type]?.color ?? 'text-gray-600', DEBATE_TYPE_META[debate.type]?.bg ?? 'bg-gray-100']"
                   >
-                    {{ TYPE_META[debate.type]?.label ?? debate.type }}
+                    {{ DEBATE_TYPE_META[debate.type]?.label ?? debate.type }}
                   </span>
                   <h3 class="text-base font-bold text-gray-800 leading-snug line-clamp-2">
                     {{ cleanTitle(debate.title) }}
