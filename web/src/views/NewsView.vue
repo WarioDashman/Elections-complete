@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { getLatestNews } from '@/services/newsService'
-import type { NewsArticle } from '@/types'
-import { getMyBookmarks, toggleNewsBookmark } from '@/services/bookmarkService'
 import { useAuthStore } from '@/stores/authStore'
+import { useNewsStore } from '@/stores/newsStore'
 import CardComponent from '@/components/CardComponent.vue'
 import ModalComponent from '@/components/ModalComponent.vue'
 import LoadingComponent from '@/components/LoadingComponent.vue'
@@ -15,16 +13,15 @@ import type { SortOption } from '@/components/SortDropdownComponent.vue'
 import { formatDateLong } from '@/utils/formatters'
 
 const authStore = useAuthStore()
+const newsStore = useNewsStore()
 const router = useRouter()
+
 const showLoginModal = ref(false)
-const articles = ref<NewsArticle[]>([])
 const query = ref('')
 const activeSource = ref('')
 const sort = ref('newest')
-const loading = ref(true)
-const error = ref<string | null>(null)
 
-const sources = computed(() => [...new Set(articles.value.map((a) => a.source).filter(Boolean))])
+const sources = computed(() => [...new Set(newsStore.articles.map((a) => a.source).filter(Boolean))])
 
 const sortOptions: SortOption[] = [
   { value: 'newest', label: 'Nieuwste eerst', icon: 'fas fa-clock' },
@@ -32,7 +29,7 @@ const sortOptions: SortOption[] = [
 ]
 
 const filteredArticles = computed(() => {
-  let result = articles.value
+  let result = newsStore.articles
 
   if (query.value.trim()) {
     const q = query.value.toLowerCase()
@@ -61,57 +58,14 @@ const filteredArticles = computed(() => {
 const featured = computed(() => filteredArticles.value[0] ?? null)
 const rest = computed(() => filteredArticles.value.slice(1))
 
-// ── Bookmarks ────────────────────────────────────────────────────────────────
-const bookmarkedUrls = ref<Set<string>>(new Set())
-const bookmarkLoading = ref<Set<string>>(new Set())
-
-function isBookmarked(url: string) {
-  return bookmarkedUrls.value.has(url)
-}
-
-async function handleNewsBookmark(article: NewsArticle, e: Event) {
-  if (!authStore.isLoggedIn) {
-    showLoginModal.value = true
-    return
-  }
-  if (bookmarkLoading.value.has(article.url)) return
-  bookmarkLoading.value = new Set([...bookmarkLoading.value, article.url])
-  try {
-    const result = await toggleNewsBookmark({
-      url: article.url,
-      title: article.title,
-      imageUrl: article.imageUrl ?? null,
-      source: article.source ?? null,
-      publishedAt: article.publishedAt ?? null,
-    })
-    if (result.bookmarked) {
-      bookmarkedUrls.value = new Set([...bookmarkedUrls.value, article.url])
-    } else {
-      const next = new Set(bookmarkedUrls.value)
-      next.delete(article.url)
-      bookmarkedUrls.value = next
-    }
-  } finally {
-    const next = new Set(bookmarkLoading.value)
-    next.delete(article.url)
-    bookmarkLoading.value = next
-  }
+function handleBookmark(article: typeof newsStore.articles[number]) {
+  if (!authStore.isLoggedIn) { showLoginModal.value = true; return }
+  newsStore.toggleBookmark(article)
 }
 
 onMounted(async () => {
-  try {
-    articles.value = await getLatestNews()
-  } catch {
-    error.value = 'Kon het nieuws niet laden. Probeer het later opnieuw.'
-  } finally {
-    loading.value = false
-  }
-  if (authStore.isLoggedIn) {
-    try {
-      const bookmarks = await getMyBookmarks()
-      bookmarkedUrls.value = new Set(bookmarks.news.map((n) => n.url))
-    } catch { /* non-critical */ }
-  }
+  await newsStore.fetchArticles()
+  if (authStore.isLoggedIn) newsStore.fetchBookmarks()
 })
 </script>
 
@@ -136,11 +90,11 @@ onMounted(async () => {
   </div>
 
   <!-- Loading -->
-  <LoadingComponent v-if="loading" size="lg" message="Nieuws laden…" />
+  <LoadingComponent v-if="newsStore.loading" size="lg" message="Nieuws laden…" />
 
   <!-- Error -->
-  <div v-else-if="error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r">
-    {{ error }}
+  <div v-else-if="newsStore.error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r">
+    {{ newsStore.error }}
   </div>
 
   <!-- Articles -->
@@ -157,9 +111,9 @@ onMounted(async () => {
         :description="featured.summary"
         :date="formatDateLong(featured.publishedAt)"
         :href="featured.url"
-        :bookmarked="isBookmarked(featured.url)"
+        :bookmarked="newsStore.isBookmarked(featured.url)"
         :show-bookmark="true"
-        @bookmark="handleNewsBookmark(featured!, $event)"
+        @bookmark="handleBookmark(featured!)"
       />
     </div>
 
@@ -176,9 +130,9 @@ onMounted(async () => {
         :description="article.summary"
         :date="formatDateLong(article.publishedAt)"
         :href="article.url"
-        :bookmarked="isBookmarked(article.url)"
+        :bookmarked="newsStore.isBookmarked(article.url)"
         :show-bookmark="true"
-        @bookmark="handleNewsBookmark(article, $event)"
+        @bookmark="handleBookmark(article)"
       />
     </div>
 
