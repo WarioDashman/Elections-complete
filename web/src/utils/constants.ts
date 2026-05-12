@@ -26,6 +26,25 @@ export const REPORT_REASONS: string[] = [
   'Beledigend', 'Spam', 'Misinformatie', 'Haatzaaiend', 'Anders',
 ]
 
+// ── Debattenkalender ──────────────────────────────────────────────────────────
+
+/** LocalStorage key used by both DebattenkalenderView and NotificationBellComponent. */
+export const DEBATE_STORAGE_KEY = 'debate_reminders'
+
+/** Debate type filter options shown in the filter bar. */
+export const DEBATE_TYPE_FILTERS: string[] = [
+  'Alle', 'plenair', 'commissie', 'debat', 'stemming', 'vragenuur',
+]
+
+/** Label, text-colour and background-colour for each debate type chip. */
+export const DEBATE_TYPE_META: Record<string, { label: string; color: string; bg: string }> = {
+  plenair:   { label: 'Plenair debat',       color: 'text-[#15365F]',  bg: 'bg-[#15365F]/10' },
+  commissie: { label: 'Commissievergadering', color: 'text-[#007B5F]',  bg: 'bg-[#007B5F]/10' },
+  debat:     { label: 'Debat',               color: 'text-[#C3A456]',  bg: 'bg-[#C3A456]/15' },
+  stemming:  { label: 'Stemming',            color: 'text-purple-700', bg: 'bg-purple-100'    },
+  vragenuur: { label: 'Vragenuur',           color: 'text-gray-600',   bg: 'bg-gray-100'      },
+}
+
 // ── Partijprogramma ───────────────────────────────────────────────────────────
 
 /** Maximum number of parties that can be compared side by side. */
