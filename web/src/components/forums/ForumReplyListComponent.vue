@@ -25,7 +25,7 @@
                     </span>
                     <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[#15365f]/10 text-[#15365f]">jouw reactie</span>
                 </div>
-                <span class="text-xs text-gray-400 ml-auto">{{ formattedDate(reply.dateCreated) }}</span>
+                <span class="text-xs text-gray-400 ml-auto">{{ formatDate(reply.dateCreated) }}</span>
 
                 <!-- 3-dots menu (only for logged-in users on others' replies) -->
                 <div v-if="isLoggedIn && !isOwn(reply)" class="relative ml-1" @click.stop>
@@ -126,10 +126,6 @@ function handleLikeClick(replyId: number) {
 
 function isOwn(reply: Reply): boolean {
     return !!props.currentAccountId && reply.author?.id === props.currentAccountId
-}
-
-function formattedDate(dateStr: string) {
-    return formatDate(dateStr)
 }
 
 onMounted(() => window.addEventListener('click', closeMenus))
