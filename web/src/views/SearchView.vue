@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useNewsStore } from '@/stores/newsStore'
 import { useForumStore } from '@/stores/forumStore'
 import { usePartyStore } from '@/stores/partyStore'
-import { formatDate, formatDateLong } from '@/utils/formatters'
+import { formatDate, formatDateLong, imageProxyUrl } from '@/utils/formatters'
 
 const route = useRoute()
 const router = useRouter()
@@ -115,7 +115,7 @@ const totalResults = computed(() =>
           class="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-gray-100 shadow-sm hover:shadow-md hover:border-[#15365F]/30 transition-all no-underline group"
         >
           <div class="w-10 h-10 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0 overflow-hidden">
-            <img v-if="party.logoUrl" :src="party.logoUrl" :alt="party.name" class="w-full h-full object-contain p-1" />
+            <img v-if="party.logoUrl" :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" class="w-full h-full object-contain p-1" />
             <span v-else class="text-sm font-bold text-[#15365F]">{{ party.name.charAt(0) }}</span>
           </div>
           <div class="flex-1 min-w-0">
