@@ -2,8 +2,8 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import type { SavedReminder } from '@/types'
-
-const STORAGE_KEY = 'debate_reminders'
+import { formatDateDayMonth } from '@/utils/formatters'
+import { DEBATE_DEBATE_STORAGE_KEY } from '@/utils/constants'
 
 const router = useRouter()
 const reminders = ref<SavedReminder[]>([])
@@ -21,18 +21,14 @@ const upcomingReminders = computed(() =>
 
 const count = computed(() => upcomingReminders.value.length)
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })
-}
-
 function removeReminder(id: string) {
   reminders.value = reminders.value.filter((r) => r.id !== id)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders.value))
+  localStorage.setItem(DEBATE_STORAGE_KEY, JSON.stringify(reminders.value))
 }
 
 function loadReminders() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = localStorage.getItem(DEBATE_STORAGE_KEY)
     reminders.value = saved ? JSON.parse(saved) : []
   } catch {
     reminders.value = []
@@ -40,7 +36,7 @@ function loadReminders() {
 }
 
 function onStorageChange(e: StorageEvent) {
-  if (e.key === STORAGE_KEY) loadReminders()
+  if (e.key === DEBATE_STORAGE_KEY) loadReminders()
 }
 
 function onClickOutside(e: MouseEvent) {
@@ -120,7 +116,7 @@ onUnmounted(() => {
             class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors"
           >
             <div class="shrink-0 flex flex-col items-center bg-[#15365F]/8 rounded-xl px-2 py-1.5 min-w-[48px]">
-              <span class="text-xs font-bold text-[#15365F]">{{ formatDate(reminder.date) }}</span>
+              <span class="text-xs font-bold text-[#15365F]">{{ formatDateDayMonth(reminder.date) }}</span>
               <span class="text-[10px] text-gray-400">{{ reminder.time ?? '' }}</span>
             </div>
             <div class="flex-1 min-w-0">
