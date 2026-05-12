@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+defineOptions({ inheritAttrs: false })
 import { computed, ref } from 'vue'
 import type { Forum } from '@/types'
 import { useAuthStore } from '@/stores/authStore'
@@ -36,6 +37,7 @@ async function handleBookmark() {
 
 <template>
     <CardComponent
+        v-bind="$attrs"
         variant="grid"
         badge-color="blue"
         :badge="forum.type"

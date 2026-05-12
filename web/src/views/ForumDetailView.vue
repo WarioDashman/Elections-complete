@@ -177,6 +177,7 @@ import { getMyBookmarks, toggleForumBookmark } from '@/services/bookmarkService'
 import { getAllRepliesByForumId, createReply, toggleReplyLike } from '@/services/replyService'
 import { reportForum, reportReply } from '@/services/reportService'
 import { useAuthStore } from '@/stores/authStore'
+import { useToastStore } from '@/stores/toastStore'
 import { formatDateLong } from '@/utils/formatters'
 import { REPORT_REASONS } from '@/utils/constants'
 import ForumDetailHeaderComponent from '@/components/forums/ForumDetailHeaderComponent.vue'
@@ -202,6 +203,7 @@ const bookmarkLoading = ref(false)
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
 
 // Report modal state
 const showReportModal = ref(false)
@@ -298,32 +300,53 @@ async function handleReplySubmit(payload: { content: string }) {
 
 async function handleForumLike() {
     if (!formId.value || !forum.value) return
+    const wasLiked = forum.value.likedByMe
+    // Optimistic update
+    forum.value = {
+        ...forum.value,
+        likeCount: forum.value.likeCount + (wasLiked ? -1 : 1),
+        likedByMe: !wasLiked,
+    }
     try {
         const result = await toggleForumLike(formId.value)
         forum.value = { ...forum.value, likeCount: result.likeCount, likedByMe: result.liked }
-    } catch { /* silent */ }
+    } catch {
+        // Revert
+        forum.value = { ...forum.value, likeCount: forum.value.likeCount + (wasLiked ? 1 : -1), likedByMe: wasLiked }
+        toastStore.show('Kon like niet opslaan', 'error')
+    }
 }
 
 async function handleReplyLike(replyId: number) {
+    const idx = replies.value.findIndex(r => r.id === replyId)
+    if (idx === -1) return
+    const prev = replies.value[idx]
+    const wasLiked = prev.likedByMe
+    // Optimistic update
+    replies.value[idx] = { ...prev, likeCount: prev.likeCount + (wasLiked ? -1 : 1), likedByMe: !wasLiked }
     try {
         const result = await toggleReplyLike(String(replyId))
-        const idx = replies.value.findIndex(r => r.id === replyId)
-        if (idx !== -1) {
-            replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
-        }
-    } catch { /* silent */ }
+        replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
+    } catch {
+        // Revert
+        replies.value[idx] = prev
+        toastStore.show('Kon like niet opslaan', 'error')
+    }
 }
 
 async function handleBookmark() {
-    if (!authStore.isLoggedIn) {
-        showLoginModal.value = true
-        return
-    }
+    if (!authStore.isLoggedIn) { showLoginModal.value = true; return }
     if (bookmarkLoading.value || !forum.value) return
+    const prev = isBookmarked.value
+    isBookmarked.value = !isBookmarked.value  // Optimistic
     bookmarkLoading.value = true
     try {
         const result = await toggleForumBookmark(forum.value.id)
         isBookmarked.value = result.bookmarked
+        toastStore.show(result.bookmarked ? 'Forum opgeslagen' : 'Bladwijzer verwijderd', result.bookmarked ? 'success' : 'info')
+    } catch {
+        isBookmarked.value = prev  // Revert
+        toastStore.show('Kon bladwijzer niet opslaan', 'error')
     } finally {
         bookmarkLoading.value = false
     }

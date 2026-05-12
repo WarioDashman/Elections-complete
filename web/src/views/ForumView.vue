@@ -120,6 +120,7 @@ onMounted(() => {
       <AllForumsComponent
         :forums="filteredForums"
         :bookmarked-forum-ids="forumStore.bookmarkedForumIds"
+        :loading="forumStore.loading"
       />
     </div>
   </div>

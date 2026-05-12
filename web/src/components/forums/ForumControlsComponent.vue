@@ -1,5 +1,5 @@
 <template>
-    <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+    <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
         <div class="max-w-6xl mx-auto flex items-center gap-3">
 
             <div class="flex-1 min-w-[180px]">
