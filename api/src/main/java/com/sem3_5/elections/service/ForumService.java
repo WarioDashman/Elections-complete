@@ -25,6 +25,7 @@ public class ForumService implements IForumService {
     private final ForumRepository forumRepository;
     private final ForumMapper forumMapper;
     private final AccountRepository accountRepository;
+    private final EmailService emailService;
 
     @Override
     public List<ForumResponse> getAllForums(JWToken jwtInfo) {
@@ -98,6 +99,16 @@ public class ForumService implements IForumService {
             forum.getLikedBy().removeIf(a -> a.getId().equals(accountId));
         } else {
             forum.getLikedBy().add(account);
+            Account forumAuthor = forum.getAuthor();
+            if (forumAuthor != null
+                    && forumAuthor.isEmailLikes()
+                    && !forumAuthor.getId().equals(accountId)
+                    && forumAuthor.getEmail() != null && !forumAuthor.getEmail().isBlank()) {
+                emailService.sendLikeNotification(
+                        forumAuthor.getEmail(), forumAuthor.getName(),
+                        forum.getTitle(), forum.getId(),
+                        account.getName());
+            }
         }
         forumRepository.save(forum);
         return new LikeResponse(forum.getLikedBy().size(), !alreadyLiked);

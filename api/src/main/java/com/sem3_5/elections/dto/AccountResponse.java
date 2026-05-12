@@ -17,4 +17,8 @@ public class AccountResponse {
     private String name;
     private String email;
     private Role role;
+    private String profileColor;
+    private boolean emailReplies;
+    private boolean emailLikes;
+    private boolean emailNews;
 }

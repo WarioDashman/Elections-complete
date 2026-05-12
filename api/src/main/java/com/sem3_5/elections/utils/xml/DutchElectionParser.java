@@ -87,7 +87,12 @@ public class DutchElectionParser {
         parseFiles(folderName, "Kandidatenlijsten_%s".formatted(electionId), new EMLHandler(candidatesListTransformer));
 
         parseFiles(folderName, "Telling_%s_gemeente".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+
+        parseFiles(folderName, "Telling_%s_openbaar_lichaam".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+        parseFiles(folderName, "Telling_%s_NBSB".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+
         parseFiles(folderName, "Telling_%s_kieskring".formatted(electionId), new EMLHandler(constituencyVotesTransformer));
+
         parseFiles(folderName, "Totaaltelling_%s".formatted(electionId), new EMLHandler(nationalVotesTransformer));
 
         parseFiles(folderName, "Resultaat_%s".formatted(electionId), new EMLHandler(resultTransformer));
