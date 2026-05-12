@@ -10,7 +10,7 @@ import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByCons
 import ChartComponent from '@/components/ChartComponent.vue'
 import type { Party, Candidate, Constituency, Municipality } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
-import { formatNumber } from '@/utils/formatters'
+import { formatNumber, candidateDisplayName } from '@/utils/formatters'
 
 // ─── stores ───────────────────────────────────────────────────────────────────
 const partyStore     = usePartyStore()
@@ -90,12 +90,12 @@ const votesB = computed((): number => {
 
 const labelA = computed(() =>
     compareType.value === 'candidates'
-        ? candidateA.value ? `${candidateA.value.firstName} ${candidateA.value.lastName}` : 'A'
+        ? candidateA.value ? candidateDisplayName(candidateA.value, 'A') : 'A'
         : partyA.value?.name ?? 'A',
 )
 const labelB = computed(() =>
     compareType.value === 'candidates'
-        ? candidateB.value ? `${candidateB.value.firstName} ${candidateB.value.lastName}` : 'B'
+        ? candidateB.value ? candidateDisplayName(candidateB.value, 'B') : 'B'
         : partyB.value?.name ?? 'B',
 )
 
@@ -277,7 +277,7 @@ onMounted(loadData)
                         >
                             <option value="" disabled>Kies een kandidaat</option>
                             <option v-for="c in candidates" :key="c.id" :value="c.id" :disabled="c.id === candidateB?.id">
-                                {{ c.firstName }} {{ c.lastName }} ({{ c.partyName }})
+                                {{ candidateDisplayName(c) }} ({{ c.partyName }})
                             </option>
                         </select>
                         <div v-if="candidateA" class="mt-4 flex flex-col gap-1.5">
@@ -327,7 +327,7 @@ onMounted(loadData)
                         >
                             <option value="" disabled>Kies een kandidaat</option>
                             <option v-for="c in candidates" :key="c.id" :value="c.id" :disabled="c.id === candidateA?.id">
-                                {{ c.firstName }} {{ c.lastName }} ({{ c.partyName }})
+                                {{ candidateDisplayName(c) }} ({{ c.partyName }})
                             </option>
                         </select>
                         <div v-if="candidateB" class="mt-4 flex flex-col gap-1.5">
