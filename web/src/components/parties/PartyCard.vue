@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Party } from '@/types'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
+import { imageProxyUrl } from '@/utils/formatters'
 
 const props = defineProps<{ party: Party; liveSeats?: number | null }>()
 
@@ -18,7 +19,7 @@ const onLogoError = (event: Event) => {
     <!-- Logo area -->
     <div class="h-32 flex items-center justify-center p-4 bg-[#f9fafb] rounded-t-xl border-b border-[#e5e7eb]">
       <img class="max-h-20 max-w-[80%] object-contain"
-           :src="party.logoUrl ?? '/favicon.ico'" :alt="party.name" @error="onLogoError" />
+           :src="imageProxyUrl(party.logoUrl) ?? '/favicon.ico'" :alt="party.name" @error="onLogoError" />
     </div>
 
     <!-- Info area -->
