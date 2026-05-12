@@ -120,7 +120,7 @@
             <!-- Reason options -->
             <div class="flex flex-col gap-2">
                 <label
-                    v-for="option in reportReasons"
+                    v-for="option in REPORT_REASONS"
                     :key="option"
                     class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
                     :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
@@ -211,8 +211,6 @@ const reportAnonymous = ref(false)
 const reportError = ref<string | null>(null)
 const reportSuccess = ref(false)
 const isReporting = ref(false)
-
-const reportReasons = REPORT_REASONS
 
 const isOwnForum = computed(() =>
     !!authStore.account && !!forum.value && forum.value.author?.id === authStore.account.id
