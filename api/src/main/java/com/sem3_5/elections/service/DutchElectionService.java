@@ -75,10 +75,22 @@ public class DutchElectionService {
     }
 
     public Election readResults(String electionId, String folderName) {
-        // If we already have the results, there is no need to process the files
+        // If we already have the results in memory, there is no need to process the files
         Election election = getElection(electionId);
         if (election != null) {
             return election;
+        }
+
+        // If candidates already exist in the DB this election was fully imported before.
+        // Reconstruct the in-memory election from the DB and skip all XML parsing.
+        if (candidateRepository.existsByElectionId(electionId)) {
+            Election loaded = electionRepository.findById(electionId);
+            if (loaded != null) {
+                partyRepository.findByElectionId(electionId).forEach(loaded::addParty);
+                elections.put(electionId, loaded);
+                log.info("Election {} already in database — skipping XML import", electionId);
+                return loaded;
+            }
         }
 
         election = new Election(electionId);
