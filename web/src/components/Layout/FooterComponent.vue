@@ -17,10 +17,13 @@
           v-for="link in [
             { to: '/', label: 'Home' },
             { to: '/partylist', label: 'Partijen' },
-            { to: '/forums', label: 'Forums' },
-            { to: '/nieuws', label: 'Nieuws' },
-            { to: '/stemwijzer', label: 'Stemwijzer' },
             { to: '/compare', label: 'Vergelijken' },
+            { to: '/stemwijzer', label: 'Stemwijzer' },
+            { to: '/partijprogramma', label: 'Programma\'s' },
+            { to: '/debattenkalender', label: 'Debatten' },
+            { to: '/nieuws', label: 'Nieuws' },
+            { to: '/forums', label: 'Forums' },
+            { to: '/democratie', label: 'Over democratie' },
           ]"
           :key="link.to"
           :to="link.to"
