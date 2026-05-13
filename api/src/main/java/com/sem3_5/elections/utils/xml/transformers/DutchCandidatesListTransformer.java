@@ -11,8 +11,6 @@ import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,14 +47,9 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String partyName = electionData.get(REGISTERED_NAME);
         String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
 
-        try {
-            currentParty = election.getParty(partyName);
-            // Keep the same object reference so the candidates map remains intact
-            if (affiliationIdStr != null) {
-                currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
-                partyRepository.save(currentParty);
-            }
-        } catch (NoSuchElementException e) {
+        currentParty = election.getParty(partyName);
+
+        if (currentParty == null) {
             log.warn("Party not found in election, creating new entry: {}", partyName);
             currentParty = new Party();
             currentParty.setName(partyName);
@@ -64,9 +57,24 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
             if (affiliationIdStr != null) {
                 currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
             }
-            // Use the returned entity so currentParty has its generated id set
             currentParty = partyRepository.save(currentParty);
             election.addParty(currentParty);
+            return;
+        }
+
+        // Party already in memory — populate its candidates from DB if not yet done,
+        // so the duplicate-check in registerCandidate works correctly on restart.
+        if (currentParty.getCandidates().isEmpty()) {
+            List<com.sem3_5.elections.model.Candidate> existing = candidateRepository.findByPartyId(currentParty.getId());
+            existing.forEach(currentParty::addCandidate);
+        }
+
+        if (affiliationIdStr != null) {
+            Long affiliationId = parseLongOrNull(affiliationIdStr);
+            if (!affiliationId.equals(currentParty.getAffiliationId())) {
+                currentParty.setAffiliationId(affiliationId);
+                partyRepository.save(currentParty);
+            }
         }
     }
 
