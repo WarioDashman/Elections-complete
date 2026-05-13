@@ -27,6 +27,9 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     private final PartyRepository partyRepository;
     private Party currentParty;
     private final List<Candidate> pendingCandidates = new ArrayList<>();
+    // Parallel list tracking the in-memory Party for each pending candidate,
+    // so flush() doesn't need to call c.getParty() on the returned (lazy-proxy) entities.
+    private final List<Party> pendingCandidateParties = new ArrayList<>();
 
 
     /**
@@ -100,18 +103,19 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         candidate.setLocality(electionData.get(LOCALITY_NAME));      // qualifying address city
         candidate.setShortCode(electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE));
 
-        pendingCandidates.add(candidate); // batched — flushed with IDs after the file is fully parsed
+        pendingCandidates.add(candidate);
+        pendingCandidateParties.add(currentParty);
     }
 
     @Override
     public void flush() {
         if (!pendingCandidates.isEmpty()) {
             List<Candidate> saved = candidateRepository.saveAll(pendingCandidates);
-            // saveAll returns managed entities with generated IDs — add them to the party's in-memory map
-            for (Candidate c : saved) {
-                c.getParty().addCandidate(c);
+            for (int i = 0; i < saved.size(); i++) {
+                pendingCandidateParties.get(i).addCandidate(saved.get(i));
             }
             pendingCandidates.clear();
+            pendingCandidateParties.clear();
         }
     }
 
