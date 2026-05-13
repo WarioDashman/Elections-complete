@@ -6,6 +6,7 @@ import com.sem3_5.elections.model.Party;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -23,5 +24,13 @@ public class PartyRepository extends EntityRepository<Party> {
                 .setParameter("name", name)
                 .getResultStream()
                 .findFirst();
+    }
+
+    public List<Party> findByElectionId(String electionId) {
+        return entityManager.createQuery(
+                "SELECT p FROM Party p WHERE p.electionId = :electionId",
+                Party.class)
+                .setParameter("electionId", electionId)
+                .getResultList();
     }
 }
