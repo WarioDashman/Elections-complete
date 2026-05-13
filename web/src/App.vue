@@ -19,8 +19,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <NavBarComponent />
-  <RouterView />
-  <FooterComponent />
+  <div class="min-h-screen flex flex-col">
+    <NavBarComponent />
+    <main class="flex-1 flex flex-col">
+      <RouterView />
+    </main>
+    <FooterComponent />
+  </div>
   <ToastContainerComponent />
 </template>

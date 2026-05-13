@@ -13,24 +13,26 @@
       <!-- Nav links -->
       <div class="flex flex-col gap-1.5">
         <p class="text-blue-400 text-xs font-semibold uppercase tracking-widest mb-1">Navigatie</p>
-        <RouterLink
-          v-for="link in [
-            { to: '/', label: 'Home' },
-            { to: '/partylist', label: 'Partijen' },
-            { to: '/compare', label: 'Vergelijken' },
-            { to: '/stemwijzer', label: 'Stemwijzer' },
-            { to: '/partijprogramma', label: 'Programma\'s' },
-            { to: '/debattenkalender', label: 'Debatten' },
-            { to: '/nieuws', label: 'Nieuws' },
-            { to: '/forums', label: 'Forums' },
-            { to: '/democratie', label: 'Over democratie' },
-          ]"
-          :key="link.to"
-          :to="link.to"
-          class="text-sm text-white/60 hover:text-white no-underline transition-colors duration-150 w-fit"
-        >
-          {{ link.label }}
-        </RouterLink>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-1.5">
+          <RouterLink
+            v-for="link in [
+              { to: '/', label: 'Home' },
+              { to: '/partylist', label: 'Partijen' },
+              { to: '/compare', label: 'Vergelijken' },
+              { to: '/stemwijzer', label: 'Stemwijzer' },
+              { to: '/partijprogramma', label: 'Programma\'s' },
+              { to: '/debattenkalender', label: 'Debatten' },
+              { to: '/nieuws', label: 'Nieuws' },
+              { to: '/forums', label: 'Forums' },
+              { to: '/democratie', label: 'Over democratie' },
+            ]"
+            :key="link.to"
+            :to="link.to"
+            class="text-sm text-white/60 hover:text-white no-underline transition-colors duration-150 w-fit"
+          >
+            {{ link.label }}
+          </RouterLink>
+        </div>
       </div>
 
       <!-- Account links -->
