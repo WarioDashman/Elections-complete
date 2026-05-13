@@ -71,6 +71,19 @@ public class WikidataService {
     private volatile boolean loaded = false;
     private Map<String, WikidataPartyInfo> wikidataIndex = new HashMap<>();
 
+    // Maps XML RegisteredName values (lowercase) to one or more Wikidata index keys to try.
+    // Needed when the XML name format doesn't substring-match the Wikidata label.
+    private static final Map<String, List<String>> XML_TO_WIKIDATA_KEYS = Map.of(
+        "groenlinks / partij van de arbeid (pvda)", List.of("groenlinks-pvda", "groenlinks"),
+        "bvnl / groep van haga",                   List.of("bvnl", "belang van nederland"),
+        "pvv (partij voor de vrijheid)",            List.of("pvv", "partij voor de vrijheid"),
+        "sp (socialistische partij)",               List.of("sp", "socialistische partij"),
+        "staatkundig gereformeerde partij (sgp)",   List.of("staatkundig gereformeerde partij", "sgp"),
+        "50plus",                                   List.of("50plus"),
+        "bij1",                                     List.of("bij1"),
+        "ja21",                                     List.of("ja21")
+    );
+
     public WikidataPartyInfo getPartyInfo(String partyName) {
         ensureLoaded();
 
@@ -207,13 +220,25 @@ public class WikidataService {
     private WikidataPartyInfo resolve(String partyName) {
         String key = partyName.toLowerCase();
 
+        // 1. Exact match
         WikidataPartyInfo hit = wikidataIndex.get(key);
         if (hit != null) return hit;
 
+        // 2. Known XML name → explicit Wikidata key mappings
+        List<String> candidates = XML_TO_WIKIDATA_KEYS.get(key);
+        if (candidates != null) {
+            for (String candidate : candidates) {
+                WikidataPartyInfo mapped = wikidataIndex.get(candidate);
+                if (mapped != null) return mapped;
+            }
+        }
+
+        // 3. Substring match: XML name contains a Wikidata key
         for (Map.Entry<String, WikidataPartyInfo> entry : wikidataIndex.entrySet()) {
             if (key.contains(entry.getKey())) return entry.getValue();
         }
 
+        // 4. Substring match: Wikidata key contains the XML name
         for (Map.Entry<String, WikidataPartyInfo> entry : wikidataIndex.entrySet()) {
             if (entry.getKey().contains(key)) return entry.getValue();
         }
