@@ -80,6 +80,7 @@ const navLinks = [
   { to: '/compare', label: 'Vergelijken' },
   { to: '/partijprogramma', label: "Programma's" },
   { to: '/debattenkalender', label: 'Debatten' },
+  { to: '/democratie', label: 'Over democratie' },
 ]
 </script>
 
