@@ -7,15 +7,13 @@
 
         <div class="flex items-center gap-4 pt-2 border-t border-gray-100">
             <button
-                @click="$emit('toggleLike')"
-                :disabled="!isLoggedIn"
+                @click="handleLikeClick"
                 :title="isLoggedIn ? (liked ? 'Like verwijderen' : 'Like geven') : 'Log in om te liken'"
                 :class="[
                     'flex items-center gap-2 text-sm font-medium rounded-xl px-4 py-2 transition-all duration-150',
                     liked
                         ? 'bg-red-50 text-red-500 hover:bg-red-100'
                         : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600',
-                    !isLoggedIn && 'cursor-default opacity-60'
                 ]"
             >
                 <svg
@@ -59,7 +57,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 
-defineProps<{
+const props = defineProps<{
     description: string
     likeCount: number
     liked: boolean
@@ -70,6 +68,7 @@ defineProps<{
 const emit = defineEmits<{
     toggleLike: []
     report: []
+    requireLogin: []
 }>()
 
 const menuOpen = ref(false)
@@ -77,6 +76,14 @@ const menuOpen = ref(false)
 function onReport() {
     menuOpen.value = false
     emit('report')
+}
+
+function handleLikeClick() {
+    if (!props.isLoggedIn) {
+        emit('requireLogin')
+    } else {
+        emit('toggleLike')
+    }
 }
 
 function closeMenu() {

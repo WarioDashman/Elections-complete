@@ -1,10 +1,7 @@
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[#15365F] mb-6 flex items-center gap-2">
-            <i class="fas fa-bookmark text-sm"></i> Opgeslagen
-        </h2>
+    <SectionPanelComponent icon="fas fa-bookmark" title="Opgeslagen">
 
-        <div v-if="loading" class="text-sm text-gray-400 text-center py-6">Laden…</div>
+        <LoadingComponent v-if="loading" size="sm" />
 
         <div v-else-if="bookmarkedForums.length === 0 && newsBookmarks.length === 0"
              class="text-sm text-gray-400 text-center py-6">
@@ -84,13 +81,15 @@
             </div>
 
         </div>
-    </div>
+    </SectionPanelComponent>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getMyBookmarks, toggleForumBookmark, toggleNewsBookmark, type SavedNews } from '@/services/bookmarkService'
+import SectionPanelComponent from '@/components/SectionPanelComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import { getAllForums } from '@/services/forumService'
 import type { Forum } from '@/types'
 
@@ -115,7 +114,9 @@ async function removeForumBookmark(forumId: number) {
 }
 
 async function removeNewsBookmark(url: string) {
-    await toggleNewsBookmark({ url })
+    const item = newsBookmarks.value.find((n) => n.url === url)
+    if (!item) return
+    await toggleNewsBookmark(item)
     newsBookmarks.value = newsBookmarks.value.filter((n) => n.url !== url)
 }
 

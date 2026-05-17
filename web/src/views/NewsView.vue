@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { getLatestNews } from '@/services/newsService'
 import type { NewsArticle } from '@/types'
 import { getMyBookmarks, toggleNewsBookmark } from '@/services/bookmarkService'
 import { useAuthStore } from '@/stores/authStore'
+import CardComponent from '@/components/CardComponent.vue'
+import ModalComponent from '@/components/ModalComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import FilterDropdownComponent from '@/components/FilterDropdownComponent.vue'
 import SortDropdownComponent from '@/components/SortDropdownComponent.vue'
 import type { SortOption } from '@/components/SortDropdownComponent.vue'
 
 const authStore = useAuthStore()
+const router = useRouter()
+const showLoginModal = ref(false)
 const articles = ref<NewsArticle[]>([])
 const query = ref('')
 const activeSource = ref('')
@@ -54,7 +60,7 @@ const filteredArticles = computed(() => {
 const featured = computed(() => filteredArticles.value[0] ?? null)
 const rest = computed(() => filteredArticles.value.slice(1))
 
-// Set of bookmarked news URLs
+// ── Bookmarks ────────────────────────────────────────────────────────────────
 const bookmarkedUrls = ref<Set<string>>(new Set())
 const bookmarkLoading = ref<Set<string>>(new Set())
 
@@ -63,8 +69,10 @@ function isBookmarked(url: string) {
 }
 
 async function handleNewsBookmark(article: NewsArticle, e: Event) {
-  e.preventDefault()
-  e.stopPropagation()
+  if (!authStore.isLoggedIn) {
+    showLoginModal.value = true
+    return
+  }
   if (bookmarkLoading.value.has(article.url)) return
   bookmarkLoading.value = new Set([...bookmarkLoading.value, article.url])
   try {
@@ -93,9 +101,7 @@ function formatDate(iso: string | null): string {
   if (!iso) return ''
   try {
     return new Date(iso).toLocaleDateString('nl-NL', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
+      day: 'numeric', month: 'long', year: 'numeric',
     })
   } catch {
     return iso
@@ -124,9 +130,7 @@ onMounted(async () => {
   <div class="bg-[#15365F] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto">
       <h1 class="text-4xl font-bold leading-tight m-0">Politiek Nieuws</h1>
-      <p class="text-white/60 mt-2 text-base m-0">
-        Laatste berichten van NOS Politiek en NU.nl
-      </p>
+      <p class="text-white/60 mt-2 text-base m-0">Laatste berichten van NOS Politiek en NU.nl</p>
     </div>
   </div>
 
@@ -136,131 +140,72 @@ onMounted(async () => {
       <div class="flex-1">
         <SearchInputComponent v-model="query" placeholder="Zoek een artikel…" />
       </div>
-      <FilterDropdownComponent
-        v-model="activeSource"
-        :options="sources"
-        label="Bron"
-        icon="fas fa-newspaper"
-      />
+      <FilterDropdownComponent v-model="activeSource" :options="sources" label="Bron" icon="fas fa-newspaper" />
       <SortDropdownComponent v-model="sort" :options="sortOptions" />
     </div>
   </div>
 
   <!-- Loading -->
-  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-16 flex justify-center text-[#6b7280]">
-    <span>Laden…</span>
-  </div>
+  <LoadingComponent v-if="loading" size="lg" message="Nieuws laden…" />
 
   <!-- Error -->
-  <div
-    v-else-if="error"
-    class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r"
-  >
+  <div v-else-if="error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r">
     {{ error }}
   </div>
 
-  <!-- Articles grid -->
+  <!-- Articles -->
   <div v-else class="max-w-6xl mx-auto px-6 py-8">
 
-    <!-- Featured article (first item) -->
-    <a
-      v-if="featured"
-      :href="featured.url"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="no-underline block mb-6 group"
-    >
-      <div class="bg-white border border-[#e5e7eb] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex flex-col md:flex-row">
-          <div
-            v-if="featured.imageUrl"
-            class="md:w-96 shrink-0 bg-[#f3f4f6] overflow-hidden"
-          >
-            <img
-              :src="featured.imageUrl"
-              :alt="featured.title"
-              class="w-full h-56 md:h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          </div>
-          <div class="p-6 flex flex-col justify-between gap-3">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-widest text-[#C3A456]">
-                {{ featured.source }}
-              </span>
-              <h2 class="text-2xl font-bold text-[#111827] mt-1 leading-snug group-hover:text-[#15365F] transition-colors">
-                {{ featured.title }}
-              </h2>
-              <p v-if="featured.summary" class="text-[#6b7280] text-sm leading-relaxed mt-2 line-clamp-3">
-                {{ featured.summary }}
-              </p>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-[#9ca3af]">{{ formatDate(featured.publishedAt) }}</span>
-              <div class="flex items-center gap-3">
-                <button
-                  v-if="authStore.isLoggedIn"
-                  @click="(e) => handleNewsBookmark(featured!, e)"
-                  :title="isBookmarked(featured.url) ? 'Verwijder bladwijzer' : 'Sla op'"
-                  class="transition-colors duration-150"
-                  :class="isBookmarked(featured.url) ? 'text-[#C3A456]' : 'text-[#9ca3af] hover:text-[#C3A456]'"
-                >
-                  <i class="fas fa-bookmark text-sm"></i>
-                </button>
-                <span class="text-sm text-[#15365F] font-medium">Lees meer →</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </a>
+    <!-- Featured article -->
+    <div v-if="featured" class="mb-6">
+      <CardComponent
+        variant="hero"
+        badge-color="gold"
+        :image="featured.imageUrl"
+        :badge="featured.source"
+        :title="featured.title"
+        :description="featured.summary"
+        :date="formatDate(featured.publishedAt)"
+        :href="featured.url"
+        :bookmarked="isBookmarked(featured.url)"
+        :show-bookmark="true"
+        @bookmark="handleNewsBookmark(featured!, $event)"
+      />
+    </div>
 
-    <!-- Remaining articles grid -->
+    <!-- Grid articles -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <a
+      <CardComponent
         v-for="article in rest"
         :key="article.url"
+        variant="grid"
+        badge-color="gold"
+        :image="article.imageUrl"
+        :badge="article.source"
+        :title="article.title"
+        :description="article.summary"
+        :date="formatDate(article.publishedAt)"
         :href="article.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="no-underline group"
-      >
-        <div class="bg-white border border-[#e5e7eb] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full flex flex-col">
-          <div v-if="article.imageUrl" class="overflow-hidden bg-[#f3f4f6]">
-            <img
-              :src="article.imageUrl"
-              :alt="article.title"
-              class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          </div>
-          <div class="p-4 flex flex-col gap-2 flex-1">
-            <span class="text-xs font-semibold uppercase tracking-widest text-[#C3A456]">
-              {{ article.source }}
-            </span>
-            <h3 class="text-base font-semibold text-[#111827] leading-snug group-hover:text-[#15365F] transition-colors line-clamp-3">
-              {{ article.title }}
-            </h3>
-            <p v-if="article.summary" class="text-[#6b7280] text-sm leading-relaxed line-clamp-2 flex-1">
-              {{ article.summary }}
-            </p>
-            <div class="flex items-center justify-between mt-auto pt-1">
-              <span class="text-xs text-[#9ca3af]">{{ formatDate(article.publishedAt) }}</span>
-              <button
-                v-if="authStore.isLoggedIn"
-                @click="(e) => handleNewsBookmark(article, e)"
-                :title="isBookmarked(article.url) ? 'Verwijder bladwijzer' : 'Sla op'"
-                class="transition-colors duration-150"
-                :class="isBookmarked(article.url) ? 'text-[#C3A456]' : 'text-[#9ca3af] hover:text-[#C3A456]'"
-              >
-                <i class="fas fa-bookmark text-xs"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </a>
+        :bookmarked="isBookmarked(article.url)"
+        :show-bookmark="true"
+        @bookmark="handleNewsBookmark(article, $event)"
+      />
     </div>
 
     <p v-if="filteredArticles.length === 0" class="text-[#6b7280] text-center py-12">
       {{ query ? `Geen artikelen gevonden voor "${query}".` : 'Geen artikelen gevonden.' }}
     </p>
   </div>
+
+  <!-- Login required modal -->
+  <ModalComponent
+    v-if="showLoginModal"
+    variant="info"
+    title="Inloggen vereist"
+    description="Je moet ingelogd zijn om artikelen op te slaan."
+    confirm-text="Inloggen"
+    cancel-text="Sluiten"
+    @confirm="router.push('/login')"
+    @cancel="showLoginModal = false"
+  />
 </template>

@@ -1,26 +1,36 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch, computed } from 'vue'
 import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import PartyCard from '@/components/parties/PartyCard.vue'
+import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import { getAllParties } from '@/services/partyService'
 import type { Party } from '@/types'
 
-const YEARS = [2023, 2021]
+const YEARS: (number | string)[] = ['all', 2023, 2021]
+const ALL_YEARS = [2023, 2021]
 
-const selectedYear = ref(2023)
+const selectedYear = ref<number | string>(2023)
 const parties = ref<Party[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 const query = ref('')
 
-const electionId = computed(() => `TK${selectedYear.value}`)
-
 async function fetchParties() {
   loading.value = true
   error.value = null
   try {
-    parties.value = await getAllParties(electionId.value)
+    if (selectedYear.value === 'all') {
+      const results = await Promise.all(ALL_YEARS.map((y) => getAllParties(`TK${y}`)))
+      const seen = new Set<number>()
+      parties.value = results.flat().filter((p) => {
+        if (seen.has(p.id)) return false
+        seen.add(p.id)
+        return true
+      })
+    } else {
+      parties.value = await getAllParties(`TK${selectedYear.value}`)
+    }
   } catch {
     error.value = 'Kon partijen niet laden. Probeer het later opnieuw.'
   } finally {
@@ -29,7 +39,7 @@ async function fetchParties() {
 }
 
 function selectYear(year: number | string) {
-  selectedYear.value = Number(year)
+  selectedYear.value = year
 }
 
 onMounted(() => {
@@ -51,7 +61,7 @@ const visibleParties = computed(() => {
 <template>
   <PageHeroComponent
     title="Politieke Partijen"
-    :description="`Bekijk alle deelnemende partijen aan de Tweede Kamerverkiezingen van ${selectedYear}.`"
+    :description="selectedYear === 'all' ? 'Bekijk alle deelnemende partijen over alle Tweede Kamerverkiezingen.' : `Bekijk alle deelnemende partijen aan de Tweede Kamerverkiezingen van ${selectedYear}.`"
     :stat-value="loading ? '—' : parties.length"
     stat-label="Partijen"
     :selected-year="selectedYear"
@@ -69,13 +79,8 @@ const visibleParties = computed(() => {
   </div>
 
   <!-- States -->
-  <div v-if="loading" class="flex items-center justify-center py-24 text-[#6b7280]">
-    <span class="text-lg">Partijen laden…</span>
-  </div>
-
-  <div v-else-if="error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800">
-    {{ error }}
-  </div>
+  <AlertBannerComponent v-if="loading" variant="loading" message="Partijen laden…" />
+  <AlertBannerComponent v-else-if="error" variant="error" :message="error" />
 
   <div v-else-if="visibleParties.length === 0" class="flex items-center justify-center py-24 text-[#6b7280]">
     Geen partijen gevonden voor "{{ query }}".

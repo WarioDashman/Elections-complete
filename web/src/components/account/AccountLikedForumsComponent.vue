@@ -1,9 +1,20 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import type { Forum } from '@/types'
+import SectionPanelComponent from '@/components/SectionPanelComponent.vue'
+
+const PAGE_SIZE = 5
+const props = defineProps<{ forums: Forum[] }>()
+const showAll = ref(false)
+
+const visibleForums = computed(() =>
+    showAll.value ? props.forums : props.forums.slice(0, PAGE_SIZE)
+)
+</script>
+
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[#15365F] mb-6 flex items-center gap-2">
-            <i class="fas fa-heart text-sm text-[#C3A456]"></i> Gelikte onderwerpen
-            <span class="ml-auto text-xs font-normal text-gray-400">{{ forums.length }} totaal</span>
-        </h2>
+    <SectionPanelComponent icon="fas fa-heart" title="Gelikte onderwerpen" :count="forums.length" icon-class="text-[#C3A456]">
 
         <div v-if="!forums.length" class="text-center py-8 text-gray-400 text-sm">
             Je hebt nog geen onderwerpen geliked.
@@ -11,8 +22,7 @@
 
         <div v-else class="flex flex-col divide-y divide-gray-50">
             <RouterLink
-                v-for="forum in visibleForums"
-                :key="forum.id"
+                v-for="forum in visibleForums" :key="forum.id"
                 :to="`/forums/${forum.id}`"
                 class="flex items-start justify-between py-3 no-underline group"
             >
@@ -29,27 +39,11 @@
             </RouterLink>
         </div>
 
-        <button
-            v-if="forums.length > PAGE_SIZE"
+        <button v-if="forums.length > PAGE_SIZE"
             class="mt-4 text-xs text-[#15365F] hover:underline font-medium"
-            @click="showAll = !showAll"
-        >
+            @click="showAll = !showAll">
             {{ showAll ? 'Minder tonen' : `Alle ${forums.length} likes tonen` }}
         </button>
-    </div>
+
+    </SectionPanelComponent>
 </template>
-
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import type { Forum } from '@/types'
-
-const PAGE_SIZE = 5
-
-const props = defineProps<{ forums: Forum[] }>()
-const showAll = ref(false)
-
-const visibleForums = computed(() =>
-    showAll.value ? props.forums : props.forums.slice(0, PAGE_SIZE)
-)
-</script>

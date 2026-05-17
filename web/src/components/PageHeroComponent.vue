@@ -24,6 +24,15 @@ function selectYear(year: number | string) {
     emit('selectYear', year)
     yearOpen.value = false
 }
+
+/** Label shown on the button and in the dropdown for the current / each option */
+function yearLabel(year: number | string): string {
+    return year === 'all' ? 'Alle' : String(year)
+}
+
+/** Sublabel shown beneath the big year value */
+const yearSublabel = (year: number | string) =>
+    year === 'all' ? 'Verkiezingen' : 'Verkiezing'
 </script>
 
 <template>
@@ -59,27 +68,32 @@ function selectYear(year: number | string) {
                         class="flex items-center justify-center gap-3 cursor-pointer bg-transparent border-none p-0"
                         @click="yearOpen = !yearOpen"
                     >
-                        <p class="text-3xl font-bold">{{ selectedYear }}</p>
+                        <p class="text-3xl font-bold">{{ yearLabel(selectedYear ?? '') }}</p>
                         <i
                             class="fas fa-chevron-down text-xs text-[#C3A456] mt-1.5 transition-transform duration-200"
                             :class="yearOpen ? 'rotate-180' : ''"
                         ></i>
                     </button>
-                    <p class="text-blue-300 text-xs mt-0.5 uppercase tracking-wider">Seizoen</p>
+                    <p class="text-blue-300 text-xs mt-0.5 uppercase tracking-wider">
+                        {{ yearSublabel(selectedYear ?? '') }}
+                    </p>
 
                     <div
                         v-if="yearOpen"
-                        class="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-[#0d2240] rounded-lg shadow-xl py-1 min-w-[72px] z-20"
+                        class="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-[#0d2240] rounded-lg shadow-xl py-1 min-w-[96px] z-20"
                         @click.stop
                     >
                         <button
                             v-for="year in years"
                             :key="year"
                             class="block w-full text-center px-4 py-2 text-sm text-white hover:bg-white/10 cursor-pointer transition-colors"
-                            :class="year === selectedYear ? 'font-bold text-[#C3A456]' : 'font-normal'"
+                            :class="[
+                                year === selectedYear ? 'font-bold text-[#C3A456]' : 'font-normal',
+                                year === 'all' ? 'border-b border-white/10 mb-1' : '',
+                            ]"
                             @click="selectYear(year)"
                         >
-                            {{ year }}
+                            {{ year === 'all' ? 'Alle jaren' : year }}
                         </button>
                     </div>
                 </div>
