@@ -101,7 +101,7 @@ public class WikidataService {
         // Lazily fetch Wikipedia content if not yet enriched
         if (info.wikipediaTitle() != null && info.description() == null && info.historyText() == null) {
             String key = partyName.toLowerCase();
-            WikidataPartyCache dbEntry = partyCacheRepository.findById(key).orElse(null);
+            WikidataPartyCache dbEntry = partyCacheRepository.findById(key);
 
             if (dbEntry != null && dbEntry.isWikipediaFetched()) {
                 // Already fetched previously — use persisted result (may be null if page not found)
