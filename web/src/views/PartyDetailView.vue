@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import type { Candidate, Party, ChesParty, Fractie } from '@/types'
 import { useCandidateStore } from '@/stores/candidateStore'
+import { useAuthStore } from '@/stores/authStore'
 import { getParty } from '@/services/partyService'
 import { getNlChesParties, findChesByDutchName, lrgenToPercent } from '@/services/chesService'
 import { getActiveFracties } from '@/services/fractieService'
+import { followParty, unfollowParty, isFollowingParty } from '@/services/followService'
 import { formatNumber, imageProxyUrl } from '@/utils/formatters'
 import CandidatesTable from '@/components/parties/CandidatesTable.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
@@ -23,6 +26,27 @@ const props = defineProps<{ id: string }>()
 const ELECTION_ID = 'TK2023'
 
 const candidateStore = useCandidateStore()
+const authStore = useAuthStore()
+const router = useRouter()
+
+const following = ref(false)
+const followLoading = ref(false)
+
+async function toggleFollow() {
+  if (!party.value) return
+  followLoading.value = true
+  try {
+    if (following.value) {
+      await unfollowParty(ELECTION_ID, party.value.id)
+      following.value = false
+    } else {
+      await followParty(ELECTION_ID, party.value.id)
+      following.value = true
+    }
+  } finally {
+    followLoading.value = false
+  }
+}
 
 const party = ref<Party | null>(null)
 const candidates = ref<CandidateWithHistory[]>([])
@@ -67,6 +91,10 @@ async function loadParty() {
       getActiveFracties().catch(() => []),
     ])
     party.value = partyResponse
+
+    if (authStore.isLoggedIn) {
+      following.value = await isFollowingParty(ELECTION_ID, partyResponse.id).catch(() => false)
+    }
 
     const nameLower = partyResponse.name?.toLowerCase() ?? ''
     ches.value = findChesByDutchName(nameLower, allChes)
@@ -126,7 +154,24 @@ watch(() => props.id, loadParty, { immediate: true })
             Website →
           </a>
         </div>
+        <button
+          v-if="authStore.isLoggedIn && party"
+          @click="toggleFollow"
+          :disabled="followLoading"
+          class="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 w-fit"
+          :class="following
+            ? 'bg-white/20 text-white hover:bg-white/30'
+            : 'bg-[#C3A456] text-[#15365F] hover:bg-[#d4b96a]'"
+        >
+          <i :class="following ? 'fas fa-bell-slash' : 'fas fa-bell'" />
+          {{ following ? 'Ontvolgen' : 'Volgen' }}
+        </button>
       </div>
+
+      <button @click="router.back()"
+          class="ml-auto shrink-0 px-4 py-2 border border-white/30 text-white/70 text-sm rounded-lg hover:bg-white/10 transition-colors max-md:ml-0">
+          ← Terug
+      </button>
     </div>
   </div>
 
