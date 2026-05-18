@@ -79,6 +79,19 @@ onMounted(async () => {
       </div>
     </div>
 
+    <div class="info-box">
+      <h3>Informatie</h3>
+      <p>
+
+      </p>
+
+      <ul>
+        <li>Stempercentages</li>
+        <li>Partijen per provincie</li>
+        <li>Opkomstcijfers</li>
+      </ul>
+    </div>
+
   </div>
 </template>
 
@@ -156,5 +169,32 @@ body {
   font-weight: 700;
   margin-bottom: 16px;
   color: #111827;
+}
+
+.info-box {
+  margin-top: 24px;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.info-box h3 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.info-box p,
+.info-box li {
+  font-size: 16px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.info-box ul {
+  padding-left: 20px;
+  margin-top: 10px;
 }
 </style>
