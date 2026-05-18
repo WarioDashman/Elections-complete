@@ -88,6 +88,16 @@ public abstract class EntityRepository<Entity> {
     }
 
     /**
+     * Check whether an entity with the given identifier exists.
+     *
+     * @param id The unique identifier to check.
+     * @return true if an entity with the given id exists, false otherwise.
+     */
+    public boolean existsById(String id) {
+        return findById(id) != null;
+    }
+
+    /**
      * Delete an entity by its unique identifier.
      *
      * @param id The unique identifier of the entity to delete.
