@@ -4,6 +4,7 @@ export interface Forum {
     description: string
     type: string
     electionId: string
+    partyId?: number | null
     author: Account
     dateCreated: string
     replyCount: number
@@ -17,6 +18,19 @@ export interface ForumRequest {
     description: string
     type: string
     electionId: string
+    partyId?: number | null
+}
+
+export interface AppNotification {
+    id: number
+    type: string
+    title: string
+    body: string
+    partyId: number | null
+    partyName: string | null
+    forumId: number | null
+    read: boolean
+    createdAt: string
 }
 
 export interface Reply {
