@@ -79,19 +79,38 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div class="info-box">
-      <h3>Informatie</h3>
-      <p>
+    <div class="info-box" v-if="selected">
 
-      </p>
+      <h3 class="title">
+        {{ selected.statnaam }}
+      </h3>
 
-      <ul>
-        <li>Stempercentages</li>
-        <li>Partijen per provincie</li>
-        <li>Opkomstcijfers</li>
-      </ul>
+      <div class="grid">
+
+        <div class="card">
+          <h4>Algemeen</h4>
+          <p><strong>Code:</strong> {{ selected.statcode }}</p>
+          <p><strong>Type:</strong> {{ selected.rubriek }}</p>
+        </div>
+
+        <div class="card">
+          <h4>Jaar info</h4>
+          <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
+          <p><strong>Start:</strong> {{ selected.startdatum }}</p>
+        </div>
+
+        <div class="card">
+          <h4>Status</h4>
+          <p><strong>Gebied:</strong> actief</p>
+          <p><strong>ID:</strong> {{ selected.id }}</p>
+        </div>
+
+      </div>
     </div>
 
+    <div v-else class="info-box">
+      <h3>Klik op een provincie</h3>
+    </div>
   </div>
 </template>
 
@@ -196,5 +215,45 @@ body {
 .info-box ul {
   padding-left: 20px;
   margin-top: 10px;
+}
+
+.info-box {
+  margin-top: 24px;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #111827;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.card h4 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.card p {
+  font-size: 14px;
+  color: #374151;
+  margin: 6px 0;
 }
 </style>
