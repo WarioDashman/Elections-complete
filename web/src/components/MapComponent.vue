@@ -60,26 +60,54 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container">
-    <div ref="mapContainer" class="map"></div>
+  <div class="page">
 
-    <div v-if="selected" class="sidebar">
-      <h2>{{ selected.statnaam }}</h2>
-
-      <p><strong>Code:</strong> {{ selected.statcode }}</p>
-      <p><strong>Type:</strong> {{ selected.rubriek }}</p>
-      <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
+    <div class="header">
+      <h1>Nederlandse Verkiezingskaart</h1>
+      <p>Klik op een provincie om informatie te bekijken.</p>
     </div>
 
-      <div v-else>
-        <p>Klik op een gebied op de kaart</p>
+    <div class="container">
+      <div ref="mapContainer" class="map"></div>
+
+      <div v-if="selected" class="sidebar">
+        <h2>{{ selected.statnaam }}</h2>
+
+        <p><strong>Code:</strong> {{ selected.statcode }}</p>
+        <p><strong>Type:</strong> {{ selected.rubriek }}</p>
+        <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
       </div>
     </div>
+
+  </div>
 </template>
 
 <style scoped>
 body {
   background: #e2e8f0;
+}
+
+.page {
+  min-height: 100vh;
+  background: #e2e8f0;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.header {
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 42px;
+  font-weight: 800;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.header p {
+  font-size: 18px;
+  color: #475569;
 }
 
 .container {
