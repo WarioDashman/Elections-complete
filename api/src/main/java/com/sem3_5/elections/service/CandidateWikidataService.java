@@ -49,7 +49,7 @@ public class CandidateWikidataService {
         if (cached != null) return cached;
 
         // DB cache (survives restarts)
-        WikidataCandidateCache dbEntry = candidateCacheRepository.findById(key).orElse(null);
+        WikidataCandidateCache dbEntry = candidateCacheRepository.findById(key);
         if (dbEntry != null) {
             WikidataCandidateInfo info = dbEntry.toInfo();
             cache.put(key, info);
