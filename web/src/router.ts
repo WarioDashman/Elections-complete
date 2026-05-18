@@ -19,6 +19,7 @@ const routes = [
     { path: '/partijprogramma',                    name: 'PartijprogrammaPage', component: () => import('@/views/PartijprogrammaView.vue') },
     { path: '/search',                             name: 'SearchPage',          component: () => import('@/views/SearchView.vue') },
     { path: '/democratie',                         name: 'DemocratieLes',       component: () => import('@/views/DemocratieLesView.vue') },
+    { path: '/peilingen',                          name: 'Peilingen',           component: () => import('@/views/PeilingenView.vue') },
 ]
 
 const router = createRouter({
