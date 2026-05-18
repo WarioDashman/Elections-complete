@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import L from "leaflet";
 import { onMounted, ref } from "vue";
+import { Chart, registerables } from "chart.js";
+
+Chart.register(...registerables);
+
+const chartCanvas = ref<HTMLCanvasElement | null>(null);
+let chartInstance: Chart | null = null;
 
 const mapContainer = ref(null);
 const selected = ref<null | any>(null);
@@ -14,17 +20,15 @@ onMounted(async () => {
   const res = await fetch(url);
   const gemeenten = await res.json();
 
-  const layer = L.geoJSON(gemeenten, {
+  L.geoJSON(gemeenten, {
     interactive: true,
 
-    style: (feature: any) => {
-      return {
-        color: "#333",
-        weight: 1,
-        fillColor: "#4f46e5",
-        fillOpacity: 0.5
-      };
-    },
+    style: () => ({
+      color: "#333",
+      weight: 1,
+      fillColor: "#4f46e5",
+      fillOpacity: 0.5
+    }),
 
     onEachFeature: (feature: any, layer: any) => {
       layer.options.interactive = true;
@@ -36,15 +40,11 @@ onMounted(async () => {
       });
 
       layer.on("mouseover", () => {
-        layer.setStyle({
-          fillOpacity: 0.7
-        });
+        layer.setStyle({ fillOpacity: 0.7 });
       });
 
       layer.on("mouseout", () => {
-        layer.setStyle({
-          fillOpacity: 0.5
-        });
+        layer.setStyle({ fillOpacity: 0.5 });
       });
     }
   } as any).addTo(map);
@@ -55,7 +55,7 @@ onMounted(async () => {
     });
   }, 300);
 
-  map.fitBounds(layer.getBounds());
+  map.fitBounds((map as any)._layers ? Object.values((map as any)._layers)[0]?.getBounds?.() : map.getBounds?.());
 });
 </script>
 
@@ -111,14 +111,11 @@ onMounted(async () => {
     <div v-else class="info-box">
       <h3>Klik op een provincie</h3>
     </div>
+
   </div>
 </template>
 
 <style scoped>
-body {
-  background: #e2e8f0;
-}
-
 .page {
   min-height: 100vh;
   background: #e2e8f0;
@@ -143,26 +140,21 @@ body {
 }
 
 .container {
-  height: 100vh;
+  height: 600px;
   width: 100%;
   display: flex;
-  overflow: hidden;
   background: #e2e8f0;
-}
-
-.leaflet-container {
-  height: 100%;
-  width: 100%;
-  background: #cbd5f1;
+  position: relative;
 }
 
 .map {
   flex: 2;
-  height: 600px;
+  height: 100%;
   width: 100%;
   position: relative;
 }
 
+/* SIDEBAR */
 .sidebar {
   position: absolute;
   top: 20px;
@@ -177,44 +169,7 @@ body {
 
   box-shadow: 0 20px 60px rgba(0,0,0,0.15);
 
-  color: #1f2937;
   z-index: 1000;
-
-  overflow-y: auto;
-}
-
-.sidebar h2 {
-  font-size: 28px;
-  font-weight: 700;
-  margin-bottom: 16px;
-  color: #111827;
-}
-
-.info-box {
-  margin-top: 24px;
-  background: white;
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-}
-
-.info-box h3 {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: #111827;
-}
-
-.info-box p,
-.info-box li {
-  font-size: 16px;
-  color: #374151;
-  line-height: 1.6;
-}
-
-.info-box ul {
-  padding-left: 20px;
-  margin-top: 10px;
 }
 
 .info-box {
@@ -243,17 +198,5 @@ body {
   padding: 16px;
   border-radius: 12px;
   border: 1px solid #e5e7eb;
-}
-
-.card h4 {
-  font-size: 16px;
-  margin-bottom: 10px;
-  color: #111827;
-}
-
-.card p {
-  font-size: 14px;
-  color: #374151;
-  margin: 6px 0;
 }
 </style>
