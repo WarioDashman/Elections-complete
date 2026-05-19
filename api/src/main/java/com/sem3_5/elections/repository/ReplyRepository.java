@@ -1,6 +1,7 @@
 package com.sem3_5.elections.repository;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +30,7 @@ public class ReplyRepository extends EntityRepository<Reply> {
     public List<Reply> findByAuthorId(String authorId) {
         return entityManager
                 .createQuery("SELECT r FROM Reply r WHERE r.author.id = :authorId AND r.deleted = false", Reply.class)
-                .setParameter("authorId", java.util.UUID.fromString(authorId))
+                .setParameter("authorId", UUID.fromString(authorId))
                 .getResultList();
     }
 }
