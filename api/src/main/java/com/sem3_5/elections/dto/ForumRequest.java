@@ -27,4 +27,6 @@ public class ForumRequest {
     private String electionId;
 
     private UUID authorId;
+
+    private Long partyId;
 }
