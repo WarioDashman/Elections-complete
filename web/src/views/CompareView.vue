@@ -197,7 +197,7 @@ onMounted(loadData)
 </script>
 
 <template>
-    <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+    <!-- ── Header ───────────────────────────────────────────────────────────── -->
     <PageHeroComponent
         title="Vergelijk Resultaten"
         description="Vergelijk partijen of kandidaten naast elkaar — nationaal, per kieskring of per gemeente."
@@ -205,7 +205,7 @@ onMounted(loadData)
         stat-label="Partijen"
         :selected-year="selectedYear"
         :years="YEARS"
-        @select-year="(y) => { selectedYear.value = String(y) }"
+        @select-year="(y) => { selectedYear = String(y) }"
     />
 
     <!-- ── Controls bar ───────────────────────────────────────────────────── -->
