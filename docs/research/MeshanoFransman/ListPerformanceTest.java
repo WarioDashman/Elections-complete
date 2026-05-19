@@ -6,11 +6,9 @@ public class ListPerformanceTest {
 
     public static void main(String[] args) {
 
-        // Create lists
         List<Integer> arrayList = new ArrayList<>();
         List<Integer> linkedList = new LinkedList<>();
 
-        // Add 100000 elements
         for (int i = 0; i < 100000; i++) {
             arrayList.add(i);
             linkedList.add(i);
@@ -58,7 +56,6 @@ public class ListPerformanceTest {
 
         long endLinkedModify = System.nanoTime();
 
-        // Convert to milliseconds
         double arrayAccessMs = (endArrayAccess - startArrayAccess) / 1_000_000.0;
         double linkedAccessMs = (endLinkedAccess - startLinkedAccess) / 1_000_000.0;
 

@@ -1,6 +1,8 @@
+\(O(1)\) and \(O(n)\) are terms from Big O notation used to describe the efficiency of a computer algorithm. Specifically, they measure how the execution time or memory usage of a program changes as the size of the input data (\(n\)) grows
+
 ## What is an ArrayList?
 
-An ArrayList uses a dynamic array. This means it’s essentially a resizable array that can grow or shrink as needed. It stores elements next to each other in memory which makes it a contiguous memory, which makes accessing data very fast. It has fast acces using indexes due to array indexing O(1). Since elements are stored in contiguous memory locations, accessing any element by its index is fast and efficient — this happens in constant time. All the elements are stored in a single block
+An ArrayList uses a dynamic array. This means it’s essentially a resizable array that can grow or shrink as needed. It stores elements next to each other in memory which makes it a contiguous memory, which also makes accessing data very fast. It has fast acces using indexes due to array indexing O(1). Since elements are stored in contiguous memory locations, accessing any element by its index is fast and efficient — this happens in constant time. All the elements are stored in a single block
 
 Characteristics of an ArrayList
 - Dynamic array
