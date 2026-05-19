@@ -33,4 +33,8 @@ public class PartyRepository extends EntityRepository<Party> {
                 .setParameter("electionId", electionId)
                 .getResultList();
     }
+
+    public Party findByLongId(Long id) {
+        return entityManager.find(Party.class, id);
+    }
 }
