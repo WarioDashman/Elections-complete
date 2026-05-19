@@ -12,8 +12,10 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.repository.ForumRepository;
+import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,9 @@ public class ForumService implements IForumService {
     private final ForumMapper forumMapper;
     private final AccountRepository accountRepository;
     private final EmailService emailService;
+    private final PartyFollowService partyFollowService;
+    private final NotificationService notificationService;
+    private final PartyRepository partyRepository;
 
     @Override
     public List<ForumResponse> getAllForums(JWToken jwtInfo) {
@@ -54,7 +59,23 @@ public class ForumService implements IForumService {
 
         Forum forum = forumMapper.toEntity(request);
         forum.setAuthor(author);
-        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
+        Forum saved = forumRepository.save(forum);
+
+        if (saved.getPartyId() != null) {
+            Party party = partyRepository.findByLongId(saved.getPartyId());
+            String partyName = party != null ? party.getName() : "een partij";
+            partyFollowService.getFollowers(saved.getPartyId()).forEach(followerId ->
+                notificationService.create(
+                        followerId,
+                        "PARTY_FORUM",
+                        "Nieuw forumbericht over " + partyName,
+                        author.getName() + " plaatste: \"" + saved.getTitle() + "\"",
+                        saved.getPartyId(), partyName, saved.getId()
+                )
+            );
+        }
+
+        return toResponseWithLike(saved, jwtInfo);
     }
 
     @Override
