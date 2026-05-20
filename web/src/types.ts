@@ -174,6 +174,7 @@ export interface Party {
   affiliationId?: number
   electionId?: string
   elected?: boolean
+  nationalVotes?: number | null
   logoUrl?: string | null
   websiteUrl?: string | null
   description?: string | null
