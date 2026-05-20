@@ -214,7 +214,7 @@ function toggleParty(id: number) {
       <p class="text-xs text-gray-400 text-center pb-4">
         Partijlijst: TK{{ selectedYear }} verkiezingsuitslag.
         Politieke scores:
-        <a href="https://www.chesdata.eu" target="_blank" class="text-[#15365F] hover:underline">
+        <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary)] hover:underline">
           Chapel Hill Expert Survey (CHES) 2024
         </a>
         — expertscores op basis van enquête oct–dec 2024.
