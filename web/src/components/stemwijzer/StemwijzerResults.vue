@@ -33,7 +33,7 @@ defineEmits<{
         <span class="w-44 font-semibold text-sm text-[#111827] shrink-0">{{ result.partyName }}</span>
         <div class="flex-1 bg-[#f3f4f6] rounded-full h-2.5 overflow-hidden">
           <div
-            class="h-full bg-[#15365F] rounded-full transition-[width] duration-500"
+            class="h-full bg-[var(--primary)] rounded-full transition-[width] duration-500"
             :style="{ width: result.matchPercentage + '%' }"
           />
         </div>
