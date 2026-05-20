@@ -47,7 +47,7 @@ const visiblePages = computed(() => {
       <button
         :disabled="page === 0"
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500
-               hover:border-[#15365F] hover:text-[#15365F] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+               hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         @click="emit('update:page', page - 1)"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,7 +66,7 @@ const visiblePages = computed(() => {
             v-else
             class="w-8 h-8 rounded-lg text-sm font-medium transition-colors"
             :class="page === (p as number) - 1
-              ? 'bg-[#15365F] text-white'
+              ? 'bg-[var(--primary)] text-white'
               : 'text-gray-500 hover:bg-gray-100'"
             @click="emit('update:page', (p as number) - 1)"
           >
@@ -79,7 +79,7 @@ const visiblePages = computed(() => {
       <button
         :disabled="page >= totalPages - 1"
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500
-               hover:border-[#15365F] hover:text-[#15365F] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+               hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         @click="emit('update:page', page + 1)"
       >
         Volgende
