@@ -18,8 +18,8 @@ function scoreOf(col: Column, key: keyof ChesParty): number | null {
   <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
     <!-- Row header -->
     <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-[#15365F]/10 flex items-center justify-center">
-        <i :class="[topic.icon, 'text-[#15365F] text-sm']" />
+      <div class="w-9 h-9 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
+        <i :class="[topic.icon, 'text-[var(--primary)] text-sm']" />
       </div>
       <div>
         <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">{{ topic.label }}</h3>
@@ -41,7 +41,7 @@ function scoreOf(col: Column, key: keyof ChesParty): number | null {
             >
               {{ topic.getBadge(scoreOf(col, topic.scoreKey)!).label }}
             </span>
-            <span class="text-sm font-bold text-[#15365F]">
+            <span class="text-sm font-bold text-[var(--primary)]">
               {{ scoreOf(col, topic.scoreKey)!.toFixed(1) }}/{{ topic.maxDisplay ?? topic.max ?? 10 }}
             </span>
           </div>
