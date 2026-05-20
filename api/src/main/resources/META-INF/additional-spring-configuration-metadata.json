@@ -19,6 +19,16 @@
       "name": "elections.api.jwt.expiration",
       "type": "java.lang.Integer",
       "description": "The duration of validity (in seconds) for JWT tokens."
+    },
+    {
+      "name": "ches.data.path",
+      "type": "java.lang.String",
+      "description": "Path to the CHES 2024 dataset CSV file."
+    },
+    {
+      "name": "elections.mail.from",
+      "type": "java.lang.String",
+      "description": "The from address for emails sent by the application."
     }
   ]
 }

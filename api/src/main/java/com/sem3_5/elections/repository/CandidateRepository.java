@@ -26,4 +26,20 @@ public class CandidateRepository extends EntityRepository<Candidate> {
                 .setParameter("partyName", partyName)
                 .getResultList();
     }
+
+    public List<Candidate> findByPartyId(Long partyId) {
+        return entityManager.createQuery(
+                "SELECT c FROM Candidate c WHERE c.party.id = :partyId",
+                Candidate.class)
+                .setParameter("partyId", partyId)
+                .getResultList();
+    }
+
+    public boolean existsByElectionId(String electionId) {
+        return entityManager.createQuery(
+                "SELECT COUNT(c) FROM Candidate c WHERE c.electionId = :electionId",
+                Long.class)
+                .setParameter("electionId", electionId)
+                .getSingleResult() > 0;
+    }
 }

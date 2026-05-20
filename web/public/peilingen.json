@@ -1,0 +1,186 @@
+{
+  "elections": [
+    {
+      "id": "TK2023",
+      "label": "Tweede Kamerverkiezingen 2023",
+      "electionDate": "2023-11-22",
+      "polls": [
+        {
+          "firm": "I&O Research",
+          "date": "2023-11-17",
+          "parties": [
+            { "name": "PVV",             "seats": 27 },
+            { "name": "VVD",             "seats": 25 },
+            { "name": "GroenLinks-PvdA", "seats": 26 },
+            { "name": "NSC",             "seats": 21 },
+            { "name": "D66",             "seats": 10 },
+            { "name": "CDA",             "seats":  7 },
+            { "name": "SP",              "seats":  6 },
+            { "name": "BBB",             "seats":  6 },
+            { "name": "PvdD",            "seats":  4 },
+            { "name": "ChristenUnie",    "seats":  4 },
+            { "name": "SGP",             "seats":  3 },
+            { "name": "DENK",            "seats":  3 },
+            { "name": "Volt",            "seats":  3 },
+            { "name": "FVD",             "seats":  3 },
+            { "name": "JA21",            "seats":  1 },
+            { "name": "50PLUS",          "seats":  1 }
+          ]
+        },
+        {
+          "firm": "Ipsos",
+          "date": "2023-11-14",
+          "parties": [
+            { "name": "VVD",             "seats": 27 },
+            { "name": "GroenLinks-PvdA", "seats": 26 },
+            { "name": "NSC",             "seats": 22 },
+            { "name": "PVV",             "seats": 18 },
+            { "name": "D66",             "seats": 11 },
+            { "name": "CDA",             "seats":  7 },
+            { "name": "SP",              "seats":  6 },
+            { "name": "BBB",             "seats":  7 },
+            { "name": "PvdD",            "seats":  4 },
+            { "name": "ChristenUnie",    "seats":  4 },
+            { "name": "SGP",             "seats":  3 },
+            { "name": "DENK",            "seats":  3 },
+            { "name": "Volt",            "seats":  3 },
+            { "name": "FVD",             "seats":  4 },
+            { "name": "JA21",            "seats":  2 },
+            { "name": "50PLUS",          "seats":  1 }
+          ]
+        },
+        {
+          "firm": "Kantar",
+          "date": "2023-11-10",
+          "parties": [
+            { "name": "VVD",             "seats": 28 },
+            { "name": "GroenLinks-PvdA", "seats": 27 },
+            { "name": "NSC",             "seats": 20 },
+            { "name": "PVV",             "seats": 15 },
+            { "name": "D66",             "seats": 12 },
+            { "name": "CDA",             "seats":  8 },
+            { "name": "SP",              "seats":  6 },
+            { "name": "BBB",             "seats":  8 },
+            { "name": "PvdD",            "seats":  4 },
+            { "name": "ChristenUnie",    "seats":  4 },
+            { "name": "SGP",             "seats":  3 },
+            { "name": "DENK",            "seats":  3 },
+            { "name": "Volt",            "seats":  3 },
+            { "name": "FVD",             "seats":  4 },
+            { "name": "JA21",            "seats":  2 },
+            { "name": "50PLUS",          "seats":  1 }
+          ]
+        }
+      ],
+      "results": [
+        { "name": "PVV",             "seats": 37 },
+        { "name": "GroenLinks-PvdA", "seats": 25 },
+        { "name": "VVD",             "seats": 24 },
+        { "name": "NSC",             "seats": 20 },
+        { "name": "D66",             "seats":  9 },
+        { "name": "BBB",             "seats":  7 },
+        { "name": "CDA",             "seats":  5 },
+        { "name": "SP",              "seats":  5 },
+        { "name": "ChristenUnie",    "seats":  3 },
+        { "name": "PvdD",            "seats":  3 },
+        { "name": "FVD",             "seats":  3 },
+        { "name": "SGP",             "seats":  3 },
+        { "name": "DENK",            "seats":  3 },
+        { "name": "Volt",            "seats":  2 },
+        { "name": "JA21",            "seats":  1 },
+        { "name": "50PLUS",          "seats":  1 }
+      ]
+    },
+    {
+      "id": "TK2021",
+      "label": "Tweede Kamerverkiezingen 2021",
+      "electionDate": "2021-03-17",
+      "polls": [
+        {
+          "firm": "I&O Research",
+          "date": "2021-03-12",
+          "parties": [
+            { "name": "VVD",          "seats": 36 },
+            { "name": "D66",          "seats": 23 },
+            { "name": "PVV",          "seats": 22 },
+            { "name": "CDA",          "seats": 16 },
+            { "name": "SP",           "seats": 10 },
+            { "name": "PvdA",         "seats":  9 },
+            { "name": "GroenLinks",   "seats":  8 },
+            { "name": "FVD",          "seats":  8 },
+            { "name": "PvdD",         "seats":  6 },
+            { "name": "ChristenUnie", "seats":  5 },
+            { "name": "Volt",         "seats":  3 },
+            { "name": "JA21",         "seats":  3 },
+            { "name": "SGP",          "seats":  3 },
+            { "name": "DENK",         "seats":  3 },
+            { "name": "50PLUS",       "seats":  2 },
+            { "name": "BBB",          "seats":  1 }
+          ]
+        },
+        {
+          "firm": "Ipsos",
+          "date": "2021-03-10",
+          "parties": [
+            { "name": "VVD",          "seats": 37 },
+            { "name": "D66",          "seats": 22 },
+            { "name": "PVV",          "seats": 21 },
+            { "name": "CDA",          "seats": 17 },
+            { "name": "SP",           "seats": 10 },
+            { "name": "PvdA",         "seats":  9 },
+            { "name": "GroenLinks",   "seats":  8 },
+            { "name": "FVD",          "seats":  7 },
+            { "name": "PvdD",         "seats":  5 },
+            { "name": "ChristenUnie", "seats":  5 },
+            { "name": "Volt",         "seats":  3 },
+            { "name": "JA21",         "seats":  3 },
+            { "name": "SGP",          "seats":  3 },
+            { "name": "DENK",         "seats":  3 },
+            { "name": "50PLUS",       "seats":  2 },
+            { "name": "BBB",          "seats":  1 }
+          ]
+        },
+        {
+          "firm": "Kantar",
+          "date": "2021-03-08",
+          "parties": [
+            { "name": "VVD",          "seats": 35 },
+            { "name": "D66",          "seats": 24 },
+            { "name": "PVV",          "seats": 20 },
+            { "name": "CDA",          "seats": 18 },
+            { "name": "SP",           "seats": 11 },
+            { "name": "PvdA",         "seats":  9 },
+            { "name": "GroenLinks",   "seats":  8 },
+            { "name": "FVD",          "seats":  7 },
+            { "name": "PvdD",         "seats":  6 },
+            { "name": "ChristenUnie", "seats":  5 },
+            { "name": "Volt",         "seats":  3 },
+            { "name": "JA21",         "seats":  2 },
+            { "name": "SGP",          "seats":  3 },
+            { "name": "DENK",         "seats":  3 },
+            { "name": "50PLUS",       "seats":  2 },
+            { "name": "BBB",          "seats":  1 }
+          ]
+        }
+      ],
+      "results": [
+        { "name": "VVD",          "seats": 34 },
+        { "name": "D66",          "seats": 24 },
+        { "name": "PVV",          "seats": 17 },
+        { "name": "CDA",          "seats": 15 },
+        { "name": "SP",           "seats":  9 },
+        { "name": "PvdA",         "seats":  9 },
+        { "name": "GroenLinks",   "seats":  8 },
+        { "name": "FVD",          "seats":  8 },
+        { "name": "PvdD",         "seats":  6 },
+        { "name": "ChristenUnie", "seats":  5 },
+        { "name": "Volt",         "seats":  3 },
+        { "name": "JA21",         "seats":  3 },
+        { "name": "SGP",          "seats":  3 },
+        { "name": "DENK",         "seats":  3 },
+        { "name": "50PLUS",       "seats":  1 },
+        { "name": "BBB",          "seats":  1 }
+      ]
+    }
+  ]
+}

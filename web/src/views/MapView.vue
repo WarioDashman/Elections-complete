@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Map from '../components/MapComponent.vue';
+import Map from '@/components/MapComponent.vue'
 
 </script>
 

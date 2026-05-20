@@ -7,7 +7,7 @@ export const useAuthStore = defineStore('auth', () => {
   const account = ref<Account | null>(null);
 
   const isLoggedIn = computed(() => !!account.value);
-  const isAdmin = computed(() => account.value?.role === Role.ADMIN);
+  const isAdmin = computed(() => account.value?.role === Role.ADMIN || account.value?.role === Role.DEV);
 
   function setAccount(newAccount: Account) {
     account.value = newAccount;

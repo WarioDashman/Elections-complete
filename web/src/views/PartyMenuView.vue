@@ -4,32 +4,46 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import PartyCard from '@/components/parties/PartyCard.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
-import { getAllParties } from '@/services/partyService'
-import type { Party } from '@/types'
+import { usePartyStore } from '@/stores/partyStore'
+import { getFractieByAfkorting } from '@/services/fractieService'
+import type { Party, Fractie } from '@/types'
+import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 
-const YEARS: (number | string)[] = ['all', 2023, 2021]
-const ALL_YEARS = [2023, 2021]
+const partyStore = usePartyStore()
 
 const selectedYear = ref<number | string>(2023)
-const parties = ref<Party[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
-const query = ref('')
+const parties  = ref<Party[]>([])
+const fracties = ref<Map<string, Fractie>>(new Map())
+const loading  = ref(false)
+const error    = ref<string | null>(null)
+const query    = ref('')
+
+function getLiveSeats(party: Party): number | null {
+  const nameLower = party.name.toLowerCase()
+  for (const [, f] of fracties.value) {
+    if ((f.naamNL ?? '').toLowerCase().includes(nameLower) ||
+        nameLower.includes((f.afkorting ?? '').toLowerCase())) {
+      return f.aantalZetels
+    }
+  }
+  return null
+}
 
 async function fetchParties() {
   loading.value = true
   error.value = null
   try {
     if (selectedYear.value === 'all') {
-      const results = await Promise.all(ALL_YEARS.map((y) => getAllParties(`TK${y}`)))
+      await Promise.all(ELECTION_YEARS.map((y) => partyStore.fetchParties(`TK${y}`)))
       const seen = new Set<number>()
-      parties.value = results.flat().filter((p) => {
+      parties.value = ELECTION_YEARS.flatMap((y) => partyStore.getParties(`TK${y}`)).filter((p) => {
         if (seen.has(p.id)) return false
         seen.add(p.id)
         return true
       })
     } else {
-      parties.value = await getAllParties(`TK${selectedYear.value}`)
+      await partyStore.fetchParties(`TK${selectedYear.value}`)
+      parties.value = partyStore.getParties(`TK${selectedYear.value}`)
     }
   } catch {
     error.value = 'Kon partijen niet laden. Probeer het later opnieuw.'
@@ -44,6 +58,7 @@ function selectYear(year: number | string) {
 
 onMounted(() => {
   fetchParties()
+  getFractieByAfkorting().then((m) => { fracties.value = m }).catch(() => {})
 })
 
 watch(selectedYear, fetchParties)
@@ -65,12 +80,12 @@ const visibleParties = computed(() => {
     :stat-value="loading ? '—' : parties.length"
     stat-label="Partijen"
     :selected-year="selectedYear"
-    :years="YEARS"
+    :years="ELECTION_YEARS_WITH_ALL"
     @select-year="selectYear"
   />
 
   <!-- Search bar -->
-  <div class="sticky top-18 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto">
       <div class="max-w-sm">
         <SearchInputComponent v-model="query" placeholder="Zoek een partij…" />
@@ -94,6 +109,7 @@ const visibleParties = computed(() => {
         v-for="party in visibleParties"
         :key="party.id"
         :party="party"
+        :live-seats="getLiveSeats(party)"
       />
     </div>
   </div>

@@ -120,7 +120,7 @@
             <!-- Reason options -->
             <div class="flex flex-col gap-2">
                 <label
-                    v-for="option in reportReasons"
+                    v-for="option in REPORT_REASONS"
                     :key="option"
                     class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
                     :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
@@ -177,6 +177,9 @@ import { getMyBookmarks, toggleForumBookmark } from '@/services/bookmarkService'
 import { getAllRepliesByForumId, createReply, toggleReplyLike } from '@/services/replyService'
 import { reportForum, reportReply } from '@/services/reportService'
 import { useAuthStore } from '@/stores/authStore'
+import { useToastStore } from '@/stores/toastStore'
+import { formatDateLong } from '@/utils/formatters'
+import { REPORT_REASONS } from '@/utils/constants'
 import ForumDetailHeaderComponent from '@/components/forums/ForumDetailHeaderComponent.vue'
 import ForumMetaCardComponent from '@/components/forums/ForumMetaCardComponent.vue'
 import ForumBodyComponent from '@/components/forums/ForumBodyComponent.vue'
@@ -200,6 +203,7 @@ const bookmarkLoading = ref(false)
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
 
 // Report modal state
 const showReportModal = ref(false)
@@ -209,8 +213,6 @@ const reportAnonymous = ref(false)
 const reportError = ref<string | null>(null)
 const reportSuccess = ref(false)
 const isReporting = ref(false)
-
-const reportReasons = ['Beledigend', 'Spam', 'Misinformatie', 'Haatzaaiend', 'Anders']
 
 const isOwnForum = computed(() =>
     !!authStore.account && !!forum.value && forum.value.author?.id === authStore.account.id
@@ -298,32 +300,53 @@ async function handleReplySubmit(payload: { content: string }) {
 
 async function handleForumLike() {
     if (!formId.value || !forum.value) return
+    const wasLiked = forum.value.likedByMe
+    // Optimistic update
+    forum.value = {
+        ...forum.value,
+        likeCount: forum.value.likeCount + (wasLiked ? -1 : 1),
+        likedByMe: !wasLiked,
+    }
     try {
         const result = await toggleForumLike(formId.value)
         forum.value = { ...forum.value, likeCount: result.likeCount, likedByMe: result.liked }
-    } catch { /* silent */ }
+    } catch {
+        // Revert
+        forum.value = { ...forum.value, likeCount: forum.value.likeCount + (wasLiked ? 1 : -1), likedByMe: wasLiked }
+        toastStore.show('Kon like niet opslaan', 'error')
+    }
 }
 
 async function handleReplyLike(replyId: number) {
+    const idx = replies.value.findIndex(r => r.id === replyId)
+    if (idx === -1) return
+    const prev = replies.value[idx]
+    const wasLiked = prev.likedByMe
+    // Optimistic update
+    replies.value[idx] = { ...prev, likeCount: prev.likeCount + (wasLiked ? -1 : 1), likedByMe: !wasLiked }
     try {
         const result = await toggleReplyLike(String(replyId))
-        const idx = replies.value.findIndex(r => r.id === replyId)
-        if (idx !== -1) {
-            replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
-        }
-    } catch { /* silent */ }
+        replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
+    } catch {
+        // Revert
+        replies.value[idx] = prev
+        toastStore.show('Kon like niet opslaan', 'error')
+    }
 }
 
 async function handleBookmark() {
-    if (!authStore.isLoggedIn) {
-        showLoginModal.value = true
-        return
-    }
+    if (!authStore.isLoggedIn) { showLoginModal.value = true; return }
     if (bookmarkLoading.value || !forum.value) return
+    const prev = isBookmarked.value
+    isBookmarked.value = !isBookmarked.value  // Optimistic
     bookmarkLoading.value = true
     try {
         const result = await toggleForumBookmark(forum.value.id)
         isBookmarked.value = result.bookmarked
+        toastStore.show(result.bookmarked ? 'Forum opgeslagen' : 'Bladwijzer verwijderd', result.bookmarked ? 'success' : 'info')
+    } catch {
+        isBookmarked.value = prev  // Revert
+        toastStore.show('Kon bladwijzer niet opslaan', 'error')
     } finally {
         bookmarkLoading.value = false
     }
@@ -350,14 +373,9 @@ async function confirmDelete() {
     }
 }
 
-const formattedDate = computed(() => {
-    if (!forum.value?.dateCreated) return '—'
-    return new Date(forum.value.dateCreated).toLocaleDateString('nl-NL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    })
-})
+const formattedDate = computed(() =>
+    forum.value?.dateCreated ? formatDateLong(forum.value.dateCreated) : '—'
+)
 
 onMounted(() => {
     const id = route.params.id as string

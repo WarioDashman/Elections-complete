@@ -30,6 +30,11 @@ public class Account {
 
     private String name;
     private String email = "";
+    private String profileColor;
+
+    private boolean emailReplies = true;
+    private boolean emailLikes   = false;
+    private boolean emailNews    = false;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;

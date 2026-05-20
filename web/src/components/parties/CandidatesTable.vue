@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LoadingComponent from '@/components/LoadingComponent.vue'
+import PaginationComponent from '@/components/PaginationComponent.vue'
 import type { Candidate } from '@/types'
+import { formatNumber, candidateDisplayName } from '@/utils/formatters'
+
+const PAGE_SIZE = 5
 
 const router = useRouter()
 
@@ -10,21 +15,23 @@ type CandidateWithHistory = Candidate & {
   result2021?: number
 }
 
-defineProps<{
+const props = defineProps<{
   candidates: CandidateWithHistory[]
   loading: boolean
   error: string | null
 }>()
 
-function fullName(candidate: CandidateWithHistory) {
-  return (
-    [candidate.firstName, candidate.lastName].filter(Boolean).join(' ').trim() ||
-    `Kandidaat ${candidate.listPosition}`
-  )
-}
+const page = ref(0)
 
-function formatVotes(votes?: number) {
-  return typeof votes === 'number' ? votes.toLocaleString('nl-NL') : '—'
+const paginatedCandidates = computed(() =>
+  props.candidates.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE)
+)
+
+// Reset to first page whenever the list changes (e.g. party navigation)
+watch(() => props.candidates, () => { page.value = 0 })
+
+function fullName(candidate: CandidateWithHistory) {
+  return candidateDisplayName(candidate, `Kandidaat ${candidate.listPosition}`)
 }
 </script>
 
@@ -62,7 +69,7 @@ function formatVotes(votes?: number) {
 
         <tbody>
           <tr
-            v-for="(candidate, index) in candidates"
+            v-for="(candidate, index) in paginatedCandidates"
             :key="candidate.id"
             class="border-t border-[#e5e7eb] transition-colors hover:bg-[#f0f4ff] cursor-pointer"
             :class="index % 2 === 0 ? 'bg-white' : 'bg-[#f9fafb]'"
@@ -85,10 +92,10 @@ function formatVotes(votes?: number) {
               </div>
             </td>
             <td class="px-4 py-3 text-right tabular-nums font-medium text-[#111827]">
-              {{ formatVotes(candidate.result2023 ?? candidate.nationalVotes) }}
+              {{ formatNumber(candidate.result2023 ?? candidate.nationalVotes) }}
             </td>
             <td class="px-4 py-3 text-right tabular-nums text-[#6b7280]">
-              {{ formatVotes(candidate.result2021) }}
+              {{ formatNumber(candidate.result2021) }}
             </td>
           </tr>
 
@@ -100,5 +107,12 @@ function formatVotes(votes?: number) {
         </tbody>
       </table>
     </div>
+
+    <PaginationComponent
+      :page="page"
+      :total="candidates.length"
+      :page-size="PAGE_SIZE"
+      @update:page="page = $event"
+    />
   </section>
 </template>

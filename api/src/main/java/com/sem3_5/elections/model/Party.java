@@ -17,10 +17,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
- */
-
 @Entity
 @Table(name = "parties", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "affiliation_id"})
@@ -34,9 +30,10 @@ public class Party {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private Long affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
+    private Long affiliationId;
     private String electionId;
     private boolean elected;
+    private Long nationalVotes;
 
     @Transient
     private Map<String, Candidate> candidates = new HashMap<>();

@@ -87,7 +87,12 @@ public class DutchElectionParser {
         parseFiles(folderName, "Kandidatenlijsten_%s".formatted(electionId), new EMLHandler(candidatesListTransformer));
 
         parseFiles(folderName, "Telling_%s_gemeente".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+
+        parseFiles(folderName, "Telling_%s_openbaar_lichaam".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+        parseFiles(folderName, "Telling_%s_NBSB".formatted(electionId), new EMLHandler(municipalityVotesTransformer));
+
         parseFiles(folderName, "Telling_%s_kieskring".formatted(electionId), new EMLHandler(constituencyVotesTransformer));
+
         parseFiles(folderName, "Totaaltelling_%s".formatted(electionId), new EMLHandler(nationalVotesTransformer));
 
         parseFiles(folderName, "Resultaat_%s".formatted(electionId), new EMLHandler(resultTransformer));
@@ -96,15 +101,16 @@ public class DutchElectionParser {
     private void parseFiles(String folderName, String fileFilter, EMLHandler emlHandler) throws IOException, ParserConfigurationException, SAXException {
         List<Path> files = PathUtils.findFilesToScan(folderName, fileFilter);
         files.sort(Comparator.comparing(Path::getFileName));
+        SAXParserFactory factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(true);
         for (Path electionFile : files) {
             log.info("Processing: {}", electionFile);
             try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(electionFile.toString()), 64 * 1024)) {
-                SAXParserFactory factory = SAXParserFactory.newInstance();
-                factory.setNamespaceAware(true);
                 SAXParser parser = factory.newSAXParser();
                 emlHandler.setFileName(electionFile.toString());
                 parser.parse(bis, emlHandler);
             }
+            emlHandler.flush();
             log.info("Processed: {}", electionFile);
         }
     }

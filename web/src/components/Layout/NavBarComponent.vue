@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
+import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
 
 const AVATAR_COLORS: Record<string, string> = {
     '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
@@ -28,6 +29,29 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
+// ── Search ────────────────────────────────────────────────────────────────────
+const searchQuery = ref('')
+const searchInputRef = ref<HTMLInputElement | null>(null)
+
+function submitSearch() {
+    const q = searchQuery.value.trim()
+    if (q) {
+      router.push({ path: '/search', query: { q } })
+      searchQuery.value = ''
+    }
+}
+
+onMounted(() => {
+    const handler = (e: KeyboardEvent) => {
+        if (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+            e.preventDefault()
+            searchInputRef.value?.focus()
+        }
+    }
+    window.addEventListener('keydown', handler)
+    onUnmounted(() => window.removeEventListener('keydown', handler))
+})
+
 const showLogoutModal = ref(false)
 const isLoggingOut = ref(false)
 
@@ -47,83 +71,109 @@ function isActive(path: string) {
   if (path === '/') return route.path === '/'
   return route.path.startsWith(path)
 }
+
+const navLinks = [
+  { to: '/partylist', label: 'Partijen' },
+  { to: '/forums', label: 'Forums' },
+  { to: '/nieuws', label: 'Nieuws' },
+  { to: '/stemwijzer', label: 'Stemwijzer' },
+  { to: '/compare', label: 'Vergelijken' },
+  { to: '/partijprogramma', label: "Programma's" },
+  { to: '/debattenkalender', label: 'Debatten' },
+  { to: '/peilingen', label: 'Peilingen' },
+  { to: '/democratie', label: 'Over democratie' },
+]
 </script>
 
 <template>
-  <nav class="bg-[#15365F] px-8 py-0 flex items-center justify-between h-18 shrink-0 sticky top-0 z-50">
+  <header class="sticky top-0 z-50 bg-[#15365F] shadow-lg">
 
-    <!-- Brand -->
-    <RouterLink
-      to="/"
-      class="text-white font-bold text-lg tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 shrink-0"
-    >
-      Democratie?
-    </RouterLink>
+    <!-- Top row: brand · search · auth — three equal columns so search is truly centred -->
+    <div class="px-6 grid grid-cols-[1fr_auto_1fr] items-center h-14 border-b border-white/10 gap-4">
 
-    <!-- Nav links -->
-    <div class="flex items-center gap-2">
+      <!-- Brand (left col) -->
       <RouterLink
-        v-for="link in [
-          { to: '/partylist', label: 'Partijen' },
-          { to: '/forums', label: 'Forums' },
-          { to: '/nieuws', label: 'Nieuws' },
-          { to: '/stemwijzer', label: 'Stemwijzer' },
-          { to: '/compare', label: 'Vergelijken' }
-        ]"
+        to="/"
+        class="text-white font-bold text-lg tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 justify-self-start"
+      >
+        Democratie?
+      </RouterLink>
+
+      <!-- Search (centre col — expands on focus) -->
+      <form @submit.prevent="submitSearch" class="w-52 focus-within:w-80 transition-[width] duration-300 ease-in-out">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
+          <input
+            ref="searchInputRef"
+            v-model="searchQuery"
+            type="search"
+            placeholder="Zoeken… (druk / om te focussen)"
+            class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-sm outline-none focus:bg-white/20 focus:ring-1 focus:ring-[#C3A456]/60 transition-colors border border-transparent focus:border-[#C3A456]/40"
+          />
+        </div>
+      </form>
+
+      <!-- Auth (right col) -->
+      <div class="flex items-center gap-2 justify-self-end">
+        <NotificationBellComponent v-if="authStore.isLoggedIn" />
+
+        <template v-if="authStore.isLoggedIn">
+          <RouterLink
+            to="/account"
+            class="flex items-center gap-2 text-white/70 text-sm no-underline hover:text-white transition-colors duration-200 px-2 py-1 rounded-lg hover:bg-white/10"
+          >
+            <span
+              class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+              :style="{ backgroundColor: avatarColor, color: avatarTextColor }"
+            >
+              {{ authStore.account?.name?.charAt(0).toUpperCase() }}
+            </span>
+            <span class="hidden lg:inline">{{ authStore.account?.name }}</span>
+          </RouterLink>
+          <button
+            class="px-3 py-1.5 text-sm font-medium text-white/70 border border-white/20 rounded-lg
+                   hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
+            @click="showLogoutModal = true"
+          >
+            Uitloggen
+          </button>
+        </template>
+
+        <template v-else>
+          <RouterLink
+            to="/login"
+            class="px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200 rounded-lg hover:bg-white/10"
+            :class="isActive('/login') ? 'text-[#C3A456]' : 'text-white/70 hover:text-white'"
+          >
+            Inloggen
+          </RouterLink>
+          <RouterLink
+            to="/register"
+            class="px-3 py-1.5 text-sm font-medium bg-[#C3A456] text-[#15365F] rounded-lg no-underline
+                   hover:bg-[#d4b96a] transition-colors duration-200 font-semibold"
+          >
+            Registreren
+          </RouterLink>
+        </template>
+      </div>
+    </div>
+
+    <!-- Bottom row: nav links -->
+    <nav class="flex items-center justify-center px-6 h-10 gap-1 overflow-x-auto">
+      <RouterLink
+        v-for="link in navLinks"
         :key="link.to"
         :to="link.to"
-        class="relative px-6 h-18 flex items-center text-base font-medium no-underline transition-colors duration-200"
+        class="relative shrink-0 px-4 h-10 flex items-center text-sm font-medium no-underline transition-colors duration-200 whitespace-nowrap"
         :class="isActive(link.to)
           ? 'text-[#C3A456] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C3A456]'
-          : 'text-white/70 hover:text-white'"
+          : 'text-white/60 hover:text-white'"
       >
         {{ link.label }}
       </RouterLink>
-    </div>
+    </nav>
 
-    <!-- Auth -->
-    <div class="flex items-center gap-3">
-      <template v-if="authStore.isLoggedIn">
-        <RouterLink
-          to="/account"
-          class="flex items-center gap-2 text-white/70 text-base no-underline hover:text-white transition-colors duration-200"
-        >
-          <span
-            class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-            :style="{ backgroundColor: avatarColor, color: avatarTextColor }"
-          >
-            {{ authStore.account?.name?.charAt(0).toUpperCase() }}
-          </span>
-          {{ authStore.account?.name }}
-        </RouterLink>
-        <button
-          class="px-4 py-2 text-base font-medium text-white/80 border border-white/30 rounded
-                 hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
-          @click="showLogoutModal = true"
-        >
-          Uitloggen
-        </button>
-      </template>
-
-      <template v-else>
-        <RouterLink
-          to="/login"
-          class="px-4 py-2 text-base font-medium no-underline transition-colors duration-200"
-          :class="isActive('/login') ? 'text-[#C3A456]' : 'text-white/70 hover:text-white'"
-        >
-          Inloggen
-        </RouterLink>
-        <RouterLink
-          to="/register"
-          class="px-4 py-2 text-base font-medium bg-[#C3A456] text-[#15365F] rounded no-underline
-                 hover:bg-[#d4b96a] transition-colors duration-200"
-        >
-          Registreren
-        </RouterLink>
-      </template>
-    </div>
-
-  </nav>
+  </header>
 
   <!-- Logout confirmation -->
   <ModalComponent

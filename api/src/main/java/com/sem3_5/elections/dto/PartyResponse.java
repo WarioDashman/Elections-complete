@@ -17,6 +17,7 @@ public class PartyResponse {
     private Long affiliationId;
     private String electionId;
     private boolean elected;
+    private Long nationalVotes;
     private String logoUrl;
     private String websiteUrl;
     private String description;
@@ -25,4 +26,6 @@ public class PartyResponse {
     private Integer foundingYear;
     private String leader;
     private String headquarters;
+    private String historyText;
+    private String wikipediaUrl;
 }

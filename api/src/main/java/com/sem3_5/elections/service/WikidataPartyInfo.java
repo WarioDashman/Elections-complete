@@ -11,9 +11,11 @@ public record WikidataPartyInfo(
         Integer foundingYear,
         String leader,
         String headquarters,
-        String wikipediaTitle
+        String wikipediaTitle,
+        String historyText,
+        String wikipediaUrl
 ) {
     public static WikidataPartyInfo empty() {
-        return new WikidataPartyInfo(null, null, null, List.of(), null, null, null, null, null);
+        return new WikidataPartyInfo(null, null, null, List.of(), null, null, null, null, null, null, null);
     }
 }

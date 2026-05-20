@@ -3,63 +3,115 @@
         <h2 class="text-base font-bold text-[#15365F] mb-6 flex items-center gap-2">
             <i class="fas fa-palette text-sm"></i> Profielkleur
         </h2>
-        <div class="flex items-center gap-6">
+
+        <div class="flex items-center gap-6 mb-6">
+            <!-- Live preview avatar -->
             <div
                 class="w-16 h-16 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200"
                 :style="{ backgroundColor: selectedColor }"
             >
                 <span class="text-2xl font-bold" :style="{ color: textColor }">{{ initial }}</span>
             </div>
+
+            <!-- Colour swatches -->
             <div class="flex flex-col gap-2">
                 <p class="text-xs text-gray-500">Kies een kleur voor je avatar</p>
                 <div class="flex items-center gap-2 flex-wrap">
                     <button
-                        v-for="color in colors"
+                        v-for="color in accountColors"
                         :key="color.value"
                         class="w-8 h-8 rounded-full transition-transform hover:scale-110 border-2"
                         :style="{ backgroundColor: color.value }"
                         :class="selectedColor === color.value ? 'border-gray-800 scale-110' : 'border-transparent'"
                         :title="color.label"
                         @click="selectColor(color)"
-                    ></button>
+                    />
                 </div>
             </div>
+        </div>
+
+        <!-- Save row — same pattern as AccountProfileFormComponent -->
+        <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+            <p v-if="successMessage" class="text-xs text-green-600 flex items-center gap-1.5">
+                <i class="fas fa-check-circle"></i> {{ successMessage }}
+            </p>
+            <p v-else-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
+            <span v-else />
+
+            <button
+                :disabled="isSubmitting || !isDirty"
+                class="ml-auto px-5 py-2.5 bg-[#15365F] text-white text-sm font-semibold rounded-xl
+                       hover:bg-[#0d2240] disabled:opacity-50 transition-colors"
+                @click="save"
+            >
+                <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-1.5"></i>
+                Opslaan
+            </button>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { accountColors } from '@/utils/constants'
+import { ref, computed, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import { updateProfileColor } from '@/services/myAccountService'
 
 const props = defineProps<{ initial: string }>()
 
 const STORAGE_KEY = 'account_avatar_color'
 
-const colors = [
-    { value: '#C3A456', label: 'Goud', text: '#15365F' },
-    { value: '#15365F', label: 'Marine', text: '#ffffff' },
-    { value: '#2563eb', label: 'Blauw', text: '#ffffff' },
-    { value: '#16a34a', label: 'Groen', text: '#ffffff' },
-    { value: '#dc2626', label: 'Rood', text: '#ffffff' },
-    { value: '#9333ea', label: 'Paars', text: '#ffffff' },
-    { value: '#0891b2', label: 'Cyaan', text: '#ffffff' },
-    { value: '#374151', label: 'Grijs', text: '#ffffff' },
-]
+const authStore = useAuthStore()
 
-const selectedColor = ref(colors[0].value)
-const textColor = ref(colors[0].text)
+const selectedColor = ref(accountColors[0].value)
+const textColor     = ref(accountColors[0].text)
+const savedColor    = ref(accountColors[0].value)   // tracks what's persisted
+
+const isSubmitting  = ref(false)
+const successMessage = ref('')
+const errorMessage  = ref('')
+
+const isDirty = computed(() => selectedColor.value !== savedColor.value)
 
 onMounted(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) {
-        const found = colors.find((c) => c.value === saved)
-        if (found) { selectedColor.value = found.value; textColor.value = found.text }
+    // Prefer the value stored on the account (backend), fall back to localStorage
+    const backendColor = authStore.account?.profileColor
+    const localColor   = localStorage.getItem(STORAGE_KEY)
+    const initial      = backendColor ?? localColor ?? accountColors[0].value
+
+    const found = accountColors.find((c) => c.value === initial)
+    if (found) {
+        selectedColor.value = found.value
+        textColor.value     = found.text
+        savedColor.value    = found.value
     }
 })
 
-function selectColor(color: typeof colors[0]) {
+function selectColor(color: typeof accountColors[number]) {
     selectedColor.value = color.value
-    textColor.value = color.text
-    localStorage.setItem(STORAGE_KEY, color.value)
+    textColor.value     = color.text
+    // Clear feedback whenever the user picks a new swatch
+    successMessage.value = ''
+    errorMessage.value   = ''
+}
+
+async function save() {
+    isSubmitting.value   = true
+    successMessage.value = ''
+    errorMessage.value   = ''
+    try {
+        const updated = await updateProfileColor(selectedColor.value)
+        // Update auth store so avatar everywhere updates immediately
+        authStore.setAccount({ ...authStore.account!, ...updated })
+        // Keep localStorage in sync for the navbar colour sync
+        localStorage.setItem(STORAGE_KEY, selectedColor.value)
+        window.dispatchEvent(new Event('storage'))
+        savedColor.value     = selectedColor.value
+        successMessage.value = 'Wijzigingen opgeslagen.'
+    } catch (e: any) {
+        errorMessage.value = e?.response?.data?.message ?? 'Opslaan mislukt. Probeer opnieuw.'
+    } finally {
+        isSubmitting.value = false
+    }
 }
 </script>

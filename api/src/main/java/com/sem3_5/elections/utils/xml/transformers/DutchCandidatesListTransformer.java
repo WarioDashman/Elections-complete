@@ -8,9 +8,9 @@ import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.utils.xml.CandidatesListTransformer;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +26,10 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     private final CandidateRepository candidateRepository;
     private final PartyRepository partyRepository;
     private Party currentParty;
+    private final List<Candidate> pendingCandidates = new ArrayList<>();
+    // Parallel list tracking the in-memory Party for each pending candidate,
+    // so flush() doesn't need to call c.getParty() on the returned (lazy-proxy) entities.
+    private final List<Party> pendingCandidateParties = new ArrayList<>();
 
 
     /**
@@ -46,14 +50,9 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String partyName = electionData.get(REGISTERED_NAME);
         String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
 
-        try {
-            currentParty = election.getParty(partyName);
-            // Keep the same object reference so the candidates map remains intact
-            if (affiliationIdStr != null) {
-                currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
-                partyRepository.save(currentParty);
-            }
-        } catch (NoSuchElementException e) {
+        currentParty = election.getParty(partyName);
+
+        if (currentParty == null) {
             log.warn("Party not found in election, creating new entry: {}", partyName);
             currentParty = new Party();
             currentParty.setName(partyName);
@@ -61,9 +60,24 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
             if (affiliationIdStr != null) {
                 currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
             }
-            // Use the returned entity so currentParty has its generated id set
             currentParty = partyRepository.save(currentParty);
             election.addParty(currentParty);
+            return;
+        }
+
+        // Party already in memory — populate its candidates from DB if not yet done,
+        // so the duplicate-check in registerCandidate works correctly on restart.
+        if (currentParty.getCandidates().isEmpty()) {
+            List<com.sem3_5.elections.model.Candidate> existing = candidateRepository.findByPartyId(currentParty.getId());
+            existing.forEach(currentParty::addCandidate);
+        }
+
+        if (affiliationIdStr != null) {
+            Long affiliationId = parseLongOrNull(affiliationIdStr);
+            if (!affiliationId.equals(currentParty.getAffiliationId())) {
+                currentParty.setAffiliationId(affiliationId);
+                partyRepository.save(currentParty);
+            }
         }
     }
 
@@ -89,8 +103,20 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         candidate.setLocality(electionData.get(LOCALITY_NAME));      // qualifying address city
         candidate.setShortCode(electionData.get(CANDIDATE_IDENTIFIER_SHORT_CODE));
 
-        candidate = candidateRepository.save(candidate); // use the returned managed entity which has the generated ID set
-        currentParty.addCandidate(candidate); // still needed for in-memory lookups by other transformers
+        pendingCandidates.add(candidate);
+        pendingCandidateParties.add(currentParty);
+    }
+
+    @Override
+    public void flush() {
+        if (!pendingCandidates.isEmpty()) {
+            List<Candidate> saved = candidateRepository.saveAll(pendingCandidates);
+            for (int i = 0; i < saved.size(); i++) {
+                pendingCandidateParties.get(i).addCandidate(saved.get(i));
+            }
+            pendingCandidates.clear();
+            pendingCandidateParties.clear();
+        }
     }
 
     private Long parseLongOrNull(String value) {

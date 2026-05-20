@@ -4,6 +4,7 @@ export interface Forum {
     description: string
     type: string
     electionId: string
+    partyId?: number | null
     author: Account
     dateCreated: string
     replyCount: number
@@ -17,6 +18,19 @@ export interface ForumRequest {
     description: string
     type: string
     electionId: string
+    partyId?: number | null
+}
+
+export interface AppNotification {
+    id: number
+    type: string
+    title: string
+    body: string
+    partyId: number | null
+    partyName: string | null
+    forumId: number | null
+    read: boolean
+    createdAt: string
 }
 
 export interface Reply {
@@ -46,6 +60,10 @@ export interface Account {
   name: string
   email: string
   role: Role
+  profileColor?: string
+  emailReplies?: boolean
+  emailLikes?: boolean
+  emailNews?: boolean
 }
 
 export interface UpdateAccountRequest {
@@ -71,6 +89,24 @@ export interface ReportResponse {
     reason: string
     anonymous: boolean
     createdAt: string
+}
+
+export interface Debate {
+    id: string
+    title: string
+    date: string
+    time: string | null
+    endTime: string | null
+    location: string | null
+    type: 'plenair' | 'commissie' | 'debat' | 'stemming' | 'vragenuur'
+    tweedekamerUrl: string | null
+}
+
+export interface SavedReminder {
+    id: string
+    title: string
+    date: string
+    time: string | null
 }
 
 export interface NewsArticle {
@@ -138,6 +174,7 @@ export interface Party {
   affiliationId?: number
   electionId?: string
   elected?: boolean
+  nationalVotes?: number | null
   logoUrl?: string | null
   websiteUrl?: string | null
   description?: string | null
@@ -146,6 +183,8 @@ export interface Party {
   foundingYear?: number | null
   leader?: string | null
   headquarters?: string | null
+  historyText?: string | null
+  wikipediaUrl?: string | null
 }
 
 export interface Election {
@@ -181,4 +220,74 @@ export interface Municipality {
   totalCounted: number | null
   invalidVotes: number | null
   blankVotes: number | null
+}
+
+export type StancePosition = 'left' | 'centre-left' | 'centre' | 'centre-right' | 'right' | 'neutral'
+
+// ── Chapel Hill Expert Survey (CHES) 2024 ────────────────────────────────────
+
+/** All numeric scores are expert-survey means. See ChesPartyResponse.java for scale details. */
+export interface ChesParty {
+  partyAbbrev: string
+  partyName: string
+  /** Derived position label from lrgen. */
+  position: StancePosition
+  // Left-right
+  lrgen: number | null           // 0 (left) → 10 (right)
+  lrecon: number | null          // 0 (left) → 10 (right), economic
+  // GAL-TAN
+  galtan: number | null          // 0 (libertarian) → 10 (authoritarian)
+  // EU
+  euPosition: number | null      // 1 (anti) → 7 (pro)
+  // Policy dimensions (all 0–10)
+  immigratePolicy: number | null  // 0 (pro-immigration) → 10 (restrictive)
+  redistribution: number | null   // 0 (oppose) → 10 (favour)
+  environment: number | null      // 0 (de-prioritise) → 10 (prioritise)
+  spendvtax: number | null        // 0 (raise taxes) → 10 (cut spending)
+  deregulation: number | null
+  civlibLaworder: number | null   // 0 (civil liberties) → 10 (law & order)
+  sociallifestyle: number | null  // 0 (conservative) → 10 (liberal)
+  multiculturalism: number | null // 0 (assimilation) → 10 (multiculturalism)
+  nationalism: number | null      // 0 (cosmopolitan) → 10 (nationalist)
+  // Populism
+  antieliteSalience: number | null
+  peopleVsElite: number | null
+  corruptSalience: number | null
+}
+
+
+
+// ── Tweede Kamer fracties ────────────────────────────────────────────────────
+
+export interface Fractie {
+  afkorting: string
+  naamNL: string
+  naamEN: string | null
+  aantalZetels: number
+  aantalStemmen: number | null
+}
+
+// ── TK person profile (committees + nevenfuncties) ───────────────────────────
+
+export interface TkCommittee {
+  naamNL: string
+  afkorting: string | null
+  functie: string | null
+}
+
+export interface TkNevenfunctie {
+  functie: string | null
+  werkgever: string | null
+  vergoedingSoort: string | null
+  van: string | null
+  totEnMet: string | null
+}
+
+export interface TkPersonProfile {
+  persoonId: string
+  voornamen: string | null
+  achternaam: string | null
+  fractielabel: string | null
+  committees: TkCommittee[]
+  nevenfuncties: TkNevenfunctie[]
 }

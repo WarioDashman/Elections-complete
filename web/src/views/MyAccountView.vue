@@ -39,6 +39,8 @@
 
             <AccountBookmarksComponent />
 
+            <AccountFollowedPartiesComponent />
+
             <AccountDangerZoneComponent
                 :error-message="deleteError"
                 @delete="handleDeleteAccount"
@@ -67,6 +69,7 @@ import AccountMyForumsComponent from '@/components/account/AccountMyForumsCompon
 import AccountMyRepliesComponent from '@/components/account/AccountMyRepliesComponent.vue'
 import AccountLikedForumsComponent from '@/components/account/AccountLikedForumsComponent.vue'
 import AccountBookmarksComponent from '@/components/account/AccountBookmarksComponent.vue'
+import AccountFollowedPartiesComponent from '@/components/account/AccountFollowedPartiesComponent.vue'
 import AccountDangerZoneComponent from '@/components/account/AccountDangerZoneComponent.vue'
 
 const authStore = useAuthStore()

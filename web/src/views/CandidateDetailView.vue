@@ -1,33 +1,34 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { CandidateDetail } from '@/types'
-import { getCandidateById } from '@/services/candidateService'
+import type { CandidateDetail, TkPersonProfile } from '@/types'
+import { useCandidateStore } from '@/stores/candidateStore'
+import { getTkPersonProfile } from '@/services/tkProfileService'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
+import { formatDateLong, formatDateMonthYear, formatNumber, imageProxyUrl, candidateDisplayName } from '@/utils/formatters'
 
 const props = defineProps<{ electionId: string; id: string }>()
 const router = useRouter()
+const candidateStore = useCandidateStore()
 
 const candidate = ref<CandidateDetail | null>(null)
+const tkProfile  = ref<TkPersonProfile | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
 const fullName = computed(() =>
-    [candidate.value?.firstName, candidate.value?.lastName].filter(Boolean).join(' ')
+    candidate.value ? candidateDisplayName(candidate.value) : ''
 )
 
-const formattedBirthDate = computed(() => {
-    const d = candidate.value?.birthDate
-    if (!d) return null
-    try { return new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) }
-    catch { return d }
-})
+const formattedBirthDate = computed(() =>
+    candidate.value?.birthDate ? formatDateLong(candidate.value.birthDate) : null
+)
 
 const avatarLetter = computed(() =>
-    (candidate.value?.firstName ?? candidate.value?.lastName ?? '?').charAt(0).toUpperCase()
+    (candidate.value?.firstName ?? candidate.value?.initials ?? candidate.value?.lastName ?? '?').charAt(0).toUpperCase()
 )
 
 const personalItems = computed(() => [
@@ -46,14 +47,19 @@ const electionItems = computed(() => [
     { label: 'Partij',              value: candidate.value?.partyName,    hidden: !candidate.value?.partyName },
     { label: 'Lid van partij sinds', value: candidate.value?.partyStartYear, hidden: !candidate.value?.partyStartYear },
     { label: 'Lijstpositie',        value: candidate.value?.listPosition ? `#${candidate.value.listPosition}` : null, hidden: !candidate.value?.listPosition },
-    { label: `Stemmen (${candidate.value?.electionId})`, value: candidate.value?.nationalVotes?.toLocaleString('nl-NL'), hidden: !candidate.value?.nationalVotes },
+    { label: `Stemmen (${candidate.value?.electionId})`, value: candidate.value?.nationalVotes != null ? formatNumber(candidate.value.nationalVotes) : undefined, hidden: !candidate.value?.nationalVotes },
     { label: 'Status',              value: candidate.value?.elected ? 'Gekozen' : 'Niet gekozen',
       valueClass: candidate.value?.elected ? 'text-green-600' : '' },
 ])
 
 onMounted(async () => {
     try {
-        candidate.value = await getCandidateById(props.electionId, props.id)
+        await candidateStore.fetchCandidateDetail(props.electionId, props.id)
+        candidate.value = candidateStore.getCandidateDetail(props.electionId, props.id)
+        if (candidate.value?.firstName && candidate.value?.lastName) {
+            getTkPersonProfile(candidate.value.firstName, candidate.value.lastName)
+                .then((profile) => { tkProfile.value = profile })
+        }
     } catch {
         error.value = 'Kandidaatinformatie kon niet worden geladen.'
     } finally {
@@ -69,7 +75,7 @@ onMounted(async () => {
 
             <!-- Avatar / photo -->
             <div class="shrink-0 w-32 h-32 rounded-2xl overflow-hidden shadow-lg bg-white flex items-center justify-center max-md:w-24 max-md:h-24">
-                <img v-if="candidate?.imageUrl" :src="candidate.imageUrl" :alt="fullName" class="w-full h-full object-cover" />
+                <img v-if="candidate?.imageUrl" :src="imageProxyUrl(candidate.imageUrl)!" :alt="fullName" class="w-full h-full object-cover" />
                 <span v-else class="text-4xl font-bold text-[#15365F] select-none">{{ avatarLetter }}</span>
             </div>
 
@@ -110,7 +116,7 @@ onMounted(async () => {
     <!-- Content -->
     <div v-else-if="candidate" class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
-        <InfoCardComponent v-if="candidate.description" :title="`Over ${candidate.firstName}`">
+        <InfoCardComponent v-if="candidate.description" :title="`Over ${candidate.firstName ?? candidate.initials ?? candidate.lastName}`">
             <p class="text-[#111827] leading-relaxed m-0">{{ candidate.description }}</p>
         </InfoCardComponent>
 
@@ -166,5 +172,58 @@ onMounted(async () => {
              class="bg-white border border-[#e5e7eb] rounded-xl p-8 shadow-sm text-center text-[#6b7280] text-sm">
             Geen aanvullende informatie gevonden voor deze kandidaat via Wikipedia/Wikidata.
         </div>
+
+        <!-- TK committee memberships -->
+        <InfoCardComponent v-if="tkProfile?.committees?.length" title="Commissies (Tweede Kamer)">
+            <div class="flex flex-col gap-2">
+                <div
+                    v-for="c in tkProfile.committees"
+                    :key="c.naamNL"
+                    class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
+                >
+                    <div class="w-8 h-8 rounded-lg bg-[#15365F]/8 flex items-center justify-center shrink-0">
+                        <i class="fas fa-users text-[#15365F] text-xs" />
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ c.naamNL }}</p>
+                        <p v-if="c.functie" class="text-xs text-gray-400 mt-0.5">{{ c.functie }}</p>
+                    </div>
+                    <span v-if="c.afkorting" class="ml-auto text-xs font-semibold text-[#15365F] bg-[#15365F]/8 px-2 py-0.5 rounded-full shrink-0">
+                        {{ c.afkorting }}
+                    </span>
+                </div>
+            </div>
+        </InfoCardComponent>
+
+        <!-- TK nevenfuncties (side positions) -->
+        <InfoCardComponent v-if="tkProfile?.nevenfuncties?.length" title="Nevenfuncties (Tweede Kamer)">
+            <div class="flex flex-col gap-2">
+                <div
+                    v-for="(n, i) in tkProfile.nevenfuncties"
+                    :key="i"
+                    class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
+                >
+                    <div class="w-8 h-8 rounded-lg bg-[#C3A456]/10 flex items-center justify-center shrink-0">
+                        <i class="fas fa-briefcase text-[#C3A456] text-xs" />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ n.functie ?? 'Functie onbekend' }}</p>
+                        <p v-if="n.werkgever" class="text-xs text-gray-500 mt-0.5">{{ n.werkgever }}</p>
+                        <p v-if="n.vergoedingSoort" class="text-xs text-gray-400 mt-0.5">{{ n.vergoedingSoort }}</p>
+                    </div>
+                    <div v-if="n.van" class="text-right shrink-0">
+                        <span class="text-xs text-gray-400">
+                            {{ formatDateMonthYear(n.van) }}
+                            <template v-if="n.totEnMet">
+                                – {{ formatDateMonthYear(n.totEnMet) }}
+                            </template>
+                            <template v-else>– heden</template>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 mt-3">Bron: Tweede Kamer OData API</p>
+        </InfoCardComponent>
+
     </div>
 </template>

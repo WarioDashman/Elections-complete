@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { Candidate, Party } from '@/types'
-import { getCandidatesByParty } from '@/services/candidateService'
+import { useRouter } from 'vue-router'
+import type { Candidate, Party, ChesParty, Fractie } from '@/types'
+import { useCandidateStore } from '@/stores/candidateStore'
+import { useAuthStore } from '@/stores/authStore'
 import { getParty } from '@/services/partyService'
+import { getNlChesParties, findChesByDutchName, lrgenToPercent } from '@/services/chesService'
+import { getActiveFracties } from '@/services/fractieService'
+import { followParty, unfollowParty, isFollowingParty } from '@/services/followService'
+import { formatNumber, imageProxyUrl } from '@/utils/formatters'
 import CandidatesTable from '@/components/parties/CandidatesTable.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
+import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
+import PartyActivityFeedComponent from '@/components/parties/PartyActivityFeedComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -17,10 +25,35 @@ type CandidateWithHistory = Candidate & {
 const props = defineProps<{ id: string }>()
 const ELECTION_ID = 'TK2023'
 
+const candidateStore = useCandidateStore()
+const authStore = useAuthStore()
+const router = useRouter()
+
+const following = ref(false)
+const followLoading = ref(false)
+
+async function toggleFollow() {
+  if (!party.value) return
+  followLoading.value = true
+  try {
+    if (following.value) {
+      await unfollowParty(ELECTION_ID, party.value.id)
+      following.value = false
+    } else {
+      await followParty(ELECTION_ID, party.value.id)
+      following.value = true
+    }
+  } finally {
+    followLoading.value = false
+  }
+}
+
 const party = ref<Party | null>(null)
 const candidates = ref<CandidateWithHistory[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
+const ches = ref<ChesParty | null>(null)
+const fractie   = ref<Fractie | null>(null)
 
 const onLogoError = (event: Event) => {
   ;(event.target as HTMLImageElement).src = '/favicon.ico'
@@ -48,14 +81,31 @@ async function loadParty() {
   loading.value = true
   error.value = null
   try {
-    const [partyResponse, candidateResponse] = await Promise.all([
+    const [partyResponse, , allChes, allFracties] = await Promise.all([
       getParty(ELECTION_ID, props.id),
-      getCandidatesByParty(ELECTION_ID, props.id),
+      Promise.all([
+        candidateStore.fetchCandidatesByParty(ELECTION_ID, props.id),
+        candidateStore.fetchCandidatesByParty('TK2021', props.id),
+      ]),
+      getNlChesParties().catch(() => [] as ChesParty[]),
+      getActiveFracties().catch(() => []),
     ])
     party.value = partyResponse
 
-    let candidates2021: Candidate[] = []
-    try { candidates2021 = await getCandidatesByParty('TK2021', props.id) } catch {}
+    if (authStore.isLoggedIn) {
+      following.value = await isFollowingParty(ELECTION_ID, partyResponse.id).catch(() => false)
+    }
+
+    const nameLower = partyResponse.name?.toLowerCase() ?? ''
+    ches.value = findChesByDutchName(nameLower, allChes)
+
+    fractie.value = allFracties.find(
+      (f) => (f.naamNL ?? '').toLowerCase().includes(nameLower) ||
+              nameLower.includes((f.afkorting ?? '').toLowerCase()),
+    ) ?? null
+
+    const candidateResponse = candidateStore.getPartyCandidates(ELECTION_ID, props.id)
+    const candidates2021    = candidateStore.getPartyCandidates('TK2021', props.id)
 
     candidates.value = candidateResponse.map((cand2023) => {
       const match2021 = candidates2021.find(
@@ -84,7 +134,7 @@ watch(() => props.id, loadParty, { immediate: true })
       <!-- Logo -->
       <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
         <img v-if="party?.logoUrl" class="max-w-full max-h-full object-contain"
-             :src="party.logoUrl" :alt="party.name" @error="onLogoError" />
+             :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" @error="onLogoError" />
         <div v-else class="text-4xl text-[#15365F] font-bold select-none max-md:text-3xl">
           {{ (party?.name ?? props.id).charAt(0) }}
         </div>
@@ -104,7 +154,24 @@ watch(() => props.id, loadParty, { immediate: true })
             Website →
           </a>
         </div>
+        <button
+          v-if="authStore.isLoggedIn && party"
+          @click="toggleFollow"
+          :disabled="followLoading"
+          class="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 w-fit"
+          :class="following
+            ? 'bg-white/20 text-white hover:bg-white/30'
+            : 'bg-[#C3A456] text-[#15365F] hover:bg-[#d4b96a]'"
+        >
+          <i :class="following ? 'fas fa-bell-slash' : 'fas fa-bell'" />
+          {{ following ? 'Ontvolgen' : 'Volgen' }}
+        </button>
       </div>
+
+      <button @click="router.back()"
+          class="ml-auto shrink-0 px-4 py-2 border border-white/30 text-white/70 text-sm rounded-lg hover:bg-white/10 transition-colors max-md:ml-0">
+          ← Terug
+      </button>
     </div>
   </div>
 
@@ -141,13 +208,98 @@ watch(() => props.id, loadParty, { immediate: true })
           </div>
         </InfoCardComponent>
 
+        <!-- CHES 2024 political position -->
+        <InfoCardComponent v-if="ches" title="Politieke positie (CHES 2024)" class="md:col-span-2">
+          <div class="flex flex-col gap-4">
+            <!-- Links-rechts bar -->
+            <div class="flex items-center gap-4 flex-wrap">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs text-gray-400 uppercase tracking-wider">Links-rechts</span>
+                <span class="text-2xl font-bold text-[#15365F]">{{ ches.lrgen?.toFixed(1) ?? '—' }}</span>
+                <span class="text-xs text-gray-400">/ 10 · CHES 2024</span>
+              </div>
+              <div class="flex-1 min-w-[200px]">
+                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                  <span>← Links</span><span>Rechts →</span>
+                </div>
+                <div class="h-3 rounded-full bg-gradient-to-r from-red-200 via-gray-100 to-indigo-200 relative">
+                  <div
+                    class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-md bg-[#15365F]"
+                    :style="{ left: `calc(${lrgenToPercent(ches.lrgen ?? 5)}% - 8px)` }"
+                  />
+                </div>
+                <p class="text-xs text-gray-400 mt-1 text-center">
+                  Positie: <strong class="text-gray-600">{{ ches.position }}</strong>
+                </p>
+              </div>
+            </div>
+            <!-- Key CHES scores grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-400 uppercase tracking-wider">Economisch L/R</p>
+                <p class="text-lg font-bold text-[#15365F]">{{ ches.lrecon?.toFixed(1) ?? '—' }}</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-400 uppercase tracking-wider">GAL-TAN</p>
+                <p class="text-lg font-bold text-[#15365F]">{{ ches.galtan?.toFixed(1) ?? '—' }}</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-400 uppercase tracking-wider">EU-positie</p>
+                <p class="text-lg font-bold text-[#15365F]">{{ ches.euPosition?.toFixed(1) ?? '—' }} <span class="text-xs font-normal">/7</span></p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-400 uppercase tracking-wider">Populisme</p>
+                <p class="text-lg font-bold text-[#15365F]">{{ ches.antieliteSalience?.toFixed(1) ?? '—' }}</p>
+              </div>
+            </div>
+            <p class="text-xs text-gray-400">
+              Scores zijn gemiddelde expertschattingen (Chapel Hill Expert Survey 2024, enquête okt–dec 2024).
+              Links-rechts: 0 = uiterst links, 10 = uiterst rechts. GAL-TAN: 0 = progressief, 10 = traditioneel.
+              Bron: <a href="https://www.chesdata.eu" target="_blank" class="text-[#15365F] hover:underline">chesdata.eu</a>
+            </p>
+          </div>
+        </InfoCardComponent>
+
+        <!-- Live seat count from Fractie API -->
+        <InfoCardComponent v-if="fractie" title="Huidige zetels (live)" class="md:col-span-2">
+          <div class="flex items-center gap-6">
+            <div class="text-center">
+              <p class="text-4xl font-bold text-[#15365F]">{{ fractie.aantalZetels }}</p>
+              <p class="text-xs text-gray-400 uppercase tracking-wider">zetels</p>
+            </div>
+            <div class="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-[#15365F]"
+                :style="{ width: `${(fractie.aantalZetels / 150) * 100}%` }"
+              />
+            </div>
+            <div class="text-center">
+              <p class="text-sm font-semibold text-gray-500">van 150</p>
+              <p class="text-xs text-gray-400">{{ ((fractie.aantalZetels / 150) * 100).toFixed(1) }}%</p>
+            </div>
+          </div>
+          <p v-if="fractie.aantalStemmen" class="text-xs text-gray-400 mt-3">
+            {{ formatNumber(fractie.aantalStemmen) }} stemmen ontvangen bij de verkiezing.
+            Bron: Tweede Kamer OData API.
+          </p>
+        </InfoCardComponent>
+
       </div>
     </div>
-    <div class="border-t border-[#e5e7eb] max-w-6xl mx-auto px-6" />
-  </template>
+    <!-- Candidates table — sits right below the info cards -->
+    <div class="max-w-6xl mx-auto px-6 pb-2">
+      <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
+    </div>
 
-  <!-- Candidates table -->
-  <div class="max-w-6xl mx-auto w-full py-8">
-    <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
-  </div>
+    <div class="max-w-6xl mx-auto px-6 pb-6">
+      <PartyTimelineComponent :party="party" />
+    </div>
+
+    <!-- Activity feed: committees, upcoming debates, news -->
+    <div v-if="party.elected" class="max-w-6xl mx-auto px-6 pb-8">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Partij in de Kamer</h2>
+      <PartyActivityFeedComponent :party="party" :candidates="candidates" />
+    </div>
+
+  </template>
 </template>

@@ -58,6 +58,21 @@
             </div>
         </div>
 
+        <!-- Optional party tag -->
+        <div class="flex flex-col gap-2">
+            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                Partij taggen <span class="text-gray-300 font-normal normal-case">(optioneel)</span>
+            </label>
+            <select
+                v-model="partyId"
+                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+            >
+                <option :value="null">Geen partij</option>
+                <option v-for="p in parties" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+            <p class="text-xs text-gray-400">Volgers van deze partij ontvangen een melding.</p>
+        </div>
+
         <ForumCreateActionsComponent
             :is-submitting="isSubmitting"
             :submit-error="submitError"
@@ -68,7 +83,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { usePartyStore } from '@/stores/partyStore'
 import ForumCreateActionsComponent from './ForumCreateActionsComponent.vue'
 
 defineProps<{
@@ -77,7 +93,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-    submit: [payload: { title: string; description: string; type: string; electionId: string }]
+    submit: [payload: { title: string; description: string; type: string; electionId: string; partyId: number | null }]
     cancel: []
 }>()
 
@@ -85,7 +101,15 @@ const title = ref('')
 const description = ref('')
 const type = ref('')
 const electionYear = ref('')
+const partyId = ref<number | null>(null)
+const partyStore = usePartyStore()
 const errors = ref<{ title?: string; description?: string; type?: string; electionYear?: string }>({})
+
+onMounted(async () => {
+    await partyStore.fetchParties('TK2023')
+})
+
+const parties = computed(() => partyStore.getParties('TK2023'))
 
 function validate() {
     const e: typeof errors.value = {}
@@ -104,6 +128,7 @@ function handleSubmit() {
         description: description.value.trim(),
         type: type.value,
         electionId: electionYear.value,
+        partyId: partyId.value,
     })
 }
 </script>
