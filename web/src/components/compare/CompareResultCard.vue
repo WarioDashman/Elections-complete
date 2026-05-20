@@ -16,16 +16,16 @@ defineProps<{
 
 <template>
     <div class="bg-white rounded-xl p-6 shadow-sm relative"
-         :class="side === 'A' ? 'border-2 border-[#15365F]' : 'border-2 border-[#C3A456]'">
+         :class="side === 'A' ? 'border-2 border-[var(--primary)]' : 'border-2 border-[var(--accent)]'">
 
         <span v-if="isWinner"
               class="absolute top-4 right-4 text-xs font-semibold px-2.5 py-1 rounded-full text-white"
-              :class="side === 'A' ? 'bg-[#15365F]' : 'bg-[#C3A456]'">
+              :class="side === 'A' ? 'bg-[var(--primary)]' : 'bg-[var(--accent)]'">
             🏆 Winnaar
         </span>
 
         <p class="text-xs font-semibold uppercase tracking-widest mb-3"
-           :class="side === 'A' ? 'text-[#15365F]' : 'text-[#C3A456]'">
+           :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
             {{ label }}
         </p>
 
@@ -49,7 +49,7 @@ defineProps<{
                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                     <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
                     <span class="font-bold text-base"
-                          :class="side === 'A' ? 'text-[#15365F]' : 'text-[#C3A456]'">
+                          :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
                         {{ formatNumber(votes) }}
                     </span>
                 </div>
@@ -57,7 +57,7 @@ defineProps<{
             <div v-if="party.ideologies?.length" class="flex flex-wrap gap-1.5 mt-4">
                 <span v-for="tag in party.ideologies" :key="tag"
                       class="px-2 py-0.5 text-xs rounded-full"
-                      :class="side === 'A' ? 'bg-[#15365F]/10 text-[#15365F]' : 'bg-[#C3A456]/15 text-[#8a7040]'">
+                      :class="side === 'A' ? 'bg-[var(--primary)]/10 text-[var(--primary)]' : 'bg-[var(--accent)]/15 text-[#8a7040]'">
                     {{ tag }}
                 </span>
             </div>
@@ -86,7 +86,7 @@ defineProps<{
                 <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
                     <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
                     <span class="font-bold text-base"
-                          :class="side === 'A' ? 'text-[#15365F]' : 'text-[#C3A456]'">
+                          :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
                         {{ formatNumber(votes) }}
                     </span>
                 </div>
