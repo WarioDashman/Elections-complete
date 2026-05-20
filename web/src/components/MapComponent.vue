@@ -33,11 +33,17 @@ onMounted(async () => {
     onEachFeature: (feature: any, layer: any) => {
       layer.options.interactive = true;
 
-      layer.on("click", (e: any) => {
-        selected.value = feature.properties;
+        layer.on("click", (e: any) => {
+            console.log("FULL FEATURE:");
+            console.log(feature);
 
-        L.DomEvent.stopPropagation(e);
-      });
+            console.log("PROPERTIES ONLY:");
+            console.log(feature.properties);
+
+            selected.value = feature.properties;
+
+            L.DomEvent.stopPropagation(e);
+        });
 
       layer.on("mouseover", () => {
         layer.setStyle({ fillOpacity: 0.7 });
