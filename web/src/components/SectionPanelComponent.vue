@@ -19,7 +19,7 @@ withDefaults(defineProps<{
 
 <template>
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[#15365F] mb-6 flex items-center gap-2">
+        <h2 class="text-base font-bold text-[var(--primary)] mb-6 flex items-center gap-2">
             <i :class="[icon, 'text-sm', iconClass]"></i>
             {{ title }}
             <span v-if="count != null" class="ml-auto text-xs font-normal text-gray-400">
