@@ -38,21 +38,21 @@ function onMunicipalityChange(event: Event) {
             <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'national' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'national' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
                     @click="emit('update:modelValue', 'national')"
                 >
                     <i class="fas fa-globe mr-1.5 text-xs"></i>Nationaal
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'constituency' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'constituency' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
                     @click="emit('update:modelValue', 'constituency')"
                 >
                     <i class="fas fa-map mr-1.5 text-xs"></i>Kieskring
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'municipality' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'municipality' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
                     @click="emit('update:modelValue', 'municipality')"
                 >
                     <i class="fas fa-city mr-1.5 text-xs"></i>Gemeente
@@ -63,7 +63,7 @@ function onMunicipalityChange(event: Event) {
         <div v-if="modelValue === 'constituency'" class="max-w-sm">
             <select
                 :value="selectedConstituency?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onConstituencyChange"
             >
                 <option value="" disabled>Kies een kieskring</option>
@@ -74,7 +74,7 @@ function onMunicipalityChange(event: Event) {
         <div v-if="modelValue === 'municipality'" class="max-w-sm">
             <select
                 :value="selectedMunicipality?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onMunicipalityChange"
             >
                 <option value="" disabled>Kies een gemeente</option>
