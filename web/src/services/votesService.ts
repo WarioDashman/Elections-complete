@@ -1,8 +1,5 @@
 import api from './api'
 
-export const getAllVotes = (electionId: string): Promise<Record<string, Record<string, number>>> =>
-    api.get(`/elections/${electionId}/votes/votes`).then((r) => r.data)
-
 export const getVotesByConstituency = (electionId: string, constituencyName: string): Promise<Record<string, number>> =>
     api.get(`/elections/${electionId}/votes/constituencies/${encodeURIComponent(constituencyName)}/votes`).then((r) => r.data)
 
