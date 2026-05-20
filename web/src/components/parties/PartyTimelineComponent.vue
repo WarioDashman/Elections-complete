@@ -11,7 +11,7 @@ defineProps<{ party: Party; partyColor?: string }>()
     <div class="px-6 py-4 flex items-center gap-3">
       <div
         class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-sm shrink-0"
-        :style="{ backgroundColor: partyColor ?? '#15365F' }"
+        :style="{ backgroundColor: partyColor ?? 'var(--primary)' }"
       >
         <i class="fas fa-clock-rotate-left" />
       </div>
@@ -40,7 +40,7 @@ defineProps<{ party: Party; partyColor?: string }>()
           :href="party.wikipediaUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-xs text-[#15365F] hover:underline no-underline"
+          class="inline-flex items-center gap-1.5 text-xs text-[var(--primary)] hover:underline no-underline"
         >
           <i class="fas fa-arrow-up-right-from-square text-[10px]" />
           Lees meer op Wikipedia
