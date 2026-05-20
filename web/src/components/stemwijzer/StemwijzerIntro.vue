@@ -18,7 +18,7 @@ defineEmits<{
         Je kunt het eens of oneens zijn met een stelling, of hem overslaan.
       </p>
       <button
-        class="px-6 py-2.5 bg-[#15365F] text-white text-sm font-medium rounded-lg
+        class="px-6 py-2.5 bg-[var(--primary)] text-white text-sm font-medium rounded-lg
                hover:bg-[#1d4a80] transition-colors disabled:opacity-50 cursor-pointer"
         :disabled="loading"
         @click="$emit('start')"
