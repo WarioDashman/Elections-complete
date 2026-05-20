@@ -32,15 +32,15 @@ onUnmounted(() => window.removeEventListener('click', closeMenu))
 <template>
     <div class="relative" @click.stop>
         <button
-            class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:border-[#15365f] hover:text-[#15365f] transition-colors bg-white cursor-pointer"
-            :class="modelValue ? 'border-[#15365f] text-[#15365f] font-medium' : ''"
+            class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors bg-white cursor-pointer"
+            :class="modelValue ? 'border-[var(--primary)] text-[var(--primary)] font-medium' : ''"
             @click="open = !open"
         >
             <i :class="icon ?? 'fas fa-filter'" class="text-xs"></i>
             <span>{{ modelValue || label || 'Filter' }}</span>
             <i
                 class="fas fa-chevron-down text-xs transition-transform duration-200"
-                :class="[open ? 'rotate-180' : '', modelValue ? 'text-[#C3A456]' : 'text-gray-400']"
+                :class="[open ? 'rotate-180' : '', modelValue ? 'text-[var(--accent)]' : 'text-gray-400']"
             ></i>
         </button>
 
@@ -50,7 +50,7 @@ onUnmounted(() => window.removeEventListener('click', closeMenu))
         >
             <button
                 class="flex items-center w-full px-4 py-2 text-sm transition-colors cursor-pointer"
-                :class="!modelValue ? 'font-semibold text-[#15365f]' : 'text-gray-500 hover:bg-gray-50'"
+                :class="!modelValue ? 'font-semibold text-[var(--primary)]' : 'text-gray-500 hover:bg-gray-50'"
                 @click="clear"
             >
                 Alle
@@ -60,11 +60,11 @@ onUnmounted(() => window.removeEventListener('click', closeMenu))
                 v-for="option in options"
                 :key="option"
                 class="flex items-center justify-between w-full px-4 py-2 text-sm transition-colors cursor-pointer"
-                :class="option === modelValue ? 'font-semibold text-[#15365f] bg-[#15365f]/5' : 'text-gray-500 hover:bg-gray-50'"
+                :class="option === modelValue ? 'font-semibold text-[var(--primary)] bg-[var(--primary)]/5' : 'text-gray-500 hover:bg-gray-50'"
                 @click="select(option)"
             >
                 {{ option }}
-                <i v-if="option === modelValue" class="fas fa-check text-xs text-[#C3A456]"></i>
+                <i v-if="option === modelValue" class="fas fa-check text-xs text-[var(--accent)]"></i>
             </button>
         </div>
     </div>
