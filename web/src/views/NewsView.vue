@@ -96,7 +96,7 @@ onUnmounted(() => observer?.disconnect())
 
 <template>
   <!-- Header banner -->
-  <div class="bg-[#15365F] text-white px-6 py-10">
+  <div class="bg-[var(--primary)] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto">
       <h1 class="text-4xl font-bold leading-tight m-0">Politiek Nieuws</h1>
       <p class="text-white/60 mt-2 text-base m-0">Laatste berichten van NOS Politiek en NU.nl</p>
@@ -172,7 +172,7 @@ onUnmounted(() => observer?.disconnect())
 
     <!-- Loading more indicator -->
     <div v-if="hasMore" class="flex justify-center py-8">
-      <div class="w-6 h-6 rounded-full border-2 border-[#15365F] border-t-transparent animate-spin" />
+      <div class="w-6 h-6 rounded-full border-2 border-[var(--primary)] border-t-transparent animate-spin" />
     </div>
 
     <p v-if="filteredArticles.length === 0" class="text-[#6b7280] text-center py-12">
