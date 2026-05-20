@@ -22,14 +22,14 @@ defineEmits<{
       </div>
       <div class="w-full bg-[#e5e7eb] rounded-full h-1.5">
         <div
-          class="h-1.5 bg-[#C3A456] rounded-full transition-[width] duration-300"
+          class="h-1.5 bg-[var(--accent)] rounded-full transition-[width] duration-300"
           :style="{ width: ((currentIndex + 1) / total * 100) + '%' }"
         />
       </div>
     </div>
 
     <div class="bg-white border border-[#e5e7eb] rounded-xl p-8 shadow-sm">
-      <p v-if="question?.category" class="text-xs font-semibold uppercase tracking-widest text-[#C3A456] m-0 mb-2">
+      <p v-if="question?.category" class="text-xs font-semibold uppercase tracking-widest text-[var(--accent)] m-0 mb-2">
         {{ question.category }}
       </p>
       <h3 class="text-xl font-semibold text-[#111827] leading-snug m-0 mb-8">
@@ -38,7 +38,7 @@ defineEmits<{
 
       <div class="flex gap-3 justify-center flex-wrap">
         <button
-          class="px-6 py-2.5 bg-[#15365F] text-white text-sm font-medium rounded-lg
+          class="px-6 py-2.5 bg-[var(--primary)] text-white text-sm font-medium rounded-lg
                  hover:bg-[#1d4a80] transition-colors cursor-pointer"
           @click="$emit('answer', 'AGREE')"
         >
