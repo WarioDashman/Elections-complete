@@ -11,8 +11,8 @@ defineProps<{ columns: Column[] }>()
   <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
     <!-- Row header -->
     <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-[#15365F]/10 flex items-center justify-center">
-        <i class="fas fa-balance-scale text-[#15365F] text-sm" />
+      <div class="w-9 h-9 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
+        <i class="fas fa-balance-scale text-[var(--primary)] text-sm" />
       </div>
       <div>
         <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">Politieke positie</h3>
