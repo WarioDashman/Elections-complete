@@ -9,8 +9,8 @@ defineProps<{ columns: Column[] }>()
   <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
     <!-- Row header -->
     <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-[#15365F]/10 flex items-center justify-center">
-        <i class="fas fa-bullhorn text-[#15365F] text-sm" />
+      <div class="w-9 h-9 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
+        <i class="fas fa-bullhorn text-[var(--primary)] text-sm" />
       </div>
       <div>
         <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">
@@ -42,7 +42,7 @@ defineProps<{ columns: Column[] }>()
                   }"
                 />
               </div>
-              <span class="text-xs font-bold text-[#15365F] shrink-0">
+              <span class="text-xs font-bold text-[var(--primary)] shrink-0">
                 {{ col.ches.antieliteSalience.toFixed(1) }}
               </span>
             </div>
@@ -67,7 +67,7 @@ defineProps<{ columns: Column[] }>()
                   }"
                 />
               </div>
-              <span class="text-xs font-bold text-[#15365F] shrink-0">
+              <span class="text-xs font-bold text-[var(--primary)] shrink-0">
                 {{ col.ches.peopleVsElite.toFixed(1) }}
               </span>
             </div>
