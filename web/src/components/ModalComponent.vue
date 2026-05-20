@@ -74,7 +74,7 @@ onUnmounted(() => {
                             :class="variant === 'danger' ? 'text-red-600' : 'text-gray-900'"
                         >
                             <i v-if="variant === 'danger'" class="fas fa-triangle-exclamation text-sm shrink-0"></i>
-                            <i v-else-if="variant === 'info'" class="fas fa-circle-info text-sm shrink-0 text-[#15365F]"></i>
+                            <i v-else-if="variant === 'info'" class="fas fa-circle-info text-sm shrink-0 text-[var(--primary)]"></i>
                             {{ title }}
                         </h3>
                         <p v-if="description" class="text-sm text-gray-500 mt-1 leading-relaxed">{{ description }}</p>
@@ -109,7 +109,7 @@ onUnmounted(() => {
                                 hideCancel ? 'w-full' : 'flex-1',
                                 variant === 'danger'
                                     ? 'bg-red-500 text-white hover:bg-red-600'
-                                    : 'bg-[#15365F] text-white hover:bg-[#0d2240]',
+                                    : 'bg-[var(--primary)] text-white hover:bg-[var(--primary-deep)]',
                             ]"
                         >
                             <i v-if="loading" class="fas fa-spinner fa-spin mr-1.5"></i>
