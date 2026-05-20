@@ -205,14 +205,14 @@ onMounted(loadData)
             <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="compareType === 'parties' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="compareType === 'parties' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
                     @click="compareType = 'parties'"
                 >
                     <i class="fas fa-flag mr-1.5 text-xs"></i>Partijen
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="compareType === 'candidates' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="compareType === 'candidates' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
                     @click="compareType = 'candidates'"
                 >
                     <i class="fas fa-user mr-1.5 text-xs"></i>Kandidaten
@@ -228,7 +228,7 @@ onMounted(loadData)
     </div>
 
     <template v-else>
-        <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col gap-8">
+        <div class="w-full max-w-6xl mx-auto px-6 py-10 flex flex-col gap-8">
 
             <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-6 items-start">
                 <ComparePickerCard
@@ -245,7 +245,7 @@ onMounted(loadData)
                 />
 
                 <div class="flex items-center justify-center md:pt-10">
-                    <span class="text-2xl font-black text-[#15365F] bg-[#F0F4F8] rounded-full w-12 h-12 flex items-center justify-center border border-[#dde1e7]">
+                    <span class="text-2xl font-black text-[var(--primary)] bg-[#F0F4F8] rounded-full w-12 h-12 flex items-center justify-center border border-[#dde1e7]">
                         VS
                     </span>
                 </div>
@@ -330,11 +330,11 @@ onMounted(loadData)
                     />
                     <div class="flex items-center justify-center gap-8 mt-4">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-sm bg-[#15365F] shrink-0"></span>
+                            <span class="w-3 h-3 rounded-sm bg-[var(--primary)] shrink-0"></span>
                             <span class="text-sm text-[#374151] font-medium">{{ labelA }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-sm bg-[#C3A456] shrink-0"></span>
+                            <span class="w-3 h-3 rounded-sm bg-[var(--accent)] shrink-0"></span>
                             <span class="text-sm text-[#374151] font-medium">{{ labelB }}</span>
                         </div>
                     </div>
