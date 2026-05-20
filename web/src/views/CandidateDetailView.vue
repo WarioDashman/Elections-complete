@@ -70,13 +70,13 @@ onMounted(async () => {
 
 <template>
     <!-- Hero -->
-    <div class="bg-[#15365F] text-white px-6 py-10">
+    <div class="bg-[var(--primary)] text-white px-6 py-10">
         <div class="max-w-6xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
 
             <!-- Avatar / photo -->
             <div class="shrink-0 w-32 h-32 rounded-2xl overflow-hidden shadow-lg bg-white flex items-center justify-center max-md:w-24 max-md:h-24">
                 <img v-if="candidate?.imageUrl" :src="imageProxyUrl(candidate.imageUrl)!" :alt="fullName" class="w-full h-full object-cover" />
-                <span v-else class="text-4xl font-bold text-[#15365F] select-none">{{ avatarLetter }}</span>
+                <span v-else class="text-4xl font-bold text-[var(--primary)] select-none">{{ avatarLetter }}</span>
             </div>
 
             <!-- Name + meta -->
@@ -92,12 +92,12 @@ onMounted(async () => {
                     <span v-if="candidate?.electionId" class="text-white/40 text-sm">{{ candidate.electionId }}</span>
                     <a v-if="candidate?.twitterHandle" :href="`https://twitter.com/${candidate.twitterHandle}`"
                        target="_blank" rel="noopener noreferrer"
-                       class="text-sm text-[#C3A456] hover:text-[#d4b96a] transition-colors no-underline">
+                       class="text-sm text-[var(--accent)] hover:text-[#d4b96a] transition-colors no-underline">
                         <i class="fab fa-x-twitter mr-1"></i>@{{ candidate.twitterHandle }}
                     </a>
                     <a v-if="candidate?.wikipediaTitle" :href="`https://nl.wikipedia.org/wiki/${candidate.wikipediaTitle}`"
                        target="_blank" rel="noopener noreferrer"
-                       class="text-sm text-[#C3A456] hover:text-[#d4b96a] transition-colors no-underline">
+                       class="text-sm text-[var(--accent)] hover:text-[#d4b96a] transition-colors no-underline">
                         Wikipedia →
                     </a>
                 </div>
@@ -132,7 +132,7 @@ onMounted(async () => {
             <InfoCardComponent v-if="candidate.educatedAt?.length" title="Opleiding">
                 <div class="flex flex-col gap-1.5">
                     <div v-for="school in candidate.educatedAt" :key="school" class="flex items-center gap-2 text-sm text-[#111827]">
-                        <i class="fas fa-graduation-cap text-[#C3A456] text-xs"></i> {{ school }}
+                        <i class="fas fa-graduation-cap text-[var(--accent)] text-xs"></i> {{ school }}
                     </div>
                 </div>
             </InfoCardComponent>
@@ -144,7 +144,7 @@ onMounted(async () => {
             <InfoCardComponent v-if="candidate.positionsHeld?.length" title="Politieke functies">
                 <div class="flex flex-col gap-1.5">
                     <div v-for="pos in candidate.positionsHeld" :key="pos" class="flex items-center gap-2 text-sm text-[#111827]">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#C3A456] shrink-0"></span> {{ pos }}
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0"></span> {{ pos }}
                     </div>
                 </div>
             </InfoCardComponent>
@@ -152,7 +152,7 @@ onMounted(async () => {
             <InfoCardComponent v-if="candidate.notableWorks?.length" title="Bekende werken">
                 <div class="flex flex-col gap-1.5">
                     <div v-for="work in candidate.notableWorks" :key="work" class="flex items-center gap-2 text-sm text-[#111827]">
-                        <i class="fas fa-book text-[#C3A456] text-xs"></i> {{ work }}
+                        <i class="fas fa-book text-[var(--accent)] text-xs"></i> {{ work }}
                     </div>
                 </div>
             </InfoCardComponent>
@@ -160,7 +160,7 @@ onMounted(async () => {
             <InfoCardComponent v-if="candidate.awards?.length" title="Onderscheidingen">
                 <div class="flex flex-col gap-1.5">
                     <div v-for="award in candidate.awards" :key="award" class="flex items-center gap-2 text-sm text-[#111827]">
-                        <i class="fas fa-award text-[#C3A456] text-xs"></i> {{ award }}
+                        <i class="fas fa-award text-[var(--accent)] text-xs"></i> {{ award }}
                     </div>
                 </div>
             </InfoCardComponent>
@@ -181,14 +181,14 @@ onMounted(async () => {
                     :key="c.naamNL"
                     class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
                 >
-                    <div class="w-8 h-8 rounded-lg bg-[#15365F]/8 flex items-center justify-center shrink-0">
-                        <i class="fas fa-users text-[#15365F] text-xs" />
+                    <div class="w-8 h-8 rounded-lg bg-[var(--primary)]/8 flex items-center justify-center shrink-0">
+                        <i class="fas fa-users text-[var(--primary)] text-xs" />
                     </div>
                     <div>
                         <p class="text-sm font-medium text-gray-800 leading-snug">{{ c.naamNL }}</p>
                         <p v-if="c.functie" class="text-xs text-gray-400 mt-0.5">{{ c.functie }}</p>
                     </div>
-                    <span v-if="c.afkorting" class="ml-auto text-xs font-semibold text-[#15365F] bg-[#15365F]/8 px-2 py-0.5 rounded-full shrink-0">
+                    <span v-if="c.afkorting" class="ml-auto text-xs font-semibold text-[var(--primary)] bg-[var(--primary)]/8 px-2 py-0.5 rounded-full shrink-0">
                         {{ c.afkorting }}
                     </span>
                 </div>
@@ -203,8 +203,8 @@ onMounted(async () => {
                     :key="i"
                     class="flex items-start gap-3 py-2 border-b border-gray-50 last:border-0"
                 >
-                    <div class="w-8 h-8 rounded-lg bg-[#C3A456]/10 flex items-center justify-center shrink-0">
-                        <i class="fas fa-briefcase text-[#C3A456] text-xs" />
+                    <div class="w-8 h-8 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center shrink-0">
+                        <i class="fas fa-briefcase text-[var(--accent)] text-xs" />
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-800 leading-snug">{{ n.functie ?? 'Functie onbekend' }}</p>
