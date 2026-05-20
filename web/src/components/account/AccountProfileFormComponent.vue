@@ -53,7 +53,7 @@ function handleSubmit() {
                 </p>
                 <p v-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
                 <button type="submit" :disabled="isSubmitting || !isDirty"
-                    class="ml-auto px-5 py-2.5 bg-[#15365F] text-white text-sm font-semibold rounded-xl hover:bg-[#0d2240] disabled:opacity-50 transition-colors">
+                    class="ml-auto px-5 py-2.5 bg-[var(--primary)] text-white text-sm font-semibold rounded-xl hover:bg-[var(--primary-deep)] disabled:opacity-50 transition-colors">
                     <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-1.5"></i>
                     Opslaan
                 </button>
