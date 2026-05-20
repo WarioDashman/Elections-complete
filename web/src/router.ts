@@ -20,6 +20,7 @@ const routes = [
     { path: '/search',                             name: 'SearchPage',          component: () => import('@/views/SearchView.vue') },
     { path: '/democratie',                         name: 'DemocratieLes',       component: () => import('@/views/DemocratieLesView.vue') },
     { path: '/peilingen',                          name: 'Peilingen',           component: () => import('@/views/PeilingenView.vue') },
+    { path: '/map',                                name: 'Map',                 component: () => import('@/views/MapView.vue') },
 ]
 
 const router = createRouter({
