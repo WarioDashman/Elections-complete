@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -32,10 +33,15 @@ import lombok.Setter;
 public class Party {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long id; 
+    @Column(name = "name")
     private String name;
-    private Long affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
+    @Column(name = "affiliation_id")
+    private Long affiliationId;
+    @Column(name = "election_id")
     private String electionId;
+    @Column(name = "elected")
     private boolean elected;
 
     @Transient

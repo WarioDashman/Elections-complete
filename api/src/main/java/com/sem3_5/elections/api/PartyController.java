@@ -53,7 +53,6 @@ public class PartyController {
         return partyService.getPartyById(electionId, partyId)
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
                 .map(ResponseEntity::ok)
-                
                 .orElseThrow(() -> new ResourceNotFoundException("Party not found: " + partyId));
     }
 }
