@@ -89,7 +89,7 @@ public class DutchElectionService {
                 new DutchDefinitionTransformer(election, constituencyRepository, electionRepository, partyRepository),
                 new DutchCandidatesListTransformer(election, candidateRepository, partyRepository),
                 new DutchResultTransformer(election, partyRepository, candidateRepository),
-                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
+                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository, partyRepository),
                 new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
                 new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, pollingStationRepository, votesRepository)
         );
