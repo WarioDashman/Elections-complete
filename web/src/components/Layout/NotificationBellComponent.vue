@@ -52,7 +52,7 @@ onUnmounted(() => {
       <i class="fas fa-bell text-sm" />
       <span
         v-if="totalCount > 0"
-        class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-[#C3A456] text-[#15365F] text-[10px] font-bold rounded-full flex items-center justify-center"
+        class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-[var(--accent)] text-[var(--primary)] text-[10px] font-bold rounded-full flex items-center justify-center"
       >
         {{ totalCount > 99 ? '99+' : totalCount }}
       </span>
@@ -76,14 +76,14 @@ onUnmounted(() => {
             @click="activeTab = 'party'"
             class="flex-1 px-3 py-2.5 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
             :class="activeTab === 'party'
-              ? 'text-[#15365F] border-b-2 border-[#15365F]'
+              ? 'text-[var(--primary)] border-b-2 border-[var(--primary)]'
               : 'text-gray-400 hover:text-gray-600'"
           >
             <i class="fas fa-flag" />
             Partij-updates
             <span
               v-if="notifStore.unreadCount > 0"
-              class="ml-0.5 px-1.5 py-0.5 bg-[#C3A456] text-[#15365F] text-[10px] font-bold rounded-full"
+              class="ml-0.5 px-1.5 py-0.5 bg-[var(--accent)] text-[var(--primary)] text-[10px] font-bold rounded-full"
             >
               {{ notifStore.unreadCount }}
             </span>
@@ -92,7 +92,7 @@ onUnmounted(() => {
             @click="activeTab = 'debates'"
             class="flex-1 px-3 py-2.5 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
             :class="activeTab === 'debates'
-              ? 'text-[#15365F] border-b-2 border-[#15365F]'
+              ? 'text-[var(--primary)] border-b-2 border-[var(--primary)]'
               : 'text-gray-400 hover:text-gray-600'"
           >
             <i class="fas fa-calendar" />
@@ -125,21 +125,21 @@ onUnmounted(() => {
               ]"
               @click="() => { if (n.forumId) { showDropdown = false; router.push(`/forums/${n.forumId}`) } }"
             >
-              <div class="shrink-0 w-8 h-8 rounded-full bg-[#15365F]/10 flex items-center justify-center">
-                <i class="fas fa-flag text-[#15365F] text-xs" />
+              <div class="shrink-0 w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
+                <i class="fas fa-flag text-[var(--primary)] text-xs" />
               </div>
               <div class="flex-1 min-w-0">
                 <p class="text-xs font-semibold text-gray-700 truncate">{{ n.title }}</p>
                 <p class="text-xs text-gray-500 truncate mt-0.5">{{ n.body }}</p>
               </div>
-              <div v-if="!n.read" class="shrink-0 w-2 h-2 rounded-full bg-[#C3A456] mt-1.5" />
+              <div v-if="!n.read" class="shrink-0 w-2 h-2 rounded-full bg-[var(--accent)] mt-1.5" />
             </div>
           </div>
 
           <div v-if="notifStore.notifications.some(n => !n.read)" class="px-4 py-2.5 border-t border-gray-100 bg-gray-50">
             <button
               @click="notifStore.markRead()"
-              class="w-full text-center text-xs font-semibold text-[#15365F] hover:underline"
+              class="w-full text-center text-xs font-semibold text-[var(--primary)] hover:underline"
             >
               Alles als gelezen markeren
             </button>
@@ -153,7 +153,7 @@ onUnmounted(() => {
             Geen herinneringen ingesteld.
             <button
               @click="showDropdown = false; router.push('/debattenkalender')"
-              class="block mx-auto mt-2 text-[#15365F] font-medium hover:underline text-xs"
+              class="block mx-auto mt-2 text-[var(--primary)] font-medium hover:underline text-xs"
             >
               Bekijk de debattenkalender
             </button>
@@ -165,8 +165,8 @@ onUnmounted(() => {
               :key="reminder.id"
               class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors"
             >
-              <div class="shrink-0 flex flex-col items-center bg-[#15365F]/8 rounded-xl px-2 py-1.5 min-w-[48px]">
-                <span class="text-xs font-bold text-[#15365F]">{{ formatDateDayMonth(reminder.date) }}</span>
+              <div class="shrink-0 flex flex-col items-center bg-[var(--primary)]/8 rounded-xl px-2 py-1.5 min-w-[48px]">
+                <span class="text-xs font-bold text-[var(--primary)]">{{ formatDateDayMonth(reminder.date) }}</span>
                 <span class="text-[10px] text-gray-400">{{ reminder.time ?? '' }}</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -178,14 +178,14 @@ onUnmounted(() => {
                   Verwijder herinnering
                 </button>
               </div>
-              <i class="fas fa-bell text-[#C3A456] text-xs shrink-0 mt-1" />
+              <i class="fas fa-bell text-[var(--accent)] text-xs shrink-0 mt-1" />
             </div>
           </div>
 
           <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50">
             <button
               @click="showDropdown = false; router.push('/debattenkalender')"
-              class="w-full text-center text-xs font-semibold text-[#15365F] hover:underline"
+              class="w-full text-center text-xs font-semibold text-[var(--primary)] hover:underline"
             >
               Beheer herinneringen in de debattenkalender
             </button>
