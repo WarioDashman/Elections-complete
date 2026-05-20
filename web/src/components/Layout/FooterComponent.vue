@@ -22,6 +22,7 @@
               { to: '/stemwijzer', label: 'Stemwijzer' },
               { to: '/partijprogramma', label: 'Programma\'s' },
               { to: '/debattenkalender', label: 'Debatten' },
+              { to: '/peilingen', label: 'Peilingen' },
               { to: '/nieuws', label: 'Nieuws' },
               { to: '/forums', label: 'Forums' },
               { to: '/democratie', label: 'Over democratie' },
