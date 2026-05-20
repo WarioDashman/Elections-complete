@@ -6,7 +6,6 @@ import com.sem3_5.elections.service.DutchElectionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")
@@ -28,7 +26,7 @@ public class VotesController {
     private final VotesRepository votesRepository;
 
     private boolean electionExists(String electionId) {
-        return electionService.getElection(electionId) != null;
+        return electionService.electionExists(electionId);
     }
 
     private Map<String, Long> toPartyMap(List<Votes> votes) {
@@ -41,7 +39,7 @@ public class VotesController {
                 Collectors.toMap(v -> v.getCandidate().getId(), Votes::getValidVotes, (a, b) -> a + b));
     }
 
-    @GetMapping("votes")
+    @GetMapping
     @Operation(summary = "Get all party votes grouped by constituency")
     public ResponseEntity<Map<String, Map<String, Long>>> getAllVotes(@PathVariable String electionId) {
         if (!electionExists(electionId)) return ResponseEntity.notFound().build();
