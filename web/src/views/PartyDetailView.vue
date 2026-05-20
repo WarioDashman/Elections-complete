@@ -128,14 +128,14 @@ watch(() => props.id, loadParty, { immediate: true })
 
 <template>
   <!-- Hero banner -->
-  <div class="bg-[#15365F] text-white px-6 py-10">
+  <div class="bg-[var(--primary)] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
 
       <!-- Logo -->
       <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
         <img v-if="party?.logoUrl" class="max-w-full max-h-full object-contain"
              :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" @error="onLogoError" />
-        <div v-else class="text-4xl text-[#15365F] font-bold select-none max-md:text-3xl">
+        <div v-else class="text-4xl text-[var(--primary)] font-bold select-none max-md:text-3xl">
           {{ (party?.name ?? props.id).charAt(0) }}
         </div>
       </div>
@@ -150,7 +150,7 @@ watch(() => props.id, loadParty, { immediate: true })
           <StatusBadgeComponent v-if="party" :elected="party.elected" variant="dark" />
           <span v-if="party?.electionId" class="text-white/50 text-sm">{{ party.electionId }}</span>
           <a v-if="party?.websiteUrl" :href="party.websiteUrl" target="_blank" rel="noopener noreferrer"
-             class="text-sm text-[#C3A456] hover:text-[#d4b96a] transition-colors no-underline">
+             class="text-sm text-[var(--accent)] hover:text-[#d4b96a] transition-colors no-underline">
             Website →
           </a>
         </div>
@@ -161,7 +161,7 @@ watch(() => props.id, loadParty, { immediate: true })
           class="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 w-fit"
           :class="following
             ? 'bg-white/20 text-white hover:bg-white/30'
-            : 'bg-[#C3A456] text-[#15365F] hover:bg-[#d4b96a]'"
+            : 'bg-[var(--accent)] text-[var(--primary)] hover:bg-[#d4b96a]'"
         >
           <i :class="following ? 'fas fa-bell-slash' : 'fas fa-bell'" />
           {{ following ? 'Ontvolgen' : 'Volgen' }}
@@ -202,7 +202,7 @@ watch(() => props.id, loadParty, { immediate: true })
           </div>
           <div v-if="party.websiteUrl" class="mt-auto pt-2">
             <a :href="party.websiteUrl" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15365F] text-white text-sm font-medium rounded-lg no-underline hover:bg-[#1d4a80] transition-colors">
+               class="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--primary)] text-white text-sm font-medium rounded-lg no-underline hover:bg-[#1d4a80] transition-colors">
               Bezoek website →
             </a>
           </div>
@@ -215,7 +215,7 @@ watch(() => props.id, loadParty, { immediate: true })
             <div class="flex items-center gap-4 flex-wrap">
               <div class="flex flex-col gap-0.5">
                 <span class="text-xs text-gray-400 uppercase tracking-wider">Links-rechts</span>
-                <span class="text-2xl font-bold text-[#15365F]">{{ ches.lrgen?.toFixed(1) ?? '—' }}</span>
+                <span class="text-2xl font-bold text-[var(--primary)]">{{ ches.lrgen?.toFixed(1) ?? '—' }}</span>
                 <span class="text-xs text-gray-400">/ 10 · CHES 2024</span>
               </div>
               <div class="flex-1 min-w-[200px]">
@@ -224,7 +224,7 @@ watch(() => props.id, loadParty, { immediate: true })
                 </div>
                 <div class="h-3 rounded-full bg-gradient-to-r from-red-200 via-gray-100 to-indigo-200 relative">
                   <div
-                    class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-md bg-[#15365F]"
+                    class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-md bg-[var(--primary)]"
                     :style="{ left: `calc(${lrgenToPercent(ches.lrgen ?? 5)}% - 8px)` }"
                   />
                 </div>
@@ -237,25 +237,25 @@ watch(() => props.id, loadParty, { immediate: true })
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div class="bg-gray-50 rounded-xl p-3">
                 <p class="text-xs text-gray-400 uppercase tracking-wider">Economisch L/R</p>
-                <p class="text-lg font-bold text-[#15365F]">{{ ches.lrecon?.toFixed(1) ?? '—' }}</p>
+                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.lrecon?.toFixed(1) ?? '—' }}</p>
               </div>
               <div class="bg-gray-50 rounded-xl p-3">
                 <p class="text-xs text-gray-400 uppercase tracking-wider">GAL-TAN</p>
-                <p class="text-lg font-bold text-[#15365F]">{{ ches.galtan?.toFixed(1) ?? '—' }}</p>
+                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.galtan?.toFixed(1) ?? '—' }}</p>
               </div>
               <div class="bg-gray-50 rounded-xl p-3">
                 <p class="text-xs text-gray-400 uppercase tracking-wider">EU-positie</p>
-                <p class="text-lg font-bold text-[#15365F]">{{ ches.euPosition?.toFixed(1) ?? '—' }} <span class="text-xs font-normal">/7</span></p>
+                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.euPosition?.toFixed(1) ?? '—' }} <span class="text-xs font-normal">/7</span></p>
               </div>
               <div class="bg-gray-50 rounded-xl p-3">
                 <p class="text-xs text-gray-400 uppercase tracking-wider">Populisme</p>
-                <p class="text-lg font-bold text-[#15365F]">{{ ches.antieliteSalience?.toFixed(1) ?? '—' }}</p>
+                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.antieliteSalience?.toFixed(1) ?? '—' }}</p>
               </div>
             </div>
             <p class="text-xs text-gray-400">
               Scores zijn gemiddelde expertschattingen (Chapel Hill Expert Survey 2024, enquête okt–dec 2024).
               Links-rechts: 0 = uiterst links, 10 = uiterst rechts. GAL-TAN: 0 = progressief, 10 = traditioneel.
-              Bron: <a href="https://www.chesdata.eu" target="_blank" class="text-[#15365F] hover:underline">chesdata.eu</a>
+              Bron: <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary)] hover:underline">chesdata.eu</a>
             </p>
           </div>
         </InfoCardComponent>
@@ -264,12 +264,12 @@ watch(() => props.id, loadParty, { immediate: true })
         <InfoCardComponent v-if="fractie" title="Huidige zetels (live)" class="md:col-span-2">
           <div class="flex items-center gap-6">
             <div class="text-center">
-              <p class="text-4xl font-bold text-[#15365F]">{{ fractie.aantalZetels }}</p>
+              <p class="text-4xl font-bold text-[var(--primary)]">{{ fractie.aantalZetels }}</p>
               <p class="text-xs text-gray-400 uppercase tracking-wider">zetels</p>
             </div>
             <div class="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
               <div
-                class="h-full rounded-full bg-[#15365F]"
+                class="h-full rounded-full bg-[var(--primary)]"
                 :style="{ width: `${(fractie.aantalZetels / 150) * 100}%` }"
               />
             </div>
