@@ -21,28 +21,28 @@ const features = [
     label: 'Politiek nieuws',
     desc: 'Blijf op de hoogte van het laatste nieuws uit Den Haag.',
     to: '/nieuws',
-    color: '#15365F',
+    color: '#4B87B5',
   },
   {
     icon: 'fa-calendar-days',
     label: 'Debattenkalender',
     desc: 'Volg aankomende debatten in de Tweede Kamer live.',
     to: '/debattenkalender',
-    color: '#C3A456',
+    color: '#15365F',
   },
   {
     icon: 'fa-comments',
     label: 'Forums',
     desc: 'Discussieer mee over de politiek van vandaag.',
     to: '/forums',
-    color: '#15365F',
+    color: '#C3A456',
   },
   {
     icon: 'fa-code-compare',
     label: 'Vergelijken',
     desc: 'Vergelijk partijstandpunten naast elkaar in één overzicht.',
     to: '/compare',
-    color: '#C3A456',
+    color: '#4B87B5',
   },
 ]
 
@@ -90,7 +90,7 @@ onMounted(() => {
     />
 
     <!-- Gold side accent -->
-    <div class="absolute left-0 top-[15%] bottom-[15%] w-1 bg-gradient-to-b from-transparent via-[#C3A456] to-transparent rounded-full" />
+    <div class="absolute left-0 top-[15%] bottom-[15%] w-1 bg-gradient-to-b from-transparent via-[var(--accent)] to-transparent rounded-full" />
 
     <div class="relative z-10 max-w-6xl mx-auto w-full px-6 pt-20 pb-32">
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-20 items-center">
@@ -99,13 +99,13 @@ onMounted(() => {
         <div class="flex flex-col gap-7">
 
           <div class="flex items-center gap-3">
-            <div class="h-px w-10 bg-[#C3A456]" />
-            <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.2em]">Tweede Kamerverkiezingen 2023</span>
+            <div class="h-px w-10 bg-[var(--accent)]" />
+            <span class="text-[var(--accent)] text-xs font-bold uppercase tracking-[.2em]">Tweede Kamerverkiezingen 2023</span>
           </div>
 
           <h1 class="text-[clamp(2.6rem,6vw,4.5rem)] font-black text-white leading-[1.06] tracking-tight">
             Politiek<br />
-            <span class="text-[#C3A456]">inzichtelijk</span><br />
+            <span class="text-[var(--accent)]">inzichtelijk</span><br />
             gemaakt.
           </h1>
 
@@ -116,7 +116,7 @@ onMounted(() => {
           <div class="flex flex-wrap gap-3 mt-1">
             <RouterLink
               to="/partylist"
-              class="inline-flex items-center gap-2 px-6 py-3 bg-[#C3A456] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#C3A456]/25"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent)] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[var(--accent)]/25"
             >
               Bekijk partijen <i class="fas fa-arrow-right text-xs" />
             </RouterLink>
@@ -136,9 +136,17 @@ onMounted(() => {
             v-for="(stat, i) in heroStats"
             :key="stat.label"
             class="rounded-2xl border backdrop-blur-sm p-6"
-            :class="i % 2 === 1 ? 'mt-6 bg-[#C3A456]/10 border-[#C3A456]/25' : 'bg-white/5 border-white/10'"
+            :class="[
+              i === 1 ? 'mt-6' : '',
+              i % 3 === 0 ? 'bg-white/5 border-white/10' :
+              i % 3 === 1 ? 'bg-[var(--accent)]/10 border-[var(--accent)]/25' :
+                            'bg-[#4B87B5]/10 border-[#4B87B5]/25'
+            ]"
           >
-            <p class="text-3xl font-black" :class="i % 2 === 1 ? 'text-[#C3A456]' : 'text-white'">
+            <p
+              class="text-3xl font-black"
+              :class="i % 3 === 0 ? 'text-white' : i % 3 === 1 ? 'text-[var(--accent)]' : 'text-[#4B87B5]'"
+            >
               {{ stat.value }}
             </p>
             <p class="text-white/40 text-xs uppercase tracking-wider mt-1">{{ stat.label }}</p>
@@ -162,12 +170,12 @@ onMounted(() => {
 
       <div class="reveal mb-14">
         <div class="flex items-center gap-3 mb-4">
-          <div class="h-px w-8 bg-[#C3A456]" />
-          <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.18em]">Wat kun je doen?</span>
+          <div class="h-px w-8 bg-[var(--accent)]" />
+          <span class="text-[var(--accent)] text-xs font-bold uppercase tracking-[.18em]">Wat kun je doen?</span>
         </div>
         <h2 class="text-4xl font-black text-[#0c1f3a] leading-tight max-md:text-3xl">
           Alles over de Nederlandse politiek<br class="max-md:hidden" />
-          <span class="text-[#15365F]"> op één plek.</span>
+          <span class="text-[var(--primary)]"> op één plek.</span>
         </h2>
       </div>
 
@@ -197,7 +205,7 @@ onMounted(() => {
             <i :class="`fas ${f.icon} text-base`" :style="{ color: f.color }" />
           </div>
 
-          <h3 class="text-sm font-bold text-[#0c1f3a] mb-2 group-hover:text-[#15365F] transition-colors">
+          <h3 class="text-sm font-bold text-[#0c1f3a] mb-2 group-hover:text-[var(--primary)] transition-colors">
             {{ f.label }}
           </h3>
           <p class="text-sm text-gray-400 leading-relaxed">{{ f.desc }}</p>
@@ -212,33 +220,33 @@ onMounted(() => {
 
 
   <!-- ═══════════════════════════════ ABOUT STRIP ═══════════════════════════════ -->
-  <section class="relative py-24 px-6 overflow-hidden bg-[#15365F]">
+  <section class="relative py-24 px-6 overflow-hidden bg-[var(--primary)]">
 
     <!-- Background texture -->
     <div
       class="absolute inset-0 bg-cover bg-center"
       style="background-image: url('https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=1600&auto=format&fit=crop&q=50'); opacity: .08;"
     />
-    <div class="absolute inset-0 bg-gradient-to-r from-[#15365F] via-[#15365F]/80 to-[#15365F]" />
+    <div class="absolute inset-0 bg-gradient-to-r from-[var(--primary)] via-[var(--primary)]/80 to-[var(--primary)]" />
 
     <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
       <!-- Left: text -->
       <div class="reveal">
         <div class="flex items-center gap-3 mb-5">
-          <div class="h-px w-8 bg-[#C3A456]" />
-          <span class="text-[#C3A456] text-xs font-bold uppercase tracking-[.18em]">Over dit platform</span>
+          <div class="h-px w-8 bg-[var(--accent)]" />
+          <span class="text-[var(--accent)] text-xs font-bold uppercase tracking-[.18em]">Over dit platform</span>
         </div>
         <h2 class="text-4xl font-black text-white leading-tight mb-6 max-md:text-3xl">
           Transparantie begint met<br />
-          <span class="text-[#C3A456]">toegankelijke data.</span>
+          <span class="text-[var(--accent)]">toegankelijke data.</span>
         </h2>
         <p class="text-white/55 text-base leading-relaxed mb-8">
           Dit platform maakt officiële verkiezingsdata, parlementaire activiteit en politieke standpunten toegankelijk voor iedereen. Van stemresultaten per kandidaat tot live debatkalenders — volledig gratis en open.
         </p>
         <RouterLink
           to="/partylist"
-          class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C3A456] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--accent)] text-[#0c1f3a] font-bold rounded-xl no-underline text-sm hover:bg-[#d4b96a] transition-all"
         >
           Verken de data <i class="fas fa-arrow-right text-xs" />
         </RouterLink>
@@ -256,7 +264,7 @@ onMounted(() => {
           :key="stat.sub"
           class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/8 transition-colors"
         >
-          <p class="text-2xl font-black text-[#C3A456] mb-1">{{ stat.n }}</p>
+          <p class="text-2xl font-black text-[var(--accent)] mb-1">{{ stat.n }}</p>
           <p class="text-white/40 text-xs leading-snug">{{ stat.sub }}</p>
         </div>
       </div>
