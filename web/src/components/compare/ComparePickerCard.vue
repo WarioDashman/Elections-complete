@@ -32,14 +32,14 @@ function onCandidateChange(event: Event) {
 <template>
     <div class="bg-white border border-[#e5e7eb] rounded-xl p-6 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-widest mb-4"
-           :class="side === 'A' ? 'text-[#15365F]' : 'text-[#C3A456]'">
+           :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
             Optie {{ side }}
         </p>
 
         <template v-if="compareType === 'parties'">
             <select
                 :value="selectedParty?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onPartyChange"
             >
                 <option value="" disabled>Kies een partij</option>
@@ -48,14 +48,14 @@ function onCandidateChange(event: Event) {
             <div v-if="selectedParty" class="mt-4 flex flex-col gap-1.5">
                 <span v-if="selectedParty.politicalPosition"
                       class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full w-fit font-medium"
-                      :class="side === 'A' ? 'bg-[#15365F]/10 text-[#15365F]' : 'bg-[#C3A456]/15 text-[#8a7040]'">
+                      :class="side === 'A' ? 'bg-[var(--primary)]/10 text-[var(--primary)]' : 'bg-[var(--accent)]/15 text-[#8a7040]'">
                     {{ selectedParty.politicalPosition }}
                 </span>
                 <p v-if="selectedParty.leader" class="text-xs text-[#6b7280]">
-                    <i class="fas fa-user text-[#C3A456] mr-1"></i>{{ selectedParty.leader }}
+                    <i class="fas fa-user text-[var(--accent)] mr-1"></i>{{ selectedParty.leader }}
                 </p>
                 <p v-if="selectedParty.foundingYear" class="text-xs text-[#6b7280]">
-                    <i class="fas fa-calendar text-[#C3A456] mr-1"></i>Opgericht {{ selectedParty.foundingYear }}
+                    <i class="fas fa-calendar text-[var(--accent)] mr-1"></i>Opgericht {{ selectedParty.foundingYear }}
                 </p>
             </div>
         </template>
@@ -63,7 +63,7 @@ function onCandidateChange(event: Event) {
         <template v-else>
             <select
                 :value="selectedCandidate?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onCandidateChange"
             >
                 <option value="" disabled>Kies een kandidaat</option>
@@ -73,10 +73,10 @@ function onCandidateChange(event: Event) {
             </select>
             <div v-if="selectedCandidate" class="mt-4 flex flex-col gap-1.5">
                 <p class="text-xs text-[#6b7280]">
-                    <i class="fas fa-flag text-[#C3A456] mr-1"></i>{{ selectedCandidate.partyName }}
+                    <i class="fas fa-flag text-[var(--accent)] mr-1"></i>{{ selectedCandidate.partyName }}
                 </p>
                 <p v-if="selectedCandidate.listPosition" class="text-xs text-[#6b7280]">
-                    <i class="fas fa-list-ol text-[#C3A456] mr-1"></i>Lijstpositie #{{ selectedCandidate.listPosition }}
+                    <i class="fas fa-list-ol text-[var(--accent)] mr-1"></i>Lijstpositie #{{ selectedCandidate.listPosition }}
                 </p>
                 <span v-if="selectedCandidate.elected"
                       class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 w-fit font-medium">
