@@ -93,7 +93,7 @@ function formatDate(iso: string) {
     @select-year="selectYear"
   />
 
-  <div class="max-w-5xl mx-auto px-6 py-10 flex flex-col gap-10">
+  <div class="w-full max-w-5xl mx-auto px-6 py-10 flex flex-col gap-10">
 
     <div v-if="loading" class="flex items-center justify-center py-20 text-gray-400 gap-3">
       <i class="fas fa-spinner fa-spin" />
@@ -111,7 +111,7 @@ function formatDate(iso: string) {
 
         <!-- Poll selector -->
         <section class="flex flex-col gap-3">
-          <h2 class="text-xl font-bold text-[#15365F] m-0">Peiling</h2>
+          <h2 class="text-xl font-bold text-[var(--primary)] m-0">Peiling</h2>
           <div class="flex flex-wrap gap-2">
             <button
               v-for="(poll, i) in selectedElection.polls"
@@ -119,8 +119,8 @@ function formatDate(iso: string) {
               @click="selectedPollIndex = i"
               class="px-4 py-2 rounded-lg text-sm font-medium transition-colors border"
               :class="selectedPollIndex === i
-                ? 'bg-[#C3A456] text-[#15365F] border-[#C3A456]'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-[#C3A456] hover:text-[#15365F]'"
+                ? 'bg-[var(--accent)] text-[var(--primary)] border-[var(--accent)]'
+                : 'bg-white text-gray-600 border-gray-200 hover:border-[var(--accent)] hover:text-[var(--primary)]'"
             >
               {{ poll.firm }}
               <span class="ml-1.5 text-xs opacity-70">{{ formatDate(poll.date) }}</span>
@@ -131,15 +131,15 @@ function formatDate(iso: string) {
         <!-- Chart -->
         <section v-if="selectedPoll" class="flex flex-col gap-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-xl font-bold text-[#15365F] m-0">
+            <h2 class="text-xl font-bold text-[var(--primary)] m-0">
               {{ selectedPoll.firm }} — {{ formatDate(selectedPoll.date) }}
             </h2>
             <div class="flex items-center gap-4 text-xs text-gray-500">
               <span class="flex items-center gap-1.5">
-                <span class="inline-block w-3 h-3 rounded-sm bg-[#15365F]" /> Peiling
+                <span class="inline-block w-3 h-3 rounded-sm bg-[var(--primary)]" /> Peiling
               </span>
               <span class="flex items-center gap-1.5">
-                <span class="inline-block w-3 h-3 rounded-sm bg-[#C3A456]" /> Uitslag {{ selectedYear }}
+                <span class="inline-block w-3 h-3 rounded-sm bg-[var(--accent)]" /> Uitslag {{ selectedYear }}
               </span>
             </div>
           </div>
@@ -157,20 +157,20 @@ function formatDate(iso: string) {
                   <div class="flex items-center gap-2">
                     <div class="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
                       <div
-                        class="h-3 rounded-full bg-[#15365F] transition-all duration-500"
+                        class="h-3 rounded-full bg-[var(--primary)] transition-all duration-500"
                         :style="{ width: barWidth(row.poll) }"
                       />
                     </div>
-                    <span class="text-xs font-bold text-[#15365F] w-5 text-right tabular-nums">{{ row.poll }}</span>
+                    <span class="text-xs font-bold text-[var(--primary)] w-5 text-right tabular-nums">{{ row.poll }}</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
                       <div
-                        class="h-2 rounded-full bg-[#C3A456]/60 transition-all duration-500"
+                        class="h-2 rounded-full bg-[var(--accent)]/60 transition-all duration-500"
                         :style="{ width: barWidth(row.result) }"
                       />
                     </div>
-                    <span class="text-xs text-[#C3A456] w-5 text-right tabular-nums">{{ row.result }}</span>
+                    <span class="text-xs text-[var(--accent)] w-5 text-right tabular-nums">{{ row.result }}</span>
                   </div>
                 </div>
 
@@ -188,11 +188,11 @@ function formatDate(iso: string) {
 
         <!-- All polls comparison table -->
         <section class="flex flex-col gap-4">
-          <h2 class="text-xl font-bold text-[#15365F] m-0">Alle peilingen — {{ selectedYear }}</h2>
+          <h2 class="text-xl font-bold text-[var(--primary)] m-0">Alle peilingen — {{ selectedYear }}</h2>
           <div class="overflow-x-auto rounded-2xl border border-gray-100 shadow-sm">
             <table class="w-full text-sm border-collapse">
               <thead>
-                <tr class="bg-[#15365F] text-white text-xs">
+                <tr class="bg-[var(--primary)] text-white text-xs">
                   <th class="text-left px-4 py-3 font-semibold">Partij</th>
                   <th
                     v-for="poll in selectedElection.polls"
@@ -202,7 +202,7 @@ function formatDate(iso: string) {
                     {{ poll.firm }}<br />
                     <span class="font-normal opacity-70 text-[10px]">{{ formatDate(poll.date) }}</span>
                   </th>
-                  <th class="text-center px-3 py-3 font-semibold bg-[#C3A456] text-[#15365F] whitespace-nowrap">
+                  <th class="text-center px-3 py-3 font-semibold bg-[var(--accent)] text-[var(--primary)] whitespace-nowrap">
                     Uitslag {{ selectedYear }}
                   </th>
                 </tr>
@@ -221,7 +221,7 @@ function formatDate(iso: string) {
                   >
                     {{ poll.parties.find(p => p.name === row.name)?.seats ?? '—' }}
                   </td>
-                  <td class="text-center px-3 py-2 tabular-nums font-semibold text-[#C3A456]">
+                  <td class="text-center px-3 py-2 tabular-nums font-semibold text-[var(--accent)]">
                     {{ row.result || '—' }}
                   </td>
                 </tr>
