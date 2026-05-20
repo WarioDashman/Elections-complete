@@ -1,6 +1,5 @@
 package com.sem3_5.elections.api;
 
-import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Votes;
 import com.sem3_5.elections.repository.VotesRepository;
 import com.sem3_5.elections.service.DutchElectionService;
@@ -36,12 +35,12 @@ public class VotesController {
 
     private Map<String, Long> toPartyMap(List<Votes> votes) {
         return votes.stream().collect(
-                Collectors.toMap(v -> v.getParty().getName(), Votes::getValidVotes, Long::sum));
+                Collectors.toMap(v -> v.getParty().getName(), Votes::getValidVotes, (a, b) -> a + b));
     }
 
     private Map<Long, Long> toCandidateMap(List<Votes> votes) {
         return votes.stream().collect(
-                Collectors.toMap(v -> v.getCandidate().getId(), Votes::getValidVotes, Long::sum));
+                Collectors.toMap(v -> v.getCandidate().getId(), Votes::getValidVotes, (a, b) -> a + b));
     }
 
     // ── Party votes — all constituencies ──────────────────────────────────────
@@ -55,7 +54,7 @@ public class VotesController {
                 .stream()
                 .collect(Collectors.groupingBy(
                         v -> v.getConstituency().getName(),
-                        Collectors.toMap(v -> v.getParty().getName(), Votes::getValidVotes, Long::sum)));
+                        Collectors.toMap(v -> v.getParty().getName(), Votes::getValidVotes, (a, b) -> a + b)));
 
         return ResponseEntity.ok(result);
     }
