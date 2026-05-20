@@ -104,7 +104,7 @@ const visibleParties = computed(() => {
   <!-- Party grid -->
   <div v-else class="max-w-6xl mx-auto px-6 py-8">
     <p class="text-sm text-[#6b7280] mb-5">{{ visibleParties.length }} partijen</p>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
       <PartyCard
         v-for="party in visibleParties"
         :key="party.id"
