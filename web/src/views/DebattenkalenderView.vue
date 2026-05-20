@@ -75,7 +75,7 @@ onMounted(() => debateStore.fetchDebates())
 </script>
 
 <template>
-  <div class="bg-[#15365F] text-white px-6 py-10">
+  <div class="bg-[var(--primary)] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto flex items-start justify-between gap-6">
       <div>
         <h1 class="text-4xl font-bold m-0">Debattenkalender</h1>
@@ -110,7 +110,7 @@ onMounted(() => debateStore.fetchDebates())
           @click="activeFilter = f"
           class="shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all"
           :class="activeFilter === f
-            ? 'bg-[#15365F] text-white border-[#15365F]'
+            ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
             : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'"
         >
           {{ f === 'Alle' ? 'Alle' : DEBATE_TYPE_META[f]?.label ?? f }}
@@ -122,9 +122,9 @@ onMounted(() => debateStore.fetchDebates())
 
   <!-- Reminder badge -->
   <div v-if="debateStore.reminders.length > 0 && authStore.isLoggedIn" class="max-w-6xl mx-auto px-6 mt-6">
-    <div class="flex items-center gap-3 bg-[#15365F]/5 border border-[#15365F]/20 rounded-xl px-5 py-3">
-      <i class="fas fa-bell text-[#15365F] text-sm" />
-      <p class="text-sm text-[#15365F] font-medium">
+    <div class="flex items-center gap-3 bg-[var(--primary)]/5 border border-[var(--primary)]/20 rounded-xl px-5 py-3">
+      <i class="fas fa-bell text-[var(--primary)] text-sm" />
+      <p class="text-sm text-[var(--primary)] font-medium">
         Je hebt {{ debateStore.reminders.length }} herinnering{{ debateStore.reminders.length === 1 ? '' : 'en' }} ingesteld.
       </p>
     </div>
@@ -165,7 +165,7 @@ onMounted(() => debateStore.fetchDebates())
       <div class="flex flex-col items-center shrink-0 pt-0.5">
         <div
           class="w-4 h-4 rounded-full shrink-0"
-          :class="isToday(date as string) ? 'bg-[#C3A456]' : 'bg-[#15365F]'"
+          :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary)]'"
         />
         <div class="w-px flex-1 bg-gray-200 mt-1" />
       </div>
@@ -176,7 +176,7 @@ onMounted(() => debateStore.fetchDebates())
         <div class="-mt-0.5 mb-1">
           <div
             class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
-            :class="isToday(date as string) ? 'bg-[#C3A456] text-[#15365F]' : 'bg-gray-100 text-gray-500'"
+            :class="isToday(date as string) ? 'bg-[var(--accent)] text-[var(--primary)]' : 'bg-gray-100 text-gray-500'"
           >
             {{ isToday(date as string) ? 'Vandaag' : formatDateWeekday(date as string) }}
           </div>
@@ -190,7 +190,7 @@ onMounted(() => debateStore.fetchDebates())
         >
           <!-- Event dot on the sub-spine -->
           <div class="flex flex-col items-center shrink-0 mt-5">
-            <div class="w-2 h-2 rounded-full bg-[#C3A456] ring-2 ring-white" />
+            <div class="w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-white" />
           </div>
 
           <!-- Card -->
@@ -198,7 +198,7 @@ onMounted(() => debateStore.fetchDebates())
             <!-- Time column -->
             <div class="shrink-0 flex flex-col items-center sm:items-start gap-0.5 sm:w-24">
               <span
-                class="font-bold text-[#15365F] leading-tight"
+                class="font-bold text-[var(--primary)] leading-tight"
                 :class="timeLabel(debate) === 'Gehele dag' ? 'text-sm' : 'text-2xl'"
               >
                 {{ timeLabel(debate) }}
@@ -231,10 +231,10 @@ onMounted(() => debateStore.fetchDebates())
                   @click="handleReminderClick(debate)"
                   class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all"
                   :class="debateStore.isReminded(debate.id)
-                    ? 'bg-[#15365F] text-white border-[#15365F]'
-                    : 'bg-white text-gray-500 border-gray-200 hover:border-[#15365F] hover:text-[#15365F]'"
+                    ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                    : 'bg-white text-gray-500 border-gray-200 hover:border-[var(--primary)] hover:text-[var(--primary)]'"
                 >
-                  <i :class="debateStore.isReminded(debate.id) ? 'fas fa-bell text-[#C3A456]' : 'far fa-bell'" />
+                  <i :class="debateStore.isReminded(debate.id) ? 'fas fa-bell text-[var(--accent)]' : 'far fa-bell'" />
                   {{ debateStore.isReminded(debate.id) ? 'Herinnering actief' : 'Herinner mij' }}
                 </button>
               </div>
@@ -248,7 +248,7 @@ onMounted(() => debateStore.fetchDebates())
                   :href="debate.tweedekamerUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="flex items-center gap-1 text-[#15365F] hover:underline ml-auto"
+                  class="flex items-center gap-1 text-[var(--primary)] hover:underline ml-auto"
                 >
                   Bekijk op tweedekamer.nl <i class="fas fa-external-link-alt text-[10px]" />
                 </a>
