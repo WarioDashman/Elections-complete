@@ -1,6 +1,8 @@
 package com.sem3_5.elections.repository;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +21,8 @@ import static org.springframework.util.ClassUtils.getUserClass;
 @Component
 public class DataLoader implements CommandLineRunner {
 
+    private static final Logger log = LoggerFactory.getLogger(DataLoader.class);
+
     @Autowired
     private EntityRepository<Account> accountsRepo;
 
@@ -34,11 +38,11 @@ public class DataLoader implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        System.out.println("Running CommandLine Startup");
+        log.info("Running CommandLine Startup");
         List<Account> accounts = createInitialAccounts();
         createInitialForumsAndReplies(accounts);
 
-        System.out.println("Injected accounts from " +
+        log.info("Injected accounts from {}",
                 (this.accountsRepo != null ? getUserClass(this.accountsRepo.getClass()).getName() : "none"));
     }
 
@@ -46,7 +50,7 @@ public class DataLoader implements CommandLineRunner {
         List<Account> accounts = this.accountsRepo.findAll();
         if (!accounts.isEmpty()) return accounts;
 
-        System.out.println("Configuring some initial accounts in the repository");
+        log.info("Configuring some initial accounts in the repository");
         String encodedPassword = passwordEncoder.encode("welcome");
 
         Account admin = new Account("admin@hva.nl", "Admin");
@@ -65,7 +69,7 @@ public class DataLoader implements CommandLineRunner {
         }
 
         for (Account a : accounts) {
-            System.out.println("Added account: " + a + " (initial password = 'welcome')");
+            log.info("Added account: {} (initial password = 'welcome')", a);
         }
 
         return accounts;
