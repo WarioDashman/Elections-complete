@@ -68,6 +68,10 @@ public class DutchElectionService {
         return elections.get(electionId);
     }
 
+    public boolean electionExists(String electionId) {
+        return elections.containsKey(electionId) || candidateRepository.existsByElectionId(electionId);
+    }
+
     public Election readResults(String electionId, String folderName) {
         Election election = getElection(electionId);
         if (election != null) {
