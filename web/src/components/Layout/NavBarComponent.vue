@@ -86,7 +86,7 @@ const navLinks = [
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 bg-[#15365F] shadow-lg">
+  <header class="sticky top-0 z-50 bg-[var(--primary)] shadow-lg">
 
     <!-- Top row: brand · search · auth — three equal columns so search is truly centred -->
     <div class="px-6 grid grid-cols-[1fr_auto_1fr] items-center h-14 border-b border-white/10 gap-4">
@@ -94,8 +94,9 @@ const navLinks = [
       <!-- Brand (left col) -->
       <RouterLink
         to="/"
-        class="text-white font-bold text-lg tracking-wide no-underline hover:text-[#C3A456] transition-colors duration-200 justify-self-start"
+        class="flex items-center gap-2 text-white font-bold text-xl tracking-wide no-underline hover:text-[var(--accent)] transition-colors duration-200 justify-self-start"
       >
+        <i class="fas fa-landmark text-[var(--accent)] text-base shrink-0"></i>
         Democratie?
       </RouterLink>
 
@@ -108,7 +109,7 @@ const navLinks = [
             v-model="searchQuery"
             type="search"
             placeholder="Zoeken… (druk / om te focussen)"
-            class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-sm outline-none focus:bg-white/20 focus:ring-1 focus:ring-[#C3A456]/60 transition-colors border border-transparent focus:border-[#C3A456]/40"
+            class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-sm outline-none focus:bg-white/20 focus:ring-1 focus:ring-[var(--accent)]/60 transition-colors border border-transparent focus:border-[var(--accent)]/40"
           />
         </div>
       </form>
@@ -143,13 +144,13 @@ const navLinks = [
           <RouterLink
             to="/login"
             class="px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200 rounded-lg hover:bg-white/10"
-            :class="isActive('/login') ? 'text-[#C3A456]' : 'text-white/70 hover:text-white'"
+            :class="isActive('/login') ? 'text-[var(--accent)]' : 'text-white/70 hover:text-white'"
           >
             Inloggen
           </RouterLink>
           <RouterLink
             to="/register"
-            class="px-3 py-1.5 text-sm font-medium bg-[#C3A456] text-[#15365F] rounded-lg no-underline
+            class="px-3 py-1.5 text-sm font-medium bg-[var(--accent)] text-[var(--primary)] rounded-lg no-underline
                    hover:bg-[#d4b96a] transition-colors duration-200 font-semibold"
           >
             Registreren
@@ -166,7 +167,7 @@ const navLinks = [
         :to="link.to"
         class="relative shrink-0 px-4 h-10 flex items-center text-sm font-medium no-underline transition-colors duration-200 whitespace-nowrap"
         :class="isActive(link.to)
-          ? 'text-[#C3A456] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C3A456]'
+          ? 'text-[var(--accent)] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[var(--accent)]'
           : 'text-white/60 hover:text-white'"
       >
         {{ link.label }}
