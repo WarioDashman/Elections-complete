@@ -36,6 +36,27 @@
     --section-gap: 160px;
 }
 
+/* ─── Democratie? brand colors ──────────────────────────────────────────── */
+:root {
+    /* Navy — primary brand color (buttons, logo, hero, headings) */
+    --primary:          #15365F;
+    --primary-hover:    #1c4a82;
+    --primary-active:   #0f2a4a;
+    --primary-deep:     #0d2240;  /* footer background */
+
+    /* Gold — primary accent (highlights, icons, focus rings, gradients) */
+    --accent:           #C3A456;
+    --accent-light:     #e8c97a;  /* gradient end, lighter tints */
+
+    /* Steel blue — secondary accent (info chips, stats, tags, active states) */
+    --accent-secondary: #4B87B5;
+    --accent-secondary-light: #dbeaf4;  /* tinted background for chips/badges */
+
+    /* Page surface */
+    --surface:          #F4F6F9;  /* page background behind cards */
+    --surface-card:     #ffffff;  /* card / panel background */
+}
+
 /* @media (prefers-color-scheme: dark) {
     :root {
         --color-background: var(--vt-c-black);
