@@ -85,7 +85,7 @@ async function save() {
                 <button
                     type="button"
                     class="relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 focus:outline-none"
-                    :class="prefs[setting.key] ? 'bg-[#15365F]' : 'bg-gray-200'"
+                    :class="prefs[setting.key] ? 'bg-[var(--primary)]' : 'bg-gray-200'"
                     @click.stop="toggle(setting.key)"
                 >
                     <span
@@ -106,8 +106,8 @@ async function save() {
 
             <button
                 :disabled="isSubmitting || !isDirty"
-                class="ml-auto px-5 py-2.5 bg-[#15365F] text-white text-sm font-semibold rounded-xl
-                       hover:bg-[#0d2240] disabled:opacity-50 transition-colors"
+                class="ml-auto px-5 py-2.5 bg-[var(--primary)] text-white text-sm font-semibold rounded-xl
+                       hover:bg-[var(--primary-deep)] disabled:opacity-50 transition-colors"
                 @click="save"
             >
                 <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-1.5" />
