@@ -1,19 +1,28 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+
+declare module 'vue-router' {
+    interface RouteMeta {
+        requiresAuth?: boolean   // must be logged in
+        requiresGuest?: boolean  // must NOT be logged in (login/register pages)
+        requiresAdmin?: boolean  // must be ADMIN or DEV role
+    }
+}
 
 const routes = [
     { path: '/',                                   name: 'LandingPage',         component: () => import('@/views/LandingView.vue') },
-    { path: '/login',                              name: 'LoginPage',           component: () => import('@/views/LoginView.vue') },
-    { path: '/register',                           name: 'RegisterPage',        component: () => import('@/views/RegisterView.vue') },
+    { path: '/login',                              name: 'LoginPage',           component: () => import('@/views/LoginView.vue'),             meta: { requiresGuest: true } },
+    { path: '/register',                           name: 'RegisterPage',        component: () => import('@/views/RegisterView.vue'),          meta: { requiresGuest: true } },
     { path: '/partylist',                          name: 'PartyMenu',           component: () => import('@/views/PartyMenuView.vue') },
-    { path: '/parties/:id',                        name: 'PartyDetail',         component: () => import('@/views/PartyDetailView.vue'), props: true },
+    { path: '/parties/:id',                        name: 'PartyDetail',         component: () => import('@/views/PartyDetailView.vue'),       props: true },
     { path: '/forums',                             name: 'ForumPage',           component: () => import('@/views/ForumView.vue') },
-    { path: '/forums/new',                         name: 'ForumCreatePage',     component: () => import('@/views/ForumCreateView.vue') },
-    { path: '/forums/:id/edit',                    name: 'ForumEditPage',       component: () => import('@/views/ForumEditView.vue') },
+    { path: '/forums/new',                         name: 'ForumCreatePage',     component: () => import('@/views/ForumCreateView.vue'),       meta: { requiresAuth: true } },
+    { path: '/forums/:id/edit',                    name: 'ForumEditPage',       component: () => import('@/views/ForumEditView.vue'),         meta: { requiresAuth: true } },
     { path: '/forums/:id',                         name: 'ForumDetailPage',     component: () => import('@/views/ForumDetailView.vue') },
     { path: '/stemwijzer',                         name: 'VotingGuide',         component: () => import('@/views/StemwijzerView.vue') },
     { path: '/nieuws',                             name: 'NewsPage',            component: () => import('@/views/NewsView.vue') },
-    { path: '/account',                            name: 'MyAccount',           component: () => import('@/views/MyAccountView.vue') },
-    { path: '/candidates/:electionId/:id',         name: 'CandidateDetail',     component: () => import('@/views/CandidateDetailView.vue'), props: true },
+    { path: '/account',                            name: 'MyAccount',           component: () => import('@/views/MyAccountView.vue'),         meta: { requiresAuth: true } },
+    { path: '/candidates/:electionId/:id',         name: 'CandidateDetail',     component: () => import('@/views/CandidateDetailView.vue'),   props: true },
     { path: '/compare',                            name: 'ComparePage',         component: () => import('@/views/CompareView.vue') },
     { path: '/debattenkalender',                   name: 'DebattenkalenderPage', component: () => import('@/views/DebattenkalenderView.vue') },
     { path: '/partijprogramma',                    name: 'PartijprogrammaPage', component: () => import('@/views/PartijprogrammaView.vue') },
@@ -30,8 +39,13 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-    if (!to.meta.requiresAdmin) return true
-    return '/'
+    const authStore = useAuthStore()
+
+    if (to.meta.requiresGuest && authStore.isLoggedIn) return '/'
+    if (to.meta.requiresAuth && !authStore.isLoggedIn) return '/login'
+    if (to.meta.requiresAdmin && !authStore.isAdmin) return '/'
+
+    return true
 })
 
 export default router
