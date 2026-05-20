@@ -41,7 +41,7 @@ onMounted(load)
 
         <div v-else-if="parties.length === 0" class="text-sm text-gray-400 text-center py-6">
             Je volgt nog geen partijen.
-            <RouterLink to="/partylist" class="block mt-2 text-[#15365F] font-medium hover:underline text-xs no-underline">
+            <RouterLink to="/partylist" class="block mt-2 text-[var(--primary)] font-medium hover:underline text-xs no-underline">
                 Bekijk alle partijen
             </RouterLink>
         </div>
@@ -61,9 +61,9 @@ onMounted(load)
                         class="max-w-full max-h-full object-contain"
                         @error="(e) => ((e.target as HTMLImageElement).style.display = 'none')"
                     />
-                    <span v-else class="text-xs font-bold text-[#15365F]">{{ party.name.charAt(0) }}</span>
+                    <span v-else class="text-xs font-bold text-[var(--primary)]">{{ party.name.charAt(0) }}</span>
                 </div>
-                <span class="flex-1 text-sm font-medium text-gray-800 group-hover:text-[#15365F] transition-colors truncate">
+                <span class="flex-1 text-sm font-medium text-gray-800 group-hover:text-[var(--primary)] transition-colors truncate">
                     {{ party.name }}
                 </span>
                 <button
