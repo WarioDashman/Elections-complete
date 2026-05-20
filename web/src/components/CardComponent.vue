@@ -60,8 +60,8 @@ const router = useRouter()
 // ── Badge styling ────────────────────────────────────────────────────────────
 const badgeClass = computed(() =>
     props.badgeColor === 'gold'
-        ? 'text-[#C3A456] uppercase tracking-widest'
-        : 'bg-blue-50 text-[#15365f] px-2.5 py-1 rounded-full'
+        ? 'text-[var(--accent)] uppercase tracking-widest'
+        : 'bg-[var(--accent-secondary-light)] text-[var(--accent-secondary)] px-2.5 py-1 rounded-full font-semibold'
 )
 
 // ── Navigation handler ───────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ function navigate() {
             class="group flex items-stretch gap-0 cursor-pointer hover:bg-blue-50/40 transition-colors duration-150 border-b border-gray-100 last:border-b-0"
         >
             <!-- Left accent bar -->
-            <div class="w-1 shrink-0 bg-transparent group-hover:bg-[#15365f] transition-colors duration-150 rounded-l-sm"></div>
+            <div class="w-1 shrink-0 bg-transparent group-hover:bg-[var(--primary)] transition-colors duration-150 rounded-l-sm"></div>
 
             <!-- Content -->
             <div class="flex-1 px-6 py-5 flex flex-col gap-2 min-w-0">
@@ -96,7 +96,7 @@ function navigate() {
                     <span class="text-xs text-gray-400">{{ date }}</span>
                 </div>
 
-                <p class="text-gray-900 font-semibold text-[15px] leading-snug line-clamp-2 group-hover:text-[#15365f] transition-colors duration-150">
+                <p class="text-gray-900 font-semibold text-[15px] leading-snug line-clamp-2 group-hover:text-[var(--primary)] transition-colors duration-150">
                     {{ title }}
                 </p>
 
@@ -121,14 +121,14 @@ function navigate() {
                 v-if="showBookmark"
                 @click.stop="emit('bookmark', $event)"
                 class="shrink-0 self-center px-3 py-1 transition-colors duration-150"
-                :class="bookmarked ? 'text-[#C3A456]' : 'text-gray-300 hover:text-[#C3A456]'"
+                :class="bookmarked ? 'text-[var(--accent)]' : 'text-gray-300 hover:text-[var(--accent)]'"
                 :title="bookmarked ? 'Verwijder bladwijzer' : 'Sla op'"
             >
                 <i class="fas fa-bookmark text-sm"></i>
             </button>
 
             <!-- Arrow -->
-            <div class="shrink-0 self-center pr-5 text-gray-300 group-hover:text-[#15365f] group-hover:translate-x-0.5 transition-all duration-150">
+            <div class="shrink-0 self-center pr-5 text-gray-300 group-hover:text-[var(--primary)] group-hover:translate-x-0.5 transition-all duration-150">
                 <i class="fas fa-chevron-right text-xs"></i>
             </div>
         </div>
@@ -152,7 +152,7 @@ function navigate() {
                     <div class="p-6 flex flex-col justify-between gap-3">
                         <div>
                             <span v-if="badge" class="text-xs font-semibold" :class="badgeClass">{{ badge }}</span>
-                            <h2 class="text-2xl font-bold text-[#111827] mt-1 leading-snug group-hover:text-[#15365f] transition-colors">
+                            <h2 class="text-2xl font-bold text-[#111827] mt-1 leading-snug group-hover:text-[var(--primary)] transition-colors">
                                 {{ title }}
                             </h2>
                             <p v-if="description" class="text-[#6b7280] text-sm leading-relaxed mt-2 line-clamp-3">
@@ -166,12 +166,12 @@ function navigate() {
                                     v-if="showBookmark"
                                     @click.stop="emit('bookmark', $event)"
                                     class="transition-colors duration-150"
-                                    :class="bookmarked ? 'text-[#C3A456]' : 'text-[#9ca3af] hover:text-[#C3A456]'"
+                                    :class="bookmarked ? 'text-[var(--accent)]' : 'text-[#9ca3af] hover:text-[var(--accent)]'"
                                     :title="bookmarked ? 'Verwijder bladwijzer' : 'Sla op'"
                                 >
                                     <i class="fas fa-bookmark text-sm"></i>
                                 </button>
-                                <span class="text-sm text-[#15365f] font-medium">Lees meer →</span>
+                                <span class="text-sm text-[var(--primary)] font-medium">Lees meer →</span>
                             </div>
                         </div>
                     </div>
@@ -188,7 +188,7 @@ function navigate() {
         >
             <div class="relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden h-full">
                 <!-- Top accent bar (always visible for non-image cards) -->
-                <div v-if="!image" class="absolute top-0 left-0 w-full h-1 bg-[#15365f] rounded-t-2xl"></div>
+                <div v-if="!image" class="absolute top-0 left-0 w-full h-1 bg-[var(--primary)] rounded-t-2xl"></div>
 
                 <!-- Image (news cards) -->
                 <div v-if="image" class="overflow-hidden bg-[#f3f4f6]">
@@ -205,7 +205,7 @@ function navigate() {
                         <span class="text-xs text-gray-400 ml-auto">{{ date }}</span>
                     </div>
 
-                    <h3 class="text-[#111827] font-bold text-base leading-snug line-clamp-2 group-hover:text-[#15365f] transition-colors duration-150">
+                    <h3 class="text-[#111827] font-bold text-base leading-snug line-clamp-2 group-hover:text-[var(--primary)] transition-colors duration-150">
                         {{ title }}
                     </h3>
 
@@ -232,12 +232,12 @@ function navigate() {
                                 v-if="showBookmark"
                                 @click.stop="emit('bookmark', $event)"
                                 class="transition-colors duration-150"
-                                :class="bookmarked ? 'text-[#C3A456]' : 'text-gray-300 hover:text-[#C3A456]'"
+                                :class="bookmarked ? 'text-[var(--accent)]' : 'text-gray-300 hover:text-[var(--accent)]'"
                                 :title="bookmarked ? 'Verwijder bladwijzer' : 'Sla op'"
                             >
                                 <i class="fas fa-bookmark text-xs"></i>
                             </button>
-                            <span class="text-[#15365f] text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                            <span class="text-[var(--primary)] text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                                 Lees meer →
                             </span>
                         </div>
