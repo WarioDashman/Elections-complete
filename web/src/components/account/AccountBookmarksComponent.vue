@@ -23,17 +23,17 @@
                         class="flex items-center justify-between px-4 py-3 hover:bg-blue-50/40 transition-colors no-underline group"
                     >
                         <div class="flex flex-col gap-0.5 min-w-0">
-                            <span class="text-xs text-[#C3A456] font-semibold uppercase tracking-wider">
+                            <span class="text-xs text-[var(--accent)] font-semibold uppercase tracking-wider">
                                 {{ forum.type }}
                             </span>
-                            <p class="text-sm font-medium text-gray-800 group-hover:text-[#15365F] transition-colors line-clamp-1">
+                            <p class="text-sm font-medium text-gray-800 group-hover:text-[var(--primary)] transition-colors line-clamp-1">
                                 {{ forum.title }}
                             </p>
                         </div>
                         <button
                             @click.prevent="removeForumBookmark(forum.id)"
                             title="Verwijder bladwijzer"
-                            class="shrink-0 ml-4 text-[#C3A456] hover:text-red-400 transition-colors"
+                            class="shrink-0 ml-4 text-[var(--accent)] hover:text-red-400 transition-colors"
                         >
                             <i class="fas fa-bookmark text-xs"></i>
                         </button>
@@ -62,17 +62,17 @@
                             class="w-12 h-12 rounded-lg object-cover shrink-0 bg-gray-100"
                         />
                         <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-                            <span class="text-xs text-[#C3A456] font-semibold uppercase tracking-wider">
+                            <span class="text-xs text-[var(--accent)] font-semibold uppercase tracking-wider">
                                 {{ item.source }}
                             </span>
-                            <p class="text-sm font-medium text-gray-800 group-hover:text-[#15365F] transition-colors line-clamp-2">
+                            <p class="text-sm font-medium text-gray-800 group-hover:text-[var(--primary)] transition-colors line-clamp-2">
                                 {{ item.title }}
                             </p>
                         </div>
                         <button
                             @click.prevent="removeNewsBookmark(item.url)"
                             title="Verwijder bladwijzer"
-                            class="shrink-0 ml-2 text-[#C3A456] hover:text-red-400 transition-colors"
+                            class="shrink-0 ml-2 text-[var(--accent)] hover:text-red-400 transition-colors"
                         >
                             <i class="fas fa-bookmark text-xs"></i>
                         </button>
