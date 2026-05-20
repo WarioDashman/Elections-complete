@@ -33,6 +33,7 @@ public interface PartyMapper {
                 .affiliationId(party.getAffiliationId())
                 .electionId(party.getElectionId())
                 .elected(party.isElected())
+                .nationalVotes(party.getNationalVotes())
                 .logoUrl(info.logoUrl())
                 .websiteUrl(info.websiteUrl())
                 .description(info.description())
