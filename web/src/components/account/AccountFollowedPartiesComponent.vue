@@ -20,8 +20,7 @@ async function load() {
         if (ids.length === 0) return
         const allParties = await getAllParties(ELECTION_ID)
         parties.value = allParties.filter((p) => ids.includes(p.id))
-    } catch (e) {
-        console.error('[AccountFollowedParties] load failed:', e)
+    } catch {
         parties.value = []
     } finally {
         loading.value = false
