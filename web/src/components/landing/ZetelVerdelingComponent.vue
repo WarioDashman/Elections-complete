@@ -107,10 +107,10 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
 
       <!-- heading -->
       <div class="text-center">
-        <span class="inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[#15365F]/10 text-[#15365F]">
+        <span class="inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--primary)]/10 text-[var(--primary)]">
           Tweede Kamer · 22 november 2023
         </span>
-        <h2 class="text-4xl font-bold text-[#15365F] mb-3">Zetelverdeling</h2>
+        <h2 class="text-4xl font-bold text-[var(--primary)] mb-3">Zetelverdeling</h2>
         <p class="text-gray-500 text-base max-w-md mx-auto">
           {{ TOTAL_SEATS }} zetels verdeeld over {{ PARTIES.length }} partijen.
           Beweeg over een zetel voor meer informatie.
@@ -152,7 +152,7 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
             text-anchor="middle"
             font-size="30"
             font-weight="700"
-            fill="#15365F"
+            fill="var(--primary)"
             font-family="sans-serif"
           >150</text>
           <text
