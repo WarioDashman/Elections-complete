@@ -13,8 +13,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Wat is democratie -->
     <section class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-globe-europe text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-globe-europe text-[var(--accent)]" />
         Wat is democratie?
       </h2>
       <p class="text-[#374151] leading-relaxed m-0">
@@ -32,15 +32,15 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Geschiedenis democratie -->
     <section class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-scroll text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-scroll text-[var(--accent)]" />
         Een korte geschiedenis
       </h2>
-      <div class="flex flex-col gap-0 border-l-2 border-[#C3A456]/40 pl-6">
+      <div class="flex flex-col gap-0 border-l-2 border-[var(--accent)]/40 pl-6">
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">508 v.Chr. — Athene</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">508 v.Chr. — Athene</span>
           <p class="text-[#374151] leading-relaxed m-0">
             Kleisthenes voert hervormingen door die Athene de eerste democratie ter wereld maken. Burgers krijgen directe
             inspraak via de volksvergadering (<em>ekklesia</em>).
@@ -48,8 +48,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1215 — Magna Carta, Engeland</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1215 — Magna Carta, Engeland</span>
           <p class="text-[#374151] leading-relaxed m-0">
             Engelse baronnen dwingen koning Jan zonder Land de Magna Carta te ondertekenen. Dit document beperkt voor het
             eerst de macht van de vorst en legt de basis voor rechtsstatelijkheid.
@@ -57,8 +57,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1581 — Republiek der Zeven Verenigde Nederlanden</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1581 — Republiek der Zeven Verenigde Nederlanden</span>
           <p class="text-[#374151] leading-relaxed m-0">
             De Nederlanden zeggen de Spaanse koning af met het Plakkaat van Verlatinghe — een vroeg voorbeeld van volkssoevereiniteit
             en een mijlpaal in de democratische geschiedenis van Nederland.
@@ -66,8 +66,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1776 &amp; 1789 — Amerika &amp; Frankrijk</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1776 &amp; 1789 — Amerika &amp; Frankrijk</span>
           <p class="text-[#374151] leading-relaxed m-0">
             De Amerikaanse Onafhankelijkheidsverklaring en de Franse Revolutie verspreiden de ideeën van vrijheid, gelijkheid
             en broederschap over de wereld. De moderne representatieve democratie krijgt vorm.
@@ -75,8 +75,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1848 — Nederlandse Grondwet</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1848 — Nederlandse Grondwet</span>
           <p class="text-[#374151] leading-relaxed m-0">
             Thorbecke hervormt de Nederlandse grondwet. De ministers worden voortaan verantwoordelijk aan het parlement,
             niet aan de koning. Dit is het begin van de parlementaire democratie in Nederland.
@@ -84,8 +84,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1 pb-7">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1917 — Algemeen mannenkiesrecht &amp; evenredige vertegenwoordiging</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1917 — Algemeen mannenkiesrecht &amp; evenredige vertegenwoordiging</span>
           <p class="text-[#374151] leading-relaxed m-0">
             Na de Pacificatie van 1917 krijgen alle Nederlandse mannen het recht om te stemmen. Tegelijkertijd wordt het
             stelsel van evenredige vertegenwoordiging ingevoerd — het systeem dat Nederland tot op de dag van vandaag gebruikt.
@@ -93,8 +93,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         </div>
 
         <div class="relative flex flex-col gap-1">
-          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[#C3A456] border-2 border-white shadow" />
-          <span class="text-sm font-bold text-[#C3A456]">1919 — Vrouwenkiesrecht</span>
+          <span class="absolute -left-[1.65rem] top-1 w-4 h-4 rounded-full bg-[var(--accent)] border-2 border-white shadow" />
+          <span class="text-sm font-bold text-[var(--accent)]">1919 — Vrouwenkiesrecht</span>
           <p class="text-[#374151] leading-relaxed m-0">
             Nederlandse vrouwen krijgen actief kiesrecht. Winifred Weddington-Mees wordt een van de eerste vrouwen in de Tweede Kamer.
           </p>
@@ -104,8 +104,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Het Nederlandse stelsel -->
     <section class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-vote-yea text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-vote-yea text-[var(--accent)]" />
         Het Nederlandse kiesstelsel
       </h2>
       <p class="text-[#374151] leading-relaxed m-0">
@@ -117,8 +117,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
       <!-- Hoe werkt een verkiezing -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
         <div class="bg-[#f9fafb] rounded-xl border border-[#e5e7eb] p-5 flex flex-col gap-2">
-          <div class="w-10 h-10 rounded-full bg-[#15365F]/10 flex items-center justify-center">
-            <i class="fas fa-pen text-[#15365F]" />
+          <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
+            <i class="fas fa-pen text-[var(--primary)]" />
           </div>
           <h3 class="font-bold text-[#111827] m-0">1. Stemmen</h3>
           <p class="text-sm text-[#6b7280] leading-relaxed m-0">
@@ -126,8 +126,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
           </p>
         </div>
         <div class="bg-[#f9fafb] rounded-xl border border-[#e5e7eb] p-5 flex flex-col gap-2">
-          <div class="w-10 h-10 rounded-full bg-[#15365F]/10 flex items-center justify-center">
-            <i class="fas fa-calculator text-[#15365F]" />
+          <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
+            <i class="fas fa-calculator text-[var(--primary)]" />
           </div>
           <h3 class="font-bold text-[#111827] m-0">2. Zetelverdeling</h3>
           <p class="text-sm text-[#6b7280] leading-relaxed m-0">
@@ -136,8 +136,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
           </p>
         </div>
         <div class="bg-[#f9fafb] rounded-xl border border-[#e5e7eb] p-5 flex flex-col gap-2">
-          <div class="w-10 h-10 rounded-full bg-[#15365F]/10 flex items-center justify-center">
-            <i class="fas fa-users text-[#15365F]" />
+          <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
+            <i class="fas fa-users text-[var(--primary)]" />
           </div>
           <h3 class="font-bold text-[#111827] m-0">3. Coalitievorming</h3>
           <p class="text-sm text-[#6b7280] leading-relaxed m-0">
@@ -150,8 +150,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Tweede Kamer uitgelegd -->
     <section class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-building-columns text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-building-columns text-[var(--accent)]" />
         De Tweede Kamer
       </h2>
       <p class="text-[#374151] leading-relaxed m-0">
@@ -163,8 +163,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
         Naast de Tweede Kamer is er de <strong>Eerste Kamer</strong> (Senaat), die wetten toetst maar niet zelf initieert.
         De Eerste Kamer wordt niet rechtstreeks gekozen maar door de Provinciale Staten.
       </p>
-      <div class="bg-[#15365F]/5 border border-[#15365F]/15 rounded-xl p-5 flex gap-4 items-start">
-        <i class="fas fa-lightbulb text-[#C3A456] text-xl shrink-0 mt-0.5" />
+      <div class="bg-[var(--primary)]/5 border border-[var(--primary)]/15 rounded-xl p-5 flex gap-4 items-start">
+        <i class="fas fa-lightbulb text-[var(--accent)] text-xl shrink-0 mt-0.5" />
         <p class="text-sm text-[#374151] leading-relaxed m-0">
           <strong>Wist je dat?</strong> Nederland telt momenteel 26 partijen die aan de Tweede Kamerverkiezingen van 2023
           hebben deelgenomen. Daarvan haalden 25 partijen genoeg stemmen om vertegenwoordigd te zijn in de Kamer —
@@ -175,8 +175,8 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Voordelen en nadelen -->
     <section class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-balance-scale text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-balance-scale text-[var(--accent)]" />
         Voordelen en nadelen van evenredige vertegenwoordiging
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -205,28 +205,28 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 
     <!-- Verder lezen -->
     <section class="flex flex-col gap-3">
-      <h2 class="text-2xl font-bold text-[#15365F] m-0 flex items-center gap-3">
-        <i class="fas fa-book-open text-[#C3A456]" />
+      <h2 class="text-2xl font-bold text-[var(--primary)] m-0 flex items-center gap-3">
+        <i class="fas fa-book-open text-[var(--accent)]" />
         Verder lezen
       </h2>
       <div class="flex flex-col gap-2">
         <a href="https://www.rijksoverheid.nl/onderwerpen/verkiezingen" target="_blank" rel="noopener noreferrer"
-           class="flex items-center gap-3 text-sm text-[#15365F] hover:text-[#C3A456] transition-colors no-underline">
+           class="flex items-center gap-3 text-sm text-[var(--primary)] hover:text-[var(--accent)] transition-colors no-underline">
           <i class="fas fa-external-link-alt text-xs" />
           Rijksoverheid — Verkiezingen
         </a>
         <a href="https://www.kiesraad.nl" target="_blank" rel="noopener noreferrer"
-           class="flex items-center gap-3 text-sm text-[#15365F] hover:text-[#C3A456] transition-colors no-underline">
+           class="flex items-center gap-3 text-sm text-[var(--primary)] hover:text-[var(--accent)] transition-colors no-underline">
           <i class="fas fa-external-link-alt text-xs" />
           Kiesraad — officiële verkiezingsresultaten
         </a>
         <a href="https://nl.wikipedia.org/wiki/Evenredige_vertegenwoordiging" target="_blank" rel="noopener noreferrer"
-           class="flex items-center gap-3 text-sm text-[#15365F] hover:text-[#C3A456] transition-colors no-underline">
+           class="flex items-center gap-3 text-sm text-[var(--primary)] hover:text-[var(--accent)] transition-colors no-underline">
           <i class="fas fa-external-link-alt text-xs" />
           Wikipedia — Evenredige vertegenwoordiging
         </a>
         <a href="https://nl.wikipedia.org/wiki/Democratie" target="_blank" rel="noopener noreferrer"
-           class="flex items-center gap-3 text-sm text-[#15365F] hover:text-[#C3A456] transition-colors no-underline">
+           class="flex items-center gap-3 text-sm text-[var(--primary)] hover:text-[var(--accent)] transition-colors no-underline">
           <i class="fas fa-external-link-alt text-xs" />
           Wikipedia — Democratie
         </a>
