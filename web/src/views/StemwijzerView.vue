@@ -66,7 +66,7 @@ function restart() {
 
 <template>
   <!-- Hero banner -->
-  <div class="bg-[#15365F] text-white px-6 py-10">
+  <div class="bg-[var(--primary)] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto">
       <h1 class="text-4xl font-bold leading-tight m-0">Stemwijzer</h1>
       <p class="text-white/60 mt-2 text-base m-0">
