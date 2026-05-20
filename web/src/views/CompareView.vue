@@ -60,12 +60,6 @@ const scopeReady = computed(() => {
     return false
 })
 
-function partyVotesNational(party: Party): number {
-    return candidates.value
-        .filter((c) => c.partyName === party.name)
-        .reduce((sum, c) => sum + (c.nationalVotes ?? 0), 0)
-}
-
 const votesA = computed((): number => {
     if (compareType.value === 'candidates') {
         if (!candidateA.value) return 0
@@ -73,7 +67,7 @@ const votesA = computed((): number => {
         return scopeVotes.value?.[String(candidateA.value.id)] ?? 0
     }
     if (!partyA.value) return 0
-    if (scope.value === 'national') return partyVotesNational(partyA.value)
+    if (scope.value === 'national') return partyA.value.nationalVotes ?? 0
     return scopeVotes.value?.[partyA.value.name] ?? 0
 })
 
@@ -84,7 +78,7 @@ const votesB = computed((): number => {
         return scopeVotes.value?.[String(candidateB.value.id)] ?? 0
     }
     if (!partyB.value) return 0
-    if (scope.value === 'national') return partyVotesNational(partyB.value)
+    if (scope.value === 'national') return partyB.value.nationalVotes ?? 0
     return scopeVotes.value?.[partyB.value.name] ?? 0
 })
 
