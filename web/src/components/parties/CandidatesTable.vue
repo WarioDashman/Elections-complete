@@ -59,7 +59,7 @@ function fullName(candidate: CandidateWithHistory) {
     <div class="overflow-x-auto rounded-xl border border-[#e5e7eb] shadow-sm">
       <table class="w-full border-collapse text-sm">
         <thead>
-          <tr class="bg-[#15365F] text-white text-left">
+          <tr class="bg-[var(--primary)] text-white text-left">
             <th class="px-4 py-3 font-semibold w-16">#</th>
             <th class="px-4 py-3 font-semibold">Kandidaat</th>
             <th class="px-4 py-3 font-semibold text-right">Stemmen 2023</th>
