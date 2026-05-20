@@ -58,4 +58,17 @@ public class ConstituencyController {
         return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
 
+    @GetMapping("/contest/{electionId}")
+    @Operation(summary = "Get constituency by contest ID")
+    public ResponseEntity<ConstituencyResponse> getByElectionId(@PathVariable Long electionId) {
+
+        Constituency constituency = constituencyService.getByElectionId(electionId);
+
+        if (constituency == null) {
+            throw new ResourceNotFoundException("Constituency not found: " + electionId);
+        }
+
+        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
+    }
+
 }
