@@ -107,6 +107,3 @@ async function handleRegister() {
     </div>
   </div>
 </template>
-
-<style scoped>
-</style>

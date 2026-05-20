@@ -75,6 +75,3 @@ async function handleLogin() {
     </div>
   </div>
 </template>
-
-<style scoped>
-</style>
