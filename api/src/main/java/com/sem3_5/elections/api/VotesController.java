@@ -27,8 +27,6 @@ public class VotesController {
     private final DutchElectionService electionService;
     private final VotesRepository votesRepository;
 
-    // ── Helpers ────────────────────────────────────────────────────────────────
-
     private boolean electionExists(String electionId) {
         return electionService.getElection(electionId) != null;
     }
@@ -42,8 +40,6 @@ public class VotesController {
         return votes.stream().collect(
                 Collectors.toMap(v -> v.getCandidate().getId(), Votes::getValidVotes, (a, b) -> a + b));
     }
-
-    // ── Party votes — all constituencies ──────────────────────────────────────
 
     @GetMapping("votes")
     @Operation(summary = "Get all party votes grouped by constituency")
@@ -59,8 +55,6 @@ public class VotesController {
         return ResponseEntity.ok(result);
     }
 
-    // ── Party votes — per constituency ────────────────────────────────────────
-
     @GetMapping("constituencies/{constituencyName}/votes")
     @Operation(summary = "Get party votes for a specific constituency")
     public ResponseEntity<Map<String, Long>> getPartyVotesByConstituency(
@@ -73,8 +67,6 @@ public class VotesController {
 
         return ResponseEntity.ok(toPartyMap(votes));
     }
-
-    // ── Candidate votes — per constituency ────────────────────────────────────
 
     @GetMapping("constituencies/{constituencyName}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific constituency")
@@ -89,8 +81,6 @@ public class VotesController {
         return ResponseEntity.ok(toCandidateMap(votes));
     }
 
-    // ── Party votes — per municipality ────────────────────────────────────────
-
     @GetMapping("municipalities/{municipalityName}/votes")
     @Operation(summary = "Get party votes for a specific municipality")
     public ResponseEntity<Map<String, Long>> getPartyVotesByMunicipality(
@@ -103,8 +93,6 @@ public class VotesController {
 
         return ResponseEntity.ok(toPartyMap(votes));
     }
-
-    // ── Candidate votes — per municipality ────────────────────────────────────
 
     @GetMapping("municipalities/{municipalityName}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific municipality")
@@ -119,8 +107,6 @@ public class VotesController {
         return ResponseEntity.ok(toCandidateMap(votes));
     }
 
-    // ── Party votes — per polling station ────────────────────────────────────
-
     @GetMapping("pollingstations/{pollingStationId}/votes")
     @Operation(summary = "Get party votes for a specific polling station")
     public ResponseEntity<Map<String, Long>> getPartyVotesByPollingStation(
@@ -133,8 +119,6 @@ public class VotesController {
 
         return ResponseEntity.ok(toPartyMap(votes));
     }
-
-    // ── Candidate votes — per polling station ─────────────────────────────────
 
     @GetMapping("pollingstations/{pollingStationId}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific polling station")
