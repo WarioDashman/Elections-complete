@@ -31,7 +31,7 @@ const visibleReplies = computed(() =>
                 class="flex items-start justify-between py-3 no-underline group"
             >
                 <div class="flex-1 min-w-0 pr-4">
-                    <p class="text-sm text-gray-700 line-clamp-2 group-hover:text-[#15365F] transition-colors">{{ reply.content }}</p>
+                    <p class="text-sm text-gray-700 line-clamp-2 group-hover:text-[var(--primary)] transition-colors">{{ reply.content }}</p>
                     <p class="text-xs text-gray-400 mt-1">{{ formatDate(reply.dateCreated) }}</p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0 text-xs text-gray-400">
@@ -41,7 +41,7 @@ const visibleReplies = computed(() =>
         </div>
 
         <button v-if="replies.length > PAGE_SIZE"
-            class="mt-4 text-xs text-[#15365F] hover:underline font-medium"
+            class="mt-4 text-xs text-[var(--primary)] hover:underline font-medium"
             @click="showAll = !showAll">
             {{ showAll ? 'Minder tonen' : `Alle ${replies.length} reacties tonen` }}
         </button>
