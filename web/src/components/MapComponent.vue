@@ -160,7 +160,6 @@ onMounted(async () => {
   position: relative;
 }
 
-/* SIDEBAR */
 .sidebar {
   position: absolute;
   top: 20px;
