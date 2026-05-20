@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-[#15365F] text-white px-6 py-14">
+    <div class="bg-[var(--primary)] text-white px-6 py-14">
         <div class="max-w-3xl mx-auto flex items-center gap-6">
             <div
                 class="w-16 h-16 rounded-full flex items-center justify-center shrink-0"
@@ -13,7 +13,7 @@
                 <div class="flex items-center gap-3 mt-1.5">
                     <p class="text-blue-200 text-sm">{{ account.email }}</p>
                     <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
-                        :class="account.role === 'ADMIN' ? 'bg-[#C3A456] text-[#15365F]' : 'bg-white/10 text-white/70'"
+                        :class="account.role === 'ADMIN' ? 'bg-[var(--accent)] text-[var(--primary)]' : 'bg-white/10 text-white/70'"
                     >
                         {{ account.role }}
                     </span>
