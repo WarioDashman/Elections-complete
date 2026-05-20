@@ -20,7 +20,7 @@ const toastStore = useToastStore()
           :key="toast.id"
           class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white min-w-[220px] max-w-sm"
           :class="{
-            'bg-[#15365F]': toast.type === 'success',
+            'bg-[var(--primary)]': toast.type === 'success',
             'bg-red-600':   toast.type === 'error',
             'bg-amber-500': toast.type === 'info',
           }"
