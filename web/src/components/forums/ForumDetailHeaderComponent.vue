@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-[#15365f] text-white px-6 py-12">
+    <div class="bg-[var(--primary)] text-white px-6 py-12">
         <div class="max-w-4xl mx-auto">
             <button
                 @click="router.back()"
@@ -36,7 +36,7 @@
                         :title="bookmarked ? 'Verwijder bladwijzer' : 'Opslaan'"
                         class="shrink-0 mt-1 w-9 h-9 flex items-center justify-center rounded-xl transition-colors"
                         :class="bookmarked
-                            ? 'bg-[#C3A456] text-[#15365F] hover:bg-[#d4b96a]'
+                            ? 'bg-[var(--accent)] text-[var(--primary)] hover:bg-[#d4b96a]'
                             : 'bg-white/10 text-white/60 hover:bg-white/20 hover:text-white'"
                     >
                         <i class="fas fa-bookmark text-sm"></i>
