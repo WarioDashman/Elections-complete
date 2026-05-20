@@ -18,7 +18,7 @@ withDefaults(defineProps<{
 
 <template>
     <div
-        class="flex flex-col items-center justify-center gap-2.5 text-gray-400"
+        class="flex flex-col items-center justify-center gap-3"
         :class="{
             'py-3':  size === 'sm',
             'py-12': size === 'md',
@@ -26,14 +26,15 @@ withDefaults(defineProps<{
         }"
     >
         <i
-            class="fas fa-spinner fa-spin"
+            class="fas fa-spinner fa-spin text-[var(--primary)]"
             :class="{
                 'text-sm':  size === 'sm',
-                'text-xl':  size === 'md',
-                'text-3xl': size === 'lg',
+                'text-2xl': size === 'md',
+                'text-4xl': size === 'lg',
             }"
         ></i>
         <span
+            class="text-gray-400"
             :class="{
                 'text-xs': size === 'sm',
                 'text-sm': size === 'md',
