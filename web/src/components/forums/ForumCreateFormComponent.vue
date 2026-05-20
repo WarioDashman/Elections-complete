@@ -83,9 +83,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import type { Party } from '@/types'
-import { getAllParties } from '@/services/partyService'
+import { ref, computed, onMounted } from 'vue'
+import { usePartyStore } from '@/stores/partyStore'
 import ForumCreateActionsComponent from './ForumCreateActionsComponent.vue'
 
 defineProps<{
@@ -103,12 +102,14 @@ const description = ref('')
 const type = ref('')
 const electionYear = ref('')
 const partyId = ref<number | null>(null)
-const parties = ref<Party[]>([])
+const partyStore = usePartyStore()
 const errors = ref<{ title?: string; description?: string; type?: string; electionYear?: string }>({})
 
 onMounted(async () => {
-    parties.value = await getAllParties('TK2023').catch(() => [])
+    await partyStore.fetchParties('TK2023')
 })
+
+const parties = computed(() => partyStore.getParties('TK2023'))
 
 function validate() {
     const e: typeof errors.value = {}
