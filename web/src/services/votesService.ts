@@ -9,7 +9,6 @@ export const getVotesByConstituency = (electionId: string, constituencyName: str
 export const getVotesByMunicipality = (electionId: string, municipalityName: string): Promise<Record<string, number>> =>
     api.get(`/elections/${electionId}/votes/municipalities/${encodeURIComponent(municipalityName)}/votes`).then((r) => r.data)
 
-// candidateId (as string key) → votes
 export const getCandidateVotesByConstituency = (electionId: string, constituencyName: string): Promise<Record<string, number>> =>
     api.get(`/elections/${electionId}/votes/constituencies/${encodeURIComponent(constituencyName)}/candidate-votes`).then((r) => r.data)
 
