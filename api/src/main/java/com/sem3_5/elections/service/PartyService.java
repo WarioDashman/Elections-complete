@@ -1,7 +1,8 @@
 package com.sem3_5.elections.service;
  
 import java.util.List;
- 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.model.Election;
@@ -26,7 +27,7 @@ public class PartyService implements IPartyService {
     }
  
     @Override
-    public Party getPartyById(String partyId) {
-        return partyRepository.findById(partyId);
+    public Optional<Party> getPartyById(String electionId, String partyId) {
+        return partyRepository.findByElectionIdAndName(electionId, partyId);
     }
 }

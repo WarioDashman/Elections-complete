@@ -30,7 +30,6 @@ import java.util.List;
 public class PartyController {
     private final IPartyService partyService;
     private final PartyMapper partyMapper;
-    private final PartyRepository partyRepository;
     private final WikidataService wikidataService;
 
     /**
@@ -51,9 +50,10 @@ public class PartyController {
     @GetMapping("{electionId}/{partyId}")
     @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
-        return partyRepository.findByElectionIdAndName(electionId, partyId)
+        return partyService.getPartyById(electionId, partyId)
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
                 .map(ResponseEntity::ok)
+                
                 .orElseThrow(() -> new ResourceNotFoundException("Party not found: " + partyId));
     }
 }
