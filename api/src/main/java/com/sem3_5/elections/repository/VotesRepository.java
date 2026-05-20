@@ -13,9 +13,6 @@ public class VotesRepository extends EntityRepository<Votes> {
         super(Votes.class);
     }
 
-    // ── Party votes ────────────────────────────────────────────────────────────
-
-    /** All constituency-level party votes for an election. */
     public List<Votes> findAllPartyVotesByElection(String electionId) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party JOIN FETCH v.constituency " +
@@ -26,7 +23,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    /** Party votes for a specific constituency. */
     public List<Votes> findPartyVotesByConstituency(String electionId, String constituencyName) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party " +
@@ -39,7 +35,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    /** Party votes for a specific municipality (not per polling station). */
     public List<Votes> findPartyVotesByMunicipality(String electionId, String municipalityName) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party " +
@@ -53,7 +48,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    /** Party votes for a specific polling station. */
     public List<Votes> findPartyVotesByPollingStation(String electionId, Long pollingStationId) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party " +
@@ -66,9 +60,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    // ── Candidate votes ────────────────────────────────────────────────────────
-
-    /** Candidate votes for a specific constituency. */
     public List<Votes> findCandidateVotesByConstituency(String electionId, String constituencyName) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party JOIN FETCH v.candidate " +
@@ -81,7 +72,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    /** Candidate votes for a specific municipality (not per polling station). */
     public List<Votes> findCandidateVotesByMunicipality(String electionId, String municipalityName) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party JOIN FETCH v.candidate " +
@@ -95,7 +85,6 @@ public class VotesRepository extends EntityRepository<Votes> {
                 .getResultList();
     }
 
-    /** Candidate votes for a specific polling station. */
     public List<Votes> findCandidateVotesByPollingStation(String electionId, Long pollingStationId) {
         return entityManager.createQuery(
                 "SELECT v FROM Votes v JOIN FETCH v.party JOIN FETCH v.candidate " +
