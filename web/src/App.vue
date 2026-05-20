@@ -21,7 +21,7 @@ onMounted(async () => {
 <template>
   <div class="min-h-screen flex flex-col">
     <NavBarComponent />
-    <main class="flex-1 flex flex-col">
+    <main class="flex-1">
       <RouterView />
     </main>
     <FooterComponent />
