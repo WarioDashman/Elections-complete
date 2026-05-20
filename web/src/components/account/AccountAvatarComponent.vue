@@ -1,6 +1,6 @@
 <template>
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[#15365F] mb-6 flex items-center gap-2">
+        <h2 class="text-base font-bold text-[var(--primary)] mb-6 flex items-center gap-2">
             <i class="fas fa-palette text-sm"></i> Profielkleur
         </h2>
 
@@ -40,8 +40,8 @@
 
             <button
                 :disabled="isSubmitting || !isDirty"
-                class="ml-auto px-5 py-2.5 bg-[#15365F] text-white text-sm font-semibold rounded-xl
-                       hover:bg-[#0d2240] disabled:opacity-50 transition-colors"
+                class="ml-auto px-5 py-2.5 bg-[var(--primary)] text-white text-sm font-semibold rounded-xl
+                       hover:bg-[var(--primary-deep)] disabled:opacity-50 transition-colors"
                 @click="save"
             >
                 <i v-if="isSubmitting" class="fas fa-spinner fa-spin mr-1.5"></i>
