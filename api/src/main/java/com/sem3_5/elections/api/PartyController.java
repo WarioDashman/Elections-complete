@@ -48,12 +48,6 @@ public class PartyController {
         return ResponseEntity.ok(parties);
     }
 
-    /**
-     * Returns the party with the specified name for a specific election.
-     * @param electionId the election-id for which the party is requested.
-     * @param partyId the name of the party that is requested.
-     * @return the party with the specified name for the specified election.
-     */
     @GetMapping("{electionId}/{partyId}")
     @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
