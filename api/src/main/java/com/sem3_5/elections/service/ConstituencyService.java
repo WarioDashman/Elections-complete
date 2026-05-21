@@ -27,6 +27,7 @@ public class ConstituencyService implements IConstituencyService {
         return constituencyRepository.findById(constituencyId);
     }
 
+
     @Override
     public Optional<Constituency> getByElectionIdAndContestId(String electionId, Long contestId) {
         return constituencyRepository.findByElectionIdAndContestId(electionId, contestId);

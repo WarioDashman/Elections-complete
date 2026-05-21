@@ -9,9 +9,11 @@ public interface IConstituencyService {
 
     List<Constituency> getAllConstituencies();
 
+    List<Constituency> getByContestId(Long contestId);
+
+    List<Constituency> getByElectionId(Long electionId);
+
     Constituency getConstituencyById(String constituencyId);
 
     Optional<Constituency> getByElectionIdAndContestId(String electionId, Long contestId);
-
-    List<Constituency> getConstituenciesByElectionId(String electionId);
 }
