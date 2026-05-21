@@ -182,3 +182,10 @@ export interface Municipality {
   invalidVotes: number | null
   blankVotes: number | null
 }
+
+export interface PollingStation {
+  id: number
+  name: string
+  constituencyId: number | null
+  municipalityId: number | null
+}

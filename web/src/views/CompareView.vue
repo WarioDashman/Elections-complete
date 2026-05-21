@@ -6,15 +6,17 @@ import { getAllParties } from '@/services/partyService'
 import { getAllCandidates } from '@/services/candidateService'
 import { getAllConstituencies } from '@/services/constituencyService'
 import { getAllMunicipalities } from '@/services/municipalityService'
-import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality } from '@/services/votesService'
+import { getAllPollingStations } from '@/services/pollingStationService'
+import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality, getVotesByPollingStation, getCandidateVotesByPollingStation } from '@/services/votesService'
 import ChartComponent from '@/components/ChartComponent.vue'
-import type { Party, Candidate, Constituency, Municipality } from '@/types'
+import type { Party, Candidate, Constituency, Municipality, PollingStation } from '@/types'
 
 // ─── data ────────────────────────────────────────────────────────────────────
 const parties        = ref<Party[]>([])
 const candidates     = ref<Candidate[]>([])
 const constituencies = ref<Constituency[]>([])
 const municipalities = ref<Municipality[]>([])
+const pollingStations   = ref<PollingStation[]>([])
 const loading        = ref(false)
 
 // ─── selections ──────────────────────────────────────────────────────────────
@@ -26,10 +28,11 @@ const partyB     = ref<Party | null>(null)
 const candidateA = ref<Candidate | null>(null)
 const candidateB = ref<Candidate | null>(null)
 
-type Scope = 'national' | 'constituency' | 'municipality'
+type Scope = 'national' | 'constituency' | 'municipality' | 'polling-station'
 const scope                 = ref<Scope>('national')
 const selectedConstituency  = ref<Constituency | null>(null)
 const selectedMunicipality  = ref<Municipality | null>(null)
+const selectedPollingStation = ref<PollingStation | null>(null)
 const scopeVotes            = ref<Record<string, number> | null>(null)
 const scopeLoading          = ref(false)
 const scopeError            = ref(false)
@@ -53,6 +56,7 @@ const scopeReady = computed(() => {
     if (scope.value === 'national') return true
     if (scope.value === 'constituency') return !!selectedConstituency.value && !scopeLoading.value && !scopeError.value
     if (scope.value === 'municipality') return !!selectedMunicipality.value && !scopeLoading.value && !scopeError.value
+    if (scope.value === 'polling-station') return !!selectedPollingStation.value && !scopeLoading.value && !scopeError.value
     return false
 })
 
@@ -98,6 +102,7 @@ const labelB = computed(() =>
 const scopeLabel = computed(() => {
     if (scope.value === 'constituency') return selectedConstituency.value?.name ?? 'Kieskring'
     if (scope.value === 'municipality') return selectedMunicipality.value?.name ?? 'Gemeente'
+    if (scope.value === 'polling-station') return selectedPollingStation.value?.name ?? 'Stembureau'
     return 'Nationaal'
 })
 
@@ -122,6 +127,7 @@ watch(compareType, () => {
     scope.value = 'national'
     selectedConstituency.value = null
     selectedMunicipality.value = null
+    selectedPollingStation.value = null
     scopeVotes.value = null
     scopeError.value = false
 })
@@ -135,18 +141,19 @@ watch(scope, () => {
 
 watch(selectedConstituency, (c) => { if (c) loadScopeVotes() })
 watch(selectedMunicipality, (m) => { if (m) loadScopeVotes() })
-
+watch(selectedPollingStation, (ps) => { if (ps) loadScopeVotes() })
 // ─── methods ──────────────────────────────────────────────────────────────────
 async function loadData() {
     loading.value = true
     try {
         const yearsToLoad = selectedYear.value === 'all' ? ALL_YEARS : [String(selectedYear.value)]
 
-        const [partyResults, candidateResults, co, m] = await Promise.all([
+        const [partyResults, candidateResults, co, m, p] = await Promise.all([
             Promise.all(yearsToLoad.map((y) => getAllParties(`TK${y}`))),
             Promise.all(yearsToLoad.map((y) => getAllCandidates(`TK${y}`))),
             getAllConstituencies(),
             getAllMunicipalities(),
+            getAllPollingStations(electionId.value),
         ])
 
         // Deduplicate by id when combining multiple years
@@ -164,6 +171,7 @@ async function loadData() {
         })
         constituencies.value = co
         municipalities.value = m
+        pollingStations.value = p
     } catch {
         console.error('Failed to load compare data')
     } finally {
@@ -185,6 +193,10 @@ async function loadScopeVotes() {
             scopeVotes.value = isCandidate
                 ? await getCandidateVotesByMunicipality(electionId.value, selectedMunicipality.value.name)
                 : await getVotesByMunicipality(electionId.value, selectedMunicipality.value.name)
+        } else if (scope.value === 'polling-station' && selectedPollingStation.value) {
+            scopeVotes.value = isCandidate
+                ? await getCandidateVotesByPollingStation(electionId.value, selectedPollingStation.value.name)
+                : await getVotesByPollingStation(electionId.value, selectedPollingStation.value.name)
         }
     } catch {
         scopeError.value = true

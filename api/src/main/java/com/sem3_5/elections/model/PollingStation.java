@@ -22,10 +22,11 @@ import lombok.Setter;
 public class PollingStation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", unique = true, nullable = false)
     private Long id;
-
+    @Column(name = "station_id", unique = true, nullable = false)
     private String stationId;
-
+    @Column(name = "election_id", unique = true, nullable = false)
     private String electionId;
 
     @ManyToOne(fetch = FetchType.LAZY)
