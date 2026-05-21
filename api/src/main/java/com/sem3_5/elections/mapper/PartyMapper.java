@@ -9,6 +9,13 @@ import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.WikidataPartyInfo;
 
+/**
+ * A Mapper that is responsible for converting Party entities to PartyResponse DTOs. It uses MapStruct to generate the implementation of the mapping methods. 
+ * The toEnrichedResponse method is a custom mapping method that takes a Party entity and a WikidataPartyInfo object and returns a PartyResponse DTO with all the 
+ * information from both objects.
+ */
+
+
 @Mapper(componentModel = "spring")
 public interface PartyMapper {
 

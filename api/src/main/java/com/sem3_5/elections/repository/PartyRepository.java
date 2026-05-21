@@ -8,6 +8,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/**
+ * A repository that is responsible for handling Party related database operations. It extends the EntityRepository class, which provides basic CRUD 
+ * operations for the Party entity.
+ */
+
 @Repository
 @Transactional
 public class PartyRepository extends EntityRepository<Party> {

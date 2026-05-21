@@ -19,13 +19,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
+ * A model that is responsible for handling Party data that is stored in the database. 
  */
-
 @Entity
-@Table(name = "parties", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"election_id", "affiliation_id"})
-})
+@Table(name = "parties", uniqueConstraints = { @UniqueConstraint(columnNames = {"election_id", "affiliation_id"}) })
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

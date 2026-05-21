@@ -3,7 +3,6 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.PartyMapper;
-import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.service.IPartyService;
 import com.sem3_5.elections.service.WikidataService;
 
@@ -39,7 +38,7 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
-    @Operation(summary = "Get all parties for an election")
+    @Operation(summary = "Get all parties for an election year")
     public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
         List<PartyResponse> parties = partyService.getAllParties(electionId).stream()
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))

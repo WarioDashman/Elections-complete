@@ -12,6 +12,9 @@ import com.sem3_5.elections.repository.PartyRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * A service that is responsible for handling Party related business logic for a given election.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
