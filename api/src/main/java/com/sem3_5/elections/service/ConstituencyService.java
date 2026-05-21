@@ -18,6 +18,11 @@ public class ConstituencyService implements IConstituencyService {
     private final ConstituencyRepository constituencyRepository;
 
     @Override
+    public List<Constituency> getAllConstituencies() {
+        return constituencyRepository.findAll();
+    }
+
+    @Override
     public List<Constituency> getAll() {
         return constituencyRepository.findAll();
     }
