@@ -153,7 +153,7 @@ async function loadData() {
             Promise.all(yearsToLoad.map((y) => getAllCandidates(`TK${y}`))),
             getAllConstituencies(),
             getAllMunicipalities(),
-            getAllPollingStations(electionId.value),
+            getAllPollingStations(),
         ])
 
         // Deduplicate by id when combining multiple years
@@ -377,6 +377,13 @@ onMounted(loadData)
                             >
                                 <i class="fas fa-city mr-1.5 text-xs"></i>Gemeente
                             </button>
+                            <button
+                                class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
+                                :class="scope === 'polling-station' ? 'bg-white text-[#15365F] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                                @click="scope = 'polling-station'"
+                            >
+                                <i class="fas fa-vote-yea mr-1.5 text-xs"></i>Stembureau
+                            </button>
                         </div>
                     </div>
 
@@ -403,6 +410,17 @@ onMounted(loadData)
                         </select>
                     </div>
 
+                    <div v-if="scope === 'polling-station'" class="max-w-sm">
+                        <select
+                            :value="selectedPollingStation?.id ?? ''"
+                            class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#15365F]/30 focus:border-[#15365F] cursor-pointer"
+                            @change="selectedPollingStation = pollingStations.find(ps => ps.id === Number(($event.target as HTMLSelectElement).value)) ?? null"
+                        >
+                            <option value="" disabled>Kies een stembureau</option>
+                            <option v-for="ps in pollingStations" :key="ps.id" :value="ps.id">{{ ps.name }}</option>
+                        </select>
+                    </div>
+
                     <!-- Scope loading / error -->
                     <LoadingComponent v-if="scopeLoading" size="sm" message="Stemmen laden…" />
                     <p v-if="scopeError" class="text-sm text-red-500">Geen stemdata gevonden voor deze selectie.</p>
@@ -420,10 +438,10 @@ onMounted(loadData)
 
             <!-- ── Prompt to select scope region ──────────────────────────── -->
             <div
-                v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !scopeLoading"
+                v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !selectedPollingStation && !scopeLoading"
                 class="flex flex-col items-center justify-center py-12 text-center border border-dashed border-[#d1d5db] rounded-xl bg-[#f9fafb]"
             >
-                <p class="text-[#6b7280] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : 'gemeente' }} hierboven om de regionale stemmen te zien.</p>
+                <p class="text-[#6b7280] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : scope === 'municipality' ? 'gemeente' : 'stembureau' }} hierboven om de regionale stemmen te zien.</p>
             </div>
 
             <!-- ── Comparison result ───────────────────────────────────────── -->
