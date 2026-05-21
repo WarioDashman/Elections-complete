@@ -16,6 +16,7 @@ import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
 import PartyActivityFeedComponent from '@/components/parties/PartyActivityFeedComponent.vue'
+import SearchInputComponent from '@/components/SearchInputComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -59,13 +60,27 @@ const onLogoError = (event: Event) => {
   ;(event.target as HTMLImageElement).src = '/favicon.ico'
 }
 
-const visibleCandidates = computed(() =>
-  [...candidates.value].sort((a, b) => {
+const visibleCandidates = computed(() => {
+  let filtered = candidates.value
+
+  // Filter op search query
+  if (candidateStore.searchQuery) {
+    const query = candidateStore.searchQuery
+    filtered = filtered.filter(c => {
+      const fullName = `${c.firstName ?? ''} ${c.lastName ?? ''}`.toLowerCase()
+      const initials = (c.initials ?? '').toLowerCase()
+      const city = (c.locality ?? '').toLowerCase()
+      return fullName.includes(query) || initials.includes(query) || city.includes(query)
+    })
+  }
+
+  // Sort
+  return [...filtered].sort((a, b) => {
     const aRank = a.ranking ?? Number.MAX_SAFE_INTEGER
     const bRank = b.ranking ?? Number.MAX_SAFE_INTEGER
     return aRank !== bRank ? aRank - bRank : (a.listPosition ?? 0) - (b.listPosition ?? 0)
-  }),
-)
+  })
+})
 
 const factsItems = computed(() => [
   { label: 'Verkiezing',    value: party.value?.electionId },
@@ -123,7 +138,10 @@ async function loadParty() {
   }
 }
 
-watch(() => props.id, loadParty, { immediate: true })
+watch(() => props.id, () => {
+  candidateStore.setSearchQuery('')
+  loadParty()
+}, { immediate: true })
 </script>
 
 <template>
@@ -286,6 +304,8 @@ watch(() => props.id, loadParty, { immediate: true })
 
       </div>
     </div>
+      <SearchInputComponent :model-value="candidateStore.searchQuery" placeholder="Zoek een kandidaat…" class="max-w-sm mx-auto px-6 mb-4" @update:model-value="(value) => candidateStore.setSearchQuery(value)" />
+
     <!-- Candidates table — sits right below the info cards -->
     <div class="max-w-6xl mx-auto px-6 pb-2">
       <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
