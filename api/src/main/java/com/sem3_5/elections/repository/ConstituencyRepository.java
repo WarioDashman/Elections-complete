@@ -4,6 +4,7 @@ import com.sem3_5.elections.model.Constituency;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -22,5 +23,14 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
                 .setParameter("contestId", contestId)
                 .getResultStream()
                 .findFirst();
+    }
+
+    public List<Constituency> findByElectionId(String electionId) {
+        return entityManager.createQuery(
+                        "SELECT c FROM Constituency c WHERE c.electionId = :electionId",
+                        Constituency.class
+                )
+                .setParameter("electionId", electionId)
+                .getResultList();
     }
 }
