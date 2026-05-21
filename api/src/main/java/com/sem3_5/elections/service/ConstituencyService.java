@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -24,5 +25,15 @@ public class ConstituencyService implements IConstituencyService {
     @Override
     public Constituency getConstituencyById(String constituencyId) {
         return constituencyRepository.findById(constituencyId);
+    }
+
+    @Override
+    public Optional<Constituency> getByElectionIdAndContestId(String electionId, Long contestId) {
+        return constituencyRepository.findByElectionIdAndContestId(electionId, contestId);
+    }
+
+    @Override
+    public List<Constituency> getConstituenciesByElectionId(String electionId) {
+        return constituencyRepository.findByElectionId(electionId);
     }
 }
