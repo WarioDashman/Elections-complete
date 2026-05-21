@@ -10,6 +10,7 @@ export const useCandidateStore = defineStore('candidates', () => {
   const loadingElection      = ref<Record<string, boolean>>({})
   const loadingParty         = ref<Record<string, boolean>>({})
   const loadingDetail        = ref<Record<string, boolean>>({})
+  const searchQuery          = ref<string>('')
 
   async function fetchAllCandidates(electionId: string) {
     if (candidatesByElection.value[electionId]) return
@@ -71,7 +72,12 @@ export const useCandidateStore = defineStore('candidates', () => {
     return loadingDetail.value[`${electionId}::${candidateId}`] ?? false
   }
 
+  function setSearchQuery(query: string): void {
+    searchQuery.value = query.toLowerCase().trim()
+  }
+
   return {
+    searchQuery,
     fetchAllCandidates,
     fetchCandidatesByParty,
     fetchCandidateDetail,
@@ -81,5 +87,6 @@ export const useCandidateStore = defineStore('candidates', () => {
     isLoadingElection,
     isLoadingParty,
     isLoadingDetail,
+    setSearchQuery,
   }
 })
