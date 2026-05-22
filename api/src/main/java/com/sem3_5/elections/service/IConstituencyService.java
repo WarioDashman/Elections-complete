@@ -7,14 +7,9 @@ import com.sem3_5.elections.model.Constituency;
 
 public interface IConstituencyService {
 
-    List<Constituency> getConstituencies();
-
-    List<Constituency> getAll();
+    List<Constituency> getAllConstituencies();
 
     Constituency getById(Long id);
 
     List<Constituency> getByElectionId(String electionId);
-
-    Optional<Constituency> getByElectionAndContest(String electionId, Long contestId);
-
 }
