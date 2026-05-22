@@ -18,18 +18,8 @@ public class ConstituencyService implements IConstituencyService {
     private final ConstituencyRepository constituencyRepository;
 
     @Override
-    public List<Constituency> getConstituencies() {
+    public List<Constituency> getAllConstituencies() {
         return constituencyRepository.findAll();
-    }
-
-    @Override
-    public List<Constituency> getAll() {
-        return constituencyRepository.findAll();
-    }
-
-    @Override
-    public Constituency getById(Long id) {
-        return constituencyRepository.findById(id);
     }
 
     @Override
@@ -38,7 +28,7 @@ public class ConstituencyService implements IConstituencyService {
     }
 
     @Override
-    public Optional<Constituency> getByElectionAndContest(String electionId, Long contestId) {
-        return constituencyRepository.findByElectionIdAndContestId(electionId, contestId);
+    public Constituency getById(Long id) {
+        return constituencyRepository.findById(id);
     }
 }
