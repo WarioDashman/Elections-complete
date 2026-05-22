@@ -36,7 +36,7 @@ public class ConstituencyController {
     @GetMapping("/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
     public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
-        Constituency constituency = constituencyService.getById(constituencyId);
+        Constituency constituency = constituencyService.getConstituencyById(constituencyId);
 
         if (constituency == null) {
             throw new ResourceNotFoundException("Constituency not found: " + constituencyId);

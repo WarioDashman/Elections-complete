@@ -1,5 +1,6 @@
 package com.sem3_5.elections.repository;
 
+import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.model.Constituency;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
@@ -13,6 +14,10 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
 
     public ConstituencyRepository() {
         super(Constituency.class);
+    }
+
+    public Optional<Constituency> findById(Long id) {
+        return Optional.ofNullable(entityManager.find(Constituency.class, id));
     }
 
     public Optional<Constituency> findByElectionIdAndContestId(String electionId, Long contestId) {
@@ -33,4 +38,5 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
                 .setParameter("electionId", electionId)
                 .getResultList();
     }
+
 }
