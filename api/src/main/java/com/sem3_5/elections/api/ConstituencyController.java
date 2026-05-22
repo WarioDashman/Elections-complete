@@ -30,13 +30,13 @@ public class ConstituencyController {
     @GetMapping
     @Operation(summary = "Get all constituencies")
     public ResponseEntity<List<ConstituencyResponse>> getConstituencies() {
-        return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getConstituencies()));
+        return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
     }
 
     @GetMapping("/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
-    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
-        Constituency constituency = constituencyService.getConstituencyById(constituencyId);
+    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
+        Constituency constituency = constituencyService.getById(constituencyId);
 
         if (constituency == null) {
             throw new ResourceNotFoundException("Constituency not found: " + constituencyId);
@@ -45,32 +45,17 @@ public class ConstituencyController {
         return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
 
-    @GetMapping("/{electionId}")
-    @Operation(summary = "Get constituency by election ID")
-    public ResponseEntity<ConstituencyResponse> getByElectionId(@PathVariable Long electionId) {
+    @GetMapping("/election/{electionId}")
+    public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
 
-        Constituency constituency = constituencyService.getByElectionId(electionId);
+        List<Constituency> constituencies = constituencyService.getByElectionId(electionId);
 
-        if (constituency == null) {
-            throw new ResourceNotFoundException("Constituency not found: " + electionId);
-        }
-
-        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
+        return ResponseEntity.ok(
+                constituencies.stream()
+                        .map(constituencyMapper::toResponse)
+                        .toList()
+        );
     }
 
-    @GetMapping("/election/{electionId}/contest/{contestId}")
-    @Operation(summary = "Get constituency by election ID and contest ID")
-    public ResponseEntity<ConstituencyResponse> getByElectionIdAndContestId(
-            @PathVariable String electionId,
-            @PathVariable Long contestId) {
-
-        Constituency constituency = constituencyService
-                .getByElectionIdAndContestId(electionId, contestId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Constituency not found for electionId: " + electionId + " and contestId: " + contestId
-                ));
-
-        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
-    }
 
 }
