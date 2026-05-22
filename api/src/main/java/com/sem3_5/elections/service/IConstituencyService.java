@@ -11,5 +11,4 @@ public interface IConstituencyService {
 
     Constituency getById(Long id);
 
-    List<Constituency> getByElectionId(String electionId);
-}
+    List<Constituency> getByElectionId(String electionId);}
