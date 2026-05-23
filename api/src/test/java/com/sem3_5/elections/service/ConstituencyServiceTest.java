@@ -25,10 +25,10 @@ class ConstituencyServiceTest {
     @Test
     void shouldReturnAllConstituencies() {
         Constituency c1 = new Constituency();
-        c1.setId("C001");
+        c1.setId(1L);
 
         Constituency c2 = new Constituency();
-        c2.setId("C002");
+        c2.setId(1L);
 
         when(constituencyRepository.findAll())
                 .thenReturn(List.of(c1, c2));
@@ -36,14 +36,14 @@ class ConstituencyServiceTest {
         List<Constituency> result = constituencyService.getAllConstituencies();
 
         assertEquals(2, result.size());
-        assertEquals("C001", result.get(0).getId());
+        assertEquals(1L, result.get(0).getId());
         verify(constituencyRepository, times(1)).findAll();
     }
 
     @Test
     void shouldReturnConstituenciesByElectionId() {
         Constituency c1 = new Constituency();
-        c1.setId("C001");
+        c1.setId(1L);
         c1.setElectionId("TK2023");
 
         when(constituencyRepository.findByElectionId("TK2023"))
@@ -60,16 +60,16 @@ class ConstituencyServiceTest {
     @Test
     void shouldReturnConstituencyById() {
         Constituency c1 = new Constituency();
-        c1.setId("C001");
+        c1.setId(1L);
 
-        when(constituencyRepository.findById("C001"))
+        when(constituencyRepository.findById(1L))
                 .thenReturn(c1);
 
-        Constituency result = constituencyService.getById("C001");
+        Constituency result = constituencyService.getById(1L);
 
         assertNotNull(result);
-        assertEquals("C001", result.getId());
-        verify(constituencyRepository).findById("C001");
+        assertEquals(1L, result.getId());
+        verify(constituencyRepository).findById(1L);
     }
 
     @Test
