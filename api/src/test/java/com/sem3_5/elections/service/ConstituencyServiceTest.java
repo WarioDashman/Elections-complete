@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -63,9 +64,9 @@ class ConstituencyServiceTest {
         c1.setId(1L);
 
         when(constituencyRepository.findById(1L))
-                .thenReturn(c1);
+                .thenReturn(Optional.of(c1));
 
-        Constituency result = constituencyService.getById(1L);
+        Constituency result = constituencyService.getConstituencyById(1L);
 
         assertNotNull(result);
         assertEquals(1L, result.getId());
@@ -77,7 +78,7 @@ class ConstituencyServiceTest {
         when(constituencyRepository.findById("UNKNOWN"))
                 .thenReturn(null);
 
-        Constituency result = constituencyService.getById("UNKNOWN");
+        Constituency result = constituencyService.getConstituencyById("UNKNOWN");
 
         assertNull(result);
         verify(constituencyRepository).findById("UNKNOWN");
