@@ -57,19 +57,27 @@
     --surface-card:     #ffffff;  /* card / panel background */
 }
 
-/* @media (prefers-color-scheme: dark) {
-    :root {
-        --color-background: var(--vt-c-black);
-        --color-background-soft: var(--vt-c-black-soft);
-        --color-background-mute: var(--vt-c-black-mute);
+html.dark {
+    --color-background:      #0d1521;
+    --color-background-soft: #131d2e;
+    --color-background-mute: #1a2640;
 
-        --color-border: var(--vt-c-divider-dark-2);
-        --color-border-hover: var(--vt-c-divider-dark-1);
+    --color-border:       rgba(255, 255, 255, 0.08);
+    --color-border-hover: rgba(255, 255, 255, 0.16);
 
-        --color-heading: var(--vt-c-text-dark-1);
-        --color-text: var(--vt-c-text-dark-2);
-    }
-} */
+    --color-heading: #e6edf5;
+    --color-text:    #b8c5d6;
+
+    /* brand surface overrides */
+    --surface:      #0d1521;
+    --surface-card: #172236;
+
+    /* primary stays navy — navbar keeps its branded look */
+    --primary-deep: #070d18;
+
+    /* steel-blue chip backgrounds go dark */
+    --accent-secondary-light: #1a3050;
+}
 
 *,
 *::before,
