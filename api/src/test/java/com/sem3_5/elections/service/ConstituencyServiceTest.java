@@ -95,4 +95,16 @@ class ConstituencyServiceTest {
         assertTrue(result.isEmpty());
         verify(constituencyRepository).findAll();
     }
+
+    @Test
+    void shouldReturnEmptyListWhenElectionIdNotFound() {
+        when(constituencyRepository.findByElectionId("UNKNOWN"))
+                .thenReturn(List.of());
+
+        List<Constituency> result =
+                constituencyService.getByElectionId("UNKNOWN");
+
+        assertTrue(result.isEmpty());
+        verify(constituencyRepository).findByElectionId("UNKNOWN");
+    }
 }
