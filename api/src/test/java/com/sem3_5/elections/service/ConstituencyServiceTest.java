@@ -107,4 +107,14 @@ class ConstituencyServiceTest {
         assertTrue(result.isEmpty());
         verify(constituencyRepository).findByElectionId("UNKNOWN");
     }
+
+    @Test
+    void shouldCallRepositoryOnlyOnce() {
+        when(constituencyRepository.findAll())
+                .thenReturn(List.of());
+
+        constituencyService.getAllConstituencies();
+
+        verify(constituencyRepository, times(1)).findAll();
+    }
 }
