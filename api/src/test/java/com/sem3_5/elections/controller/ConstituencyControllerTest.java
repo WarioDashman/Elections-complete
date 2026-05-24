@@ -45,4 +45,13 @@ class ConstituencyControllerTest {
     }
 
 
+    @Test
+    void shouldReturn404WhenConstituencyNotFound() throws Exception {
+        when(constituencyService.getConstituencyById(999L))
+                .thenReturn(null);
+
+        mockMvc.perform(get("/constituencies/999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
