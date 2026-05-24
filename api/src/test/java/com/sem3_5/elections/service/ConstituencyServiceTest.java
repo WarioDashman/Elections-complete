@@ -76,7 +76,7 @@ class ConstituencyServiceTest {
     @Test
     void shouldReturnNullWhenConstituencyNotFound() {
         when(constituencyRepository.findById(1L))
-                .thenReturn(null);
+                .thenReturn(Optional.empty());
 
         Constituency result = constituencyService.getConstituencyById(1L);
 
