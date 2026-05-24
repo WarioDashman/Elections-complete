@@ -83,4 +83,16 @@ class ConstituencyServiceTest {
         assertNull(result);
         verify(constituencyRepository).findById(1L);
     }
+
+    @Test
+    void shouldReturnEmptyListWhenNoConstituenciesExist() {
+        when(constituencyRepository.findAll())
+                .thenReturn(List.of());
+
+        List<Constituency> result =
+                constituencyService.getAllConstituencies();
+
+        assertTrue(result.isEmpty());
+        verify(constituencyRepository).findAll();
+    }
 }
