@@ -5,6 +5,9 @@ import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
 import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+
+const { isDark, toggle: toggleDark } = useDarkMode()
 
 const AVATAR_COLORS: Record<string, string> = {
     '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
@@ -116,6 +119,13 @@ const navLinks = [
 
       <!-- Auth (right col) -->
       <div class="flex items-center gap-2 justify-self-end">
+        <button
+          @click="toggleDark"
+          :title="isDark ? 'Lichtmodus' : 'Donkermodus'"
+          class="w-8 h-8 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
+        >
+          <i :class="isDark ? 'fas fa-sun' : 'fas fa-moon'" class="text-sm" />
+        </button>
         <NotificationBellComponent v-if="authStore.isLoggedIn" />
 
         <template v-if="authStore.isLoggedIn">
