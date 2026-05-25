@@ -38,7 +38,7 @@ const visiblePages = computed(() => {
   <div v-if="totalPages > 1" class="flex items-center justify-between mt-4 px-1">
 
     <!-- Item range label -->
-    <span class="text-sm text-gray-400 tabular-nums">
+    <span class="text-sm text-[var(--color-text-muted)] tabular-nums">
       {{ from }}–{{ to }} van {{ total }}
     </span>
 
@@ -46,8 +46,8 @@ const visiblePages = computed(() => {
       <!-- Previous -->
       <button
         :disabled="page === 0"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500
-               hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-muted)]
+               hover:border-[var(--primary-text)] hover:text-[var(--primary-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         @click="emit('update:page', page - 1)"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,7 +59,7 @@ const visiblePages = computed(() => {
       <!-- Page numbers -->
       <div class="flex items-center gap-1">
         <template v-for="p in visiblePages" :key="p">
-          <span v-if="p === '…'" class="w-8 h-8 flex items-center justify-center text-gray-400 text-sm select-none">
+          <span v-if="p === '…'" class="w-8 h-8 flex items-center justify-center text-[var(--color-text-muted)] text-sm select-none">
             …
           </span>
           <button
@@ -67,7 +67,7 @@ const visiblePages = computed(() => {
             class="w-8 h-8 rounded-lg text-sm font-medium transition-colors"
             :class="page === (p as number) - 1
               ? 'bg-[var(--primary)] text-white'
-              : 'text-gray-500 hover:bg-gray-100'"
+              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-background-soft)]'"
             @click="emit('update:page', (p as number) - 1)"
           >
             {{ p }}
@@ -78,8 +78,8 @@ const visiblePages = computed(() => {
       <!-- Next -->
       <button
         :disabled="page >= totalPages - 1"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500
-               hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-muted)]
+               hover:border-[var(--primary-text)] hover:text-[var(--primary-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         @click="emit('update:page', page + 1)"
       >
         Volgende
