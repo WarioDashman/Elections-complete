@@ -441,7 +441,7 @@ onMounted(loadData)
                 v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !selectedPollingStation && !scopeLoading"
                 class="flex flex-col items-center justify-center py-12 text-center border border-dashed border-[#d1d5db] rounded-xl bg-[#f9fafb]"
             >
-                <p class="text-[#6b7280] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : scope === 'municipality' ? 'gemeente' : 'stembureau' }} hierboven om de regionale stemmen te zien.</p>
+                <p class="text-[#6b7280] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : scope === 'municipality' ? 'gemeente' : scope === 'polling-station' ? 'stembureau' : '' }} hierboven om de regionale stemmen te zien.</p>
             </div>
 
             <!-- ── Comparison result ───────────────────────────────────────── -->
