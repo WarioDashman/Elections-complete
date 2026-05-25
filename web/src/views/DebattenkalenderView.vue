@@ -78,7 +78,7 @@ onMounted(() => debateStore.fetchDebates())
   <div class="bg-[var(--primary)] text-white px-6 py-10">
     <div class="max-w-6xl mx-auto flex items-start justify-between gap-6">
       <div>
-        <h1 class="text-4xl font-bold m-0">Debattenkalender</h1>
+        <h1 class="text-4xl font-bold m-0 flex items-center gap-3"><i class="fas fa-calendar-days text-[var(--accent)] text-lg"></i>Debattenkalender</h1>
         <p class="text-white/60 mt-2 text-base m-0">
           Volg aankomende debatten in de Tweede Kamer. Stel herinneringen in om niets te missen.
         </p>
