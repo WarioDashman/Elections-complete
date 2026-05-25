@@ -43,9 +43,24 @@
                     </button>
                 </div>
 
-                <p v-if="forum?.author" class="text-white/60 text-sm mt-3">
-                    Door <span class="text-white font-medium">{{ forum.author.name }}</span>
-                </p>
+                <div v-if="forum?.author" class="flex items-center gap-2 mt-3">
+                    <UserAvatarComponent
+                        :name="forum.author.name"
+                        :avatar-url="forum.author.avatarUrl"
+                        :profile-color="forum.author.profileColor"
+                        size="sm"
+                        class="ring-2 ring-white/20"
+                    />
+                    <span class="text-white/60 text-sm">
+                        Door
+                        <button
+                            @click="router.push({ name: 'UserProfile', params: { id: forum.author.id } })"
+                            class="text-white font-medium hover:underline ml-1"
+                        >
+                            {{ forum.author.name }}
+                        </button>
+                    </span>
+                </div>
             </template>
         </div>
     </div>
@@ -54,6 +69,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import type { Forum } from '@/types'
+import UserAvatarComponent from '@/components/UserAvatarComponent.vue'
 
 defineProps<{
     forum: Forum | null
