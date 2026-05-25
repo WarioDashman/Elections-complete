@@ -52,8 +52,8 @@ const ringClass = computed(() =>
             v-else
             class="w-full h-full flex items-center justify-center"
             :style="profileColor
-                ? `background-color: ${profileColor}20; color: ${profileColor}`
-                : 'background-color: var(--primary-tint); color: var(--primary-text)'"
+                ? `background-color: ${profileColor}; color: #ffffff`
+                : 'background-color: var(--primary); color: #ffffff'"
         >
             {{ initial }}
         </span>
