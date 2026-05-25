@@ -16,6 +16,7 @@ import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.PartyRepository;
+import com.sem3_5.elections.service.UserFollowService;
 import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class ForumService implements IForumService {
     private final PartyFollowService partyFollowService;
     private final NotificationService notificationService;
     private final PartyRepository partyRepository;
+    private final UserFollowService userFollowService;
 
     @Override
     public List<ForumResponse> getAllForums(JWToken jwtInfo) {
@@ -74,6 +76,21 @@ public class ForumService implements IForumService {
                 )
             );
         }
+
+        // Notify users who follow the author
+        userFollowService.getFollowerIds(author.getId()).forEach(followerId -> {
+            if (!followerId.equals(jwtInfo.getAccountId())) {
+                notificationService.createForUser(
+                        followerId,
+                        "USER_FORUM",
+                        author.getName() + " plaatste een nieuw forum",
+                        "\"" + saved.getTitle() + "\"",
+                        saved.getId(),
+                        author.getId().toString(),
+                        author.getName()
+                );
+            }
+        });
 
         return toResponseWithLike(saved, jwtInfo);
     }
