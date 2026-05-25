@@ -26,8 +26,8 @@ watch(() => route.query.q, (q) => {
 onMounted(() => {
   inputRef.value?.focus()
   newsStore.fetchArticles()
-  forumStore.fetchForums()
   partyStore.fetchParties('TK2023')
+  if (query.value.trim()) forumStore.applyFilters({ search: query.value.trim() })
 })
 
 const q = computed(() => query.value.trim().toLowerCase())
@@ -50,14 +50,14 @@ const newsResults = computed(() => {
     .slice(0, 6)
 })
 
+// Trigger server-side search when query changes
+watch(q, (newQ) => {
+  if (newQ.length >= 2) forumStore.applyFilters({ search: newQ })
+})
+
 const forumResults = computed(() => {
   if (!hasQuery.value) return []
-  return forumStore.allForums
-    .filter((f) =>
-      f.title.toLowerCase().includes(q.value) ||
-      f.description?.toLowerCase().includes(q.value)
-    )
-    .slice(0, 6)
+  return forumStore.forums.slice(0, 6)
 })
 
 const totalResults = computed(() =>
