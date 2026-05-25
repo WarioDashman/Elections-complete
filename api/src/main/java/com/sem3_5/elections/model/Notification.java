@@ -32,6 +32,9 @@ public class Notification {
     private String partyName;
     private Long forumId;
 
+    private String actorId;
+    private String actorName;
+
     private boolean read = false;
 
     private LocalDateTime createdAt;
