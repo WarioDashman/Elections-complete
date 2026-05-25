@@ -104,7 +104,7 @@ onUnmounted(() => observer?.disconnect())
   </div>
 
   <!-- Controls bar -->
-  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+  <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto flex items-center gap-3">
       <div class="flex-1">
         <SearchInputComponent v-model="query" placeholder="Zoek een artikel…" />
@@ -125,7 +125,7 @@ onUnmounted(() => observer?.disconnect())
   </div>
 
   <!-- Error -->
-  <div v-else-if="newsStore.error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r">
+  <div v-else-if="newsStore.error" class="max-w-6xl mx-auto px-6 mt-8 py-3 border-l-4 border-amber-400 bg-[var(--color-error-bg)] text-[var(--color-error-text)] rounded-r">
     {{ newsStore.error }}
   </div>
 
@@ -175,7 +175,7 @@ onUnmounted(() => observer?.disconnect())
       <div class="w-6 h-6 rounded-full border-2 border-[var(--primary)] border-t-transparent animate-spin" />
     </div>
 
-    <p v-if="filteredArticles.length === 0" class="text-[#6b7280] text-center py-12">
+    <p v-if="filteredArticles.length === 0" class="text-[var(--color-text-muted)] text-center py-12">
       {{ query ? `Geen artikelen gevonden voor "${query}".` : 'Geen artikelen gevonden.' }}
     </p>
   </div>

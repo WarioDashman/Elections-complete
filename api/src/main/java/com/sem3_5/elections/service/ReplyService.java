@@ -59,6 +59,14 @@ public class ReplyService implements IReplyService {
 
         Reply reply = replyMapper.toEntity(request, forum);
         reply.setAuthor(author);
+
+        if (request.getParentReplyId() != null) {
+            Reply parent = replyRepository.findById(String.valueOf(request.getParentReplyId()));
+            if (parent != null && !parent.isDeleted()) {
+                reply.setParentReply(parent);
+            }
+        }
+
         ReplyResponse saved = toResponseWithLike(replyRepository.save(reply), jwtInfo);
 
         Account forumAuthor = forum.getAuthor();

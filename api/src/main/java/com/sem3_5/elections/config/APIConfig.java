@@ -22,11 +22,11 @@ public class APIConfig implements WebMvcConfigurer {
 
     // path prefixes protected per HTTP method
     private static final Map<String, Set<String>> SECURED_METHOD_PATHS = Map.of(
-        "GET",    Set.of("/accounts", "/authentication/me", "/notifications"),
-        "POST",   Set.of("/accounts/me", "/forums", "/replies", "/parties", "/notifications"),
+        "GET",    Set.of("/accounts", "/authentication/me", "/notifications", "/users/me"),
+        "POST",   Set.of("/accounts/me", "/forums", "/replies", "/parties", "/notifications", "/users"),
         "PUT",    Set.of("/accounts/me", "/forums", "/replies"),
         "PATCH",  Set.of("/accounts/me"),
-        "DELETE", Set.of("/accounts", "/forums", "/replies", "/parties")
+        "DELETE", Set.of("/accounts", "/forums", "/replies", "/parties", "/users")
     );
 
     // a variable reboot signature can be used as an additional security layer in authentication tokens.

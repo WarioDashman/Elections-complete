@@ -30,6 +30,7 @@ const routes = [
     { path: '/democratie',                         name: 'DemocratieLes',       component: () => import('@/views/DemocratieLesView.vue') },
     { path: '/peilingen',                          name: 'Peilingen',           component: () => import('@/views/PeilingenView.vue') },
     { path: '/map',                                name: 'Map',                 component: () => import('@/views/MapView.vue') },
+    { path: '/users/:id',                          name: 'UserProfile',         component: () => import('@/views/UserProfileView.vue'),       props: true },
 ]
 
 const router = createRouter({

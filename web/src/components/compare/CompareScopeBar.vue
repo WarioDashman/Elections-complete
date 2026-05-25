@@ -34,25 +34,25 @@ function onMunicipalityChange(event: Event) {
 <template>
     <div class="flex flex-col gap-4">
         <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-semibold uppercase tracking-widest text-[#6b7280]">Scope</span>
-            <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+            <span class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">Scope</span>
+            <div class="flex items-center gap-1 bg-[var(--color-background-soft)] rounded-lg p-1">
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'national' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'national' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                     @click="emit('update:modelValue', 'national')"
                 >
                     <i class="fas fa-globe mr-1.5 text-xs"></i>Nationaal
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'constituency' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'constituency' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                     @click="emit('update:modelValue', 'constituency')"
                 >
                     <i class="fas fa-map mr-1.5 text-xs"></i>Kieskring
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="modelValue === 'municipality' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="modelValue === 'municipality' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                     @click="emit('update:modelValue', 'municipality')"
                 >
                     <i class="fas fa-city mr-1.5 text-xs"></i>Gemeente
@@ -63,7 +63,7 @@ function onMunicipalityChange(event: Event) {
         <div v-if="modelValue === 'constituency'" class="max-w-sm">
             <select
                 :value="selectedConstituency?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[var(--input-border)] rounded-lg text-sm bg-[var(--input-bg)] text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onConstituencyChange"
             >
                 <option value="" disabled>Kies een kieskring</option>
@@ -74,7 +74,7 @@ function onMunicipalityChange(event: Event) {
         <div v-if="modelValue === 'municipality'" class="max-w-sm">
             <select
                 :value="selectedMunicipality?.id ?? ''"
-                class="w-full px-4 py-2.5 border border-[#d1d5db] rounded-lg text-sm bg-white text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
+                class="w-full px-4 py-2.5 border border-[var(--input-border)] rounded-lg text-sm bg-[var(--input-bg)] text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 @change="onMunicipalityChange"
             >
                 <option value="" disabled>Kies een gemeente</option>

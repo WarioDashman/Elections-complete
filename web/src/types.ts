@@ -29,6 +29,8 @@ export interface AppNotification {
     partyId: number | null
     partyName: string | null
     forumId: number | null
+    actorId: string | null
+    actorName: string | null
     read: boolean
     createdAt: string
 }
@@ -36,6 +38,7 @@ export interface AppNotification {
 export interface Reply {
     id: number
     forumId: number
+    parentReplyId: number | null
     author: Account
     content: string
     dateCreated: string
@@ -47,6 +50,7 @@ export interface Reply {
 export interface ReplyRequest {
     forumId: number | string
     content: string
+    parentReplyId?: number | null
 }
 
 export enum Role {
@@ -61,9 +65,27 @@ export interface Account {
   email: string
   role: Role
   profileColor?: string
+  avatarUrl?: string | null
+  memberSince?: string | null
   emailReplies?: boolean
   emailLikes?: boolean
   emailNews?: boolean
+}
+
+export interface UserProfile {
+    id: string
+    name: string
+    profileColor?: string | null
+    avatarUrl?: string | null
+    memberSince?: string | null
+    forumCount: number
+    totalLikesReceived: number
+    totalReplyLikesReceived: number
+    replyCount: number
+    followerCount: number
+    followingCount: number
+    followedByMe: boolean
+    recentForums: Forum[]
 }
 
 export interface UpdateAccountRequest {

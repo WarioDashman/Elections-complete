@@ -71,6 +71,14 @@ public class AccountService implements IAccountService {
     }
 
     @Override
+    public Account updateAvatarUrl(String accountId, String avatarUrl) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        account.setAvatarUrl(avatarUrl != null && !avatarUrl.isBlank() ? avatarUrl.trim() : null);
+        return accountRepository.save(account);
+    }
+
+    @Override
     public Account updateProfileColor(String accountId, String profileColor) {
         Account account = accountRepository.findById(accountId);
         if (account == null) throw new NotAcceptableException("Account not found.");

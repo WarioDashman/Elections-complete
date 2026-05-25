@@ -28,9 +28,9 @@ const toastStore = useToastStore()
           <i
             class="text-base shrink-0"
             :class="{
-              'fas fa-check-circle':       toast.type === 'success',
-              'fas fa-exclamation-circle': toast.type === 'error',
-              'fas fa-info-circle':        toast.type === 'info',
+              'fas fa-circle-check':       toast.type === 'success',
+              'fas fa-circle-exclamation': toast.type === 'error',
+              'fas fa-circle-info':        toast.type === 'info',
             }"
           />
           <span class="flex-1 leading-snug">{{ toast.message }}</span>
@@ -38,7 +38,7 @@ const toastStore = useToastStore()
             @click="toastStore.remove(toast.id)"
             class="shrink-0 text-white/60 hover:text-white transition-colors"
           >
-            <i class="fas fa-times text-xs" />
+            <i class="fas fa-xmark text-xs" />
           </button>
         </div>
       </TransitionGroup>

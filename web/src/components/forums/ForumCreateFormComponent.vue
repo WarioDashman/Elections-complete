@@ -1,23 +1,23 @@
 <template>
-    <form @submit.prevent="handleSubmit" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col gap-6">
+    <form @submit.prevent="handleSubmit" class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-8 flex flex-col gap-6">
 
         <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Titel</label>
+            <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Titel</label>
             <input
                 v-model="title"
                 type="text"
                 placeholder="Geef je onderwerp een duidelijke titel"
                 maxlength="255"
-                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+                class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] transition-colors"
             />
             <p v-if="errors.title" class="text-xs text-red-500">{{ errors.title }}</p>
         </div>
 
         <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Categorie</label>
+            <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Categorie</label>
             <select
                 v-model="type"
-                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+                class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] transition-colors"
             >
                 <option value="" disabled>Kies een categorie</option>
                 <option value="Uitslag">Uitslag</option>
@@ -31,10 +31,10 @@
         </div>
 
         <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Verkiezingsjaar</label>
+            <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Verkiezingsjaar</label>
             <select
                 v-model="electionYear"
-                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+                class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] transition-colors"
             >
                 <option value="" disabled>Kies een verkiezingsjaar</option>
                 <option value="TK2023">TK2023</option>
@@ -44,33 +44,33 @@
         </div>
 
         <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Beschrijving</label>
+            <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Beschrijving</label>
             <textarea
                 v-model="description"
                 rows="6"
                 placeholder="Omschrijf het onderwerp dat je wil bespreken..."
                 maxlength="2000"
-                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] resize-none transition-colors"
+                class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] resize-none transition-colors"
             ></textarea>
             <div class="flex justify-between">
                 <p v-if="errors.description" class="text-xs text-red-500">{{ errors.description }}</p>
-                <p class="text-xs text-gray-400 ml-auto tabular-nums">{{ description.length }}/2000</p>
+                <p class="text-xs text-[var(--color-text-muted)] ml-auto tabular-nums">{{ description.length }}/2000</p>
             </div>
         </div>
 
         <!-- Optional party tag -->
         <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                Partij taggen <span class="text-gray-300 font-normal normal-case">(optioneel)</span>
+            <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
+                Partij taggen <span class="text-[var(--color-text-muted)] font-normal normal-case">(optioneel)</span>
             </label>
             <select
                 v-model="partyId"
-                class="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] transition-colors"
+                class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] transition-colors"
             >
                 <option :value="null">Geen partij</option>
                 <option v-for="p in parties" :key="p.id" :value="p.id">{{ p.name }}</option>
             </select>
-            <p class="text-xs text-gray-400">Volgers van deze partij ontvangen een melding.</p>
+            <p class="text-xs text-[var(--color-text-muted)]">Volgers van deze partij ontvangen een melding.</p>
         </div>
 
         <ForumCreateActionsComponent

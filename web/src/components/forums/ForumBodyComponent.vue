@@ -1,19 +1,19 @@
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col gap-5">
+    <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-6 flex flex-col gap-5">
         <div>
-            <h2 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Discussie</h2>
-            <p class="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{{ description }}</p>
+            <h2 class="text-sm font-bold text-[var(--color-text-muted)] uppercase tracking-wider mb-4">Discussie</h2>
+            <p class="text-sm text-[var(--color-text)] leading-relaxed whitespace-pre-line">{{ description }}</p>
         </div>
 
-        <div class="flex items-center gap-4 pt-2 border-t border-gray-100">
+        <div class="flex items-center gap-4 pt-2 border-t border-[var(--color-border)]">
             <button
                 @click="handleLikeClick"
                 :title="isLoggedIn ? (liked ? 'Like verwijderen' : 'Like geven') : 'Log in om te liken'"
                 :class="[
                     'flex items-center gap-2 text-sm font-medium rounded-xl px-4 py-2 transition-all duration-150',
                     liked
-                        ? 'bg-red-50 text-red-500 hover:bg-red-100'
-                        : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600',
+                        ? 'bg-red-500/10 text-[var(--color-danger-text)] hover:bg-red-500/20'
+                        : 'bg-[var(--surface)] text-[var(--color-text-muted)] hover:bg-[var(--color-background-soft)] hover:text-[var(--color-text)]',
                 ]"
             >
                 <svg
@@ -32,18 +32,18 @@
             <div v-if="isLoggedIn && !isOwnForum" class="relative ml-auto" @click.stop>
                 <button
                     @click="menuOpen = !menuOpen"
-                    class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                    class="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-soft)] transition-colors"
                     title="Opties"
                 >
-                    <i class="fas fa-ellipsis-v text-sm"></i>
+                    <i class="fas fa-ellipsis-vertical text-sm"></i>
                 </button>
                 <div
                     v-if="menuOpen"
-                    class="absolute right-0 top-9 z-20 bg-white border border-gray-100 rounded-xl shadow-lg py-1 min-w-[140px]"
+                    class="absolute right-0 top-9 z-20 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl shadow-lg py-1 min-w-[140px]"
                 >
                     <button
                         @click="onReport"
-                        class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                        class="w-full text-left px-4 py-2 text-sm text-[var(--color-danger-text)] hover:bg-[var(--danger-bg-hover)] flex items-center gap-2 transition-colors"
                     >
                         <i class="fas fa-flag text-xs"></i>
                         Melden

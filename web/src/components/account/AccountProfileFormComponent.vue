@@ -48,8 +48,8 @@ function handleSubmit() {
             <FormFieldComponent label="E-mailadres" v-model="email" type="email" :error="errors.email" />
 
             <div class="flex items-center justify-between pt-2">
-                <p v-if="successMessage" class="text-xs text-green-600 flex items-center gap-1.5">
-                    <i class="fas fa-check-circle"></i> {{ successMessage }}
+                <p v-if="successMessage" class="text-xs text-[var(--color-success-text)] flex items-center gap-1.5">
+                    <i class="fas fa-circle-check"></i> {{ successMessage }}
                 </p>
                 <p v-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
                 <button type="submit" :disabled="isSubmitting || !isDirty"

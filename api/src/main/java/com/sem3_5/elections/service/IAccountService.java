@@ -24,6 +24,8 @@ public interface IAccountService {
 
     Account updateProfileColor(String accountId, String profileColor);
 
+    Account updateAvatarUrl(String accountId, String avatarUrl);
+
     Account updateNotificationPrefs(String accountId, UpdateNotificationPrefsRequest request);
 
     Account changePassword(String accountId, String currentPassword, String newPassword);

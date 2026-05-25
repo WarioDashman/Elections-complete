@@ -1,20 +1,20 @@
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[var(--primary)] mb-6 flex items-center gap-2">
+    <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-8">
+        <h2 class="text-base font-bold text-[var(--primary-text)] mb-6 flex items-center gap-2">
             <i class="fas fa-chart-bar text-sm"></i> Activiteit
         </h2>
         <div class="grid grid-cols-3 gap-4">
-            <div class="text-center p-4 rounded-xl bg-gray-50">
-                <p class="text-2xl font-bold text-[var(--primary)]">{{ forumsCount }}</p>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Onderwerpen</p>
+            <div class="text-center p-4 rounded-xl bg-[var(--surface)]">
+                <p class="text-2xl font-bold text-[var(--primary-text)]">{{ forumsCount }}</p>
+                <p class="text-xs text-[var(--color-text-muted)] mt-1 uppercase tracking-wider">Onderwerpen</p>
             </div>
-            <div class="text-center p-4 rounded-xl bg-gray-50">
-                <p class="text-2xl font-bold text-[var(--primary)]">{{ repliesCount }}</p>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Reacties</p>
+            <div class="text-center p-4 rounded-xl bg-[var(--surface)]">
+                <p class="text-2xl font-bold text-[var(--primary-text)]">{{ repliesCount }}</p>
+                <p class="text-xs text-[var(--color-text-muted)] mt-1 uppercase tracking-wider">Reacties</p>
             </div>
-            <div class="text-center p-4 rounded-xl bg-gray-50">
+            <div class="text-center p-4 rounded-xl bg-[var(--surface)]">
                 <p class="text-2xl font-bold text-[var(--accent)]">{{ likesCount }}</p>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Likes gegeven</p>
+                <p class="text-xs text-[var(--color-text-muted)] mt-1 uppercase tracking-wider">Likes gegeven</p>
             </div>
         </div>
     </div>

@@ -1,6 +1,11 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
-        <AccountHeaderComponent v-if="authStore.account" :account="authStore.account" />
+    <div class="min-h-screen bg-[var(--surface)]">
+        <AccountHeaderComponent
+            v-if="authStore.account"
+            :account="authStore.account"
+            :followers-count="followersCount"
+            :following-count="followingCount"
+        />
 
         <div class="max-w-3xl mx-auto px-6 py-12 flex flex-col gap-8">
 
@@ -9,6 +14,10 @@
                 :replies-count="myReplies.length"
                 :likes-count="likedForums.length"
             />
+
+            <AccountFollowersComponent />
+
+            <AccountAvatarUrlComponent v-if="authStore.account" />
 
             <AccountAvatarComponent
                 v-if="authStore.account"
@@ -57,11 +66,14 @@ import { useAuthStore } from '@/stores/authStore'
 import { updateMe, changePassword, deleteMe, getMyReplies } from '@/services/myAccountService'
 import { getAllForums } from '@/services/forumService'
 import { logout } from '@/services/accountService'
+import { getMyFollowers, getMyFollowing } from '@/services/userProfileService'
 import type { Forum, Reply } from '@/types'
 
 import AccountHeaderComponent from '@/components/account/AccountHeaderComponent.vue'
 import AccountStatsComponent from '@/components/account/AccountStatsComponent.vue'
 import AccountAvatarComponent from '@/components/account/AccountAvatarComponent.vue'
+import AccountAvatarUrlComponent from '@/components/account/AccountAvatarUrlComponent.vue'
+import AccountFollowersComponent from '@/components/account/AccountFollowersComponent.vue'
 import AccountProfileFormComponent from '@/components/account/AccountProfileFormComponent.vue'
 import AccountPasswordFormComponent from '@/components/account/AccountPasswordFormComponent.vue'
 import AccountNotificationsComponent from '@/components/account/AccountNotificationsComponent.vue'
@@ -84,6 +96,8 @@ const deleteError = ref<string | null>(null)
 const allForums = ref<Forum[]>([])
 const myReplies = ref<Reply[]>([])
 const repliesLoading = ref(false)
+const followersCount = ref(0)
+const followingCount = ref(0)
 
 const myForums = computed(() =>
     allForums.value.filter((f) => f.author?.id === authStore.account?.id)
@@ -97,10 +111,14 @@ onMounted(async () => {
     if (forums.status === 'fulfilled') allForums.value = forums.value
 
     repliesLoading.value = true
-    try {
-        myReplies.value = await getMyReplies()
-    } catch { /* non-critical */ }
+    try { myReplies.value = await getMyReplies() } catch { /* non-critical */ }
     finally { repliesLoading.value = false }
+
+    try {
+        const [f1, f2] = await Promise.all([getMyFollowers(), getMyFollowing()])
+        followersCount.value = f1.length
+        followingCount.value = f2.length
+    } catch { /* non-critical */ }
 })
 
 async function handleProfileSubmit(payload: { name: string; email: string }) {

@@ -7,6 +7,9 @@ export const updateMe = (data: UpdateAccountRequest) =>
 export const updateProfileColor = (profileColor: string) =>
     api.patch<Account>('/accounts/me/color', { profileColor }).then((r) => r.data)
 
+export const updateAvatarUrl = (avatarUrl: string | null) =>
+    api.patch<Account>('/accounts/me/avatar', { avatarUrl }).then((r) => r.data)
+
 export const updateNotificationPrefs = (prefs: { emailReplies: boolean; emailLikes: boolean; emailNews: boolean }) =>
     api.patch<Account>('/accounts/me/notifications', prefs).then((r) => r.data)
 
