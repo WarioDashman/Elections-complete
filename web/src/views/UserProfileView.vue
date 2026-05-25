@@ -37,6 +37,7 @@
                             class="ring-4 ring-white/20 shrink-0"
                         />
 
+                        <!-- Left: name, member since, followers, follow button -->
                         <div class="flex-1 min-w-0">
                             <h1 class="text-3xl font-bold leading-tight truncate">{{ profile.name }}</h1>
                             <p v-if="profile.memberSince" class="text-white/60 text-sm mt-1">
@@ -56,7 +57,7 @@
                                 </div>
                             </div>
 
-                            <!-- Follow button (only when logged in and not own profile) -->
+                            <!-- Follow button -->
                             <div v-if="authStore.isLoggedIn && !isOwnProfile" class="mt-4">
                                 <button
                                     @click="toggleFollow"
@@ -79,26 +80,24 @@
                                 </RouterLink>
                             </p>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Stats bar -->
-            <div v-if="profile" class="bg-[var(--surface-card)] border-b border-[var(--color-border)]">
-                <div class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap gap-8">
-                    <div class="text-center">
-                        <p class="text-xl font-bold text-[var(--color-heading)]">{{ profile.forumCount }}</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Forums</p>
-                    </div>
-                    <div class="w-px bg-[var(--color-border)]"></div>
-                    <div class="text-center">
-                        <p class="text-xl font-bold text-[var(--color-heading)]">{{ profile.replyCount }}</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Reacties</p>
-                    </div>
-                    <div class="w-px bg-[var(--color-border)]"></div>
-                    <div class="text-center">
-                        <p class="text-xl font-bold text-[var(--accent)]">{{ profile.totalLikesReceived + profile.totalReplyLikesReceived }}</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Likes ontvangen</p>
+                        <!-- Right: activity stats -->
+                        <div class="flex items-center gap-6 shrink-0 bg-white/5 border border-white/10 rounded-2xl px-6 py-4">
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-white">{{ profile.forumCount }}</p>
+                                <p class="text-xs text-white/50 mt-0.5 uppercase tracking-wider">Forums</p>
+                            </div>
+                            <div class="w-px h-8 bg-white/15"></div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-white">{{ profile.replyCount }}</p>
+                                <p class="text-xs text-white/50 mt-0.5 uppercase tracking-wider">Reacties</p>
+                            </div>
+                            <div class="w-px h-8 bg-white/15"></div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-[var(--accent)]">{{ profile.totalLikesReceived + profile.totalReplyLikesReceived }}</p>
+                                <p class="text-xs text-white/50 mt-0.5 uppercase tracking-wider">Likes</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
