@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+
+const { isDark } = useDarkMode()
 
 interface PartyResult {
   name: string
@@ -97,21 +100,33 @@ function showTooltip(e: MouseEvent, dot: SeatDot) {
 }
 function hideTooltip() { tooltip.value = null }
 
+// Brighten very dark party colors so they're visible on the dark navy background
+const DARK_OVERRIDES: Record<string, string> = {
+  '#003082': '#5b82d4',  // PVV: near-black navy → medium blue
+  '#001A6B': '#4a6cc4',  // JA21: near-black navy → medium blue
+  '#1A365D': '#4a7aaa',  // NSC: dark navy → muted steel-blue
+  '#8B0000': '#c44444',  // FvD: very dark red → medium red
+}
+
+function dotColor(hex: string): string {
+  return isDark.value ? (DARK_OVERRIDES[hex.toUpperCase()] ?? DARK_OVERRIDES[hex] ?? hex) : hex
+}
+
 // Legend — biggest party first
 const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
 </script>
 
 <template>
-  <section class="bg-gradient-to-b from-[#f0f4f9] to-white py-20 px-6">
+  <section class="bg-[var(--surface)] py-20 px-6">
     <div class="max-w-5xl mx-auto flex flex-col items-center gap-14">
 
       <!-- heading -->
       <div class="text-center">
-        <span class="inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--primary)]/10 text-[var(--primary)]">
+        <span class="inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--primary-tint)] text-[var(--primary-text)]">
           Tweede Kamer · 22 november 2023
         </span>
-        <h2 class="text-4xl font-bold text-[var(--primary)] mb-3">Zetelverdeling</h2>
-        <p class="text-gray-500 text-base max-w-md mx-auto">
+        <h2 class="text-4xl font-bold text-[var(--primary-text)] mb-3">Zetelverdeling</h2>
+        <p class="text-[var(--color-text-muted)] text-base max-w-md mx-auto">
           {{ TOTAL_SEATS }} zetels verdeeld over {{ PARTIES.length }} partijen.
           Beweeg over een zetel voor meer informatie.
         </p>
@@ -125,13 +140,15 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
           <path
             d="M 76 345 A 244 244 0 0 1 564 345"
             fill="none"
-            stroke="#e2e8f0"
+            :stroke="isDark ? 'rgba(255,255,255,0.10)' : '#e2e8f0'"
             stroke-width="1"
             stroke-dasharray="3 5"
           />
 
           <!-- floor line -->
-          <line x1="66" y1="345" x2="574" y2="345" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="66" y1="345" x2="574" y2="345"
+                :stroke="isDark ? 'rgba(255,255,255,0.18)' : '#cbd5e1'"
+                stroke-width="1.5" stroke-linecap="round" />
 
           <!-- seat dots — r=6 for comfortable size & spacing -->
           <circle
@@ -140,7 +157,7 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
             :cx="dot.x"
             :cy="dot.y"
             r="6"
-            :fill="dot.color"
+            :fill="dotColor(dot.color)"
             class="cursor-pointer transition-opacity hover:opacity-70"
             @mouseenter="showTooltip($event, dot)"
             @mouseleave="hideTooltip"
@@ -152,7 +169,7 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
             text-anchor="middle"
             font-size="30"
             font-weight="700"
-            fill="var(--primary)"
+            fill="var(--primary-text)"
             font-family="sans-serif"
           >150</text>
           <text
@@ -185,16 +202,16 @@ const legend = computed(() => [...PARTIES].sort((a, b) => b.seats - a.seats))
         <div
           v-for="party in legend"
           :key="party.shortName"
-          class="flex items-center gap-3 bg-white rounded-xl px-3 py-3 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
-          :style="{ borderLeftColor: party.color, borderLeftWidth: '3px' }"
+          class="flex items-center gap-3 bg-[var(--surface-card)] rounded-xl px-3 py-3 border border-[var(--color-border)] shadow-sm hover:shadow-md transition-shadow"
+          :style="{ borderLeftColor: dotColor(party.color), borderLeftWidth: '3px' }"
         >
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-gray-800 truncate">{{ party.shortName }}</p>
-            <p class="text-[10px] text-gray-400 mt-0.5">{{ party.seats }} zetels</p>
+            <p class="text-xs font-bold text-[var(--color-heading)] truncate">{{ party.shortName }}</p>
+            <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">{{ party.seats }} zetels</p>
           </div>
           <span
             class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white leading-none"
-            :style="{ backgroundColor: party.color }"
+            :style="{ backgroundColor: dotColor(party.color) }"
           >{{ party.seats }}</span>
         </div>
       </div>

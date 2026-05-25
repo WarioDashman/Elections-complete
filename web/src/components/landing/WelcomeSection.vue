@@ -7,7 +7,8 @@ const features = [
     label: 'Partijresultaten',
     desc: 'Bekijk de volledige uitslag van TK2023 per partij en kandidaat.',
     to: '/partylist',
-    color: '#15365F',
+    color: 'var(--primary-text)',
+    bg: 'var(--primary-tint)',
   },
   {
     icon: 'fa-scale-balanced',
@@ -15,6 +16,7 @@ const features = [
     desc: 'Beantwoord stellingen en ontdek welke partij bij jou past.',
     to: '/stemwijzer',
     color: '#C3A456',
+    bg: 'rgba(195,164,86,0.12)',
   },
   {
     icon: 'fa-newspaper',
@@ -22,13 +24,15 @@ const features = [
     desc: 'Blijf op de hoogte van het laatste nieuws uit Den Haag.',
     to: '/nieuws',
     color: '#4B87B5',
+    bg: 'rgba(75,135,181,0.12)',
   },
   {
     icon: 'fa-calendar-days',
     label: 'Debattenkalender',
     desc: 'Volg aankomende debatten in de Tweede Kamer live.',
     to: '/debattenkalender',
-    color: '#15365F',
+    color: 'var(--primary-text)',
+    bg: 'var(--primary-tint)',
   },
   {
     icon: 'fa-comments',
@@ -36,6 +40,7 @@ const features = [
     desc: 'Discussieer mee over de politiek van vandaag.',
     to: '/forums',
     color: '#C3A456',
+    bg: 'rgba(195,164,86,0.12)',
   },
   {
     icon: 'fa-code-compare',
@@ -43,6 +48,7 @@ const features = [
     desc: 'Vergelijk partijstandpunten naast elkaar in één overzicht.',
     to: '/compare',
     color: '#4B87B5',
+    bg: 'rgba(75,135,181,0.12)',
   },
 ]
 
@@ -72,7 +78,7 @@ onMounted(() => {
 <template>
 
   <!-- ═══════════════════════════════════ HERO ═══════════════════════════════════ -->
-  <section class="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#0c1f3a]">
+  <section class="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[var(--primary)]">
 
     <!-- Blurred parliament photo — very subtle -->
     <div
@@ -140,12 +146,12 @@ onMounted(() => {
               i === 1 ? 'mt-6' : '',
               i % 3 === 0 ? 'bg-white/5 border-white/10' :
               i % 3 === 1 ? 'bg-[var(--accent)]/10 border-[var(--accent)]/25' :
-                            'bg-[#4B87B5]/10 border-[#4B87B5]/25'
+                            'bg-[var(--accent-secondary)]/10 border-[var(--accent-secondary)]/25'
             ]"
           >
             <p
               class="text-3xl font-black"
-              :class="i % 3 === 0 ? 'text-white' : i % 3 === 1 ? 'text-[var(--accent)]' : 'text-[#4B87B5]'"
+              :class="i % 3 === 0 ? 'text-white' : i % 3 === 1 ? 'text-[var(--accent)]' : 'text-[var(--accent-secondary)]'"
             >
               {{ stat.value }}
             </p>
@@ -165,7 +171,7 @@ onMounted(() => {
 
 
   <!-- ═══════════════════════════════ FEATURES GRID ═══════════════════════════════ -->
-  <section class="bg-[#f5f6f8] py-24 px-6">
+  <section class="bg-[var(--surface)] py-24 px-6">
     <div class="max-w-6xl mx-auto">
 
       <div class="reveal mb-14">
@@ -173,9 +179,9 @@ onMounted(() => {
           <div class="h-px w-8 bg-[var(--accent)]" />
           <span class="text-[var(--accent)] text-xs font-bold uppercase tracking-[.18em]">Wat kun je doen?</span>
         </div>
-        <h2 class="text-4xl font-black text-[#0c1f3a] leading-tight max-md:text-3xl">
+        <h2 class="text-4xl font-black text-[var(--color-heading)] leading-tight max-md:text-3xl">
           Alles over de Nederlandse politiek<br class="max-md:hidden" />
-          <span class="text-[var(--primary)]"> op één plek.</span>
+          <span class="text-[var(--primary-text)]"> op één plek.</span>
         </h2>
       </div>
 
@@ -184,7 +190,7 @@ onMounted(() => {
           v-for="(f, i) in features"
           :key="f.to"
           :to="f.to"
-          class="reveal group relative bg-white rounded-2xl p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 no-underline overflow-hidden cursor-pointer"
+          class="reveal group relative bg-[var(--surface-card)] rounded-2xl p-7 border border-[var(--color-border)] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 no-underline overflow-hidden cursor-pointer"
           :style="{ '--delay': `${i * 75}ms` }"
         >
           <!-- Top accent bar -->
@@ -200,15 +206,15 @@ onMounted(() => {
 
           <div
             class="w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-colors duration-300"
-            :style="{ backgroundColor: f.color + '18' }"
+            :style="{ backgroundColor: f.bg }"
           >
             <i :class="`fas ${f.icon} text-base`" :style="{ color: f.color }" />
           </div>
 
-          <h3 class="text-sm font-bold text-[#0c1f3a] mb-2 group-hover:text-[var(--primary)] transition-colors">
+          <h3 class="text-sm font-bold text-[var(--color-heading)] mb-2 group-hover:text-[var(--primary-text)] transition-colors">
             {{ f.label }}
           </h3>
-          <p class="text-sm text-gray-400 leading-relaxed">{{ f.desc }}</p>
+          <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">{{ f.desc }}</p>
 
           <div class="absolute bottom-5 right-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
             <i class="fas fa-arrow-right text-xs" :style="{ color: f.color }" />
