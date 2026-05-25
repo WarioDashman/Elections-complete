@@ -63,7 +63,7 @@ const hasChildren = props.reply.children.length > 0
                 :class="[
                     'rounded-full shrink-0 mt-2.5',
                     depth === 0
-                        ? 'w-2.5 h-2.5 bg-[var(--primary)]'
+                        ? 'w-2.5 h-2.5 bg-[var(--primary-text)]'
                         : 'w-2 h-2 bg-[var(--accent)]'
                 ]"
             />
