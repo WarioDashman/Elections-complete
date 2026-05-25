@@ -10,6 +10,8 @@
                 :likes-count="likedForums.length"
             />
 
+            <AccountAvatarUrlComponent v-if="authStore.account" />
+
             <AccountAvatarComponent
                 v-if="authStore.account"
                 :initial="authStore.account.name?.charAt(0).toUpperCase() ?? '?'"
@@ -62,6 +64,7 @@ import type { Forum, Reply } from '@/types'
 import AccountHeaderComponent from '@/components/account/AccountHeaderComponent.vue'
 import AccountStatsComponent from '@/components/account/AccountStatsComponent.vue'
 import AccountAvatarComponent from '@/components/account/AccountAvatarComponent.vue'
+import AccountAvatarUrlComponent from '@/components/account/AccountAvatarUrlComponent.vue'
 import AccountProfileFormComponent from '@/components/account/AccountProfileFormComponent.vue'
 import AccountPasswordFormComponent from '@/components/account/AccountPasswordFormComponent.vue'
 import AccountNotificationsComponent from '@/components/account/AccountNotificationsComponent.vue'
