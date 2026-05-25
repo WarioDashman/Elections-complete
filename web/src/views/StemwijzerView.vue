@@ -141,19 +141,6 @@ function restart() {
                 <p class="text-white/60 text-base">
                     Ontdek welke partij het beste bij jouw standpunten past
                 </p>
-
-                <!-- Progress indicator when in questions step -->
-                <div v-if="step === 'questions'" class="mt-4 flex items-center gap-3 text-sm text-white/70">
-                    <i class="fas fa-list-check text-xs"></i>
-                    <span>Stelling {{ currentIndex + 1 }} / {{ questions.length }}</span>
-                    <span class="text-white/30">·</span>
-                    <span>{{ Object.keys(answers).length }} beantwoord</span>
-                    <span v-if="Object.values(weights).some(w => w === 2)" class="text-white/30">·</span>
-                    <span v-if="Object.values(weights).some(w => w === 2)" class="flex items-center gap-1 text-[var(--accent)]">
-                        <i class="fas fa-star text-[10px]"></i>
-                        {{ Object.values(weights).filter(w => w === 2).length }} belangrijk
-                    </span>
-                </div>
             </div>
 
             <!-- Right: stats (intro only) -->
@@ -175,6 +162,29 @@ function restart() {
                     <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
                     <p class="text-white/60 text-xs uppercase tracking-wider">Partijen</p>
                 </div>
+            </div>
+
+            <!-- Right: progress (questions only) -->
+            <div v-else-if="step === 'questions'" class="flex items-center gap-6 shrink-0">
+                <div class="text-center">
+                    <p class="text-3xl font-black tabular-nums">{{ currentIndex + 1 }}<span class="text-white/40 text-xl font-bold">/{{ questions.length }}</span></p>
+                    <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                    <p class="text-white/60 text-xs uppercase tracking-wider">Stelling</p>
+                </div>
+                <div class="w-px h-10 bg-white/20"></div>
+                <div class="text-center">
+                    <p class="text-3xl font-black tabular-nums">{{ Object.keys(answers).length }}</p>
+                    <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                    <p class="text-white/60 text-xs uppercase tracking-wider">Beantwoord</p>
+                </div>
+                <template v-if="Object.values(weights).some(w => w === 2)">
+                    <div class="w-px h-10 bg-white/20"></div>
+                    <div class="text-center">
+                        <p class="text-3xl font-black tabular-nums text-[var(--accent)]">{{ Object.values(weights).filter(w => w === 2).length }}</p>
+                        <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                        <p class="text-white/60 text-xs uppercase tracking-wider">Belangrijk</p>
+                    </div>
+                </template>
             </div>
 
         </div>
