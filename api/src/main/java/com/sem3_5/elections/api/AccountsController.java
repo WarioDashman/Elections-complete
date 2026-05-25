@@ -6,6 +6,7 @@ import com.sem3_5.elections.dto.ChangePasswordRequest;
 import com.sem3_5.elections.dto.MyBookmarksResponse;
 import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.dto.UpdateAccountRequest;
+import com.sem3_5.elections.dto.UpdateAvatarRequest;
 import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
 import com.sem3_5.elections.dto.UpdateProfileColorRequest;
 import com.sem3_5.elections.exceptions.*;
@@ -62,10 +63,10 @@ public class AccountsController {
     @PatchMapping(path = "me/avatar")
     @Operation(summary = "Update the current user's avatar URL")
     public ResponseEntity<AccountResponse> updateMyAvatar(
-            @RequestBody java.util.Map<String, String> body,
+            @Valid @RequestBody UpdateAvatarRequest request,
             @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         Account account = accountService.updateAvatarUrl(
-                jwtInfo.getAccountId().toString(), body.get("avatarUrl"));
+                jwtInfo.getAccountId().toString(), request.getAvatarUrl());
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
