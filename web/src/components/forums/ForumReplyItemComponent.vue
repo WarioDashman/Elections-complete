@@ -92,9 +92,9 @@ const hasChildren = props.reply.children.length > 0
                 <!-- Header -->
                 <div class="flex items-center gap-2 flex-wrap">
                     <button
-                        v-if="reply.author"
+                        v-if="reply.author && !isOwn(reply)"
                         @click.stop="router.push({ name: 'UserProfile', params: { id: reply.author.id } })"
-                        class="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                        class="flex items-center gap-1.5 cursor-pointer group"
                     >
                         <UserAvatarComponent
                             :name="reply.author?.name"
@@ -102,14 +102,18 @@ const hasChildren = props.reply.children.length > 0
                             :profile-color="reply.author?.profileColor"
                             size="sm"
                         />
+                        <span class="text-sm font-semibold text-[var(--color-heading)] group-hover:text-[var(--primary-text)] transition-colors">
+                            {{ reply.author?.name ?? 'Anoniem' }}
+                        </span>
                     </button>
-                    <button
-                        v-if="reply.author && !isOwn(reply)"
-                        @click.stop="router.push({ name: 'UserProfile', params: { id: reply.author.id } })"
-                        class="text-sm font-semibold text-[var(--color-heading)] hover:text-[var(--primary-text)] transition-colors"
-                    >
-                        {{ reply.author?.name ?? 'Anoniem' }}
-                    </button>
+                    <div v-else-if="reply.author && isOwn(reply)" class="flex items-center gap-1.5">
+                        <UserAvatarComponent
+                            :name="reply.author?.name"
+                            :avatar-url="reply.author?.avatarUrl"
+                            :profile-color="reply.author?.profileColor"
+                            size="sm"
+                        />
+                    </div>
                     <span v-else class="text-sm font-semibold text-[var(--color-heading)]">
                         {{ isOwn(reply) ? 'Jij' : (reply.author?.name ?? 'Anoniem') }}
                     </span>
