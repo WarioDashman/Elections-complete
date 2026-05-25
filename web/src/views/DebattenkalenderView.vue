@@ -135,7 +135,7 @@ onMounted(() => debateStore.fetchDebates())
     <div v-for="n in 3" :key="n" class="flex gap-5 mb-10">
       <div class="flex flex-col items-center shrink-0 pt-0.5">
         <div class="w-4 h-4 rounded-full bg-[var(--color-background-mute)] animate-pulse" />
-        <div class="w-px flex-1 bg-[var(--color-background-mute)] mt-1" />
+        <div class="w-px flex-1 bg-[var(--color-border)] mt-1" />
       </div>
       <div class="flex-1 flex flex-col gap-3 pb-2">
         <div class="h-6 w-48 bg-[var(--color-background-mute)] rounded-full animate-pulse mb-1" />
@@ -167,7 +167,7 @@ onMounted(() => debateStore.fetchDebates())
           class="w-4 h-4 rounded-full shrink-0"
           :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary)]'"
         />
-        <div class="w-px flex-1 bg-[var(--color-background-mute)] mt-1" />
+        <div class="w-px flex-1 bg-[var(--color-border)] mt-1" />
       </div>
 
       <!-- Day content -->
