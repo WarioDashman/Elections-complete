@@ -15,7 +15,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="bg-white rounded-xl p-6 shadow-sm relative"
+    <div class="bg-[var(--surface-card)] rounded-xl p-6 shadow-sm relative"
          :class="side === 'A' ? 'border-2 border-[var(--primary)]' : 'border-2 border-[var(--accent)]'">
 
         <span v-if="isWinner"
@@ -25,31 +25,31 @@ defineProps<{
         </span>
 
         <p class="text-xs font-semibold uppercase tracking-widest mb-3"
-           :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
+           :class="side === 'A' ? 'text-[var(--primary-text)]' : 'text-[var(--accent)]'">
             {{ label }}
         </p>
 
         <template v-if="compareType === 'parties' && party">
-            <p v-if="party.description" class="text-sm text-[#374151] leading-relaxed mb-4 line-clamp-3">
+            <p v-if="party.description" class="text-sm text-[var(--color-text)] leading-relaxed mb-4 line-clamp-3">
                 {{ party.description }}
             </p>
             <div class="flex flex-col gap-2 text-sm">
                 <div v-if="party.leader" class="flex justify-between">
-                    <span class="text-[#6b7280]">Lijsttrekker</span>
-                    <span class="font-medium text-[#111827]">{{ party.leader }}</span>
+                    <span class="text-[var(--color-text-muted)]">Lijsttrekker</span>
+                    <span class="font-medium text-[var(--color-heading)]">{{ party.leader }}</span>
                 </div>
                 <div v-if="party.foundingYear" class="flex justify-between">
-                    <span class="text-[#6b7280]">Opgericht</span>
-                    <span class="font-medium text-[#111827]">{{ party.foundingYear }}</span>
+                    <span class="text-[var(--color-text-muted)]">Opgericht</span>
+                    <span class="font-medium text-[var(--color-heading)]">{{ party.foundingYear }}</span>
                 </div>
                 <div v-if="party.headquarters" class="flex justify-between">
-                    <span class="text-[#6b7280]">Hoofdkantoor</span>
-                    <span class="font-medium text-[#111827]">{{ party.headquarters }}</span>
+                    <span class="text-[var(--color-text-muted)]">Hoofdkantoor</span>
+                    <span class="font-medium text-[var(--color-heading)]">{{ party.headquarters }}</span>
                 </div>
-                <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
-                    <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
+                <div class="flex justify-between pt-2 border-t border-[var(--color-border)] mt-1">
+                    <span class="text-[var(--color-text-muted)]">Stemmen ({{ scopeLabel }})</span>
                     <span class="font-bold text-base"
-                          :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
+                          :class="side === 'A' ? 'text-[var(--primary-text)]' : 'text-[var(--accent)]'">
                         {{ formatNumber(votes) }}
                     </span>
                 </div>
@@ -57,7 +57,7 @@ defineProps<{
             <div v-if="party.ideologies?.length" class="flex flex-wrap gap-1.5 mt-4">
                 <span v-for="tag in party.ideologies" :key="tag"
                       class="px-2 py-0.5 text-xs rounded-full"
-                      :class="side === 'A' ? 'bg-[var(--primary)]/10 text-[var(--primary)]' : 'bg-[var(--accent)]/15 text-[#8a7040]'">
+                      :class="side === 'A' ? 'bg-[var(--primary-tint)] text-[var(--primary-text)]' : 'bg-[var(--accent)]/15 text-[var(--accent)]'">
                     {{ tag }}
                 </span>
             </div>
@@ -66,33 +66,33 @@ defineProps<{
         <template v-else-if="compareType === 'candidates' && candidate">
             <div class="flex flex-col gap-2 text-sm">
                 <div v-if="candidate.partyName" class="flex justify-between">
-                    <span class="text-[#6b7280]">Partij</span>
-                    <span class="font-medium text-[#111827]">{{ candidate.partyName }}</span>
+                    <span class="text-[var(--color-text-muted)]">Partij</span>
+                    <span class="font-medium text-[var(--color-heading)]">{{ candidate.partyName }}</span>
                 </div>
                 <div v-if="candidate.listPosition" class="flex justify-between">
-                    <span class="text-[#6b7280]">Lijstpositie</span>
-                    <span class="font-medium text-[#111827]">#{{ candidate.listPosition }}</span>
+                    <span class="text-[var(--color-text-muted)]">Lijstpositie</span>
+                    <span class="font-medium text-[var(--color-heading)]">#{{ candidate.listPosition }}</span>
                 </div>
                 <div v-if="candidate.gender" class="flex justify-between">
-                    <span class="text-[#6b7280]">Geslacht</span>
-                    <span class="font-medium text-[#111827]">
+                    <span class="text-[var(--color-text-muted)]">Geslacht</span>
+                    <span class="font-medium text-[var(--color-heading)]">
                         {{ candidate.gender === 'male' ? 'Man' : candidate.gender === 'female' ? 'Vrouw' : candidate.gender }}
                     </span>
                 </div>
                 <div v-if="candidate.locality" class="flex justify-between">
-                    <span class="text-[#6b7280]">Woonplaats</span>
-                    <span class="font-medium text-[#111827]">{{ candidate.locality }}</span>
+                    <span class="text-[var(--color-text-muted)]">Woonplaats</span>
+                    <span class="font-medium text-[var(--color-heading)]">{{ candidate.locality }}</span>
                 </div>
-                <div class="flex justify-between pt-2 border-t border-gray-100 mt-1">
-                    <span class="text-[#6b7280]">Stemmen ({{ scopeLabel }})</span>
+                <div class="flex justify-between pt-2 border-t border-[var(--color-border)] mt-1">
+                    <span class="text-[var(--color-text-muted)]">Stemmen ({{ scopeLabel }})</span>
                     <span class="font-bold text-base"
-                          :class="side === 'A' ? 'text-[var(--primary)]' : 'text-[var(--accent)]'">
+                          :class="side === 'A' ? 'text-[var(--primary-text)]' : 'text-[var(--accent)]'">
                         {{ formatNumber(votes) }}
                     </span>
                 </div>
             </div>
             <span v-if="candidate.elected"
-                  class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium mt-4">
+                  class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-[var(--badge-elected-bg)] text-[var(--badge-elected-text)] font-medium mt-4">
                 ✓ Gekozen
             </span>
         </template>

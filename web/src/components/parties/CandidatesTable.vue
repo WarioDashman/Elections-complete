@@ -36,12 +36,12 @@ function fullName(candidate: CandidateWithHistory) {
 </script>
 
 <template>
-  <section class="px-6 pb-12">
+  <section class="w-full pb-12">
     <!-- Section header -->
     <div class="flex items-center justify-between mb-6">
       <div>
-        <h2 class="text-2xl font-bold text-[#111827]">Kandidatenlijst</h2>
-        <p class="text-sm text-[#6b7280] mt-0.5">
+        <h2 class="text-2xl font-bold text-[var(--color-heading)]">Kandidatenlijst</h2>
+        <p class="text-sm text-[var(--color-text-muted)] mt-0.5">
           {{ candidates.length }} kandidaten · gesorteerd op resultaat 2023
         </p>
       </div>
@@ -50,13 +50,13 @@ function fullName(candidate: CandidateWithHistory) {
 
     <div
       v-if="error"
-      class="mb-6 px-4 py-3 border-l-4 border-amber-400 bg-orange-50 text-red-800 rounded-r"
+      class="mb-6 px-4 py-3 border-l-4 border-amber-400 bg-[var(--color-error-bg)] text-[var(--color-error-text)] rounded-r"
     >
       {{ error }}
     </div>
 
     <!-- Table -->
-    <div class="overflow-x-auto rounded-xl border border-[#e5e7eb] shadow-sm">
+    <div class="overflow-x-auto rounded-xl border border-[var(--color-border)] shadow-sm">
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr class="bg-[var(--primary)] text-white text-left">
@@ -68,39 +68,48 @@ function fullName(candidate: CandidateWithHistory) {
         </thead>
 
         <tbody>
+          <template v-if="loading && candidates.length === 0">
+            <tr v-for="i in 5" :key="`skel-${i}`" class="border-t border-[var(--color-border)] animate-pulse">
+              <td class="px-4 py-3"><div class="h-4 w-8 bg-[var(--color-background-mute)] rounded" /></td>
+              <td class="px-4 py-3"><div class="h-4 w-48 bg-[var(--color-background-mute)] rounded" /></td>
+              <td class="px-4 py-3 text-right"><div class="h-4 w-20 bg-[var(--color-background-mute)] rounded ml-auto" /></td>
+              <td class="px-4 py-3 text-right"><div class="h-4 w-20 bg-[var(--color-background-mute)] rounded ml-auto" /></td>
+            </tr>
+          </template>
+
           <tr
             v-for="(candidate, index) in paginatedCandidates"
             :key="candidate.id"
-            class="border-t border-[#e5e7eb] transition-colors hover:bg-[#f0f4ff] cursor-pointer"
-            :class="index % 2 === 0 ? 'bg-white' : 'bg-[#f9fafb]'"
+            class="border-t border-[var(--color-border)] transition-colors hover:bg-[var(--primary-tint)] cursor-pointer"
+            :class="index % 2 === 0 ? 'bg-[var(--surface-card)]' : 'bg-[var(--surface)]'"
             @click="router.push(`/candidates/${candidate.electionId ?? 'TK2023'}/${candidate.id}`)"
           >
-            <td class="px-4 py-3 text-[#6b7280] font-mono">{{ candidate.listPosition }}</td>
+            <td class="px-4 py-3 text-[var(--color-text-muted)] font-mono">{{ candidate.listPosition }}</td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 <div>
-                  <div class="font-semibold text-[#111827]">{{ fullName(candidate) }}</div>
+                  <div class="font-semibold text-[var(--color-heading)]">{{ fullName(candidate) }}</div>
                   <div class="flex items-center gap-2 mt-0.5">
-                    <span v-if="candidate.elected" class="text-xs font-medium text-green-700 bg-green-100 px-1.5 py-0.5 rounded-full">
+                    <span v-if="candidate.elected" class="text-xs font-medium text-[var(--badge-elected-text)] bg-[var(--badge-elected-bg)] px-1.5 py-0.5 rounded-full">
                       Gekozen
                     </span>
-                    <span v-if="candidate.ranking" class="text-xs text-[#6b7280]">
+                    <span v-if="candidate.ranking" class="text-xs text-[var(--color-text-muted)]">
                       Rang {{ candidate.ranking }}
                     </span>
                   </div>
                 </div>
               </div>
             </td>
-            <td class="px-4 py-3 text-right tabular-nums font-medium text-[#111827]">
+            <td class="px-4 py-3 text-right tabular-nums font-medium text-[var(--color-heading)]">
               {{ formatNumber(candidate.result2023 ?? candidate.nationalVotes) }}
             </td>
-            <td class="px-4 py-3 text-right tabular-nums text-[#6b7280]">
+            <td class="px-4 py-3 text-right tabular-nums text-[var(--color-text-muted)]">
               {{ formatNumber(candidate.result2021) }}
             </td>
           </tr>
 
           <tr v-if="candidates.length === 0 && !loading">
-            <td colspan="4" class="px-4 py-12 text-center text-[#6b7280]">
+            <td colspan="4" class="px-4 py-12 text-center text-[var(--color-text-muted)]">
               Geen kandidaten gevonden voor deze partij.
             </td>
           </tr>

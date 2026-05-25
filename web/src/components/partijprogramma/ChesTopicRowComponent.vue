@@ -15,21 +15,21 @@ function scoreOf(col: Column, key: keyof ChesParty): number | null {
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+  <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm overflow-hidden">
     <!-- Row header -->
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+    <div class="px-6 py-4 border-b border-[var(--color-border)] flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center">
-        <i :class="[topic.icon, 'text-[var(--primary)] text-sm']" />
+        <i :class="[topic.icon, 'text-[var(--primary-text)] text-sm']" />
       </div>
       <div>
-        <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider">{{ topic.label }}</h3>
-        <p class="text-xs text-gray-400 mt-0.5">{{ topic.description }}</p>
+        <h3 class="text-sm font-bold text-[var(--color-heading)] uppercase tracking-wider">{{ topic.label }}</h3>
+        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">{{ topic.description }}</p>
       </div>
     </div>
 
     <!-- Columns -->
     <div
-      class="grid divide-x divide-gray-100"
+      class="grid divide-x divide-[var(--color-border)]"
       :style="{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }"
     >
       <div v-for="col in columns" :key="col.party.id" class="p-5 flex flex-col gap-3">
@@ -41,13 +41,13 @@ function scoreOf(col: Column, key: keyof ChesParty): number | null {
             >
               {{ topic.getBadge(scoreOf(col, topic.scoreKey)!).label }}
             </span>
-            <span class="text-sm font-bold text-[var(--primary)]">
+            <span class="text-sm font-bold text-[var(--primary-text)]">
               {{ scoreOf(col, topic.scoreKey)!.toFixed(1) }}/{{ topic.maxDisplay ?? topic.max ?? 10 }}
             </span>
           </div>
 
           <!-- Bar -->
-          <div class="h-2 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-2 rounded-full bg-[var(--color-background-soft)] overflow-hidden">
             <div
               class="h-full rounded-full transition-all"
               :style="{
@@ -57,12 +57,12 @@ function scoreOf(col: Column, key: keyof ChesParty): number | null {
             />
           </div>
 
-          <div class="flex justify-between text-[10px] text-gray-400">
+          <div class="flex justify-between text-[10px] text-[var(--color-text-muted)]">
             <span>{{ topic.lowLabel }}</span><span>{{ topic.highLabel }}</span>
           </div>
         </template>
 
-        <p v-else class="text-sm text-gray-400 italic">Geen data beschikbaar.</p>
+        <p v-else class="text-sm text-[var(--color-text-muted)] italic">Geen data beschikbaar.</p>
         <div class="h-0.5 w-8 rounded-full mt-auto" :style="{ backgroundColor: col.color }" />
       </div>
     </div>
