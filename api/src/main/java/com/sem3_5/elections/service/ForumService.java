@@ -16,7 +16,6 @@ import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.PartyRepository;
-import com.sem3_5.elections.service.UserFollowService;
 import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
