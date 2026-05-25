@@ -16,7 +16,6 @@ import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
 import PartyActivityFeedComponent from '@/components/parties/PartyActivityFeedComponent.vue'
-import SearchInputComponent from '@/components/SearchInputComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -316,13 +315,15 @@ watch(() => props.id, () => {
 
       </div>
     </div>
-      <div class="max-w-6xl mx-auto px-6 mb-4">
-        <SearchInputComponent :model-value="candidateStore.searchQuery" placeholder="Zoek een kandidaat…" @update:model-value="(value) => candidateStore.setSearchQuery(value)" />
-      </div>
-
     <!-- Candidates table — sits right below the info cards -->
     <div class="max-w-6xl mx-auto px-6 pb-2">
-      <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
+      <CandidatesTable
+        :candidates="visibleCandidates"
+        :loading="loading"
+        :error="error"
+        :search-query="candidateStore.searchQuery"
+        @update:search-query="candidateStore.setSearchQuery"
+      />
     </div>
 
     <div class="max-w-6xl mx-auto px-6 pb-6">

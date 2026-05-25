@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LoadingComponent from '@/components/LoadingComponent.vue'
 import PaginationComponent from '@/components/PaginationComponent.vue'
+import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import type { Candidate } from '@/types'
 import { formatNumber, candidateDisplayName } from '@/utils/formatters'
 
@@ -19,6 +20,11 @@ const props = defineProps<{
   candidates: CandidateWithHistory[]
   loading: boolean
   error: string | null
+  searchQuery?: string
+}>()
+
+const emit = defineEmits<{
+  'update:searchQuery': [value: string]
 }>()
 
 const page = ref(0)
@@ -38,14 +44,23 @@ function fullName(candidate: CandidateWithHistory) {
 <template>
   <section class="w-full pb-12">
     <!-- Section header -->
-    <div class="flex items-center justify-between mb-6">
-      <div>
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <div class="shrink-0">
         <h2 class="text-2xl font-bold text-[var(--color-heading)]">Kandidatenlijst</h2>
         <p class="text-sm text-[var(--color-text-muted)] mt-0.5">
           {{ candidates.length }} kandidaten · gesorteerd op resultaat 2023
         </p>
       </div>
-      <LoadingComponent v-if="loading" size="sm" message="Kandidaten laden…" />
+      <div class="flex items-center gap-3">
+        <LoadingComponent v-if="loading" size="sm" message="Kandidaten laden…" />
+        <div class="w-48">
+          <SearchInputComponent
+            :model-value="searchQuery ?? ''"
+            placeholder="Zoek kandidaat…"
+            @update:model-value="emit('update:searchQuery', $event)"
+          />
+        </div>
+      </div>
     </div>
 
     <div
