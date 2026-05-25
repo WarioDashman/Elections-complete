@@ -180,7 +180,7 @@ function restart() {
         </div>
     </div>
 
-    <div class="max-w-3xl mx-auto px-6 py-10">
+    <div class="max-w-6xl mx-auto px-6 py-10">
         <StemwijzerIntro
             v-if="step === 'intro'"
             :loading="loading"

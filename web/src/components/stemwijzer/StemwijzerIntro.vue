@@ -18,10 +18,10 @@ import { computed } from 'vue'
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto flex flex-col gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-        <!-- Main intro card -->
-        <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
+        <!-- Main intro card — takes 2/3 width on large screens -->
+        <div class="lg:col-span-2 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
 
             <!-- Top accent bar -->
             <div class="h-1 bg-gradient-to-r from-[var(--primary)] to-[var(--accent)]"></div>
@@ -75,13 +75,13 @@ import { computed } from 'vue'
             </div>
         </div>
 
-        <!-- How it works -->
+        <!-- How it works — takes 1/3 width on large screens -->
         <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl p-6">
             <h3 class="text-sm font-bold text-[var(--color-heading)] mb-4 flex items-center gap-2">
                 <i class="fas fa-circle-info text-[var(--accent)] text-xs"></i>
                 Hoe werkt het?
             </h3>
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-4">
                 <div v-for="(item, i) in [
                     { icon: 'fa-list-check', text: 'Lees elke stelling aandachtig en kies jouw standpunt.' },
                     { icon: 'fa-star', text: 'Markeer stellingen als &quot;Belangrijk&quot; om ze dubbel mee te laten wegen.' },
