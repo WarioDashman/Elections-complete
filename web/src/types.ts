@@ -36,6 +36,7 @@ export interface AppNotification {
 export interface Reply {
     id: number
     forumId: number
+    parentReplyId: number | null
     author: Account
     content: string
     dateCreated: string
@@ -47,6 +48,7 @@ export interface Reply {
 export interface ReplyRequest {
     forumId: number | string
     content: string
+    parentReplyId?: number | null
 }
 
 export enum Role {
