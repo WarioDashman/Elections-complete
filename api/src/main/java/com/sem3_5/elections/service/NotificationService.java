@@ -22,11 +22,20 @@ public class NotificationService {
         notificationRepository.save(new Notification(accountId, type, title, body, partyId, partyName, forumId));
     }
 
+    public void createForUser(UUID recipientId, String type, String title, String body,
+                               Long forumId, String actorId, String actorName) {
+        Notification n = new Notification(recipientId, type, title, body, null, null, forumId);
+        n.setActorId(actorId);
+        n.setActorName(actorName);
+        notificationRepository.save(n);
+    }
+
     public List<NotificationDto> getForAccount(UUID accountId) {
         return notificationRepository.findByAccountId(accountId).stream()
                 .map(n -> new NotificationDto(
                         n.getId(), n.getType(), n.getTitle(), n.getBody(),
                         n.getPartyId(), n.getPartyName(), n.getForumId(),
+                        n.getActorId(), n.getActorName(),
                         n.isRead(), n.getCreatedAt()))
                 .toList();
     }
