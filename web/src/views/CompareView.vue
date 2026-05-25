@@ -192,6 +192,7 @@ onMounted(loadData)
 <template>
     <PageHeroComponent
         title="Vergelijk Resultaten"
+        icon="fas fa-scale-balanced"
         description="Vergelijk partijen of kandidaten naast elkaar — nationaal, per kieskring of per gemeente."
         :stat-value="loading ? '—' : parties.length"
         stat-label="Partijen"
