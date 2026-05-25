@@ -64,4 +64,22 @@ class ConstituencyControllerTest {
         verify(constituencyMapper).toResponseList(List.of(constituency));
     }
 
+    @Test
+    void shouldReturnConstituencyById() throws Exception {
+        Constituency constituency = new Constituency();
+        constituency.setId(1L);
+
+        ConstituencyResponse response = new ConstituencyResponse();
+        response.setId(1L);
+
+        when(constituencyService.getConstituencyById(1L)).thenReturn(constituency);
+        when(constituencyMapper.toResponse(constituency)).thenReturn(response);
+
+        mockMvc.perform(get("/constituencies/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+
+        verify(constituencyService).getConstituencyById(1L);
+    }
+
 }
