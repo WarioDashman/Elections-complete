@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
+    "build-production": "vite build --mode production",
+    "build-development": "vite build --mode development",
+    "start": "npx http-server -p ${PORT:-3000} ./dist",
     "preview": "vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",
@@ -14,6 +17,9 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/"
+  },
+  "optionalDependencies": {
+    "http-server": "^14.1.1"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
