@@ -24,9 +24,9 @@ const sizeClasses = computed(() => ({
     xl:  'w-20 h-20 text-2xl',
 }[props.size]))
 
-/** Tailwind-safe ring size — only shown when clickable */
+/** Ring + cursor — only shown when clickable */
 const ringClass = computed(() =>
-    props.clickable ? 'ring-2 ring-[var(--color-border)] hover:ring-[var(--primary-text)] transition-all cursor-pointer' : ''
+    props.clickable ? 'ring-2 ring-[var(--color-border)] hover:ring-[var(--primary-text)] transition-all cursor-pointer hover:opacity-90' : ''
 )
 </script>
 
