@@ -15,7 +15,7 @@
             <button
                 v-if="forum.author"
                 @click="router.push({ name: 'UserProfile', params: { id: forum.author.id } })"
-                class="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                class="flex items-center gap-2 cursor-pointer group"
             >
                 <UserAvatarComponent
                     :name="forum.author.name"
@@ -23,7 +23,7 @@
                     :profile-color="forum.author.profileColor"
                     size="sm"
                 />
-                <span class="text-sm font-semibold text-[var(--color-heading)] hover:text-[var(--primary-text)] transition-colors">
+                <span class="text-sm font-semibold text-[var(--color-heading)] group-hover:text-[var(--primary-text)] transition-colors">
                     {{ forum.author.name }}
                 </span>
             </button>
