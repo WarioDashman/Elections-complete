@@ -1,6 +1,7 @@
 package com.sem3_5.elections.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sem3_5.elections.dto.VotingGuideRequest;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.service.VotingGuideService;
 import com.sem3_5.elections.service.VotingGuideService.PartyMatchResult;
@@ -55,13 +56,13 @@ class VotingGuideControllerTest {
                 new PartyMatchResult("D66", 70),
                 new PartyMatchResult("VVD", 30)
         );
-        when(votingGuideService.calculateMatches(any())).thenReturn(mockResults);
+        when(votingGuideService.calculateMatches(any(), any())).thenReturn(mockResults);
 
-        Map<Long, String> answers = Map.of(1L, "AGREE", 2L, "DISAGREE");
+        VotingGuideRequest request = new VotingGuideRequest(Map.of(1L, "AGREE", 2L, "DISAGREE"), Map.of());
 
         mockMvc.perform(post("/voting-guide/results")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(answers)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$[0].partyName").value("GroenLinks-PvdA"))
@@ -72,13 +73,13 @@ class VotingGuideControllerTest {
 
     @Test
     void getResults_withAllSkipped_returnsEmptyList() throws Exception {
-        when(votingGuideService.calculateMatches(any())).thenReturn(List.of());
+        when(votingGuideService.calculateMatches(any(), any())).thenReturn(List.of());
 
-        Map<Long, String> answers = Map.of(1L, "SKIP", 2L, "SKIP");
+        VotingGuideRequest request = new VotingGuideRequest(Map.of(1L, "SKIP", 2L, "SKIP"), Map.of());
 
         mockMvc.perform(post("/voting-guide/results")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(answers)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }

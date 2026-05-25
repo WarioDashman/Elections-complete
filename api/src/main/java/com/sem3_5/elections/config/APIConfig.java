@@ -22,10 +22,11 @@ public class APIConfig implements WebMvcConfigurer {
 
     // path prefixes protected per HTTP method
     private static final Map<String, Set<String>> SECURED_METHOD_PATHS = Map.of(
-        "GET",    Set.of("/accounts", "/authentication/me"),
-        "POST",   Set.of("/accounts/me", "/forums", "/replies"),
+        "GET",    Set.of("/accounts", "/authentication/me", "/notifications", "/users/me"),
+        "POST",   Set.of("/accounts/me", "/forums", "/replies", "/parties", "/notifications", "/users"),
         "PUT",    Set.of("/accounts/me", "/forums", "/replies"),
-        "DELETE", Set.of("/accounts", "/forums", "/replies")
+        "PATCH",  Set.of("/accounts/me"),
+        "DELETE", Set.of("/accounts", "/forums", "/replies", "/parties", "/users")
     );
 
     // a variable reboot signature can be used as an additional security layer in authentication tokens.
@@ -45,7 +46,7 @@ public class APIConfig implements WebMvcConfigurer {
     public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOriginPatterns("http://localhost:*", getHostIPAddressPattern(), "http://*.hva.nl:*")
-                .allowedMethods("GET", "POST", "PUT", "DELETE")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
                 .allowedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, IP_FORWARDED_FOR)
                 .exposedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, IP_FORWARDED_FOR)
                 .allowCredentials(true)

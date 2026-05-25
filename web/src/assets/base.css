@@ -36,18 +36,115 @@
     --section-gap: 160px;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --color-background: var(--vt-c-black);
-        --color-background-soft: var(--vt-c-black-soft);
-        --color-background-mute: var(--vt-c-black-mute);
+/* ─── Democratie? brand colors ──────────────────────────────────────────── */
+:root {
+    /* Navy — primary brand color (buttons, logo, hero, headings) */
+    --primary:          #15365F;
+    --primary-hover:    #1c4a82;
+    --primary-active:   #0f2a4a;
+    --primary-deep:     #0d2240;  /* footer background */
 
-        --color-border: var(--vt-c-divider-dark-2);
-        --color-border-hover: var(--vt-c-divider-dark-1);
+    /* Gold — primary accent (highlights, icons, focus rings, gradients) */
+    --accent:           #C3A456;
+    --accent-light:     #e8c97a;  /* gradient end, lighter tints */
 
-        --color-heading: var(--vt-c-text-dark-1);
-        --color-text: var(--vt-c-text-dark-2);
-    }
+    /* Steel blue — secondary accent (info chips, stats, tags, active states) */
+    --accent-secondary: #4B87B5;
+    --accent-secondary-light: #dbeaf4;  /* tinted background for chips/badges */
+
+    /* Page surface */
+    --surface:          #F4F6F9;  /* page background behind cards */
+    --surface-card:     #ffffff;  /* card / panel background */
+    --surface-raised:   #ffffff;  /* dropdowns, popovers, tooltips */
+
+    /* Text scale */
+    --color-text-muted: rgba(60, 60, 60, 0.45);
+
+    /* Primary text & tint — use these when --primary is used as text/chip bg */
+    --primary-text:  #15365F;
+    --primary-tint:  rgba(21, 54, 95, 0.08);
+
+    /* Input / form */
+    --input-bg:         #ffffff;
+    --input-border:     rgba(60, 60, 60, 0.25);
+    --input-border-focus: var(--accent);
+
+    /* Danger zone */
+    --danger-border:       #fee2e2;
+    --danger-bg-hover:     #fef2f2;
+    --danger-input-border: #fecaca;
+
+    /* Semantic success/danger text */
+    --color-success-text:  #15803d;
+    --color-danger-text:   #b91c1c;
+
+    /* Elected badge */
+    --badge-elected-bg:    #dcfce7;
+    --badge-elected-text:  #166534;
+
+    /* Error banners */
+    --color-error-bg:      #fff7ed;
+    --color-error-text:    #991b1b;
+}
+
+html.dark {
+    /* ── Unified dark-navy palette ──────────────────────────────────────────
+       All values share the same ~213° blue hue so nothing looks grey.
+       footer (#0b1929) → navbar (#182c46) → page bg (#1a2e48) → card (#1e3452) → raised (#233d5e)
+    ─────────────────────────────────────────────────────────────────────── */
+
+    /* Page surfaces */
+    --surface:               #1a2e48;   /* page background — light enough to read as blue */
+    --surface-card:          #1e3452;   /* card / panel */
+    --surface-raised:        #233d5e;   /* dropdowns, tooltips */
+
+    --color-background:      #1a2e48;
+    --color-background-soft: #1d3250;
+    --color-background-mute: #22375a;
+
+    /* Borders */
+    --color-border:          rgba(255, 255, 255, 0.08);
+    --color-border-hover:    rgba(255, 255, 255, 0.15);
+
+    /* Text */
+    --color-heading:         #dde6f0;
+    --color-text:            #a8bacf;
+    --color-text-muted:      rgba(168, 186, 207, 0.55);
+
+    /* Primary — navbar/hero. Slightly darker than page bg for clear hierarchy. */
+    --primary:               #182c46;
+    --primary-hover:         #1f3a5c;
+    --primary-active:        #12223a;
+    --primary-deep:          #0b1929;   /* footer */
+
+    /* Primary text & tint — light blue, readable on dark cards */
+    --primary-text:          #7ab5e8;
+    --primary-tint:          rgba(122, 181, 232, 0.14);
+
+    /* Inputs */
+    --input-bg:              #1e3452;
+    --input-border:          rgba(255, 255, 255, 0.12);
+    --input-border-focus:    var(--accent);
+
+    /* Danger zone */
+    --danger-border:         rgba(220, 38, 38, 0.25);
+    --danger-bg-hover:       rgba(220, 38, 38, 0.08);
+    --danger-input-border:   rgba(220, 38, 38, 0.40);
+
+    /* Steel-blue chip backgrounds */
+    --accent-secondary-light: #1a3254;
+
+    /* Semantic success/danger text — bright enough to read on dark cards */
+    --color-success-text:    #4ade80;
+    --color-danger-text:     #f87171;
+
+    /* Elected badge */
+    --badge-elected-bg:    rgba(20, 83, 45, 0.25);
+    --badge-elected-text:  #86efac;
+
+    /* Error banners */
+    --color-error-bg:      rgba(234, 88, 12, 0.10);
+    --color-error-text:    #fca5a5;
 }
 
 *,
@@ -55,7 +152,17 @@
 *::after {
     box-sizing: border-box;
     margin: 0;
+}
+
+/* font-weight reset on content elements only — NOT on ::before/::after
+   because that would override Font Awesome's font-weight: 900 on icon pseudo-elements */
+* {
     font-weight: normal;
+}
+
+html {
+    /* Reserve scrollbar gutter so layout never shifts when scrollbar appears/disappears */
+    scrollbar-gutter: stable;
 }
 
 body {

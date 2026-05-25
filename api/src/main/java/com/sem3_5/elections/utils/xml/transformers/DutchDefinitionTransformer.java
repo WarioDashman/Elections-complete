@@ -83,10 +83,14 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
 
     @Override
     public void registerParty(Map<String, String> electionData) {
-        Party party = new Party();
-        party.setName(electionData.get(REGISTERED_APPELLATION));
-        party.setElectionId(election.getId());
-        party = partyRepository.save(party);
+        String name = electionData.get(REGISTERED_APPELLATION);
+        Party party = partyRepository.findByElectionIdAndName(election.getId(), name)
+                .orElseGet(() -> {
+                    Party p = new Party();
+                    p.setName(name);
+                    p.setElectionId(election.getId());
+                    return partyRepository.save(p);
+                });
         election.addParty(party);
     }
 

@@ -20,12 +20,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * A demo service for demonstrating how an EML-XML parser can be used inside a backend application.<br/>
- * The election information is stored based on the election id.
- * <br/>
- * <i><b>NOTE: </b>There are some TODO's and FIXME's present that need fixing!</i>
- */
 @Service
 public class DutchElectionService {
     private static final Logger log = LoggerFactory.getLogger(DutchElectionService.class);
@@ -74,11 +68,24 @@ public class DutchElectionService {
         return elections.get(electionId);
     }
 
+    public boolean electionExists(String electionId) {
+        return elections.containsKey(electionId) || candidateRepository.existsByElectionId(electionId);
+    }
+
     public Election readResults(String electionId, String folderName) {
-        // If we already have the results, there is no need to process the files
         Election election = getElection(electionId);
         if (election != null) {
             return election;
+        }
+
+        if (candidateRepository.existsByElectionId(electionId)) {
+            Election loaded = electionRepository.findById(electionId);
+            if (loaded != null) {
+                partyRepository.findByElectionId(electionId).forEach(loaded::addParty);
+                elections.put(electionId, loaded);
+                log.info("Election {} already in database — skipping XML import", electionId);
+                return loaded;
+            }
         }
 
         election = new Election(electionId);
@@ -86,18 +93,14 @@ public class DutchElectionService {
                 new DutchDefinitionTransformer(election, constituencyRepository, electionRepository, partyRepository),
                 new DutchCandidatesListTransformer(election, candidateRepository, partyRepository),
                 new DutchResultTransformer(election, partyRepository, candidateRepository),
-                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository),
+                new DutchNationalVotesTransformer(election, candidateRepository, electionRepository, partyRepository),
                 new DutchConstituencyVotesTransformer(election, constituencyRepository, votesRepository),
                 new DutchMunicipalityVotesTransformer(election, municipalityRepository, constituencyRepository, pollingStationRepository, votesRepository)
         );
 
         try {
-            // Assuming the election data is somewhere on the class-path it should be found.
-            // Please note that you can also specify an absolute path to the folder!
             electionParser.parseResults(electionId, PathUtils.getResourcePath("/%s".formatted(folderName)));
             log.info("Dutch Election results: {}", election);
-            // Store the results for later usage, and this would also be a good time
-            // to send the election information to a database for example.
             elections.put(electionId, election);
 
             return election;

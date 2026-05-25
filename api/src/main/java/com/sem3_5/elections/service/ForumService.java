@@ -12,8 +12,11 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.repository.ForumRepository;
+import com.sem3_5.elections.repository.PartyRepository;
+import com.sem3_5.elections.service.UserFollowService;
 import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,11 @@ public class ForumService implements IForumService {
     private final ForumRepository forumRepository;
     private final ForumMapper forumMapper;
     private final AccountRepository accountRepository;
+    private final EmailService emailService;
+    private final PartyFollowService partyFollowService;
+    private final NotificationService notificationService;
+    private final PartyRepository partyRepository;
+    private final UserFollowService userFollowService;
 
     @Override
     public List<ForumResponse> getAllForums(JWToken jwtInfo) {
@@ -53,7 +61,38 @@ public class ForumService implements IForumService {
 
         Forum forum = forumMapper.toEntity(request);
         forum.setAuthor(author);
-        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
+        Forum saved = forumRepository.save(forum);
+
+        if (saved.getPartyId() != null) {
+            Party party = partyRepository.findByLongId(saved.getPartyId());
+            String partyName = party != null ? party.getName() : "een partij";
+            partyFollowService.getFollowers(saved.getPartyId()).forEach(followerId ->
+                notificationService.create(
+                        followerId,
+                        "PARTY_FORUM",
+                        "Nieuw forumbericht over " + partyName,
+                        author.getName() + " plaatste: \"" + saved.getTitle() + "\"",
+                        saved.getPartyId(), partyName, saved.getId()
+                )
+            );
+        }
+
+        // Notify users who follow the author
+        userFollowService.getFollowerIds(author.getId()).forEach(followerId -> {
+            if (!followerId.equals(jwtInfo.getAccountId())) {
+                notificationService.createForUser(
+                        followerId,
+                        "USER_FORUM",
+                        author.getName() + " plaatste een nieuw forum",
+                        "\"" + saved.getTitle() + "\"",
+                        saved.getId(),
+                        author.getId().toString(),
+                        author.getName()
+                );
+            }
+        });
+
+        return toResponseWithLike(saved, jwtInfo);
     }
 
     @Override
@@ -98,6 +137,16 @@ public class ForumService implements IForumService {
             forum.getLikedBy().removeIf(a -> a.getId().equals(accountId));
         } else {
             forum.getLikedBy().add(account);
+            Account forumAuthor = forum.getAuthor();
+            if (forumAuthor != null
+                    && forumAuthor.isEmailLikes()
+                    && !forumAuthor.getId().equals(accountId)
+                    && forumAuthor.getEmail() != null && !forumAuthor.getEmail().isBlank()) {
+                emailService.sendLikeNotification(
+                        forumAuthor.getEmail(), forumAuthor.getName(),
+                        forum.getTitle(), forum.getId(),
+                        account.getName());
+            }
         }
         forumRepository.save(forum);
         return new LikeResponse(forum.getLikedBy().size(), !alreadyLiked);

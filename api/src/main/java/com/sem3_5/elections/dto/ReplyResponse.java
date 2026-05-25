@@ -15,6 +15,7 @@ import lombok.Setter;
 public class ReplyResponse {
     private Long id;
     private Long forumId;
+    private Long parentReplyId;
     private AccountResponse author;
     private String content;
     private LocalDateTime dateCreated;

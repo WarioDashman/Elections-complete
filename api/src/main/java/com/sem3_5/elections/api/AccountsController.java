@@ -6,6 +6,8 @@ import com.sem3_5.elections.dto.ChangePasswordRequest;
 import com.sem3_5.elections.dto.MyBookmarksResponse;
 import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.dto.UpdateAccountRequest;
+import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
+import com.sem3_5.elections.dto.UpdateProfileColorRequest;
 import com.sem3_5.elections.exceptions.*;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
@@ -54,6 +56,35 @@ public class AccountsController {
             @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         Account account = accountService.updateAccount(
                 jwtInfo.getAccountId().toString(), request.getName(), request.getEmail());
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
+
+    @PatchMapping(path = "me/avatar")
+    @Operation(summary = "Update the current user's avatar URL")
+    public ResponseEntity<AccountResponse> updateMyAvatar(
+            @RequestBody java.util.Map<String, String> body,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.updateAvatarUrl(
+                jwtInfo.getAccountId().toString(), body.get("avatarUrl"));
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
+
+    @PatchMapping(path = "me/color")
+    @Operation(summary = "Update the current user's profile color")
+    public ResponseEntity<AccountResponse> updateMyColor(
+            @Valid @RequestBody UpdateProfileColorRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.updateProfileColor(
+                jwtInfo.getAccountId().toString(), request.getProfileColor());
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
+
+    @PatchMapping(path = "me/notifications")
+    @Operation(summary = "Update the current user's notification preferences")
+    public ResponseEntity<AccountResponse> updateMyNotifications(
+            @RequestBody UpdateNotificationPrefsRequest request,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.updateNotificationPrefs(jwtInfo.getAccountId().toString(), request);
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 

@@ -1,17 +1,17 @@
 <template>
     <div class="flex flex-col gap-4">
-        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider">Jouw reactie</h3>
+        <h3 class="text-sm font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Jouw reactie</h3>
         <textarea
             v-model="content"
             rows="4"
             placeholder="Schrijf hier je reactie..."
-            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] resize-none transition-colors"
+            class="w-full border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] resize-none transition-colors bg-[var(--input-bg)]"
         ></textarea>
         <div class="flex items-center gap-3">
             <button
                 @click="handleSubmit"
                 :disabled="isSubmitting || !content.trim()"
-                class="px-5 py-2 bg-[#15365f] text-white text-sm font-semibold rounded-lg hover:bg-[#1c4a80] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                class="px-5 py-2 bg-[var(--primary)] text-white text-sm font-semibold rounded-lg hover:bg-[var(--primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
                 {{ isSubmitting ? 'Versturen...' : 'Verstuur reactie' }}
             </button>

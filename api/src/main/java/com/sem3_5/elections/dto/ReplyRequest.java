@@ -16,6 +16,8 @@ public class ReplyRequest {
     @NotNull(message = "Forum ID is verplicht")
     private Long forumId;
 
+    private Long parentReplyId;
+
     private UUID authorId;
 
     @NotBlank(message = "Inhoud mag niet leeg zijn")

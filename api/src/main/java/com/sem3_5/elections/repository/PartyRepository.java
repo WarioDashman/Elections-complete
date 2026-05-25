@@ -41,4 +41,9 @@ public class PartyRepository extends EntityRepository<Party> {
                 .getResultStream()
                 .findFirst();
     }
+
+        public Party findByLongId(Long id) {
+        return entityManager.find(Party.class, id);
+    }
+
 }

@@ -4,6 +4,10 @@ import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
+import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+
+const { isDark, toggle: toggleDark } = useDarkMode()
 
 const AVATAR_COLORS: Record<string, string> = {
   '#C3A456': '#15365F',
@@ -40,6 +44,29 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
+// ── Search ────────────────────────────────────────────────────────────────────
+const searchQuery = ref('')
+const searchInputRef = ref<HTMLInputElement | null>(null)
+
+function submitSearch() {
+    const q = searchQuery.value.trim()
+    if (q) {
+      router.push({ path: '/search', query: { q } })
+      searchQuery.value = ''
+    }
+}
+
+onMounted(() => {
+    const handler = (e: KeyboardEvent) => {
+        if (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+            e.preventDefault()
+            searchInputRef.value?.focus()
+        }
+    }
+    window.addEventListener('keydown', handler)
+    onUnmounted(() => window.removeEventListener('keydown', handler))
+})
+
 const showLogoutModal = ref(false)
 const isLoggingOut = ref(false)
 
@@ -72,6 +99,18 @@ function isActive(path: string) {
   if (path === '/') return route.path === '/'
   return route.path.startsWith(path)
 }
+
+const navLinks = [
+  { to: '/partylist', label: 'Partijen' },
+  { to: '/forums', label: 'Forums' },
+  { to: '/nieuws', label: 'Nieuws' },
+  { to: '/stemwijzer', label: 'Stemwijzer' },
+  { to: '/compare', label: 'Vergelijken' },
+  { to: '/partijprogramma', label: "Programma's" },
+  { to: '/debattenkalender', label: 'Debatten' },
+  { to: '/peilingen', label: 'Peilingen' },
+  { to: '/democratie', label: 'Over democratie' },
+]
 
 const navLinks = [
   { to: '/partylist', label: 'Partijen' },
@@ -156,104 +195,6 @@ const navLinks = [
         </template>
       </div>
 
-      <!-- Hamburger button -->
-      <button
-        class="md:hidden flex flex-col justify-center gap-1.5 w-10 h-10"
-        @click="toggleMobileMenu"
-      >
-        <span
-          class="block h-0.5 w-6 bg-white transition-all duration-300"
-          :class="mobileMenuOpen ? 'rotate-45 translate-y-2' : ''"
-        />
-
-        <span
-          class="block h-0.5 w-6 bg-white transition-all duration-300"
-          :class="mobileMenuOpen ? 'opacity-0' : ''"
-        />
-
-        <span
-          class="block h-0.5 w-6 bg-white transition-all duration-300"
-          :class="mobileMenuOpen ? '-rotate-45 -translate-y-2' : ''"
-        />
-      </button>
-    </div>
-
-    <!-- Mobile menu -->
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-2"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-2"
-    >
-      <div
-        v-if="mobileMenuOpen"
-        class="md:hidden border-t border-white/10 px-6 pb-6 bg-[#15365F]"
-      >
-        <!-- Nav links -->
-        <div class="flex flex-col pt-4">
-          <RouterLink
-            v-for="link in navLinks"
-            :key="link.to"
-            :to="link.to"
-            @click="closeMobileMenu"
-            class="py-3 text-base font-medium no-underline transition-colors duration-200"
-            :class="isActive(link.to)
-              ? 'text-[#C3A456]'
-              : 'text-white/70 hover:text-white'"
-          >
-            {{ link.label }}
-          </RouterLink>
-        </div>
-
-        <!-- Auth -->
-        <div class="flex flex-col gap-3 pt-4 border-t border-white/10 mt-4">
-          <template v-if="authStore.isLoggedIn">
-            <RouterLink
-              to="/account"
-              @click="closeMobileMenu"
-              class="flex items-center gap-2 text-white/70 no-underline hover:text-white transition-colors duration-200"
-            >
-              <span
-                class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-                :style="{ backgroundColor: avatarColor, color: avatarTextColor }"
-              >
-                {{ authStore.account?.name?.charAt(0).toUpperCase() }}
-              </span>
-
-              {{ authStore.account?.name }}
-            </RouterLink>
-
-            <button
-              class="px-4 py-2 text-base font-medium text-white border border-white/20 rounded hover:bg-white/10 transition-colors duration-200"
-              @click="showLogoutModal = true"
-            >
-              Uitloggen
-            </button>
-          </template>
-
-          <template v-else>
-            <RouterLink
-              to="/login"
-              @click="closeMobileMenu"
-              class="text-white/70 hover:text-white no-underline transition-colors duration-200"
-            >
-              Inloggen
-            </RouterLink>
-
-            <RouterLink
-              to="/register"
-              @click="closeMobileMenu"
-              class="px-4 py-2 text-center text-base font-medium bg-[#C3A456] text-[#15365F]
-                     rounded no-underline hover:bg-[#d4b96a] transition-colors duration-200"
-            >
-              Registreren
-            </RouterLink>
-          </template>
-        </div>
-      </div>
-    </transition>
   </nav>
 
   <!-- Logout confirmation -->

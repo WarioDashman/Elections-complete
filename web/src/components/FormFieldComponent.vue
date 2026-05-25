@@ -27,7 +27,7 @@ const inputType = () => props.type === 'password' && showPassword.value ? 'text'
 
 <template>
     <div class="flex flex-col gap-1.5">
-        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">{{ label }}</label>
+        <label class="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">{{ label }}</label>
 
         <div class="relative">
             <input
@@ -35,14 +35,14 @@ const inputType = () => props.type === 'password' && showPassword.value ? 'text'
                 :value="modelValue"
                 :maxlength="maxlength"
                 :placeholder="placeholder"
-                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15365f]/20 focus:border-[#15365f] transition-colors"
+                class="w-full border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--primary-text)] transition-colors"
                 :class="type === 'password' ? 'pr-10' : ''"
                 @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
             />
             <button
                 v-if="type === 'password'"
                 type="button"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 @click="showPassword = !showPassword"
             >
                 <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-xs"></i>

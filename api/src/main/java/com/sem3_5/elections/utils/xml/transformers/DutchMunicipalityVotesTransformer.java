@@ -14,7 +14,10 @@ import com.sem3_5.elections.repository.VotesRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -44,14 +47,12 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
     private final Set<String> savedPollingStationPartyVoteKeys = new HashSet<>();
     private final Set<String> savedPollingStationCandidateVoteKeys = new HashSet<>();
 
-    /**
-     * Creates a new transformer for handling the votes at the municipality and polling station level.
-     * @param election the election in which the votes will be stored.
-     * @param municipalityRepository the repository used to persist municipality data.
-     * @param constituencyRepository the repository used to look up constituency data.
-     * @param pollingStationRepository the repository used to persist polling station data.
-     * @param votesRepository the repository used to persist vote records.
-     */
+    // Batch accumulator for votes — flushed after each file via flush()
+    private final List<Votes> pendingVotes = new ArrayList<>(2000);
+
+    // In-memory cache for polling stations to avoid repeated DB lookups per party
+    private final Map<String, PollingStation> pollingStationCache = new HashMap<>();
+
     public DutchMunicipalityVotesTransformer(Election election,
                                              MunicipalityRepository municipalityRepository,
                                              ConstituencyRepository constituencyRepository,
@@ -85,8 +86,8 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                     Votes votes = new Votes();
                     votes.setMunicipality(currentMunicipality);
                     votes.setParty(party);
-                    votes.setValidVotes((long) voteCount);
-                    votesRepository.save(votes);
+                    votes.setValidVotes(voteCount);
+                    pendingVotes.add(votes);
                 }
             } catch (NoSuchElementException e) {
                 log.warn("Party not found for municipality votes: {}", partyName);
@@ -105,16 +106,15 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                 return;
             }
 
-            currentPollingStation = pollingStationRepository
-                    .findByElectionIdAndStationId(election.getId(), stationId)
-                    .orElseGet(() -> {
-                        PollingStation ps = new PollingStation();
-                        ps.setStationId(stationId);
-                        ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
-                        ps.setMunicipality(currentMunicipality);
-                        ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
-                        return pollingStationRepository.save(ps);
-                    });
+            // Use in-memory cache to avoid a DB lookup for every party in every polling station
+            currentPollingStation = pollingStationCache.computeIfAbsent(stationId, id -> {
+                PollingStation ps = new PollingStation();
+                ps.setStationId(id);
+                ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
+                ps.setMunicipality(currentMunicipality);
+                ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
+                return pollingStationRepository.save(ps);
+            });
 
             String dedupeKey = stationId + ":" + currentParty.getId();
             if (savedPollingStationPartyVoteKeys.contains(dedupeKey)) return;
@@ -124,7 +124,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             votes.setPollingStation(currentPollingStation);
             votes.setParty(currentParty);
             votes.setValidVotes(voteCount);
-            votesRepository.save(votes);
+            pendingVotes.add(votes);
         }
     }
 
@@ -156,8 +156,8 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             votes.setMunicipality(currentMunicipality);
             votes.setParty(currentParty);
             votes.setCandidate(candidate);
-            votes.setValidVotes((long) voteCount);
-            votesRepository.save(votes);
+            votes.setValidVotes(voteCount);
+            pendingVotes.add(votes);
         } else {
             if (currentPollingStation == null) return;
 
@@ -170,7 +170,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             votes.setParty(currentParty);
             votes.setCandidate(candidate);
             votes.setValidVotes(voteCount);
-            votesRepository.save(votes);
+            pendingVotes.add(votes);
         }
     }
 
@@ -201,22 +201,33 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             String stationId = electionData.get(REPORTING_UNIT_IDENTIFIER_ID);
             if (stationId == null || currentMunicipality == null) return;
 
-            PollingStation station = pollingStationRepository
-                    .findByElectionIdAndStationId(election.getId(), stationId)
-                    .orElseGet(() -> {
-                        PollingStation ps = new PollingStation();
-                        ps.setStationId(stationId);
-                        ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
-                        ps.setMunicipality(currentMunicipality);
-                        ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
-                        return ps;
-                    });
+            // Use in-memory cache — the station was already created in registerPartyVotes
+            PollingStation station = pollingStationCache.computeIfAbsent(stationId, id -> {
+                PollingStation ps = new PollingStation();
+                ps.setStationId(id);
+                ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
+                ps.setMunicipality(currentMunicipality);
+                ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
+                return ps;
+            });
 
             station.setCast(parseLongOrNull(electionData.get(CAST)));
             station.setTotalCounted(parseLongOrNull(electionData.get(TOTAL_COUNTED)));
             station.setInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
             station.setBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
             pollingStationRepository.save(station);
+        }
+    }
+
+    /**
+     * Flushes all accumulated votes to the database in a single batch call.
+     * Called by the parser after each file is fully processed.
+     */
+    @Override
+    public void flush() {
+        if (!pendingVotes.isEmpty()) {
+            votesRepository.saveAll(pendingVotes);
+            pendingVotes.clear();
         }
     }
 

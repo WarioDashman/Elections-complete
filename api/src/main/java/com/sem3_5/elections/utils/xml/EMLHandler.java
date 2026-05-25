@@ -335,4 +335,9 @@ public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
     public void setFileName(String fileName) {
         electionData.put("fileName", fileName.substring(fileName.lastIndexOf(File.separatorChar) + 1));
     }
+
+    public void flush() {
+        if (votesTransformer != null) votesTransformer.flush();
+        if (candidatesListTransformer != null) candidatesListTransformer.flush();
+    }
 }

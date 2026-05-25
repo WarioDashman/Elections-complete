@@ -12,6 +12,7 @@ import com.sem3_5.elections.utils.xml.VotesTransformer;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -34,6 +35,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     private Constituency currentConstituency;
     private final Set<String> savedPartyVoteKeys = new HashSet<>();
     private final Set<String> savedCandidateVoteKeys = new HashSet<>();
+    private final List<Votes> pendingVotes = new ArrayList<>();
 
     /**
      * Creates a new transformer for handling the votes at the constituency level. It expects an instance of
@@ -86,7 +88,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                 votes.setConstituency(currentConstituency);
                 votes.setParty(party);
                 votes.setValidVotes((long) voteCount);
-                votesRepository.save(votes);
+                pendingVotes.add(votes);
             }
         } catch (NoSuchElementException e) {
             log.warn("Party not found for constituency votes: {}", partyName);
@@ -121,7 +123,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         votes.setParty(currentParty);
         votes.setCandidate(candidate);
         votes.setValidVotes((long) voteCount);
-        votesRepository.save(votes);
+        pendingVotes.add(votes);
     }
 
     @Override
@@ -148,6 +150,14 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         constituency.setBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
 
         currentConstituency = constituencyRepository.save(constituency);
+    }
+
+    @Override
+    public void flush() {
+        if (!pendingVotes.isEmpty()) {
+            votesRepository.saveAll(pendingVotes);
+            pendingVotes.clear();
+        }
     }
 
     private Long parseLongOrNull(String value) {

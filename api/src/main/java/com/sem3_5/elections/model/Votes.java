@@ -5,10 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
-/**
- * Represents votes cast for a specific candidate/party in a constituency or polling station.
- * Tracks vote counts at various granularity levels (national, constituency, municipality, polling station).
- */
 @Entity
 @Table(name = "votes")
 @AllArgsConstructor

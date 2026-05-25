@@ -1,0 +1,23 @@
+package com.sem3_5.elections.repository;
+
+import com.sem3_5.elections.model.WikidataPartyCache;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+@Repository
+@Transactional
+public class WikidataPartyCacheRepository extends EntityRepository<WikidataPartyCache> {
+
+    public WikidataPartyCacheRepository() {
+        super(WikidataPartyCache.class);
+    }
+
+    public boolean existsByWikidataFetchedTrue() {
+        return Boolean.TRUE.equals(
+            entityManager.createQuery(
+                "SELECT COUNT(e) > 0 FROM WikidataPartyCache e WHERE e.wikidataFetched = true",
+                Boolean.class
+            ).getSingleResult()
+        );
+    }
+}

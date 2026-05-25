@@ -7,6 +7,9 @@ public class TestScript {
     public static void main(String[] args) {
         // ===== 1. Klein voorbeeld: verschil in volgorde =====
 
+        SetCategories hashSetCategories = new SetCategories(new HashSet<>());
+        SetCategories treeSetCategories = new SetCategories(new TreeSet<>());
+
         hashSetCategories.addCategory("Fastfood");
         hashSetCategories.addCategory("Italian");
         hashSetCategories.addCategory("Asian");

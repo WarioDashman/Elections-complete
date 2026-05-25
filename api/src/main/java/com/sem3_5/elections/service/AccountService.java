@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.sem3_5.elections.dto.BookmarkToggleResponse;
 import com.sem3_5.elections.dto.MyBookmarksResponse;
 import com.sem3_5.elections.dto.NewsBookmarkRequest;
+import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
 import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.SavedNews;
@@ -66,6 +67,32 @@ public class AccountService implements IAccountService {
         }
         account.setName(name);
         account.setEmail(email);
+        return accountRepository.save(account);
+    }
+
+    @Override
+    public Account updateAvatarUrl(String accountId, String avatarUrl) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        account.setAvatarUrl(avatarUrl != null && !avatarUrl.isBlank() ? avatarUrl.trim() : null);
+        return accountRepository.save(account);
+    }
+
+    @Override
+    public Account updateProfileColor(String accountId, String profileColor) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        account.setProfileColor(profileColor);
+        return accountRepository.save(account);
+    }
+
+    @Override
+    public Account updateNotificationPrefs(String accountId, UpdateNotificationPrefsRequest request) {
+        Account account = accountRepository.findById(accountId);
+        if (account == null) throw new NotAcceptableException("Account not found.");
+        account.setEmailReplies(request.isEmailReplies());
+        account.setEmailLikes(request.isEmailLikes());
+        account.setEmailNews(request.isEmailNews());
         return accountRepository.save(account);
     }
 

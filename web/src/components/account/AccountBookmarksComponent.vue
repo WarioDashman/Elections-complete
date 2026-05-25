@@ -4,7 +4,7 @@
         <LoadingComponent v-if="loading" size="sm" />
 
         <div v-else-if="bookmarkedForums.length === 0 && newsBookmarks.length === 0"
-             class="text-sm text-gray-400 text-center py-6">
+             class="text-sm text-[var(--color-text-muted)] text-center py-6">
             Je hebt nog niets opgeslagen.
         </div>
 
@@ -12,28 +12,28 @@
 
             <!-- Saved forums -->
             <div v-if="bookmarkedForums.length">
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-3">
                     Opgeslagen forums ({{ bookmarkedForums.length }})
                 </h3>
-                <div class="flex flex-col divide-y divide-gray-100 rounded-xl border border-gray-100 overflow-hidden">
+                <div class="flex flex-col divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] overflow-hidden">
                     <RouterLink
                         v-for="forum in bookmarkedForums"
                         :key="forum.id"
                         :to="{ name: 'ForumDetailPage', params: { id: forum.id } }"
-                        class="flex items-center justify-between px-4 py-3 hover:bg-blue-50/40 transition-colors no-underline group"
+                        class="flex items-center justify-between px-4 py-3 hover:bg-[var(--primary-tint)] transition-colors no-underline group"
                     >
                         <div class="flex flex-col gap-0.5 min-w-0">
-                            <span class="text-xs text-[#C3A456] font-semibold uppercase tracking-wider">
+                            <span class="text-xs text-[var(--accent)] font-semibold uppercase tracking-wider">
                                 {{ forum.type }}
                             </span>
-                            <p class="text-sm font-medium text-gray-800 group-hover:text-[#15365F] transition-colors line-clamp-1">
+                            <p class="text-sm font-medium text-[var(--color-heading)] group-hover:text-[var(--primary-text)] transition-colors line-clamp-1">
                                 {{ forum.title }}
                             </p>
                         </div>
                         <button
                             @click.prevent="removeForumBookmark(forum.id)"
                             title="Verwijder bladwijzer"
-                            class="shrink-0 ml-4 text-[#C3A456] hover:text-red-400 transition-colors"
+                            class="shrink-0 ml-4 text-[var(--accent)] hover:text-red-400 transition-colors"
                         >
                             <i class="fas fa-bookmark text-xs"></i>
                         </button>
@@ -43,36 +43,36 @@
 
             <!-- Saved news -->
             <div v-if="newsBookmarks.length">
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-3">
                     Opgeslagen nieuws ({{ newsBookmarks.length }})
                 </h3>
-                <div class="flex flex-col divide-y divide-gray-100 rounded-xl border border-gray-100 overflow-hidden">
+                <div class="flex flex-col divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] overflow-hidden">
                     <a
                         v-for="item in newsBookmarks"
                         :key="item.url"
                         :href="item.url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="flex items-center gap-3 px-4 py-3 hover:bg-blue-50/40 transition-colors no-underline group"
+                        class="flex items-center gap-3 px-4 py-3 hover:bg-[var(--primary-tint)] transition-colors no-underline group"
                     >
                         <img
                             v-if="item.imageUrl"
                             :src="item.imageUrl"
                             :alt="item.title ?? ''"
-                            class="w-12 h-12 rounded-lg object-cover shrink-0 bg-gray-100"
+                            class="w-12 h-12 rounded-lg object-cover shrink-0 bg-[var(--color-background-soft)]"
                         />
                         <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-                            <span class="text-xs text-[#C3A456] font-semibold uppercase tracking-wider">
+                            <span class="text-xs text-[var(--accent)] font-semibold uppercase tracking-wider">
                                 {{ item.source }}
                             </span>
-                            <p class="text-sm font-medium text-gray-800 group-hover:text-[#15365F] transition-colors line-clamp-2">
+                            <p class="text-sm font-medium text-[var(--color-heading)] group-hover:text-[var(--primary-text)] transition-colors line-clamp-2">
                                 {{ item.title }}
                             </p>
                         </div>
                         <button
                             @click.prevent="removeNewsBookmark(item.url)"
                             title="Verwijder bladwijzer"
-                            class="shrink-0 ml-2 text-[#C3A456] hover:text-red-400 transition-colors"
+                            class="shrink-0 ml-2 text-[var(--accent)] hover:text-red-400 transition-colors"
                         >
                             <i class="fas fa-bookmark text-xs"></i>
                         </button>

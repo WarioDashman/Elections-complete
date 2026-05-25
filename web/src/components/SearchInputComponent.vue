@@ -11,13 +11,13 @@ const emit = defineEmits<{
 
 <template>
     <div class="relative">
-        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+        <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] text-xs pointer-events-none"></i>
         <input
             :value="modelValue"
             @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
             type="search"
             :placeholder="placeholder ?? 'Zoeken…'"
-            class="w-full pl-8 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15365f]/20 focus:border-[#15365f] transition-colors bg-white"
+            class="w-full pl-8 pr-4 py-2 border border-[var(--input-border)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--primary-text)] transition-colors bg-[var(--input-bg)]"
         />
     </div>
 </template>

@@ -2,7 +2,6 @@ package com.sem3_5.elections.model;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -46,6 +45,10 @@ public class Reply {
     private LocalDateTime dateCreated;
     
     private LocalDateTime dateUpdated;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_reply_id")
+    private Reply parentReply;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

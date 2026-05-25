@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
@@ -30,6 +31,19 @@ public class Account {
 
     private String name;
     private String email = "";
+    private String profileColor;
+    private String avatarUrl;
+
+    private LocalDateTime memberSince;
+
+    @PrePersist
+    protected void onCreate() {
+        if (memberSince == null) memberSince = LocalDateTime.now();
+    }
+
+    private boolean emailReplies = true;
+    private boolean emailLikes   = false;
+    private boolean emailNews    = false;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;

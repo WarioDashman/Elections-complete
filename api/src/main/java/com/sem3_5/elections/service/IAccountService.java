@@ -5,6 +5,7 @@ import java.util.List;
 import com.sem3_5.elections.dto.BookmarkToggleResponse;
 import com.sem3_5.elections.dto.MyBookmarksResponse;
 import com.sem3_5.elections.dto.NewsBookmarkRequest;
+import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
 import com.sem3_5.elections.model.Account;
 
 public interface IAccountService {
@@ -20,6 +21,12 @@ public interface IAccountService {
     Account registerAccount(String name, String email, String password);
 
     Account updateAccount(String accountId, String name, String email);
+
+    Account updateProfileColor(String accountId, String profileColor);
+
+    Account updateAvatarUrl(String accountId, String avatarUrl);
+
+    Account updateNotificationPrefs(String accountId, UpdateNotificationPrefsRequest request);
 
     Account changePassword(String accountId, String currentPassword, String newPassword);
 

@@ -27,6 +27,8 @@ public interface PartyMapper {
     @Mapping(target = "foundingYear", ignore = true)
     @Mapping(target = "leader", ignore = true)
     @Mapping(target = "headquarters", ignore = true)
+    @Mapping(target = "historyText", ignore = true)
+    @Mapping(target = "wikipediaUrl", ignore = true)
     PartyResponse toResponse(Party party);
 
     List<PartyResponse> toResponseList(List<Party> parties);
@@ -38,6 +40,7 @@ public interface PartyMapper {
                 .affiliationId(party.getAffiliationId())
                 .electionId(party.getElectionId())
                 .elected(party.isElected())
+                .nationalVotes(party.getNationalVotes())
                 .logoUrl(info.logoUrl())
                 .websiteUrl(info.websiteUrl())
                 .description(info.description())
@@ -46,6 +49,8 @@ public interface PartyMapper {
                 .foundingYear(info.foundingYear())
                 .leader(info.leader())
                 .headquarters(info.headquarters())
+                .historyText(info.historyText())
+                .wikipediaUrl(info.wikipediaUrl())
                 .build();
     }
 }

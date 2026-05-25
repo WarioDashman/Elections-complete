@@ -28,6 +28,7 @@ public class ReplyService implements IReplyService {
     private final ForumRepository forumRepository;
     private final ReplyMapper replyMapper;
     private final AccountRepository accountRepository;
+    private final EmailService emailService;
 
     @Override
     public List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo) {
@@ -58,7 +59,27 @@ public class ReplyService implements IReplyService {
 
         Reply reply = replyMapper.toEntity(request, forum);
         reply.setAuthor(author);
-        return toResponseWithLike(replyRepository.save(reply), jwtInfo);
+
+        if (request.getParentReplyId() != null) {
+            Reply parent = replyRepository.findById(String.valueOf(request.getParentReplyId()));
+            if (parent != null && !parent.isDeleted()) {
+                reply.setParentReply(parent);
+            }
+        }
+
+        ReplyResponse saved = toResponseWithLike(replyRepository.save(reply), jwtInfo);
+
+        Account forumAuthor = forum.getAuthor();
+        if (forumAuthor != null
+                && forumAuthor.isEmailReplies()
+                && !forumAuthor.getId().equals(author.getId())
+                && forumAuthor.getEmail() != null && !forumAuthor.getEmail().isBlank()) {
+            emailService.sendReplyNotification(
+                    forumAuthor.getEmail(), forumAuthor.getName(),
+                    forum.getTitle(), forum.getId(),
+                    author.getName());
+        }
+        return saved;
     }
 
     @Override

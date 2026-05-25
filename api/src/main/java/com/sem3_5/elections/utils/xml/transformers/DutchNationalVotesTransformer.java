@@ -5,12 +5,15 @@ import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.repository.ElectionRepository;
+import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import com.sem3_5.elections.utils.xml.VotesTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -24,24 +27,18 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
     private final Election election;
     private final CandidateRepository candidateRepository;
     private final ElectionRepository electionRepository;
+    private final PartyRepository partyRepository;
 
-    // TotalVotes (aggregated) is processed before ReportingUnitVotes (non-aggregated).
-    // ShortCodes are not yet set on candidates when aggregated data arrives, so we store
-    // the votes here keyed by shortCode and apply them once we can match candidates.
     private final Map<String, Long> deferredNationalVotes = new HashMap<>();
+    private final List<Candidate> pendingCandidates = new ArrayList<>();
+    private final List<Party> pendingParties = new ArrayList<>();
     private Party currentParty;
 
-    /**
-     * Creates a new transformer for handling the votes at the national level. It expects an instance of
-     * Election that can be used for storing the results.
-     * @param election the election in which the votes wil be stored.
-     * @param candidateRepository the repository used to persist candidate data.
-     * @param electionRepository the repository used to persist national totals on the election.
-     */
-    public DutchNationalVotesTransformer(Election election, CandidateRepository candidateRepository, ElectionRepository electionRepository) {
+    public DutchNationalVotesTransformer(Election election, CandidateRepository candidateRepository, ElectionRepository electionRepository, PartyRepository partyRepository) {
         this.election = election;
         this.candidateRepository = candidateRepository;
         this.electionRepository = electionRepository;
+        this.partyRepository = partyRepository;
     }
 
     @Override
@@ -63,14 +60,11 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         String votesStr = electionData.get(VALID_VOTES);
         if (partyName == null || votesStr == null) return;
 
-        Long votes = null;
-        try {
-            votes = parseLongOrNull(votesStr);
-        } catch (NumberFormatException e) {
-            log.warn("Invalid national votes: {}", votesStr);
+        Long votes = parseLongOrNull(votesStr);
+        if (votes != null && currentParty != null) {
+            currentParty.setNationalVotes(votes);
+            pendingParties.add(currentParty);
         }
-
-        // National party totals are derived from candidate.nationalVotes — no separate storage needed.
     }
 
     @Override
@@ -104,7 +98,7 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
             candidate.setNationalVotes(nationalVotes);
         }
 
-        candidateRepository.save(candidate);
+        pendingCandidates.add(candidate);
     }
 
     @Override
@@ -116,6 +110,18 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         election.setNationalBlankVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_BLANCO)));
         election.setNationalInvalidVotes(parseLongOrNull(electionData.get(REJECTED_VOTES_INVALID)));
         electionRepository.save(election);
+    }
+
+    @Override
+    public void flush() {
+        if (!pendingCandidates.isEmpty()) {
+            candidateRepository.saveAll(pendingCandidates);
+            pendingCandidates.clear();
+        }
+        if (!pendingParties.isEmpty()) {
+            partyRepository.saveAll(pendingParties);
+            pendingParties.clear();
+        }
     }
 
     private Long parseLongOrNull(String value) {

@@ -72,6 +72,12 @@ abstract class AbstractParserTests implements TagAndAttributeNames {
             data.add(votesData);
             metadataCalls++;
         }
+
+        @Override
+        public void flush() {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'flush'");
+        }
     }
 
     @BeforeEach

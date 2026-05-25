@@ -18,6 +18,7 @@ public class ForumResponse {
     private String description;
     private String type;
     private String electionId;
+    private Long partyId;
     private AccountResponse author;
     private LocalDateTime dateCreated;
     private int replyCount;
