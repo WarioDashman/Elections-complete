@@ -54,7 +54,9 @@ class PartyControllerTest {
         1989,
         "Jesse Klaver",
         "Utrecht",
-        "GroenLinks"
+        "GroenLinks",
+        "https://example.com/groenlinks-biography.png",
+        "https://en.wikipedia.org/wiki/GroenLinks"
 );
 
         PartyResponse response = PartyResponse.builder()
@@ -94,7 +96,9 @@ class PartyControllerTest {
                 1966,
                 "Rob Jetten",
                 "The Hague",
-                "Democrats 66"
+                "Democrats 66",
+                "https://example.com/d66-biography.png",
+                "https://en.wikipedia.org/wiki/D66"
         );
 
         PartyResponse response = PartyResponse.builder()
