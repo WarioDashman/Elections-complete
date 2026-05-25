@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen bg-[var(--surface)]">
         <ForumCreateHeaderComponent />
 
         <div class="max-w-2xl mx-auto px-6 py-10">

@@ -158,8 +158,12 @@ function toggleParty(id: number) {
     @select-year="selectedYear = $event"
   />
 
-  <AlertBannerComponent v-if="loading" variant="loading" message="Partijgegevens laden…" />
-  <AlertBannerComponent v-else-if="error" variant="error" :message="error ?? ''" />
+  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
+    <AlertBannerComponent variant="loading" message="Partijgegevens laden…" />
+  </div>
+  <div v-else-if="error" class="max-w-6xl mx-auto px-6">
+    <AlertBannerComponent variant="error" :message="error ?? ''" />
+  </div>
 
   <template v-else>
     <!-- Party picker -->
@@ -170,7 +174,7 @@ function toggleParty(id: number) {
       @toggle="toggleParty"
     />
 
-    <div v-if="selectedIds.length === 0" class="flex items-center justify-center py-24 text-gray-400 text-sm">
+    <div v-if="selectedIds.length === 0" class="flex items-center justify-center py-24 text-[var(--color-text-muted)] text-sm">
       Selecteer minimaal één partij om te vergelijken.
     </div>
 
@@ -211,10 +215,10 @@ function toggleParty(id: number) {
       <ChesPopulismRowComponent :columns="columns" />
 
       <!-- Footer attribution -->
-      <p class="text-xs text-gray-400 text-center pb-4">
+      <p class="text-xs text-[var(--color-text-muted)] text-center pb-4">
         Partijlijst: TK{{ selectedYear }} verkiezingsuitslag.
         Politieke scores:
-        <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary)] hover:underline">
+        <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary-text)] hover:underline">
           Chapel Hill Expert Survey (CHES) 2024
         </a>
         — expertscores op basis van enquête oct–dec 2024.

@@ -31,15 +31,15 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-    <div class="bg-white border border-[#e5e7eb] rounded-xl p-5 shadow-sm" :class="$props.class">
-        <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-3">{{ title }}</h2>
+    <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl p-5 shadow-sm" :class="$props.class">
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-3">{{ title }}</h2>
 
         <!-- Key-value rows -->
         <div v-if="items?.length" class="flex flex-col gap-2.5">
             <template v-for="item in items" :key="item.label">
                 <div v-if="!item.hidden && item.value != null && item.value !== ''" class="flex justify-between text-sm">
-                    <span class="text-[#6b7280]">{{ item.label }}</span>
-                    <span class="font-medium text-[#111827]" :class="item.valueClass">{{ item.value }}</span>
+                    <span class="text-[var(--color-text-muted)]">{{ item.label }}</span>
+                    <span class="font-medium text-[var(--color-heading)]" :class="item.valueClass">{{ item.value }}</span>
                 </div>
             </template>
         </div>

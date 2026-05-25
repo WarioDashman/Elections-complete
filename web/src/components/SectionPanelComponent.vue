@@ -18,11 +18,11 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[var(--primary)] mb-6 flex items-center gap-2">
+    <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-8">
+        <h2 class="text-base font-bold text-[var(--primary-text)] mb-6 flex items-center gap-2">
             <i :class="[icon, 'text-sm', iconClass]"></i>
             {{ title }}
-            <span v-if="count != null" class="ml-auto text-xs font-normal text-gray-400">
+            <span v-if="count != null" class="ml-auto text-xs font-normal text-[var(--color-text-muted)]">
                 {{ count }} totaal
             </span>
         </h2>

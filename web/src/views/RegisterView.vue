@@ -72,65 +72,65 @@ async function handleRegister() {
     </div>
 
     <!-- Right panel -->
-    <div class="flex-1 flex flex-col items-center justify-center bg-white px-8 py-12">
+    <div class="flex-1 flex flex-col items-center justify-center bg-[var(--surface-card)] px-8 py-12">
       <div class="w-full max-w-xs flex flex-col gap-7">
 
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Account aanmaken</h1>
-          <p class="text-gray-400 text-sm mt-1">Vul je gegevens in om te beginnen</p>
+          <h1 class="text-2xl font-bold text-[var(--color-heading)]">Account aanmaken</h1>
+          <p class="text-[var(--color-text-muted)] text-sm mt-1">Vul je gegevens in om te beginnen</p>
         </div>
 
         <form @submit.prevent="handleRegister" class="flex flex-col gap-4">
 
           <div class="flex flex-col gap-1.5">
-            <label for="name" class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Naam</label>
+            <label for="name" class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Naam</label>
             <input
               id="name"
               v-model="name"
               type="text"
               required
               placeholder="Jouw naam"
-              class="w-full border-0 border-b-2 border-gray-200 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
+              class="w-full border-0 border-b-2 border-[var(--input-border)] py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="email" class="text-xs font-semibold text-gray-500 uppercase tracking-wider">E-mailadres</label>
+            <label for="email" class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">E-mailadres</label>
             <input
               id="email"
               v-model="email"
               type="email"
               required
               placeholder="jouw@email.nl"
-              class="w-full border-0 border-b-2 border-gray-200 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
+              class="w-full border-0 border-b-2 border-[var(--input-border)] py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="password" class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Wachtwoord</label>
+            <label for="password" class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Wachtwoord</label>
             <input
               id="password"
               v-model="password"
               type="password"
               required
               placeholder="••••••••"
-              class="w-full border-0 border-b-2 border-gray-200 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
+              class="w-full border-0 border-b-2 border-[var(--input-border)] py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="confirmPassword" class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Wachtwoord bevestigen</label>
+            <label for="confirmPassword" class="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Wachtwoord bevestigen</label>
             <input
               id="confirmPassword"
               v-model="confirmPassword"
               type="password"
               required
               placeholder="••••••••"
-              class="w-full border-0 border-b-2 border-gray-200 py-2.5 text-sm text-gray-900 placeholder:text-gray-300 bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
+              class="w-full border-0 border-b-2 border-[var(--input-border)] py-2.5 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-text-muted)] bg-transparent focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
 
-          <div v-if="errorMessage" class="flex items-center gap-2 text-red-500 text-xs bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+          <div v-if="errorMessage" class="flex items-center gap-2 text-[var(--color-danger-text)] text-xs bg-[var(--danger-bg-hover)] border border-[var(--danger-border)] rounded-lg px-3 py-2">
             <i class="fas fa-circle-exclamation shrink-0"></i>
             {{ errorMessage }}
           </div>
@@ -145,9 +145,9 @@ async function handleRegister() {
 
         </form>
 
-        <p class="text-center text-sm text-gray-400">
+        <p class="text-center text-sm text-[var(--color-text-muted)]">
           Al een account?
-          <RouterLink to="/login" class="text-[var(--primary)] font-semibold hover:text-[var(--accent)] transition-colors">Log hier in</RouterLink>
+          <RouterLink to="/login" class="text-[var(--primary-text)] font-semibold hover:text-[var(--accent)] transition-colors">Log hier in</RouterLink>
         </p>
 
       </div>

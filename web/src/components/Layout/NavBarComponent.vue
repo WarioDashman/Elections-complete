@@ -5,6 +5,9 @@ import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
 import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+
+const { isDark, toggle: toggleDark } = useDarkMode()
 
 const AVATAR_COLORS: Record<string, string> = {
     '#C3A456': '#15365F', '#15365F': '#ffffff', '#2563eb': '#ffffff',
@@ -103,7 +106,7 @@ const navLinks = [
       <!-- Search (centre col — expands on focus) -->
       <form @submit.prevent="submitSearch" class="w-52 focus-within:w-80 transition-[width] duration-300 ease-in-out">
         <div class="relative">
-          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
+          <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
           <input
             ref="searchInputRef"
             v-model="searchQuery"
@@ -116,6 +119,13 @@ const navLinks = [
 
       <!-- Auth (right col) -->
       <div class="flex items-center gap-2 justify-self-end">
+        <button
+          @click="toggleDark"
+          :title="isDark ? 'Lichtmodus' : 'Donkermodus'"
+          class="w-8 h-8 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
+        >
+          <i :class="isDark ? 'fas fa-sun' : 'fas fa-moon'" class="text-sm" />
+        </button>
         <NotificationBellComponent v-if="authStore.isLoggedIn" />
 
         <template v-if="authStore.isLoggedIn">

@@ -8,10 +8,10 @@
                 <span class="text-2xl font-bold" :style="{ color: avatarTextColor }">{{ initial }}</span>
             </div>
             <div>
-                <p class="text-blue-300 text-xs font-semibold uppercase tracking-widest mb-1">Mijn account</p>
+                <p class="text-white/60 text-xs font-semibold uppercase tracking-widest mb-1">Mijn account</p>
                 <h1 class="text-3xl font-bold leading-tight">{{ account.name }}</h1>
                 <div class="flex items-center gap-3 mt-1.5">
-                    <p class="text-blue-200 text-sm">{{ account.email }}</p>
+                    <p class="text-white/70 text-sm">{{ account.email }}</p>
                     <span class="px-2 py-0.5 rounded-full text-xs font-semibold"
                         :class="account.role === 'ADMIN' ? 'bg-[var(--accent)] text-[var(--primary)]' : 'bg-white/10 text-white/70'"
                     >

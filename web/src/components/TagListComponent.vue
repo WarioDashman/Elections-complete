@@ -22,9 +22,9 @@ withDefaults(defineProps<{
             :key="tag"
             class="px-2.5 py-1 text-xs font-medium rounded-full"
             :class="{
-                'bg-[var(--primary)]/10 text-[var(--primary)]': color === 'blue',
+                'bg-[var(--primary-tint)] text-[var(--primary-text)]': color === 'blue',
                 'bg-[var(--accent)]/15 text-[#7a6330]': color === 'gold',
-                'bg-gray-100 text-gray-500':       color === 'gray',
+                'bg-[var(--color-background-soft)] text-[var(--color-text-muted)]':       color === 'gray',
             }"
         >
             {{ tag }}

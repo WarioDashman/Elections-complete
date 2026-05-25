@@ -58,12 +58,12 @@ async function submitNestedReply() {
 </script>
 
 <template>
-    <div :class="['flex flex-col gap-1', depth > 0 ? 'ml-8 pl-4 border-l-2 border-gray-100' : '']">
+    <div :class="['flex flex-col gap-1', depth > 0 ? 'ml-8 pl-4 border-l-2 border-[var(--color-border)]' : '']">
         <!-- Reply card -->
         <div
             :class="[
                 'border rounded-xl p-4 flex flex-col gap-3 transition-colors',
-                isOwn(reply) ? 'border-[#15365f]/20 bg-blue-50/40' : 'border-gray-100'
+                isOwn(reply) ? 'border-[var(--primary-text)]/20 bg-[var(--primary-tint)]' : 'border-[var(--color-border)]'
             ]"
         >
             <!-- Header row -->
@@ -71,29 +71,29 @@ async function submitNestedReply() {
                 <div
                     :class="[
                         'w-7 h-7 rounded-full flex items-center justify-center shrink-0',
-                        isOwn(reply) ? 'bg-[#15365f]' : 'bg-[#15365f]/10'
+                        isOwn(reply) ? 'bg-[var(--primary)]' : 'bg-[var(--primary-tint)]'
                     ]"
                 >
-                    <span :class="['text-xs font-bold', isOwn(reply) ? 'text-white' : 'text-[#15365f]']">
+                    <span :class="['text-xs font-bold', isOwn(reply) ? 'text-white' : 'text-[var(--primary-text)]']">
                         {{ (reply.author?.name ?? 'A').charAt(0).toUpperCase() }}
                     </span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-sm font-semibold text-gray-800">
+                    <span class="text-sm font-semibold text-[var(--color-heading)]">
                         {{ isOwn(reply) ? 'Jij' : (reply.author?.name ?? 'Anoniem') }}
                     </span>
-                    <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[#15365f]/10 text-[#15365f]">
+                    <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--primary-tint)] text-[var(--primary-text)]">
                         jouw reactie
                     </span>
-                    <span v-if="depth > 0" class="text-xs text-gray-400 italic">antwoord</span>
+                    <span v-if="depth > 0" class="text-xs text-[var(--color-text-muted)] italic">antwoord</span>
                 </div>
-                <span class="text-xs text-gray-400 ml-auto">{{ formatDate(reply.dateCreated) }}</span>
+                <span class="text-xs text-[var(--color-text-muted)] ml-auto">{{ formatDate(reply.dateCreated) }}</span>
 
-                <!-- 3-dots menu for others' replies -->
+                <!-- Report button for others' replies -->
                 <div v-if="isLoggedIn && !isOwn(reply)" class="relative ml-1" @click.stop>
                     <button
                         @click="$emit('report', reply.id)"
-                        class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                        class="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-danger-text)] hover:bg-[var(--danger-bg-hover)] transition-colors"
                         title="Melden"
                     >
                         <i class="fas fa-flag text-xs"></i>
@@ -102,7 +102,7 @@ async function submitNestedReply() {
             </div>
 
             <!-- Content -->
-            <p class="text-sm text-gray-600 leading-relaxed pl-10">{{ reply.content }}</p>
+            <p class="text-sm text-[var(--color-text)] leading-relaxed pl-10">{{ reply.content }}</p>
 
             <!-- Actions -->
             <div class="pl-10 flex items-center gap-3">
@@ -113,8 +113,8 @@ async function submitNestedReply() {
                     :class="[
                         'flex items-center gap-1.5 text-xs font-medium rounded-lg px-3 py-1.5 transition-all duration-150',
                         reply.likedByMe
-                            ? 'bg-red-50 text-red-500 hover:bg-red-100'
-                            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
+                            ? 'bg-red-500/10 text-[var(--color-danger-text)] hover:bg-red-500/20'
+                            : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-soft)]',
                     ]"
                 >
                     <svg
@@ -132,7 +132,7 @@ async function submitNestedReply() {
                 <!-- Reply button -->
                 <button
                     @click="toggleReplyForm"
-                    class="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-[#15365f] hover:bg-[#15365f]/5 rounded-lg px-3 py-1.5 transition-all duration-150"
+                    class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--primary-text)] hover:bg-[var(--primary-tint)] rounded-lg px-3 py-1.5 transition-all duration-150"
                 >
                     <i class="fas fa-reply text-xs"></i>
                     Reageer
@@ -143,32 +143,32 @@ async function submitNestedReply() {
         <!-- Inline reply form -->
         <div v-if="showReplyForm" class="ml-10 mt-1 mb-2">
             <div class="flex gap-3 items-start">
-                <div class="w-6 h-6 rounded-full bg-[#15365f]/10 flex items-center justify-center shrink-0 mt-1">
-                    <i class="fas fa-reply text-[#15365f] text-[10px]"></i>
+                <div class="w-6 h-6 rounded-full bg-[var(--primary-tint)] flex items-center justify-center shrink-0 mt-1">
+                    <i class="fas fa-reply text-[var(--primary-text)] text-[10px]"></i>
                 </div>
                 <div class="flex-1 flex flex-col gap-2">
                     <textarea
                         v-model="replyContent"
                         rows="2"
                         :placeholder="`Antwoord op ${reply.author?.name ?? 'Anoniem'}…`"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#15365f]/30 focus:border-[#15365f] resize-none transition-colors"
+                        class="w-full border border-[var(--input-border)] bg-[var(--input-bg)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--input-border-focus)] resize-none transition-colors"
                         @keydown.ctrl.enter="submitNestedReply"
                     ></textarea>
                     <div class="flex items-center gap-2">
                         <button
                             @click="submitNestedReply"
                             :disabled="isSubmitting || !replyContent.trim()"
-                            class="px-4 py-1.5 bg-[#15365f] text-white text-xs font-semibold rounded-lg hover:bg-[#1c4a80] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            class="px-4 py-1.5 bg-[var(--primary)] text-white text-xs font-semibold rounded-lg hover:bg-[var(--primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             {{ isSubmitting ? 'Versturen…' : 'Verstuur' }}
                         </button>
                         <button
                             @click="showReplyForm = false; replyContent = ''"
-                            class="px-4 py-1.5 text-xs text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
+                            class="px-4 py-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] rounded-lg hover:bg-[var(--color-background-soft)] transition-colors"
                         >
                             Annuleren
                         </button>
-                        <span class="text-xs text-gray-400 ml-auto hidden sm:block">Ctrl+Enter om te versturen</span>
+                        <span class="text-xs text-[var(--color-text-muted)] ml-auto hidden sm:block">Ctrl+Enter om te versturen</span>
                     </div>
                 </div>
             </div>

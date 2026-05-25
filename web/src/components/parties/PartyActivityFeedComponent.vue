@@ -79,52 +79,52 @@ onMounted(async () => {
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
     <!-- Commissies -->
-    <div class="md:col-span-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
-      <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 flex items-center gap-2">
-        <i class="fas fa-users text-[var(--primary)]" /> Commissies
+    <div class="md:col-span-1 bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-5 flex flex-col gap-4">
+      <h3 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] flex items-center gap-2">
+        <i class="fas fa-users text-[var(--primary-text)]" /> Commissies
       </h3>
 
       <div v-if="loadingCommittees" class="flex flex-col gap-2 animate-pulse">
-        <div v-for="n in 4" :key="n" class="h-10 bg-gray-100 rounded-xl" />
+        <div v-for="n in 4" :key="n" class="h-10 bg-[var(--color-background-soft)] rounded-xl" />
       </div>
 
       <div v-else-if="committees.length" class="flex flex-col gap-2">
         <div
           v-for="c in committees"
           :key="c.naamNL"
-          class="flex items-center gap-2.5 p-2.5 rounded-xl bg-gray-50 hover:bg-[var(--primary)]/5 transition-colors"
+          class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--primary)]/5 transition-colors"
         >
           <div class="w-7 h-7 rounded-lg bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
-            <i class="fas fa-landmark text-[var(--primary)] text-[10px]" />
+            <i class="fas fa-landmark text-[var(--primary-text)] text-[10px]" />
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold text-gray-700 leading-snug line-clamp-2">{{ c.naamNL }}</p>
-            <p v-if="c.functie" class="text-[10px] text-gray-400 mt-0.5">{{ c.functie }}</p>
+            <p class="text-xs font-semibold text-[var(--color-text)] leading-snug line-clamp-2">{{ c.naamNL }}</p>
+            <p v-if="c.functie" class="text-[10px] text-[var(--color-text-muted)] mt-0.5">{{ c.functie }}</p>
           </div>
-          <span v-if="c.afkorting" class="shrink-0 text-[10px] font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-1.5 py-0.5 rounded-full">
+          <span v-if="c.afkorting" class="shrink-0 text-[10px] font-bold text-[var(--primary-text)] bg-[var(--primary-tint)] px-1.5 py-0.5 rounded-full">
             {{ c.afkorting }}
           </span>
         </div>
       </div>
 
-      <p v-else class="text-xs text-gray-400 text-center py-4">
+      <p v-else class="text-xs text-[var(--color-text-muted)] text-center py-4">
         Geen commissiedata beschikbaar.
       </p>
 
-      <p class="text-[10px] text-gray-300 mt-auto">Bron: Tweede Kamer OData API</p>
+      <p class="text-[10px] text-[var(--color-text-muted)] mt-auto">Bron: Tweede Kamer OData API</p>
     </div>
 
     <!-- Right column: debates + news -->
     <div class="md:col-span-2 flex flex-col gap-4">
 
       <!-- Upcoming debates -->
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-3">
-        <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+      <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-5 flex flex-col gap-3">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] flex items-center gap-2">
           <i class="fas fa-calendar text-[var(--accent)]" /> Aankomende debatten
         </h3>
 
         <div v-if="!debateStore.debates.length" class="flex gap-2 animate-pulse">
-          <div v-for="n in 3" :key="n" class="h-14 flex-1 bg-gray-100 rounded-xl" />
+          <div v-for="n in 3" :key="n" class="h-14 flex-1 bg-[var(--color-background-soft)] rounded-xl" />
         </div>
 
         <div v-else-if="upcomingDebates.length" class="flex flex-col gap-2">
@@ -132,33 +132,33 @@ onMounted(async () => {
             v-for="debate in upcomingDebates"
             :key="debate.id"
             to="/debattenkalender"
-            class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors no-underline group"
+            class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--surface)] transition-colors no-underline group"
           >
             <div class="shrink-0 text-center w-12">
-              <p class="text-xs font-bold text-[var(--primary)]">{{ formatDateDayMonth(debate.date) }}</p>
-              <p class="text-[10px] text-gray-400">{{ debate.time ?? 'Gehele dag' }}</p>
+              <p class="text-xs font-bold text-[var(--primary-text)]">{{ formatDateDayMonth(debate.date) }}</p>
+              <p class="text-[10px] text-[var(--color-text-muted)]">{{ debate.time ?? 'Gehele dag' }}</p>
             </div>
-            <div class="w-px h-8 bg-gray-100 shrink-0" />
+            <div class="w-px h-8 bg-[var(--color-background-soft)] shrink-0" />
             <div class="flex-1 min-w-0">
-              <p class="text-xs font-semibold text-gray-700 line-clamp-1 group-hover:text-[var(--primary)] transition-colors">
+              <p class="text-xs font-semibold text-[var(--color-text)] line-clamp-1 group-hover:text-[var(--primary-text)] transition-colors">
                 {{ debate.title.replace(/\[.*?\]/g, '').trim() }}
               </p>
-              <p v-if="debate.location" class="text-[10px] text-gray-400 mt-0.5">
+              <p v-if="debate.location" class="text-[10px] text-[var(--color-text-muted)] mt-0.5">
                 <i class="fas fa-location-dot mr-1" />{{ debate.location }}
               </p>
             </div>
           </RouterLink>
-          <RouterLink to="/debattenkalender" class="text-xs text-[var(--primary)] hover:underline mt-1 no-underline self-start">
+          <RouterLink to="/debattenkalender" class="text-xs text-[var(--primary-text)] hover:underline mt-1 no-underline self-start">
             Bekijk alle debatten →
           </RouterLink>
         </div>
 
-        <p v-else class="text-xs text-gray-400">Geen aankomende debatten gevonden.</p>
+        <p v-else class="text-xs text-[var(--color-text-muted)]">Geen aankomende debatten gevonden.</p>
       </div>
 
       <!-- Related news -->
-      <div v-if="relatedNews.length" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-3">
-        <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 flex items-center gap-2">
+      <div v-if="relatedNews.length" class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-5 flex flex-col gap-3">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] flex items-center gap-2">
           <i class="fas fa-newspaper text-amber-500" /> In het nieuws
         </h3>
 
@@ -169,18 +169,18 @@ onMounted(async () => {
             :href="article.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors no-underline group"
+            class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[var(--surface)] transition-colors no-underline group"
           >
-            <div v-if="article.imageUrl" class="w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+            <div v-if="article.imageUrl" class="w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-[var(--color-background-soft)]">
               <img :src="article.imageUrl" :alt="article.title" class="w-full h-full object-cover" />
             </div>
             <div class="flex-1 min-w-0">
-              <p class="text-xs font-semibold text-gray-700 line-clamp-2 group-hover:text-[var(--primary)] transition-colors leading-snug">
+              <p class="text-xs font-semibold text-[var(--color-text)] line-clamp-2 group-hover:text-[var(--primary-text)] transition-colors leading-snug">
                 {{ article.title }}
               </p>
-              <p class="text-[10px] text-gray-400 mt-0.5">{{ article.source }} · {{ formatDateLong(article.publishedAt) }}</p>
+              <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">{{ article.source }} · {{ formatDateLong(article.publishedAt) }}</p>
             </div>
-            <i class="fas fa-external-link-alt text-gray-300 text-[10px] shrink-0 mt-1" />
+            <i class="fas fa-arrow-up-right-from-square text-[var(--color-text-muted)] text-[10px] shrink-0 mt-1" />
           </a>
         </div>
       </div>

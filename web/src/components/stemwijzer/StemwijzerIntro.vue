@@ -11,9 +11,9 @@ defineEmits<{
 
 <template>
   <div class="max-w-2xl mx-auto">
-    <div class="bg-white border border-[#e5e7eb] rounded-xl p-8 shadow-sm">
-      <h2 class="text-xl font-semibold text-[#111827] m-0 mb-3">Hoe werkt het?</h2>
-      <p class="text-[#6b7280] leading-relaxed m-0 mb-6">
+    <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl p-8 shadow-sm">
+      <h2 class="text-xl font-semibold text-[var(--color-heading)] m-0 mb-3">Hoe werkt het?</h2>
+      <p class="text-[var(--color-text-muted)] leading-relaxed m-0 mb-6">
         Beantwoord de stellingen en ontdek welke partij het beste bij jou past.
         Je kunt het eens of oneens zijn met een stelling, of hem overslaan.
       </p>

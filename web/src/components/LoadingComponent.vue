@@ -26,7 +26,7 @@ withDefaults(defineProps<{
         }"
     >
         <i
-            class="fas fa-spinner fa-spin text-[var(--primary)]"
+            class="fas fa-spinner fa-spin text-[var(--primary-text)]"
             :class="{
                 'text-sm':  size === 'sm',
                 'text-2xl': size === 'md',
@@ -34,7 +34,7 @@ withDefaults(defineProps<{
             }"
         ></i>
         <span
-            class="text-gray-400"
+            class="text-[var(--color-text-muted)]"
             :class="{
                 'text-xs': size === 'sm',
                 'text-sm': size === 'md',
