@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
+import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
@@ -40,6 +41,29 @@ public class ForumService implements IForumService {
                 .filter(f -> !f.isDeleted() && f.getReported() < 4)
                 .map(f -> toResponseWithLike(f, jwtInfo))
                 .toList();
+    }
+
+    @Override
+    public PagedResponse<ForumResponse> getForumsPaged(
+            String search, String type, String authorId, String electionId,
+            String sort, int page, int size, JWToken jwtInfo) {
+
+        String searchParam   = (search     != null && !search.isBlank())     ? search.trim() : null;
+        String typeParam     = (type       != null && !type.isBlank())       ? type           : null;
+        String electionParam = (electionId != null && !electionId.isBlank()) ? electionId     : null;
+        UUID   authorUuid    = null;
+        if (authorId != null && !authorId.isBlank()) {
+            try { authorUuid = UUID.fromString(authorId); } catch (IllegalArgumentException ignored) {}
+        }
+
+        List<Forum> page_ = forumRepository.findPaged(searchParam, typeParam, authorUuid, electionParam, sort, page, size);
+        long total        = forumRepository.countFiltered(searchParam, typeParam, authorUuid, electionParam);
+
+        List<ForumResponse> content = page_.stream()
+                .map(f -> toResponseWithLike(f, jwtInfo))
+                .toList();
+
+        return PagedResponse.of(content, page, size, total);
     }
 
     @Override
