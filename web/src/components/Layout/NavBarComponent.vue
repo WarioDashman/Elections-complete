@@ -106,7 +106,7 @@ const navLinks = [
       <!-- Search (centre col — expands on focus) -->
       <form @submit.prevent="submitSearch" class="w-52 focus-within:w-80 transition-[width] duration-300 ease-in-out">
         <div class="relative">
-          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
+          <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
           <input
             ref="searchInputRef"
             v-model="searchQuery"
