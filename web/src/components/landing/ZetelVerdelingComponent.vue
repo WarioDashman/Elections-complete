@@ -42,7 +42,7 @@ function distributeSeats(): number[] {
   const total = ROW_RADII.reduce((a, b) => a + b, 0)
   const counts = ROW_RADII.map((r) => Math.round((r / total) * TOTAL_SEATS))
   const diff = TOTAL_SEATS - counts.reduce((a, b) => a + b, 0)
-  counts[counts.length - 1] += diff
+  counts[counts.length - 1]! += diff
   return counts
 }
 
@@ -70,8 +70,8 @@ const dots = computed<SeatDot[]>(() => {
   const result: SeatDot[] = []
   let seatIdx = 0
   for (let row = 0; row < ROW_RADII.length; row++) {
-    const r = ROW_RADII[row]
-    const n = seatsPerRow[row]
+    const r = ROW_RADII[row]!
+    const n = seatsPerRow[row]!
     const padding = 0.10 // radians of empty space at each end of the arc
     for (let i = 0; i < n; i++) {
       const angle = Math.PI - padding - ((i / (n - 1)) * (Math.PI - padding * 2))
