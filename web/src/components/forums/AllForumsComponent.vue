@@ -2,7 +2,7 @@
     <section>
         <ForumSectionHeaderComponent title="Alle onderwerpen" :count="forums.length" />
 
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm overflow-hidden">
             <!-- Skeleton while loading -->
             <template v-if="loading">
                 <SkeletonForumRowComponent v-for="n in 5" :key="n" />
@@ -14,7 +14,7 @@
                     :forum="forum"
                     :bookmarked="(bookmarkedForumIds ?? []).includes(forum.id)"
                 />
-                <div v-if="!forums.length" class="px-6 py-12 text-center text-gray-400 text-sm">
+                <div v-if="!forums.length" class="px-6 py-12 text-center text-[var(--color-text-muted)] text-sm">
                     Geen onderwerpen gevonden.
                 </div>
             </template>

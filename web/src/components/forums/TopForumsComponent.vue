@@ -11,7 +11,7 @@
             </div>
         </div>
 
-        <p v-else class="text-gray-400 text-sm">Geen uitgelichte onderwerpen beschikbaar.</p>
+        <p v-else class="text-[var(--color-text-muted)] text-sm">Geen uitgelichte onderwerpen beschikbaar.</p>
     </section>
 </template>
 

@@ -5,44 +5,44 @@
             :key="reply.id"
             :class="[
                 'border rounded-xl p-4 flex flex-col gap-3 transition-colors',
-                isOwn(reply) ? 'border-[#15365f]/20 bg-blue-50/40' : 'border-gray-100'
+                isOwn(reply) ? 'border-[var(--primary-text)]/20 bg-[var(--primary-tint)]' : 'border-[var(--color-border)]'
             ]"
         >
             <div class="flex items-center gap-3">
                 <div
                     :class="[
                         'w-7 h-7 rounded-full flex items-center justify-center shrink-0',
-                        isOwn(reply) ? 'bg-[#15365f]' : 'bg-[#15365f]/10'
+                        isOwn(reply) ? 'bg-[var(--primary)]' : 'bg-[var(--primary-tint)]'
                     ]"
                 >
-                    <span :class="['text-xs font-bold', isOwn(reply) ? 'text-white' : 'text-[#15365f]']">
+                    <span :class="['text-xs font-bold', isOwn(reply) ? 'text-white' : 'text-[var(--primary-text)]']">
                         {{ (reply.author?.name ?? 'A').charAt(0).toUpperCase() }}
                     </span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-sm font-semibold text-gray-800">
+                    <span class="text-sm font-semibold text-[var(--color-heading)]">
                         {{ isOwn(reply) ? 'Jij' : (reply.author?.name ?? 'Anoniem') }}
                     </span>
-                    <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[#15365f]/10 text-[#15365f]">jouw reactie</span>
+                    <span v-if="isOwn(reply)" class="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--primary-tint)] text-[var(--primary-text)]">jouw reactie</span>
                 </div>
-                <span class="text-xs text-gray-400 ml-auto">{{ formatDate(reply.dateCreated) }}</span>
+                <span class="text-xs text-[var(--color-text-muted)] ml-auto">{{ formatDate(reply.dateCreated) }}</span>
 
                 <!-- 3-dots menu (only for logged-in users on others' replies) -->
                 <div v-if="isLoggedIn && !isOwn(reply)" class="relative ml-1" @click.stop>
                     <button
                         @click="toggleMenu(reply.id)"
-                        class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                        class="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-soft)] transition-colors"
                         title="Opties"
                     >
-                        <i class="fas fa-ellipsis-v text-xs"></i>
+                        <i class="fas fa-ellipsis-vertical text-xs"></i>
                     </button>
                     <div
                         v-if="openMenuId === reply.id"
-                        class="absolute right-0 top-8 z-20 bg-white border border-gray-100 rounded-xl shadow-lg py-1 min-w-[140px]"
+                        class="absolute right-0 top-8 z-20 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl shadow-lg py-1 min-w-[140px]"
                     >
                         <button
                             @click="onReport(reply.id)"
-                            class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                            class="w-full text-left px-4 py-2 text-sm text-[var(--color-danger-text)] hover:bg-[var(--danger-bg-hover)] flex items-center gap-2 transition-colors"
                         >
                             <i class="fas fa-flag text-xs"></i>
                             Melden
@@ -51,7 +51,7 @@
                 </div>
             </div>
 
-            <p class="text-sm text-gray-600 leading-relaxed pl-10">{{ reply.content }}</p>
+            <p class="text-sm text-[var(--color-text)] leading-relaxed pl-10">{{ reply.content }}</p>
 
             <div class="pl-10 flex items-center">
                 <button
@@ -60,8 +60,8 @@
                     :class="[
                         'flex items-center gap-1.5 text-xs font-medium rounded-lg px-3 py-1.5 transition-all duration-150',
                         reply.likedByMe
-                            ? 'bg-red-50 text-red-500 hover:bg-red-100'
-                            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
+                            ? 'bg-red-500/10 text-[var(--color-danger-text)] hover:bg-red-500/20'
+                            : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-background-soft)]',
                     ]"
                 >
                     <svg
@@ -78,7 +78,7 @@
             </div>
         </div>
 
-        <p v-if="!replies.length" class="text-sm text-gray-400 text-center py-4">
+        <p v-if="!replies.length" class="text-sm text-[var(--color-text-muted)] text-center py-4">
             Nog geen reacties. Wees de eerste!
         </p>
     </div>
