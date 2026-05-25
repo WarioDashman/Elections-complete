@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { formatDate } from '@/utils/formatters'
 import type { Reply } from '@/types'
+import UserAvatarComponent from '@/components/UserAvatarComponent.vue'
 
 export interface ReplyNode extends Reply {
     children: ReplyNode[]
@@ -21,6 +23,7 @@ const emit = defineEmits<{
     submitReply: [payload: { content: string; parentReplyId: number }]
 }>()
 
+const router = useRouter()
 const depth = props.depth ?? 0
 const showReplyForm = ref(false)
 const replyContent = ref('')
@@ -88,15 +91,26 @@ const hasChildren = props.reply.children.length > 0
             >
                 <!-- Header -->
                 <div class="flex items-center gap-2 flex-wrap">
-                    <div
-                        :class="[
-                            'w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold',
-                            isOwn(reply) ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-tint)] text-[var(--primary-text)]'
-                        ]"
+                    <button
+                        v-if="reply.author"
+                        @click.stop="router.push({ name: 'UserProfile', params: { id: reply.author.id } })"
+                        class="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
                     >
-                        {{ (reply.author?.name ?? 'A').charAt(0).toUpperCase() }}
-                    </div>
-                    <span class="text-sm font-semibold text-[var(--color-heading)]">
+                        <UserAvatarComponent
+                            :name="reply.author?.name"
+                            :avatar-url="reply.author?.avatarUrl"
+                            :profile-color="reply.author?.profileColor"
+                            size="sm"
+                        />
+                    </button>
+                    <button
+                        v-if="reply.author && !isOwn(reply)"
+                        @click.stop="router.push({ name: 'UserProfile', params: { id: reply.author.id } })"
+                        class="text-sm font-semibold text-[var(--color-heading)] hover:text-[var(--primary-text)] transition-colors"
+                    >
+                        {{ reply.author?.name ?? 'Anoniem' }}
+                    </button>
+                    <span v-else class="text-sm font-semibold text-[var(--color-heading)]">
                         {{ isOwn(reply) ? 'Jij' : (reply.author?.name ?? 'Anoniem') }}
                     </span>
                     <span v-if="isOwn(reply)" class="text-xs px-1.5 py-0.5 rounded bg-[var(--primary-tint)] text-[var(--primary-text)]">
