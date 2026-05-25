@@ -322,13 +322,13 @@ async function handleForumLike() {
 async function handleReplyLike(replyId: number) {
     const idx = replies.value.findIndex(r => r.id === replyId)
     if (idx === -1) return
-    const prev = replies.value[idx]
+    const prev = replies.value[idx]!
     const wasLiked = prev.likedByMe
     // Optimistic update
     replies.value[idx] = { ...prev, likeCount: prev.likeCount + (wasLiked ? -1 : 1), likedByMe: !wasLiked }
     try {
         const result = await toggleReplyLike(String(replyId))
-        replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
+        replies.value[idx] = { ...replies.value[idx]!, likeCount: result.likeCount, likedByMe: result.liked }
     } catch {
         // Revert
         replies.value[idx] = prev
