@@ -59,6 +59,16 @@ public class AccountsController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    @PatchMapping(path = "me/avatar")
+    @Operation(summary = "Update the current user's avatar URL")
+    public ResponseEntity<AccountResponse> updateMyAvatar(
+            @RequestBody java.util.Map<String, String> body,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        Account account = accountService.updateAvatarUrl(
+                jwtInfo.getAccountId().toString(), body.get("avatarUrl"));
+        return ResponseEntity.ok(accountMapper.toResponse(account));
+    }
+
     @PatchMapping(path = "me/color")
     @Operation(summary = "Update the current user's profile color")
     public ResponseEntity<AccountResponse> updateMyColor(
