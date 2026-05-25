@@ -1,21 +1,21 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen bg-[var(--surface)]">
         <ForumEditHeaderComponent />
 
         <div class="max-w-2xl mx-auto px-6 py-10">
 
             <!-- Loading skeleton -->
-            <div v-if="isLoading" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col gap-6 animate-pulse">
+            <div v-if="isLoading" class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-8 flex flex-col gap-6 animate-pulse">
                 <div v-for="i in 3" :key="i" class="flex flex-col gap-2">
-                    <div class="h-3 w-24 bg-gray-100 rounded"></div>
-                    <div class="h-10 w-full bg-gray-100 rounded-xl"></div>
+                    <div class="h-3 w-24 bg-[var(--color-background-soft)] rounded"></div>
+                    <div class="h-10 w-full bg-[var(--color-background-soft)] rounded-xl"></div>
                 </div>
             </div>
 
             <!-- Not allowed -->
-            <div v-else-if="notAllowed" class="bg-white rounded-2xl border border-red-100 shadow-sm p-10 text-center">
+            <div v-else-if="notAllowed" class="bg-[var(--surface-card)] rounded-2xl border border-red-100 shadow-sm p-10 text-center">
                 <p class="text-red-400 text-sm mb-4">Je hebt geen toegang om dit onderwerp te bewerken.</p>
-                <button @click="router.push('/forums')" class="text-sm text-[#15365f] font-medium hover:underline">
+                <button @click="router.push('/forums')" class="text-sm text-[var(--primary-text)] font-medium hover:underline">
                     Terug naar forums
                 </button>
             </div>

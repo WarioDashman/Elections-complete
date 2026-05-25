@@ -200,19 +200,19 @@ onMounted(loadData)
         @select-year="(y) => { selectedYear = String(y) }"
     />
 
-    <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+    <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-3">
-            <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+            <div class="flex items-center gap-1 bg-[var(--color-background-soft)] rounded-lg p-1">
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="compareType === 'parties' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="compareType === 'parties' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                     @click="compareType = 'parties'"
                 >
                     <i class="fas fa-flag mr-1.5 text-xs"></i>Partijen
                 </button>
                 <button
                     class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
-                    :class="compareType === 'candidates' ? 'bg-white text-[var(--primary)] shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                    :class="compareType === 'candidates' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                     @click="compareType = 'candidates'"
                 >
                     <i class="fas fa-user mr-1.5 text-xs"></i>Kandidaten
@@ -245,7 +245,7 @@ onMounted(loadData)
                 />
 
                 <div class="flex items-center justify-center md:pt-10">
-                    <span class="text-2xl font-black text-[var(--primary)] bg-[#F0F4F8] rounded-full w-12 h-12 flex items-center justify-center border border-[#dde1e7]">
+                    <span class="text-2xl font-black text-[var(--primary-text)] bg-[var(--surface)] rounded-full w-12 h-12 flex items-center justify-center border border-[var(--color-border)]">
                         VS
                     </span>
                 </div>
@@ -277,17 +277,17 @@ onMounted(loadData)
 
             <div
                 v-if="!bothSelected"
-                class="flex flex-col items-center justify-center py-16 text-center border border-dashed border-[#d1d5db] rounded-xl bg-[#f9fafb]"
+                class="flex flex-col items-center justify-center py-16 text-center border border-dashed border-[var(--color-border-hover)] rounded-xl bg-[var(--surface)]"
             >
                 <div class="text-4xl mb-4">⚖️</div>
-                <p class="text-[#6b7280] text-sm">Selecteer twee {{ compareType === 'parties' ? 'partijen' : 'kandidaten' }} hierboven om de vergelijking te zien.</p>
+                <p class="text-[var(--color-text-muted)] text-sm">Selecteer twee {{ compareType === 'parties' ? 'partijen' : 'kandidaten' }} hierboven om de vergelijking te zien.</p>
             </div>
 
             <div
                 v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !scopeLoading"
-                class="flex flex-col items-center justify-center py-12 text-center border border-dashed border-[#d1d5db] rounded-xl bg-[#f9fafb]"
+                class="flex flex-col items-center justify-center py-12 text-center border border-dashed border-[var(--color-border-hover)] rounded-xl bg-[var(--surface)]"
             >
-                <p class="text-[#6b7280] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : 'gemeente' }} hierboven om de regionale stemmen te zien.</p>
+                <p class="text-[var(--color-text-muted)] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : 'gemeente' }} hierboven om de regionale stemmen te zien.</p>
             </div>
 
             <template v-else-if="bothSelected && scopeReady">
@@ -315,11 +315,11 @@ onMounted(loadData)
                 </div>
 
                 <div v-if="winner === 'tie'" class="text-center py-2">
-                    <span class="text-sm text-[#6b7280] font-medium">🤝 Gelijkspel</span>
+                    <span class="text-sm text-[var(--color-text-muted)] font-medium">🤝 Gelijkspel</span>
                 </div>
 
-                <div class="bg-white border border-[#e5e7eb] rounded-xl p-6 shadow-sm">
-                    <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-6">
+                <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl p-6 shadow-sm">
+                    <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-6">
                         Stemmen vergelijking — {{ scopeLabel }}
                     </h2>
                     <ChartComponent
@@ -331,11 +331,11 @@ onMounted(loadData)
                     <div class="flex items-center justify-center gap-8 mt-4">
                         <div class="flex items-center gap-2">
                             <span class="w-3 h-3 rounded-sm bg-[var(--primary)] shrink-0"></span>
-                            <span class="text-sm text-[#374151] font-medium">{{ labelA }}</span>
+                            <span class="text-sm text-[var(--color-text)] font-medium">{{ labelA }}</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="w-3 h-3 rounded-sm bg-[var(--accent)] shrink-0"></span>
-                            <span class="text-sm text-[#374151] font-medium">{{ labelB }}</span>
+                            <span class="text-sm text-[var(--color-text)] font-medium">{{ labelB }}</span>
                         </div>
                     </div>
                 </div>

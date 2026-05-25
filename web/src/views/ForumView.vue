@@ -78,7 +78,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-[var(--surface)]">
     <PageHeroComponent
       title="Politieke Discussies"
       :description="selectedYear === 'all' ? 'Discussieer mee over alle Tweede Kamerverkiezingen.' : `Discussieer mee over verkiezingen, formatie en coalitievorming rondom TK${selectedYear}.`"
@@ -92,7 +92,7 @@ onMounted(() => {
       <RouterLink
         v-if="authStore.isLoggedIn"
         to="/forums/new"
-        class="ml-4 px-5 py-2.5 bg-white text-[#15365f] text-sm font-bold rounded-lg hover:bg-blue-50 transition-colors no-underline"
+        class="ml-4 px-5 py-2.5 bg-white/15 text-white text-sm font-bold rounded-lg hover:bg-white/25 transition-colors no-underline border border-white/20"
       >
         + Nieuw onderwerp
       </RouterLink>
