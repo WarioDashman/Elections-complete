@@ -5,11 +5,16 @@ import java.util.List;
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
+import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.security.JWToken;
 
 public interface IForumService {
 
     List<ForumResponse> getAllForums(JWToken jwtInfo);
+
+    PagedResponse<ForumResponse> getForumsPaged(
+            String search, String type, String authorId, String electionId,
+            String sort, int page, int size, JWToken jwtInfo);
 
     ForumResponse getForumById(String id, JWToken jwtInfo);
 

@@ -13,6 +13,14 @@ export interface Forum {
     likedByMe: boolean
 }
 
+export interface ForumPage {
+    content: Forum[]
+    page: number
+    size: number
+    totalElements: number
+    totalPages: number
+}
+
 export interface ForumRequest {
     title: string
     description: string
