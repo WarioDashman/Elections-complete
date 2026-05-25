@@ -6,6 +6,7 @@ const props = defineProps<{
     description?: string
     subtitle?: string
     error?: string | null
+    icon?: string
     // stat block (optional)
     statValue?: number | string
     statLabel?: string
@@ -48,7 +49,10 @@ const yearSublabel = (year: number | string) =>
                 <p class="text-white/60 text-xs font-semibold uppercase tracking-widest mb-3">
                     {{ subtitle ?? 'Tweede Kamer' }}
                 </p>
-                <h1 class="text-4xl font-bold leading-tight m-0">{{ title }}</h1>
+                <div class="flex items-center gap-3">
+                    <i v-if="icon" :class="[icon, 'text-[var(--accent)] text-lg']"></i>
+                    <h1 class="text-4xl font-bold leading-tight m-0">{{ title }}</h1>
+                </div>
                 <p v-if="description" class="text-white/70 text-sm mt-3 max-w-lg leading-relaxed">
                     {{ description }}
                 </p>
