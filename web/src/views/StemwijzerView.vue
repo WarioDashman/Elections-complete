@@ -130,7 +130,7 @@ function restart() {
 <template>
     <!-- Hero banner -->
     <div class="bg-[var(--primary)] text-white px-6 py-10">
-        <div class="max-w-3xl mx-auto">
+        <div class="max-w-6xl mx-auto">
             <div class="flex items-center gap-3 mb-2">
                 <i class="fas fa-check-to-slot text-[var(--accent)] text-lg"></i>
                 <h1 class="text-4xl font-bold leading-tight">Stemwijzer</h1>
