@@ -1,5 +1,6 @@
 package com.sem3_5.elections.service;
 
+import com.sem3_5.elections.dto.PartyPositionDto;
 import com.sem3_5.elections.model.PartyPosition;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.repository.PartyPositionRepository;
@@ -30,13 +31,24 @@ public class VotingGuideService {
         return questionRepository.findAll();
     }
 
+    /** Returns all party positions so the frontend can show a per-question breakdown. */
+    public List<PartyPositionDto> getAllPartyPositions() {
+        return partyPositionRepository.findAll().stream()
+                .map(p -> new PartyPositionDto(
+                        p.getQuestion().getId(),
+                        p.getPartyName(),
+                        p.getPosition().name()))
+                .toList();
+    }
+
     /**
      * Calculates how well each party matches the user's answers.
      *
      * @param userAnswers map of questionId → "AGREE", "DISAGREE", or "SKIP"
+     * @param weights     map of questionId → weight multiplier (1 = normal, 2 = important)
      * @return list of party match results sorted by match percentage descending
      */
-    public List<PartyMatchResult> calculateMatches(Map<Long, String> userAnswers) {
+    public List<PartyMatchResult> calculateMatches(Map<Long, String> userAnswers, Map<Long, Integer> weights) {
         List<PartyPosition> allPositions = partyPositionRepository.findAll();
 
         // Group positions by party name
@@ -46,12 +58,13 @@ public class VotingGuideService {
                     .add(position);
         }
 
-        // Count how many questions the user answered (not skipped)
-        long answeredCount = userAnswers.values().stream()
-                .filter(answer -> !answer.equals("SKIP"))
-                .count();
+        // Sum of weights for answered (non-skipped) questions
+        double totalWeight = userAnswers.entrySet().stream()
+                .filter(e -> !e.getValue().equals("SKIP"))
+                .mapToInt(e -> weights != null ? weights.getOrDefault(e.getKey(), 1) : 1)
+                .sum();
 
-        if (answeredCount == 0) {
+        if (totalWeight == 0) {
             return List.of();
         }
 
@@ -64,21 +77,23 @@ public class VotingGuideService {
             double matchPoints = 0;
 
             for (PartyPosition partyPosition : positions) {
-                String userAnswer = userAnswers.get(partyPosition.getQuestion().getId());
+                Long qId = partyPosition.getQuestion().getId();
+                String userAnswer = userAnswers.get(qId);
                 if (userAnswer == null || userAnswer.equals("SKIP")) {
                     continue;
                 }
 
+                int weight = (weights != null) ? weights.getOrDefault(qId, 1) : 1;
                 PartyPosition.Position partyStance = partyPosition.getPosition();
 
                 if (partyStance == PartyPosition.Position.NEUTRAL) {
-                    matchPoints += 0.5;
+                    matchPoints += 0.5 * weight;
                 } else if (userAnswer.equals(partyStance.name())) {
-                    matchPoints += 1.0;
+                    matchPoints += 1.0 * weight;
                 }
             }
 
-            int matchPercentage = (int) Math.round((matchPoints / answeredCount) * 100);
+            int matchPercentage = (int) Math.round((matchPoints / totalWeight) * 100);
             results.add(new PartyMatchResult(partyName, matchPercentage));
         }
 

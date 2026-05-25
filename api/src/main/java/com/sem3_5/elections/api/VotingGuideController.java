@@ -1,5 +1,7 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.PartyPositionDto;
+import com.sem3_5.elections.dto.VotingGuideRequest;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.service.VotingGuideService;
 import com.sem3_5.elections.service.VotingGuideService.PartyMatchResult;
@@ -39,14 +41,24 @@ public class VotingGuideController {
     }
 
     /**
-     * Accepts the user's answers and returns parties ranked by how well they match.
-     *
-     * @param answers map of questionId → "AGREE", "DISAGREE", or "SKIP"
-     * @return ranked list of party match results
+     * Returns all party positions so the frontend can render a per-question breakdown.
+     */
+    @GetMapping("party-positions")
+    @Operation(summary = "Get all party positions for every question")
+    public List<PartyPositionDto> getPartyPositions() {
+        return votingGuideService.getAllPartyPositions();
+    }
+
+    /**
+     * Accepts the user's answers (and optional weights) and returns parties ranked by match.
+     * weights: map of questionId → multiplier (1 = normal, 2 = important/double weight)
      */
     @PostMapping("results")
     @Operation(summary = "Submit answers and get ranked party match results")
-    public ResponseEntity<List<PartyMatchResult>> getResults(@RequestBody Map<Long, String> answers) {
-        return ResponseEntity.ok(votingGuideService.calculateMatches(answers));
+    public ResponseEntity<List<PartyMatchResult>> getResults(@RequestBody VotingGuideRequest request) {
+        return ResponseEntity.ok(votingGuideService.calculateMatches(
+                request.answers() != null ? request.answers() : Map.of(),
+                request.weights()
+        ));
     }
 }
