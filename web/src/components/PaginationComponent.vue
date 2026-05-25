@@ -50,9 +50,7 @@ const visiblePages = computed(() => {
                hover:border-[var(--primary-text)] hover:text-[var(--primary-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         @click="emit('update:page', page - 1)"
       >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
+        <i class="fas fa-chevron-left text-xs"></i>
         Vorige
       </button>
 
@@ -83,9 +81,7 @@ const visiblePages = computed(() => {
         @click="emit('update:page', page + 1)"
       >
         Volgende
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <i class="fas fa-chevron-right text-xs"></i>
       </button>
     </div>
   </div>

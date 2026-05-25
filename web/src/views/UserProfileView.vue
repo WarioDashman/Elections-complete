@@ -11,9 +11,7 @@
                         @click="router.back()"
                         class="flex items-center gap-2 text-white/60 hover:text-white text-sm mb-6 transition-colors group"
                     >
-                        <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
+                        <i class="fas fa-chevron-left text-xs group-hover:-translate-x-0.5 transition-transform"></i>
                         Terug
                     </button>
 

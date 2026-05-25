@@ -5,9 +5,7 @@
         <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--primary-text)]/20 shadow-sm overflow-hidden">
             <div class="px-6 py-3 bg-[var(--primary-tint)] border-b border-[var(--primary-text)]/10 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[var(--primary-text)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
+                    <i class="fas fa-user text-sm text-[var(--primary-text)]"></i>
                     <span class="text-xs font-semibold text-[var(--primary-text)]">Geplaatst door jou</span>
                 </div>
 
@@ -19,18 +17,14 @@
                             :disabled="page === 0"
                             class="w-7 h-7 flex items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--primary-text)] hover:text-[var(--primary-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
+                            <i class="fas fa-chevron-left text-[10px]"></i>
                         </button>
                         <button
                             @click="page++"
                             :disabled="page >= totalPages - 1"
                             class="w-7 h-7 flex items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--primary-text)] hover:text-[var(--primary-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
+                            <i class="fas fa-chevron-right text-[10px]"></i>
                         </button>
                     </div>
                 </div>
