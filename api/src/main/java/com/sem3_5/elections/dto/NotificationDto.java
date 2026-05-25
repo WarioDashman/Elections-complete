@@ -10,6 +10,8 @@ public record NotificationDto(
         Long partyId,
         String partyName,
         Long forumId,
+        String actorId,
+        String actorName,
         boolean read,
         LocalDateTime createdAt
 ) {}
