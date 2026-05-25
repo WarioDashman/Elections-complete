@@ -28,7 +28,7 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col md:flex-row min-h-0">
+  <div class="flex-1 flex flex-col md:flex-row">
 
     <!-- Left panel -->
     <div class="hidden md:flex flex-col bg-[var(--primary)] w-[52%] shrink-0 relative overflow-hidden px-14 py-14">
