@@ -165,7 +165,7 @@ onMounted(() => debateStore.fetchDebates())
       <div class="flex flex-col items-center shrink-0 pt-0.5">
         <div
           class="w-4 h-4 rounded-full shrink-0"
-          :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary)]'"
+          :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary-text)]'"
         />
         <div class="w-px flex-1 bg-[var(--color-border)] mt-1" />
       </div>
