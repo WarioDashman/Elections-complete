@@ -76,6 +76,7 @@ const visibleParties = computed(() => {
 <template>
   <PageHeroComponent
     title="Politieke Partijen"
+    icon="fas fa-flag"
     :description="selectedYear === 'all' ? 'Bekijk alle deelnemende partijen over alle Tweede Kamerverkiezingen.' : `Bekijk alle deelnemende partijen aan de Tweede Kamerverkiezingen van ${selectedYear}.`"
     :stat-value="loading ? '—' : parties.length"
     stat-label="Partijen"
