@@ -75,6 +75,7 @@
                         @toggle-like="handleReplyLike"
                         @report="(replyId) => openReportModal('reply', replyId)"
                         @require-login="showLoginModal = true"
+                        @submit-reply="({ content, parentReplyId }) => handleReplySubmit({ content, parentReplyId })"
                     />
 
                     <hr class="border-gray-100" />
@@ -281,7 +282,7 @@ async function fetchReplies() {
     }
 }
 
-async function handleReplySubmit(payload: { content: string }) {
+async function handleReplySubmit(payload: { content: string; parentReplyId?: number | null }) {
     if (!formId.value) return
     isSubmitting.value = true
     submitError.value = null
@@ -289,6 +290,7 @@ async function handleReplySubmit(payload: { content: string }) {
         const created = await createReply({
             forumId: formId.value,
             content: payload.content.trim(),
+            parentReplyId: payload.parentReplyId ?? null,
         })
         replies.value.push(created)
     } catch {
