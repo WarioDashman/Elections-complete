@@ -1,100 +1,108 @@
 <template>
     <div class="min-h-screen bg-[var(--surface)]">
 
-        <!-- ── Hero header ──────────────────────────────────────────── -->
-        <div class="bg-[var(--primary)] text-white px-6 py-12">
-            <div class="max-w-4xl mx-auto">
-                <button
-                    @click="router.back()"
-                    class="flex items-center gap-2 text-white/60 hover:text-white text-sm mb-8 transition-colors group"
-                >
-                    <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                    Terug
-                </button>
+        <!-- ── Hero header + stats bar (sticky) ───────────────────────── -->
+        <div class="sticky top-14 z-10">
 
-                <!-- Loading skeleton -->
-                <div v-if="isLoading" class="animate-pulse flex items-center gap-5">
-                    <div class="w-20 h-20 rounded-full bg-white/15"></div>
-                    <div class="flex flex-col gap-2">
-                        <div class="h-7 w-48 bg-white/15 rounded"></div>
-                        <div class="h-4 w-32 bg-white/10 rounded"></div>
-                    </div>
-                </div>
+            <!-- Hero -->
+            <div class="bg-[var(--primary)] text-white px-6 py-10">
+                <div class="max-w-4xl mx-auto">
+                    <button
+                        @click="router.back()"
+                        class="flex items-center gap-2 text-white/60 hover:text-white text-sm mb-6 transition-colors group"
+                    >
+                        <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Terug
+                    </button>
 
-                <!-- Profile header -->
-                <div v-else-if="profile" class="flex flex-wrap items-center gap-6">
-                    <!-- Avatar -->
-                    <UserAvatarComponent
-                        :name="profile.name"
-                        :avatar-url="profile.avatarUrl"
-                        :profile-color="profile.profileColor"
-                        size="xl"
-                        class="ring-4 ring-white/20"
-                    />
-
-                    <div class="flex-1 min-w-0">
-                        <h1 class="text-3xl font-bold">{{ profile.name }}</h1>
-                        <p v-if="profile.memberSince" class="text-white/60 text-sm mt-1">
-                            Lid sinds {{ formatDateLong(profile.memberSince) }}
-                        </p>
-
-                        <!-- Follow button (only when logged in and not own profile) -->
-                        <div v-if="authStore.isLoggedIn && !isOwnProfile" class="mt-4">
-                            <button
-                                @click="toggleFollow"
-                                :disabled="followLoading"
-                                :class="[
-                                    'flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all',
-                                    profile.followedByMe
-                                        ? 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
-                                        : 'bg-[var(--accent)] text-[var(--primary)] hover:bg-[#d4b96a]',
-                                    followLoading ? 'opacity-60 cursor-not-allowed' : ''
-                                ]"
-                            >
-                                <i :class="profile.followedByMe ? 'fas fa-user-minus' : 'fas fa-user-plus'" class="text-xs"></i>
-                                {{ profile.followedByMe ? 'Ontvolgen' : 'Volgen' }}
-                            </button>
+                    <!-- Loading skeleton -->
+                    <div v-if="isLoading" class="animate-pulse flex items-center gap-5">
+                        <div class="w-20 h-20 rounded-full bg-white/15"></div>
+                        <div class="flex flex-col gap-2">
+                            <div class="h-7 w-48 bg-white/15 rounded"></div>
+                            <div class="h-4 w-32 bg-white/10 rounded"></div>
                         </div>
-                        <p v-else-if="!authStore.isLoggedIn" class="mt-4">
-                            <RouterLink to="/login" class="text-[var(--accent)] text-sm font-medium hover:underline">
-                                Log in om te volgen
-                            </RouterLink>
-                        </p>
+                    </div>
+
+                    <!-- Profile header -->
+                    <div v-else-if="profile" class="flex flex-wrap items-center gap-6">
+                        <!-- Avatar -->
+                        <UserAvatarComponent
+                            :name="profile.name"
+                            :avatar-url="profile.avatarUrl"
+                            :profile-color="profile.profileColor"
+                            size="xl"
+                            class="ring-4 ring-white/20 shrink-0"
+                        />
+
+                        <div class="flex-1 min-w-0">
+                            <h1 class="text-3xl font-bold leading-tight truncate">{{ profile.name }}</h1>
+                            <p v-if="profile.memberSince" class="text-white/60 text-sm mt-1">
+                                Lid sinds {{ formatDateLong(profile.memberSince) }}
+                            </p>
+
+                            <!-- Followers / following counts -->
+                            <div class="flex items-center gap-5 mt-3">
+                                <div>
+                                    <span class="text-white font-bold text-lg">{{ profile.followerCount }}</span>
+                                    <span class="text-white/60 text-sm ml-1.5">volgers</span>
+                                </div>
+                                <div class="w-px h-4 bg-white/20"></div>
+                                <div>
+                                    <span class="text-white font-bold text-lg">{{ profile.followingCount }}</span>
+                                    <span class="text-white/60 text-sm ml-1.5">volgend</span>
+                                </div>
+                            </div>
+
+                            <!-- Follow button (only when logged in and not own profile) -->
+                            <div v-if="authStore.isLoggedIn && !isOwnProfile" class="mt-4">
+                                <button
+                                    @click="toggleFollow"
+                                    :disabled="followLoading"
+                                    :class="[
+                                        'flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer',
+                                        profile.followedByMe
+                                            ? 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
+                                            : 'bg-[var(--accent)] text-[var(--primary)] hover:bg-[#d4b96a]',
+                                        followLoading ? 'opacity-60 cursor-not-allowed' : ''
+                                    ]"
+                                >
+                                    <i :class="profile.followedByMe ? 'fas fa-user-minus' : 'fas fa-user-plus'" class="text-xs"></i>
+                                    {{ profile.followedByMe ? 'Ontvolgen' : 'Volgen' }}
+                                </button>
+                            </div>
+                            <p v-else-if="!authStore.isLoggedIn" class="mt-4">
+                                <RouterLink to="/login" class="text-[var(--accent)] text-sm font-medium hover:underline">
+                                    Log in om te volgen
+                                </RouterLink>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- ── Stats bar ─────────────────────────────────────────────── -->
-        <div v-if="profile" class="bg-[var(--surface-card)] border-b border-[var(--color-border)]">
-            <div class="max-w-4xl mx-auto px-6 py-5 flex flex-wrap gap-8">
-                <div class="text-center">
-                    <p class="text-2xl font-bold text-[var(--color-heading)]">{{ profile.forumCount }}</p>
-                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Forums</p>
-                </div>
-                <div class="w-px bg-[var(--color-border)]"></div>
-                <div class="text-center">
-                    <p class="text-2xl font-bold text-[var(--color-heading)]">{{ profile.replyCount }}</p>
-                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Reacties</p>
-                </div>
-                <div class="w-px bg-[var(--color-border)]"></div>
-                <div class="text-center">
-                    <p class="text-2xl font-bold text-[var(--color-heading)]">{{ profile.totalLikesReceived + profile.totalReplyLikesReceived }}</p>
-                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Likes ontvangen</p>
-                </div>
-                <div class="w-px bg-[var(--color-border)]"></div>
-                <div class="text-center">
-                    <p class="text-2xl font-bold text-[var(--color-heading)]">{{ profile.followerCount }}</p>
-                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Volgers</p>
-                </div>
-                <div class="w-px bg-[var(--color-border)]"></div>
-                <div class="text-center">
-                    <p class="text-2xl font-bold text-[var(--color-heading)]">{{ profile.followingCount }}</p>
-                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Volgend</p>
+            <!-- Stats bar -->
+            <div v-if="profile" class="bg-[var(--surface-card)] border-b border-[var(--color-border)]">
+                <div class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap gap-8">
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-[var(--color-heading)]">{{ profile.forumCount }}</p>
+                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Forums</p>
+                    </div>
+                    <div class="w-px bg-[var(--color-border)]"></div>
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-[var(--color-heading)]">{{ profile.replyCount }}</p>
+                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Reacties</p>
+                    </div>
+                    <div class="w-px bg-[var(--color-border)]"></div>
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-[var(--accent)]">{{ profile.totalLikesReceived + profile.totalReplyLikesReceived }}</p>
+                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5 uppercase tracking-wider">Likes ontvangen</p>
+                    </div>
                 </div>
             </div>
+
         </div>
 
         <!-- ── Main content ───────────────────────────────────────────── -->
@@ -167,30 +175,6 @@
                         >
                             Bekijk alle {{ profile.forumCount }} forums
                         </RouterLink>
-                    </div>
-                </section>
-
-                <!-- About / activity card -->
-                <section class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-6 flex flex-col gap-4">
-                    <h2 class="text-sm font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Activiteit</h2>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div class="bg-[var(--surface)] rounded-xl p-4 text-center">
-                            <p class="text-lg font-bold text-[var(--primary-text)]">{{ profile.forumCount }}</p>
-                            <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Forums aangemaakt</p>
-                        </div>
-                        <div class="bg-[var(--surface)] rounded-xl p-4 text-center">
-                            <p class="text-lg font-bold text-[var(--primary-text)]">{{ profile.replyCount }}</p>
-                            <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Reacties geplaatst</p>
-                        </div>
-                        <div class="bg-[var(--surface)] rounded-xl p-4 text-center">
-                            <p class="text-lg font-bold text-[var(--accent)]">{{ profile.totalLikesReceived }}</p>
-                            <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Forum likes</p>
-                        </div>
-                        <div class="bg-[var(--surface)] rounded-xl p-4 text-center">
-                            <p class="text-lg font-bold text-[var(--accent)]">{{ profile.totalReplyLikesReceived }}</p>
-                            <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Reactie likes</p>
-                        </div>
                     </div>
                 </section>
 
