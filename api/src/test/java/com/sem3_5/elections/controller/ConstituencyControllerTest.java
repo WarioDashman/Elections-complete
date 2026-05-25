@@ -27,14 +27,11 @@ class ConstituencyControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Mock
+    @MockBean
     private IConstituencyService constituencyService;
 
-    @Mock
+    @MockBean
     private ConstituencyMapper constituencyMapper;
-
-    @InjectMocks
-    private ConstituencyController constituencyController;
 
     @Test
     void shouldReturnConstituenciesAsJson() throws Exception {
