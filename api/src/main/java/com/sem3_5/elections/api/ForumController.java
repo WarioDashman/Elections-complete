@@ -1,7 +1,5 @@
 package com.sem3_5.elections.api;
 
-import java.util.List;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,11 +9,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
+import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IForumService;
@@ -33,10 +33,18 @@ public class ForumController {
     private final IForumService forumService;
 
     @GetMapping
-    @Operation(summary = "Get all forums")
-    public ResponseEntity<List<ForumResponse>> getForums(
+    @Operation(summary = "Get forums (paginated)")
+    public ResponseEntity<PagedResponse<ForumResponse>> getForums(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String authorId,
+            @RequestParam(required = false) String electionId,
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "10") int size,
             @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        return ResponseEntity.ok(forumService.getAllForums(jwtInfo));
+        return ResponseEntity.ok(
+                forumService.getForumsPaged(search, type, authorId, electionId, sort, page, size, jwtInfo));
     }
 
     @GetMapping("/{id}")
