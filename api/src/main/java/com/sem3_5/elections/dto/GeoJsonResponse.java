@@ -5,11 +5,13 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class GeoJsonResponse {
     private String type = "FeatureCollection";
-    private List<ConstituencyMapFeature> features;
+    private List<GeoJsonFeature> features;
 }
