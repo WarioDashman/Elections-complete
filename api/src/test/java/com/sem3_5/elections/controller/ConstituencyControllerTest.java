@@ -69,8 +69,10 @@ class ConstituencyControllerTest {
         Constituency constituency = new Constituency();
         constituency.setId(1L);
 
-        ConstituencyResponse response = new ConstituencyResponse();
-        response.setId(1L);
+        ConstituencyResponse response = ConstituencyResponse.builder()
+                .id(1L)
+                .name("Amsterdam")
+                .build();
 
         when(constituencyService.getConstituencyById(1L)).thenReturn(constituency);
         when(constituencyMapper.toResponse(constituency)).thenReturn(response);
