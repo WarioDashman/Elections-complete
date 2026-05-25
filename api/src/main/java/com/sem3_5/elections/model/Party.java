@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,10 +18,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * A model that is responsible for handling Party data that is stored in the database. 
+ * For now, we only track the name and all the candidates for this party that are on one or more candidate lists.
  */
+
 @Entity
-@Table(name = "parties", uniqueConstraints = { @UniqueConstraint(columnNames = {"election_id", "affiliation_id"}) })
+@Table(name = "parties", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"election_id", "affiliation_id"})
+})
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -30,15 +32,10 @@ import lombok.Setter;
 public class Party {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id; 
-    @Column(name = "name")
+    private Long id;
     private String name;
-    @Column(name = "affiliation_id")
-    private Long affiliationId;
-    @Column(name = "election_id")
+    private Long affiliationId;   // the numeric Id from AffiliationIdentifier in the vote XML files, e.g. 1
     private String electionId;
-    @Column(name = "elected")
     private boolean elected;
 
     @Transient
