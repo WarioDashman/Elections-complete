@@ -44,22 +44,22 @@
                 </div>
 
                 <div v-if="forum?.author" class="flex items-center gap-2 mt-3">
-                    <UserAvatarComponent
-                        :name="forum.author.name"
-                        :avatar-url="forum.author.avatarUrl"
-                        :profile-color="forum.author.profileColor"
-                        size="sm"
-                        class="ring-2 ring-white/20"
-                    />
-                    <span class="text-white/60 text-sm">
-                        Door
-                        <button
-                            @click="router.push({ name: 'UserProfile', params: { id: forum.author.id } })"
-                            class="text-white font-medium hover:underline ml-1"
-                        >
+                    <span class="text-white/60 text-sm">Door</span>
+                    <button
+                        @click="router.push({ name: 'UserProfile', params: { id: forum.author.id } })"
+                        class="flex items-center gap-1.5 cursor-pointer group"
+                    >
+                        <UserAvatarComponent
+                            :name="forum.author.name"
+                            :avatar-url="forum.author.avatarUrl"
+                            :profile-color="forum.author.profileColor"
+                            size="sm"
+                            class="ring-2 ring-white/20 group-hover:ring-white/50 transition-all"
+                        />
+                        <span class="text-white font-medium text-sm group-hover:underline">
                             {{ forum.author.name }}
-                        </button>
-                    </span>
+                        </span>
+                    </button>
                 </div>
             </template>
         </div>
