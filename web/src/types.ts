@@ -151,6 +151,12 @@ export interface PartyMatchResult {
     matchPercentage: number
 }
 
+export interface PartyPositionDto {
+    questionId: number
+    partyName: string
+    position: 'AGREE' | 'DISAGREE' | 'NEUTRAL'
+}
+
 export interface Candidate {
   id: number
   electionId?: string
