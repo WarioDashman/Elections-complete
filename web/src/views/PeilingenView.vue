@@ -86,6 +86,7 @@ function formatDate(iso: string) {
 <template>
   <PageHeroComponent
     title="Peilingen"
+    icon="fas fa-chart-bar"
     subtitle="Verkiezingen"
     description="Zetelpeilingen vergeleken met de officiële verkiezingsuitslag"
     :years="availableYears"
