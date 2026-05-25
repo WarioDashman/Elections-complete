@@ -130,45 +130,53 @@ function restart() {
 <template>
     <!-- Hero banner -->
     <div class="bg-[var(--primary)] text-white px-6 py-10">
-        <div class="max-w-6xl mx-auto">
-            <div class="flex items-center gap-3 mb-2">
-                <i class="fas fa-check-to-slot text-[var(--accent)] text-lg"></i>
-                <h1 class="text-4xl font-bold leading-tight">Stemwijzer</h1>
-            </div>
-            <p class="text-white/60 text-base">
-                Ontdek welke partij het beste bij jouw standpunten past
-            </p>
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-6 flex-wrap">
 
-            <!-- Stats on intro step -->
-            <div v-if="step === 'intro'" class="mt-6 flex items-center gap-6">
-                <div class="flex items-center gap-2 text-white/80">
-                    <i class="fas fa-list-check text-[var(--accent)] text-sm"></i>
-                    <span class="text-sm font-semibold">{{ questions.length || 10 }} stellingen</span>
+            <!-- Left: title -->
+            <div>
+                <div class="flex items-center gap-3 mb-2">
+                    <i class="fas fa-check-to-slot text-[var(--accent)] text-lg"></i>
+                    <h1 class="text-4xl font-bold leading-tight">Stemwijzer</h1>
                 </div>
-                <div class="w-px h-4 bg-white/20"></div>
-                <div class="flex items-center gap-2 text-white/80">
-                    <i class="fas fa-clock text-[var(--accent)] text-sm"></i>
-                    <span class="text-sm font-semibold">~3 minuten</span>
-                </div>
-                <div class="w-px h-4 bg-white/20"></div>
-                <div class="flex items-center gap-2 text-white/80">
-                    <i class="fas fa-building-columns text-[var(--accent)] text-sm"></i>
-                    <span class="text-sm font-semibold">10 partijen</span>
+                <p class="text-white/60 text-base">
+                    Ontdek welke partij het beste bij jouw standpunten past
+                </p>
+
+                <!-- Progress indicator when in questions step -->
+                <div v-if="step === 'questions'" class="mt-4 flex items-center gap-3 text-sm text-white/70">
+                    <i class="fas fa-list-check text-xs"></i>
+                    <span>Stelling {{ currentIndex + 1 }} / {{ questions.length }}</span>
+                    <span class="text-white/30">·</span>
+                    <span>{{ Object.keys(answers).length }} beantwoord</span>
+                    <span v-if="Object.values(weights).some(w => w === 2)" class="text-white/30">·</span>
+                    <span v-if="Object.values(weights).some(w => w === 2)" class="flex items-center gap-1 text-[var(--accent)]">
+                        <i class="fas fa-star text-[10px]"></i>
+                        {{ Object.values(weights).filter(w => w === 2).length }} belangrijk
+                    </span>
                 </div>
             </div>
 
-            <!-- Progress indicator when in questions step -->
-            <div v-if="step === 'questions'" class="mt-4 flex items-center gap-3 text-sm text-white/70">
-                <i class="fas fa-list-check text-xs"></i>
-                <span>Stelling {{ currentIndex + 1 }} / {{ questions.length }}</span>
-                <span class="text-white/30">·</span>
-                <span>{{ Object.keys(answers).length }} beantwoord</span>
-                <span v-if="Object.values(weights).some(w => w === 2)" class="text-white/30">·</span>
-                <span v-if="Object.values(weights).some(w => w === 2)" class="flex items-center gap-1 text-[var(--accent)]">
-                    <i class="fas fa-star text-[10px]"></i>
-                    {{ Object.values(weights).filter(w => w === 2).length }} belangrijk
-                </span>
+            <!-- Right: stats (intro only) -->
+            <div v-if="step === 'intro'" class="flex items-center gap-6 shrink-0">
+                <div class="text-center">
+                    <p class="text-3xl font-black tabular-nums">{{ questions.length || 10 }}</p>
+                    <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                    <p class="text-white/60 text-xs uppercase tracking-wider">Stellingen</p>
+                </div>
+                <div class="w-px h-10 bg-white/20"></div>
+                <div class="text-center">
+                    <p class="text-3xl font-black tabular-nums">~3</p>
+                    <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                    <p class="text-white/60 text-xs uppercase tracking-wider">Minuten</p>
+                </div>
+                <div class="w-px h-10 bg-white/20"></div>
+                <div class="text-center">
+                    <p class="text-3xl font-black tabular-nums">10</p>
+                    <div class="w-6 h-px bg-[var(--accent)] mx-auto my-1"></div>
+                    <p class="text-white/60 text-xs uppercase tracking-wider">Partijen</p>
+                </div>
             </div>
+
         </div>
     </div>
 
