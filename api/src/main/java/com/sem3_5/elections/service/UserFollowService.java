@@ -44,7 +44,7 @@ public class UserFollowService {
         List<Reply> replies = replyRepository.findByAuthorId(targetUserId);
 
         int totalForumLikes = forums.stream().mapToInt(f -> f.getLikedBy().size()).sum();
-        int totalReplyLikes = replies.stream().mapToInt(Reply::getLikeCount).sum();
+        int totalReplyLikes = replies.stream().mapToInt(r -> r.getLikedBy().size()).sum();
 
         long followerCount = userFollowRepository.countFollowers(target.getId());
         long followingCount = userFollowRepository.countFollowing(target.getId());
