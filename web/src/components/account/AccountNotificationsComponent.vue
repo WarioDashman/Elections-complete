@@ -79,13 +79,13 @@ async function save() {
                 @click.prevent="toggle(setting.key)"
             >
                 <div>
-                    <p class="text-sm font-medium text-gray-800">{{ setting.label }}</p>
-                    <p class="text-xs text-gray-400 mt-0.5">{{ setting.description }}</p>
+                    <p class="text-sm font-medium text-[var(--color-heading)]">{{ setting.label }}</p>
+                    <p class="text-xs text-[var(--color-text-muted)] mt-0.5">{{ setting.description }}</p>
                 </div>
                 <button
                     type="button"
                     class="relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0 focus:outline-none"
-                    :class="prefs[setting.key] ? 'bg-[var(--primary)]' : 'bg-gray-200'"
+                    :class="prefs[setting.key] ? 'bg-[var(--accent-secondary)]' : 'bg-[var(--color-background-mute)]'"
                     @click.stop="toggle(setting.key)"
                 >
                     <span
@@ -97,9 +97,9 @@ async function save() {
         </div>
 
         <!-- Save row -->
-        <div class="flex items-center justify-between pt-5 mt-1 border-t border-gray-100">
-            <p v-if="successMessage" class="text-xs text-green-600 flex items-center gap-1.5">
-                <i class="fas fa-check-circle" /> {{ successMessage }}
+        <div class="flex items-center justify-between pt-5 mt-1 border-t border-[var(--color-border)]">
+            <p v-if="successMessage" class="text-xs text-[var(--color-success-text)] flex items-center gap-1.5">
+                <i class="fas fa-circle-check" /> {{ successMessage }}
             </p>
             <p v-else-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
             <span v-else />

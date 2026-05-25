@@ -1,6 +1,6 @@
 <template>
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <h2 class="text-base font-bold text-[var(--primary)] mb-6 flex items-center gap-2">
+    <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-8">
+        <h2 class="text-base font-bold text-[var(--primary-text)] mb-6 flex items-center gap-2">
             <i class="fas fa-palette text-sm"></i> Profielkleur
         </h2>
 
@@ -15,14 +15,14 @@
 
             <!-- Colour swatches -->
             <div class="flex flex-col gap-2">
-                <p class="text-xs text-gray-500">Kies een kleur voor je avatar</p>
+                <p class="text-xs text-[var(--color-text-muted)]">Kies een kleur voor je avatar</p>
                 <div class="flex items-center gap-2 flex-wrap">
                     <button
                         v-for="color in accountColors"
                         :key="color.value"
                         class="w-8 h-8 rounded-full transition-transform hover:scale-110 border-2"
                         :style="{ backgroundColor: color.value }"
-                        :class="selectedColor === color.value ? 'border-gray-800 scale-110' : 'border-transparent'"
+                        :class="selectedColor === color.value ? 'border-[var(--color-heading)] scale-110' : 'border-transparent'"
                         :title="color.label"
                         @click="selectColor(color)"
                     />
@@ -31,9 +31,9 @@
         </div>
 
         <!-- Save row — same pattern as AccountProfileFormComponent -->
-        <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-            <p v-if="successMessage" class="text-xs text-green-600 flex items-center gap-1.5">
-                <i class="fas fa-check-circle"></i> {{ successMessage }}
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--color-border)]">
+            <p v-if="successMessage" class="text-xs text-[var(--color-success-text)] flex items-center gap-1.5">
+                <i class="fas fa-circle-check"></i> {{ successMessage }}
             </p>
             <p v-else-if="errorMessage" class="text-xs text-red-500">{{ errorMessage }}</p>
             <span v-else />
