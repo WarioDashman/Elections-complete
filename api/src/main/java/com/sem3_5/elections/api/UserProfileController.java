@@ -1,5 +1,6 @@
 package com.sem3_5.elections.api;
 
+import com.sem3_5.elections.dto.AccountResponse;
 import com.sem3_5.elections.dto.UserProfileResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -53,6 +55,20 @@ public class UserProfileController {
 
         userFollowService.unfollow(jwtInfo.getAccountId(), id);
         return ResponseEntity.ok(Map.of("following", false));
+    }
+
+    @GetMapping("/me/followers")
+    @Operation(summary = "Get users who follow the current user")
+    public ResponseEntity<List<AccountResponse>> getMyFollowers(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(userFollowService.getFollowers(jwtInfo.getAccountId()));
+    }
+
+    @GetMapping("/me/following")
+    @Operation(summary = "Get users the current user follows")
+    public ResponseEntity<List<AccountResponse>> getMyFollowing(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+        return ResponseEntity.ok(userFollowService.getFollowing(jwtInfo.getAccountId()));
     }
 
     @GetMapping("/{id}/follow")

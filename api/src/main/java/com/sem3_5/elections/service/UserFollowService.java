@@ -1,7 +1,9 @@
 package com.sem3_5.elections.service;
 
+import com.sem3_5.elections.dto.AccountResponse;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.UserProfileResponse;
+import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
@@ -29,6 +31,7 @@ public class UserFollowService {
     private final ForumRepository forumRepository;
     private final ReplyRepository replyRepository;
     private final ForumMapper forumMapper;
+    private final AccountMapper accountMapper;
 
     public UserProfileResponse getProfile(String targetUserId, UUID requesterId) {
         Account target = accountRepository.findById(targetUserId);
@@ -98,5 +101,23 @@ public class UserFollowService {
     /** Returns UUIDs of all users who follow the given account (used for notifications). */
     public List<UUID> getFollowerIds(UUID accountId) {
         return userFollowRepository.findFollowerIds(accountId);
+    }
+
+    /** Returns full account summaries for users following the given account. */
+    public List<AccountResponse> getFollowers(UUID accountId) {
+        return userFollowRepository.findFollowerIds(accountId).stream()
+                .map(id -> accountRepository.findById(id.toString()))
+                .filter(a -> a != null)
+                .map(accountMapper::toResponse)
+                .toList();
+    }
+
+    /** Returns full account summaries for users the given account follows. */
+    public List<AccountResponse> getFollowing(UUID accountId) {
+        return userFollowRepository.findFollowingIds(accountId).stream()
+                .map(id -> accountRepository.findById(id.toString()))
+                .filter(a -> a != null)
+                .map(accountMapper::toResponse)
+                .toList();
     }
 }
