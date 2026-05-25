@@ -84,4 +84,27 @@ class ConstituencyControllerTest {
         verify(constituencyService).getConstituencyById(1L);
     }
 
+    @Test
+    void shouldReturnConstituenciesByElectionId() throws Exception {
+        Constituency constituency = new Constituency();
+        constituency.setId(1L);
+
+        ConstituencyResponse response = ConstituencyResponse.builder()
+                .id(1L)
+                .name("Amsterdam")
+                .build();
+
+        when(constituencyService.getByElectionId("EL001"))
+                .thenReturn(List.of(constituency));
+        when(constituencyMapper.toResponse(constituency))
+                .thenReturn(response);
+
+        mockMvc.perform(get("/constituencies/election/EL001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1));
+
+        verify(constituencyService).getByElectionId("EL001");
+        verify(constituencyMapper).toResponse(constituency);
+    }
+
 }
