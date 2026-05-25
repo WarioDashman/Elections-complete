@@ -46,22 +46,6 @@ import { computed } from 'vue'
                     Daarna zie je welke partij het meest overeenkomt met jouw standpunten.
                 </p>
 
-                <!-- Stats row -->
-                <div class="grid grid-cols-3 gap-3 mb-6">
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">{{ questions.length || 10 }}</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Stellingen</p>
-                    </div>
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">~3</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Minuten</p>
-                    </div>
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">10</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Partijen</p>
-                    </div>
-                </div>
-
                 <!-- Categories -->
                 <div v-if="categories.length" class="mb-6">
                     <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-2">Onderwerpen</p>

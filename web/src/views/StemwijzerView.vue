@@ -139,6 +139,24 @@ function restart() {
                 Ontdek welke partij het beste bij jouw standpunten past
             </p>
 
+            <!-- Stats on intro step -->
+            <div v-if="step === 'intro'" class="mt-6 flex items-center gap-6">
+                <div class="flex items-center gap-2 text-white/80">
+                    <i class="fas fa-list-check text-[var(--accent)] text-sm"></i>
+                    <span class="text-sm font-semibold">{{ questions.length || 10 }} stellingen</span>
+                </div>
+                <div class="w-px h-4 bg-white/20"></div>
+                <div class="flex items-center gap-2 text-white/80">
+                    <i class="fas fa-clock text-[var(--accent)] text-sm"></i>
+                    <span class="text-sm font-semibold">~3 minuten</span>
+                </div>
+                <div class="w-px h-4 bg-white/20"></div>
+                <div class="flex items-center gap-2 text-white/80">
+                    <i class="fas fa-building-columns text-[var(--accent)] text-sm"></i>
+                    <span class="text-sm font-semibold">10 partijen</span>
+                </div>
+            </div>
+
             <!-- Progress indicator when in questions step -->
             <div v-if="step === 'questions'" class="mt-4 flex items-center gap-3 text-sm text-white/70">
                 <i class="fas fa-list-check text-xs"></i>
