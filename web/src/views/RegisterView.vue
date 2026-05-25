@@ -36,7 +36,7 @@ async function handleRegister() {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col md:flex-row">
+  <div class="min-h-[calc(100svh-3.5rem)] flex flex-col md:flex-row">
 
     <!-- Left panel -->
     <div class="hidden md:flex flex-col bg-[var(--primary)] w-[52%] shrink-0 relative overflow-hidden px-14 py-14">
