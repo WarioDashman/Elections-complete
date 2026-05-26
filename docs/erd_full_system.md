@@ -1,8 +1,9 @@
 # Full System ERD - All Entities (May 25, 2026)
 
 ```mermaid
-%%{init: { 'themeVariables' : { 'fontSize' : '12px'}, 'er' : { 'useMaxWidth' : false} } }%%
-erDiagram
+%%{init: { 'themeVariables' : { 'fontSize' : '24px'}, 'er': { 'useMaxWidth': false} } }%%
+erDiagram 
+ 
   ACCOUNT { 
     uuid id PK
     string name
