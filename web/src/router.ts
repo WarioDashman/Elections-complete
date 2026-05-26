@@ -13,6 +13,7 @@ import NewsView from '@/views/NewsView.vue'
 import MyAccountView from '@/views/MyAccountView.vue'
 import CandidateDetailView from '@/views/CandidateDetailView.vue'
 import CompareView from '@/views/CompareView.vue'
+import MapView from "@/views/MapView.vue";
 
 const routes = [
     { path: '/', name: 'LandingPage', component: LandingView },
