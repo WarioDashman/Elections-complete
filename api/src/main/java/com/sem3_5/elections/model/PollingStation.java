@@ -1,5 +1,8 @@
 package com.sem3_5.elections.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,13 +27,19 @@ public class PollingStation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", unique = true, nullable = false)
     private Long id;
-    @Column(name = "station_id", unique = true, nullable = false)
+    @Column(name = "station_id", nullable = false)
     private String stationId;
-    @Column(name = "election_id", unique = true, nullable = false)
+    @Column(name = "election_id", nullable = false)
     private String electionId;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     private Municipality municipality;
+
+    @JsonProperty("municipalityId")
+    public Long getMunicipalityId() {
+        return municipality != null ? municipality.getId() : null;
+    }
 
     @Column(name = "name")
     private String name;
