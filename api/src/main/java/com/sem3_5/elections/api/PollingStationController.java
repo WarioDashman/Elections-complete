@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/polling-stations", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/pollingstations", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Tag(name = "PollingStation", description = "Endpoints related to polling stations")
 public class PollingStationController {
