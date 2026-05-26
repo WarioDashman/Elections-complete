@@ -70,7 +70,6 @@ onMounted(async () => {
     console.log("BOUNDS:", geoLayer.getBounds());
     console.log("LAYERS:", geoLayer.getLayers().length);
 
-    // zoom to Netherlands
     map.fitBounds(geoLayer.getBounds());
 });
 </script>
@@ -152,8 +151,38 @@ onMounted(async () => {
 }
 
 .card {
-    background: #f8fafc;
+    background: #ffffff;
     padding: 16px;
-    border-radius: 10px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #111827;
+}
+
+.card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4f46e5;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.card p {
+    color: #374151;
+    font-size: 14px;
+    margin: 4px 0;
 }
 </style>
