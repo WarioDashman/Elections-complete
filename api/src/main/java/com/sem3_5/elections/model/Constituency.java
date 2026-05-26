@@ -2,6 +2,8 @@ package com.sem3_5.elections.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,6 +27,7 @@ public class Constituency {
     @Column(name = "election_id", nullable = false)
     private String electionId;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
     private List<Municipality> municipalities;
 
