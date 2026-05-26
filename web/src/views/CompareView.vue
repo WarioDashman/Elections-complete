@@ -188,9 +188,8 @@ async function loadScopeVotes() {
                 : await getVotesByMunicipality(electionId.value, selectedMunicipality.value.name)
         } else if (scope.value === 'pollingStation' && selectedPollingStation.value) {
             scopeVotes.value = isCandidate
-                ? await getCandidateVotesByPollingStation(electionId.value, selectedPollingStation.value.name)
-                : await getVotesByPollingStation(electionId.value, selectedPollingStation.value.name
-)
+                ? await getCandidateVotesByPollingStation(electionId.value, String(selectedPollingStation.value.id))
+                : await getVotesByPollingStation(electionId.value, String(selectedPollingStation.value.id))
         }
     } catch {
         scopeError.value = true
