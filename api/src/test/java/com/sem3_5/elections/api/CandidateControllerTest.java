@@ -205,7 +205,7 @@ class CandidateControllerTest {
             // Arrange
             WikidataCandidateInfo wikidataInfo = new WikidataCandidateInfo(
                     "Dutch politician and businessman",
-                    LocalDate.of(1965, 5, 15),
+                    ("1965-05-15"),
                     "Amsterdam",
                     "Dutch",
                     "VVD",
@@ -245,7 +245,7 @@ class CandidateControllerTest {
                     .shortCode("JP001")
                     .nationalVotes(45231L)
                     .description("Dutch politician and businessman")
-                    .birthDate(LocalDate.of(1965, 5, 15))
+                    .birthDate("1965-05-15")
                     .birthPlace("Amsterdam")
                     .nationality("Dutch")
                     .wikidataParty("VVD")
