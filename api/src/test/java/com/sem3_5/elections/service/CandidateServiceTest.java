@@ -245,7 +245,7 @@ class CandidateServiceTest {
         @DisplayName("Should return null for null ID (Edge case)")
         void getCandidateById_NullId() {
             // Arrange
-            when(candidateRepository.findById(null)).thenReturn(Optional.empty());
+            when(candidateRepository.findById((Long) null)).thenReturn(Optional.empty());
 
             // Act
             Candidate result = candidateService.getCandidateById(null);
@@ -253,7 +253,7 @@ class CandidateServiceTest {
             // Assert
             assertNull(result, "Should return null for null ID");
 
-            verify(candidateRepository, times(1)).findById(null);
+            verify(candidateRepository, times(1)).findById((Long) null);
         }
 
         @Test
