@@ -35,7 +35,7 @@ public class ConstituencyController {
 
     @GetMapping("/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
-    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
+    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
         Constituency constituency = constituencyService.getConstituencyById(constituencyId);
 
         if (constituency == null) {
@@ -44,4 +44,18 @@ public class ConstituencyController {
 
         return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
+
+    @GetMapping("/election/{electionId}")
+    public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
+
+        List<Constituency> constituencies = constituencyService.getByElectionId(electionId);
+
+        return ResponseEntity.ok(
+                constituencies.stream()
+                        .map(constituencyMapper::toResponse)
+                        .toList()
+        );
+    }
+
+
 }

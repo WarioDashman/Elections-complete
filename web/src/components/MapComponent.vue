@@ -1,202 +1,188 @@
 <script setup lang="ts">
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { onMounted, ref } from "vue";
 import { Chart, registerables } from "chart.js";
 
 Chart.register(...registerables);
 
-const chartCanvas = ref<HTMLCanvasElement | null>(null);
-let chartInstance: Chart | null = null;
-
 const mapContainer = ref(null);
-const selected = ref<null | any>(null);
+const selected = ref<any>(null);
+
+let constituencies: any[] = [];
+
+const normalize = (s: string) =>
+    s?.toLowerCase().replace(/[^a-z]/g, "");
 
 onMounted(async () => {
-  const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
+    const res2 = await fetch("http://localhost:8081/constituencies");
+    constituencies = await res2.json();
+    console.log("CONSTITUENCIES:", constituencies);
 
-  map.getPane("overlayPane")!.style.pointerEvents = "auto";
+    const map = L.map(mapContainer.value!).setView([52.2, 5.3], 7);
 
-  const url = "/provincie.geojson";
-  const res = await fetch(url);
-  const gemeenten = await res.json();
+    // L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    //     attribution: "&copy; OpenStreetMap"
+    // }).addTo(map);
 
-  L.geoJSON(gemeenten, {
-    interactive: true,
+    const res = await fetch("/gemeente.geojson");
+    const gemeenten = await res.json();
 
-    style: () => ({
-      color: "#333",
-      weight: 1,
-      fillColor: "#4f46e5",
-      fillOpacity: 0.5
-    }),
+    const geoLayer = L.geoJSON(gemeenten, {
+        style: () => ({
+            color: "red",
+            weight: 1,
+            fillColor: "yellow",
+            fillOpacity: 0.5
+        }),
 
-    onEachFeature: (feature: any, layer: any) => {
-      layer.options.interactive = true;
+        onEachFeature: (feature: any, layer: any) => {
+            const geoName = feature.properties?.statnaam;
 
-      layer.on("click", (e: any) => {
-        selected.value = feature.properties;
+            const match = constituencies.find(
+                (c: any) =>
+                    normalize(c.name) === normalize(geoName)
+            );
 
-        L.DomEvent.stopPropagation(e);
-      });
+            layer.on("click", () => {
+                console.log("GEO:", geoName);
+                console.log("MATCH:", match);
 
-      layer.on("mouseover", () => {
-        layer.setStyle({ fillOpacity: 0.7 });
-      });
+                selected.value = match ?? {
+                    name: geoName,
+                    cast: null,
+                    totalCounted: null,
+                    invalidVotes: null,
+                    blankVotes: null
+                };
+            });
 
-      layer.on("mouseout", () => {
-        layer.setStyle({ fillOpacity: 0.5 });
-      });
-    }
-  } as any).addTo(map);
+            layer.on("mouseover", () => {
+                layer.setStyle({ fillOpacity: 0.7 });
+            });
 
-  setTimeout(() => {
-    document.querySelectorAll("path").forEach((el: any) => {
-      el.style.pointerEvents = "auto";
-    });
-  }, 300);
+            layer.on("mouseout", () => {
+                layer.setStyle({ fillOpacity: 0.5 });
+            });
+        }
+    }).addTo(map);
 
-  map.fitBounds((map as any)._layers ? Object.values((map as any)._layers)[0]?.getBounds?.() : map.getBounds?.());
+    console.log("BOUNDS:", geoLayer.getBounds());
+    console.log("LAYERS:", geoLayer.getLayers().length);
+
+    map.fitBounds(geoLayer.getBounds());
 });
 </script>
 
 <template>
-  <div class="page">
+    <div class="page">
 
-    <div class="header">
-      <h1>Nederlandse Verkiezingskaart</h1>
-      <p>Klik op een provincie om informatie te bekijken.</p>
-    </div>
-
-    <div class="container">
-      <div ref="mapContainer" class="map"></div>
-
-      <div v-if="selected" class="sidebar">
-        <h2>{{ selected.statnaam }}</h2>
-
-        <p><strong>Code:</strong> {{ selected.statcode }}</p>
-        <p><strong>Type:</strong> {{ selected.rubriek }}</p>
-        <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
-      </div>
-    </div>
-
-    <div class="info-box" v-if="selected">
-
-      <h3 class="title">
-        {{ selected.statnaam }}
-      </h3>
-
-      <div class="grid">
-
-        <div class="card">
-          <h4>Algemeen</h4>
-          <p><strong>Code:</strong> {{ selected.statcode }}</p>
-          <p><strong>Type:</strong> {{ selected.rubriek }}</p>
+        <div class="header">
+            <h1>Nederlandse Verkiezingskaart</h1>
+            <p>Klik op een gemeente om informatie te bekijken.</p>
         </div>
 
-        <div class="card">
-          <h4>Jaar info</h4>
-          <p><strong>Jaar:</strong> {{ selected.jaarcode }}</p>
-          <p><strong>Start:</strong> {{ selected.startdatum }}</p>
+        <div class="container">
+            <div ref="mapContainer" class="map"></div>
         </div>
 
-        <div class="card">
-          <h4>Status</h4>
-          <p><strong>Gebied:</strong> actief</p>
-          <p><strong>ID:</strong> {{ selected.id }}</p>
+        <div v-if="selected" class="info-box">
+            <h3 class="title">{{ selected.name }}</h3>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>Votes</h4>
+                    <p><strong>Cast:</strong> {{ selected.cast }}</p>
+                    <p><strong>Total counted:</strong> {{ selected.totalCounted }}</p>
+                </div>
+
+                <div class="card">
+                    <h4>Invalid / Blank</h4>
+                    <p><strong>Invalid:</strong> {{ selected.invalidVotes }}</p>
+                    <p><strong>Blank:</strong> {{ selected.blankVotes }}</p>
+                </div>
+
+                <div class="card">
+                    <h4>Status</h4>
+                    <p><strong>Area:</strong> active</p>
+                </div>
+            </div>
         </div>
 
-      </div>
-    </div>
+        <div v-else class="info-box">
+            <h3>Klik op een gemeente</h3>
+        </div>
 
-    <div v-else class="info-box">
-      <h3>Klik op een provincie</h3>
     </div>
-
-  </div>
 </template>
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #e2e8f0;
-  padding: 24px;
-  box-sizing: border-box;
-}
-
-.header {
-  margin-bottom: 20px;
+    min-height: 100vh;
+    background: #e2e8f0;
+    padding: 24px;
 }
 
 .header h1 {
-  font-size: 42px;
-  font-weight: 800;
-  color: #111827;
-  margin-bottom: 8px;
-}
-
-.header p {
-  font-size: 18px;
-  color: #475569;
+    font-size: 42px;
+    font-weight: 800;
 }
 
 .container {
-  height: 600px;
-  width: 100%;
-  display: flex;
-  background: #e2e8f0;
-  position: relative;
+    height: 600px;
 }
 
 .map {
-  flex: 2;
-  height: 100%;
-  width: 100%;
-  position: relative;
-}
-
-/* SIDEBAR */
-.sidebar {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-
-  width: 360px;
-  max-height: 80vh;
-
-  padding: 28px;
-  background: white;
-  border-radius: 16px;
-
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-
-  z-index: 1000;
+    height: 600px;
+    width: 100%;
 }
 
 .info-box {
-  margin-top: 24px;
-  background: white;
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-}
-
-.title {
-  font-size: 26px;
-  font-weight: 700;
-  margin-bottom: 16px;
-  color: #111827;
+    margin-top: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
 }
 
 .card {
-  background: #f8fafc;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #111827;
+}
+
+.card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4f46e5;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.card p {
+    color: #374151;
+    font-size: 14px;
+    margin: 4px 0;
 }
 </style>
