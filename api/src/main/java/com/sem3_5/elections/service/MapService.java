@@ -13,7 +13,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class MapService {
+public class MapService implements IMapService {
 
     private final ConstituencyRepository constituencyRepository;
 
