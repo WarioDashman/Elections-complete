@@ -56,6 +56,11 @@ const error = ref<string | null>(null)
 const ches = ref<ChesParty | null>(null)
 const fractie   = ref<Fractie | null>(null)
 
+// Filter & Sort state
+const filterElected = ref<'all' | 'elected' | 'not-elected'>('all')
+const sortBy = ref<'listPosition' | 'firstName' | 'nationalVotes' | 'ranking'>('listPosition')
+const sortOrder = ref<'asc' | 'desc'>('asc')
+
 const onLogoError = (event: Event) => {
   ;(event.target as HTMLImageElement).src = '/favicon.ico'
 }
@@ -74,12 +79,36 @@ const visibleCandidates = computed(() => {
     })
   }
 
+  // Filter op elected status
+  if (filterElected.value === 'elected') {
+    filtered = filtered.filter(c => c.elected === true)
+  } else if (filterElected.value === 'not-elected') {
+    filtered = filtered.filter(c => c.elected === false)
+  }
+
   // Sort
-  return [...filtered].sort((a, b) => {
-    const aRank = a.ranking ?? Number.MAX_SAFE_INTEGER
-    const bRank = b.ranking ?? Number.MAX_SAFE_INTEGER
-    return aRank !== bRank ? aRank - bRank : (a.listPosition ?? 0) - (b.listPosition ?? 0)
+  const sorted = [...filtered].sort((a, b) => {
+    let compareValue = 0
+
+    switch (sortBy.value) {
+      case 'listPosition':
+        compareValue = (a.listPosition ?? 0) - (b.listPosition ?? 0)
+        break
+      case 'firstName':
+        compareValue = (a.firstName ?? '').localeCompare(b.firstName ?? '', 'nl')
+        break
+      case 'nationalVotes':
+        compareValue = (b.nationalVotes ?? 0) - (a.nationalVotes ?? 0)
+        break
+      case 'ranking':
+        compareValue = (a.ranking ?? Number.MAX_SAFE_INTEGER) - (b.ranking ?? Number.MAX_SAFE_INTEGER)
+        break
+    }
+
+    return sortOrder.value === 'asc' ? compareValue : -compareValue
   })
+
+  return sorted
 })
 
 const factsItems = computed(() => [
@@ -140,6 +169,9 @@ async function loadParty() {
 
 watch(() => props.id, () => {
   candidateStore.setSearchQuery('')
+  filterElected.value = 'all'
+  sortBy.value = 'listPosition'
+  sortOrder.value = 'asc'
   loadParty()
 }, { immediate: true })
 </script>
@@ -165,7 +197,7 @@ watch(() => props.id, () => {
           {{ party?.name ?? props.id }}
         </h1>
         <div class="flex items-center gap-3 flex-wrap max-md:justify-center">
-          <StatusBadgeComponent v-if="party" :elected="party.elected" variant="dark" />
+          <StatusBadgeComponent v-if="party" :elected="party.elected ?? false" variant="dark" />
           <span v-if="party?.electionId" class="text-white/50 text-sm">{{ party.electionId }}</span>
           <a v-if="party?.websiteUrl" :href="party.websiteUrl" target="_blank" rel="noopener noreferrer"
              class="text-sm text-[var(--accent)] hover:text-[#d4b96a] transition-colors no-underline">
@@ -304,7 +336,86 @@ watch(() => props.id, () => {
 
       </div>
     </div>
-      <SearchInputComponent :model-value="candidateStore.searchQuery" placeholder="Zoek een kandidaat…" class="max-w-sm mx-auto px-6 mb-4" @update:model-value="(value) => candidateStore.setSearchQuery(value)" />
+
+    <!-- Filter & Sort Panel -->
+    <div class="max-w-6xl mx-auto px-6 py-6">
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Filter by elected status -->
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold uppercase tracking-widest text-gray-500">Status</label>
+            <div class="flex gap-2">
+              <button
+                v-for="option in [
+                  { value: 'all', label: 'Alle' },
+                  { value: 'elected', label: 'Gekozen' },
+                  { value: 'not-elected', label: 'Niet gekozen' }
+                ]"
+                :key="option.value"
+                @click="filterElected = option.value as any"
+                :class="[
+                  'px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
+                  filterElected === option.value
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ]"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Sort by field -->
+          <div class="flex flex-col gap-2">
+            <label for="sortBy" class="text-xs font-semibold uppercase tracking-widest text-gray-500">Sorteren op</label>
+            <select
+              id="sortBy"
+              v-model="sortBy"
+              class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            >
+              <option value="listPosition">Positie</option>
+              <option value="firstName">Naam (A-Z)</option>
+              <option value="nationalVotes">Stemmen</option>
+              <option value="ranking">Ranking</option>
+            </select>
+          </div>
+
+          <!-- Sort order toggle -->
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold uppercase tracking-widest text-gray-500">Volgorde</label>
+            <div class="flex gap-2">
+              <button
+                @click="sortOrder = 'asc'"
+                :class="[
+                  'flex-1 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
+                  sortOrder === 'asc'
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ]"
+              >
+                <i class="fas fa-arrow-up mr-1" /> Oplopend
+              </button>
+              <button
+                @click="sortOrder = 'desc'"
+                :class="[
+                  'flex-1 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
+                  sortOrder === 'desc'
+                    ? 'bg-[var(--primary)] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ]"
+              >
+                <i class="fas fa-arrow-down mr-1" /> Aflopend
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="max-w-6xl mx-auto px-6 pb-4">
+      <SearchInputComponent :model-value="candidateStore.searchQuery" placeholder="Zoek een kandidaat…" class="max-w-sm" @update:model-value="(value) => candidateStore.setSearchQuery(value)" />
+    </div>
 
     <!-- Candidates table — sits right below the info cards -->
     <div class="max-w-6xl mx-auto px-6 pb-2">
