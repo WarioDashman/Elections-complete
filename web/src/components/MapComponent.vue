@@ -11,12 +11,16 @@ let chartInstance: Chart | null = null;
 const mapContainer = ref(null);
 const selected = ref<null | any>(null);
 
+const res2 = await fetch("http://localhost:8081/constituencies");
+const constituencies = await res2.json();
+console.log(constituencies);
+
 onMounted(async () => {
   const map = L.map(mapContainer.value!).setView([52.3, 5.5], 7);
 
   map.getPane("overlayPane")!.style.pointerEvents = "auto";
 
-  const url = "/provincie.geojson";
+  const url = "/gemeente.geojson";
   const res = await fetch(url);
   const gemeenten = await res.json();
 
@@ -30,29 +34,20 @@ onMounted(async () => {
       fillOpacity: 0.5
     }),
 
-    onEachFeature: (feature: any, layer: any) => {
-      layer.options.interactive = true;
+      onEachFeature: (feature, layer) => {
+          const geoName = feature.properties.GM_NAAM;
 
-        layer.on("click", (e: any) => {
-            console.log("FULL FEATURE:");
-            console.log(feature);
+          const match = constituencies.find(
+              (c: any) => c.name === geoName
+          );
 
-            console.log("PROPERTIES ONLY:");
-            console.log(feature.properties);
+          layer.on("click", () => {
+              console.log("GEO:", geoName);
+              console.log("BACKEND:", match);
 
-            selected.value = feature.properties;
-
-            L.DomEvent.stopPropagation(e);
-        });
-
-      layer.on("mouseover", () => {
-        layer.setStyle({ fillOpacity: 0.7 });
-      });
-
-      layer.on("mouseout", () => {
-        layer.setStyle({ fillOpacity: 0.5 });
-      });
-    }
+              selected.value = match;
+          });
+      }
   } as any).addTo(map);
 
   setTimeout(() => {
@@ -88,7 +83,7 @@ onMounted(async () => {
     <div class="info-box" v-if="selected">
 
       <h3 class="title">
-        {{ selected.statnaam }}
+        {{ selected.name }}
       </h3>
 
       <div class="grid">
