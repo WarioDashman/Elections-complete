@@ -30,6 +30,8 @@ const routes = [
     { path: '/account', name: 'MyAccount', component: MyAccountView },
     { path: '/candidates/:electionId/:id', name: 'CandidateDetail', component: CandidateDetailView, props: true },
     { path: '/compare', name: 'ComparePage', component: CompareView },
+    { path: '/map', name: 'MapPage', component: MapView },
+
 ]
 
 const router = createRouter({
