@@ -21,10 +21,6 @@ onMounted(async () => {
 
     const map = L.map(mapContainer.value!).setView([52.2, 5.3], 7);
 
-    // L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    //     attribution: "&copy; OpenStreetMap"
-    // }).addTo(map);
-
     const res = await fetch("/gemeente.geojson");
     const gemeenten = await res.json();
 
