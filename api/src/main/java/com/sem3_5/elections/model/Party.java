@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,11 +29,17 @@ import lombok.Setter;
 public class Party {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false, unique = true)
     private Long id;
+    @Column(name = "name", nullable = false)
     private String name;
+    @Column(name = "affiliation_id")
     private Long affiliationId;
+    @Column(name = "election_id", nullable = false)
     private String electionId;
+    @Column(name = "elected", nullable = false)
     private boolean elected;
+    @Column(name = "national_votes")
     private Long nationalVotes;
 
     @Transient

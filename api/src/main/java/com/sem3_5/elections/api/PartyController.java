@@ -3,7 +3,6 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.PartyMapper;
-import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.service.IPartyService;
 import com.sem3_5.elections.service.WikidataService;
 
@@ -30,7 +29,6 @@ import java.util.List;
 public class PartyController {
     private final IPartyService partyService;
     private final PartyMapper partyMapper;
-    private final PartyRepository partyRepository;
     private final WikidataService wikidataService;
 
     /**
@@ -40,7 +38,7 @@ public class PartyController {
      * in case there is no election with the specified id.
      */
     @GetMapping("{electionId}")
-    @Operation(summary = "Get all parties for an election")
+    @Operation(summary = "Get all parties for an election year")
     public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
         List<PartyResponse> parties = partyService.getAllParties(electionId).stream()
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
@@ -48,16 +46,10 @@ public class PartyController {
         return ResponseEntity.ok(parties);
     }
 
-    /**
-     * Returns the party with the specified name for a specific election.
-     * @param electionId the election-id for which the party is requested.
-     * @param partyId the name of the party that is requested.
-     * @return the party with the specified name for the specified election.
-     */
     @GetMapping("{electionId}/{partyId}")
     @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
-        return partyRepository.findByElectionIdAndName(electionId, partyId)
+        return partyService.getPartyById(electionId, partyId)
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ResourceNotFoundException("Party not found: " + partyId));

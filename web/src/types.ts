@@ -258,6 +258,13 @@ export interface Municipality {
   blankVotes: number | null
 }
 
+export interface PollingStation {
+  id: number
+  name: string
+  constituencyId: number | null
+  municipalityId: number | null
+}
+
 export type StancePosition = 'left' | 'centre-left' | 'centre' | 'centre-right' | 'right' | 'neutral'
 
 // ── Chapel Hill Expert Survey (CHES) 2024 ────────────────────────────────────
