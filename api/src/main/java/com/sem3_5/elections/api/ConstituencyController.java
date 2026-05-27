@@ -2,6 +2,8 @@ package com.sem3_5.elections.api;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,31 +26,64 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(ConstituencyController.class);
+
     private final ConstituencyService constituencyService;
     private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
     @Operation(summary = "Get all constituencies")
     public ResponseEntity<List<ConstituencyResponse>> getConstituencies() {
-        return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
+        logger.info("GET /constituencies called");
+
+        List<ConstituencyResponse> response =
+                constituencyMapper.toResponseList(
+                        constituencyService.getAllConstituencies()
+                );
+
+        logger.info("Returning {} constituencies", response.size());
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/api/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
     public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
-        Constituency constituency = constituencyService.getConstituencyById(constituencyId);
+        logger.info("GET /constituencies/{} called", constituencyId);
+
+        Constituency constituency =
+                constituencyService.getConstituencyById(constituencyId);
 
         if (constituency == null) {
-            throw new ResourceNotFoundException("Constituency not found: " + constituencyId);
+
+            logger.warn("Constituency not found with ID: {}", constituencyId);
+
+            throw new ResourceNotFoundException(
+                    "Constituency not found: " + constituencyId
+            );
         }
 
-        return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
+        logger.debug("Returning constituency: {}",
+                constituency.getName());
+
+        return ResponseEntity.ok(
+                constituencyMapper.toResponse(constituency)
+        );
     }
 
     @GetMapping("/api/election/{electionId}")
     public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
 
-        List<Constituency> constituencies = constituencyService.getByElectionId(electionId);
+        logger.info("GET /constituencies/election/{} called", electionId);
+
+        List<Constituency> constituencies =
+                constituencyService.getByElectionId(electionId);
+
+        logger.info("Returning {} constituencies for election {}",
+                constituencies.size(),
+                electionId);
 
         return ResponseEntity.ok(
                 constituencies.stream()
