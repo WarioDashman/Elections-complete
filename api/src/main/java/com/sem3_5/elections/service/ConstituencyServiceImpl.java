@@ -2,7 +2,6 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
-import com.sem3_5.elections.model.Candidate;
 import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.model.Constituency;
@@ -11,6 +10,12 @@ import com.sem3_5.elections.repository.ConstituencyRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ConstituencyService} providing constituency business logic.
+ */
+/**
+ * Implementation of {@link ConstituencyService} providing Constituency business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

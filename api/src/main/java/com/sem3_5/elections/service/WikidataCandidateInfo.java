@@ -2,6 +2,12 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+/**
+ * Record holding Wikidata-sourced biographical information for a candidate.
+ */
+/**
+ * Service utility class for WikidataCandidateInfo.
+ */
 public record WikidataCandidateInfo(
         String description,
         String birthDate,

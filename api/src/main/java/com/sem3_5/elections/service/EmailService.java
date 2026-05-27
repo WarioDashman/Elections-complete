@@ -12,6 +12,12 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+/**
+ * Service for sending transactional email notifications using Thymeleaf templates.
+ */
+/**
+ * Service utility class for EmailService.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j

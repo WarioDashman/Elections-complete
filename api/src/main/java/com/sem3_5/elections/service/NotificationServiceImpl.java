@@ -10,6 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Implementation of {@link NotificationService} providing notification business logic.
+ */
+/**
+ * Implementation of {@link NotificationService} providing Notification business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

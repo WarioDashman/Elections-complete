@@ -7,6 +7,7 @@ import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
 
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,14 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Implementation of {@link DutchElectionService} providing Dutch election parsing and persistence logic.
+ */
+/**
+ * Implementation of {@link DutchElectionService} providing DutchElection business logic.
+ */
 @Service
+@RequiredArgsConstructor
 public class DutchElectionServiceImpl implements DutchElectionService {
     private static final Logger log = LoggerFactory.getLogger(DutchElectionServiceImpl.class);
     private final Map<String, Election> elections = new HashMap<>();
@@ -31,22 +39,6 @@ public class DutchElectionServiceImpl implements DutchElectionService {
     private final PartyRepository partyRepository;
     private final VotesRepository votesRepository;
     private final PollingStationRepository pollingStationRepository;
-
-    public DutchElectionService(MunicipalityRepository municipalityRepository,
-                                ConstituencyRepository constituencyRepository,
-                                ElectionRepository electionRepository,
-                                CandidateRepository candidateRepository,
-                                PartyRepository partyRepository,
-                                VotesRepository votesRepository,
-                                PollingStationRepository pollingStationRepository) {
-        this.municipalityRepository = municipalityRepository;
-        this.constituencyRepository = constituencyRepository;
-        this.electionRepository = electionRepository;
-        this.candidateRepository = candidateRepository;
-        this.partyRepository = partyRepository;
-        this.votesRepository = votesRepository;
-        this.pollingStationRepository = pollingStationRepository;
-    }
 
     @PostConstruct
     public void init() {

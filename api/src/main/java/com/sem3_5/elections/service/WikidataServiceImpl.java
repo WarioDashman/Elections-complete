@@ -22,6 +22,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Implementation of {@link WikidataService} providing Wikidata-enriched party information.
+ */
+/**
+ * Implementation of {@link WikidataService} providing Wikidata business logic.
+ */
 @Service
 public class WikidataServiceImpl implements WikidataService {
 
@@ -191,11 +197,11 @@ public class WikidataServiceImpl implements WikidataService {
                         logo, website, null, ideologies, position, foundingYear, leader, hq, wikipediaTitle, null, null);
 
                 if (label != null) {
-                    index.merge(label.toLowerCase(), info, WikidataService::mergeInfo);
+                    index.merge(label.toLowerCase(), info, WikidataServiceImpl::mergeInfo);
                 }
                 if (shortName != null) {
                     WikidataPartyInfo base = label != null ? index.get(label.toLowerCase()) : WikidataPartyInfo.empty();
-                    index.merge(shortName.toLowerCase(), base, WikidataService::mergeInfo);
+                    index.merge(shortName.toLowerCase(), base, WikidataServiceImpl::mergeInfo);
                 }
             }
 

@@ -9,6 +9,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Implementation of {@link AuthenticationService} providing authentication business logic.
+ */
+/**
+ * Implementation of {@link AuthenticationService} providing Authentication business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

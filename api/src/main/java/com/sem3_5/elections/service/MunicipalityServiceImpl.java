@@ -10,6 +10,12 @@ import com.sem3_5.elections.repository.MunicipalityRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link MunicipalityService} providing municipality business logic.
+ */
+/**
+ * Implementation of {@link MunicipalityService} providing Municipality business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

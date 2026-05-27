@@ -17,6 +17,12 @@ import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ReportService} providing report business logic.
+ */
+/**
+ * Implementation of {@link ReportService} providing Report business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

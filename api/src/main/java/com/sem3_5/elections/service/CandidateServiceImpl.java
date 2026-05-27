@@ -11,6 +11,12 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link CandidateService} providing candidate business logic.
+ */
+/**
+ * Implementation of {@link CandidateService} providing Candidate business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

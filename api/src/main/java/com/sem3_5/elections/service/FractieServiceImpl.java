@@ -23,6 +23,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * Fetches the live list of active fracties (party groups) from the Tweede Kamer
  * OData API, including their current seat counts.
  */
+/**
+ * Implementation of {@link FractieService} providing Fractie business logic.
+ */
 @Service
 public class FractieServiceImpl implements FractieService {
 

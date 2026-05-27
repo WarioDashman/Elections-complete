@@ -28,6 +28,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
+/**
+ * Implementation of {@link NewsService} providing Dutch political news from RSS feeds.
+ */
+/**
+ * Implementation of {@link NewsService} providing News business logic.
+ */
 @Service
 public class NewsServiceImpl implements NewsService {
 

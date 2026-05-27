@@ -6,6 +6,9 @@ import com.sem3_5.elections.dto.UserProfileResponse;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Service interface defining user follow business operations.
+ */
 public interface UserFollowService {
     UserProfileResponse getProfile(String targetUserId, UUID requesterId);
     boolean follow(UUID followerId, String targetUserId);

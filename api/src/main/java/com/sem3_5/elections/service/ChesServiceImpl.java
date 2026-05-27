@@ -30,6 +30,9 @@ import java.util.List;
  * (case-insensitive). The column name is also tried as {@code country_name} and
  * {@code country} as fallbacks for different CHES wave formats.
  */
+/**
+ * Implementation of {@link ChesService} providing Ches business logic.
+ */
 @Service
 public class ChesServiceImpl implements ChesService {
 

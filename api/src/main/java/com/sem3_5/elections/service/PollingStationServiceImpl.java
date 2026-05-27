@@ -8,6 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Implementation of {@link PollingStationService} providing polling station business logic.
+ */
+/**
+ * Implementation of {@link PollingStationService} providing PollingStation business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

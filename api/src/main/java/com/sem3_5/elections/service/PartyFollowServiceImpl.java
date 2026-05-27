@@ -9,6 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Implementation of {@link PartyFollowService} providing party follow business logic.
+ */
+/**
+ * Implementation of {@link PartyFollowService} providing PartyFollow business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

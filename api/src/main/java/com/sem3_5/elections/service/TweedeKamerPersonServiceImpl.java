@@ -25,6 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Looks up a Tweede Kamer MP profile by name and returns their
  * committee memberships and side positions (nevenfuncties).
  */
+/**
+ * Implementation of {@link TweedeKamerPersonService} providing TweedeKamerPerson business logic.
+ */
 @Service
 public class TweedeKamerPersonServiceImpl implements TweedeKamerPersonService {
 

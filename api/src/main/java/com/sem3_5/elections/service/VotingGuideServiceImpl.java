@@ -5,6 +5,9 @@ import com.sem3_5.elections.model.PartyPosition;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.repository.PartyPositionRepository;
 import com.sem3_5.elections.repository.QuestionRepository;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -13,19 +16,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Implementation of {@link VotingGuideService} providing voting guide match calculation logic.
+ */
+/**
+ * Implementation of {@link VotingGuideService} providing VotingGuide business logic.
+ */
 @Service
+@RequiredArgsConstructor
 public class VotingGuideServiceImpl implements VotingGuideService {
 
     public record PartyMatchResult(String partyName, int matchPercentage) {}
 
     private final QuestionRepository questionRepository;
     private final PartyPositionRepository partyPositionRepository;
-
-    public VotingGuideService(QuestionRepository questionRepository,
-                               PartyPositionRepository partyPositionRepository) {
-        this.questionRepository = questionRepository;
-        this.partyPositionRepository = partyPositionRepository;
-    }
 
     public List<Question> getQuestions() {
         return questionRepository.findAll();

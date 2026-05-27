@@ -21,6 +21,12 @@ import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ForumService} providing forum business logic.
+ */
+/**
+ * Implementation of {@link ForumService} providing Forum business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
