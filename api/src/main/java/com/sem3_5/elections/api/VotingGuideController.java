@@ -4,7 +4,7 @@ import com.sem3_5.elections.dto.PartyPositionDto;
 import com.sem3_5.elections.dto.VotingGuideRequest;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.service.VotingGuideService;
-import com.sem3_5.elections.service.VotingGuideService.PartyMatchResult;
+import com.sem3_5.elections.service.VotingGuideServiceImpl.PartyMatchResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +22,11 @@ import java.util.Map;
 /**
  * Handles requests for the voting guide feature, where users can answer political
  * statements and receive a ranked list of parties that match their views.
+ * 
+ * @author Monsif Lanjri Lahcinoui
+ */
+/**
+ * REST controller exposing VotingGuide endpoints.
  */
 @RestController
 @RequiredArgsConstructor

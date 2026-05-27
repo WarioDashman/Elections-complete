@@ -16,6 +16,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller exposing votes endpoints.
+ * 
+ * @author Ali Bahadur
+ * @author Kyle Duttenhofer
+ */
+/**
+ * REST controller exposing Votes endpoints.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")

@@ -19,6 +19,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * REST controller exposing municipality endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequestMapping(path = "/municipalities", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor

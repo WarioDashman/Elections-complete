@@ -11,6 +11,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller exposing Tweede Kamer person profile endpoints.
+ * 
+ * @author Ali Bahadur
+ */
+/**
+ * REST controller exposing TweedeKamerPerson endpoints.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tk")

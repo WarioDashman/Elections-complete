@@ -20,6 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing candidate endpoints.
+ * 
+ * @author Glidden Walle
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}")

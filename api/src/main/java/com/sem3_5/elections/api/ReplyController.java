@@ -25,6 +25,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * REST controller exposing reply endpoints.
+ * 
+ * @author Ali Bahadur
+ */
+/**
+ * REST controller exposing Reply endpoints.
+ */
 @RestController
 @RequestMapping("/replies")
 @RequiredArgsConstructor

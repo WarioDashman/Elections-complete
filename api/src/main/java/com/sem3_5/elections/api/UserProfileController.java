@@ -15,6 +15,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * REST controller exposing user profile endpoints.
+ * 
+ * @author Ali Bahadur
+ */
+/**
+ * REST controller exposing UserProfile endpoints.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/users")

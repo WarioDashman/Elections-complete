@@ -7,6 +7,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller exposing map (GeoJSON) endpoints.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @RestController
 @RequestMapping("/map")
 @RequiredArgsConstructor

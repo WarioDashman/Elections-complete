@@ -15,6 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing polling station endpoints.
+ * 
+ * @author Meshano Fransman
+ */
+/**
+ * REST controller exposing PollingStation endpoints.
+ */
 @RestController
 @RequestMapping(path = "/pollingstations", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
