@@ -13,7 +13,7 @@ import com.sem3_5.elections.dto.MunicipalityResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.MunicipalityMapper;
 import com.sem3_5.elections.model.Municipality;
-import com.sem3_5.elections.service.IMunicipalityService;
+import com.sem3_5.elections.service.MunicipalityService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Municipality", description = "Endpoints related to municipalities")
 public class MunicipalityController {
-    private final IMunicipalityService municipalityService;
+    private final MunicipalityService municipalityService;
     private final MunicipalityMapper municipalityMapper;
 
     @GetMapping

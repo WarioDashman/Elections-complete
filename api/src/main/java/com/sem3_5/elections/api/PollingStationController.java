@@ -2,7 +2,7 @@ package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.model.PollingStation;
-import com.sem3_5.elections.service.IPollingStationService;
+import com.sem3_5.elections.service.PollingStationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "PollingStation", description = "Endpoints related to polling stations")
 public class PollingStationController {
-    private final IPollingStationService pollingStationService;
+    private final PollingStationService pollingStationService;
 
     @GetMapping
     @Operation(summary = "Get all polling stations")

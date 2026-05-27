@@ -18,7 +18,7 @@ import com.sem3_5.elections.dto.ReplyRequest;
 import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IReplyService;
+import com.sem3_5.elections.service.ReplyService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Replies", description = "Endpoints for managing forum replies")
 public class ReplyController {
-    private final IReplyService replyService;
+    private final ReplyService replyService;
 
     @GetMapping("/me")
     @Operation(summary = "Get all replies by the currently authenticated user")

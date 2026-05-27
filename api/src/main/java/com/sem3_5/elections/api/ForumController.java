@@ -18,7 +18,7 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IForumService;
+import com.sem3_5.elections.service.ForumService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Forums", description = "Endpoints for managing political discussion forums")
 public class ForumController {
-    private final IForumService forumService;
+    private final ForumService forumService;
 
     @GetMapping
     @Operation(summary = "Get forums (paginated)")

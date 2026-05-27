@@ -3,7 +3,7 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.PartyMapper;
-import com.sem3_5.elections.service.IPartyService;
+import com.sem3_5.elections.service.PartyService;
 import com.sem3_5.elections.service.WikidataService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,7 +27,7 @@ import java.util.List;
 @RequestMapping("/parties")
 @Tag(name = "Parties", description = "Endpoints for retrieving political parties per election")
 public class PartyController {
-    private final IPartyService partyService;
+    private final PartyService partyService;
     private final PartyMapper partyMapper;
     private final WikidataService wikidataService;
 

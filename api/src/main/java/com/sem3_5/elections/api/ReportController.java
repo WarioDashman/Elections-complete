@@ -13,7 +13,7 @@ import com.sem3_5.elections.dto.ReportResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.exceptions.UnAuthorizedException;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IReportService;
+import com.sem3_5.elections.service.ReportService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "Reports", description = "Endpoints for reporting offensive forums and replies")
 public class ReportController {
 
-    private final IReportService reportService;
+    private final ReportService reportService;
 
     @PostMapping("/forums/{forumId}")
     @Operation(summary = "Report a forum post")

@@ -7,7 +7,7 @@ import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.service.CandidateWikidataService;
-import com.sem3_5.elections.service.ICandidateService;
+import com.sem3_5.elections.service.CandidateService;
 import com.sem3_5.elections.service.WikidataCandidateInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +26,7 @@ import java.util.List;
 @Tag(name = "Candidates", description = "Endpoints for retrieving candidates per party and election")
 public class CandidateController {
     private final CandidateMapper candidateMapper;
-    private final ICandidateService candidateService;
+    private final CandidateService candidateService;
     private final CandidateRepository candidateRepository;
     private final CandidateWikidataService candidateWikidataService;
 

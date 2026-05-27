@@ -13,7 +13,7 @@ import com.sem3_5.elections.dto.ConstituencyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
-import com.sem3_5.elections.service.IConstituencyService;
+import com.sem3_5.elections.service.ConstituencyService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
-    private final IConstituencyService constituencyService;
+    private final ConstituencyService constituencyService;
     private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
