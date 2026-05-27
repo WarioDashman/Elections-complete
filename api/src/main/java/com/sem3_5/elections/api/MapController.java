@@ -19,7 +19,7 @@ public class MapController {
 
     private final MapService mapService;
 
-    @GetMapping("/constituencies")
+    @GetMapping("/api/constituencies")
     public GeoJsonResponse getMap() {
 
         logger.info("GET /map/constituencies called");
