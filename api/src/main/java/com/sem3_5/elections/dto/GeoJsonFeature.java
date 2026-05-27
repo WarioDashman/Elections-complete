@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeoJsonFeature {
+    @Builder.Default
     private String type = "Feature";
     private Object geometry;
     private MapProperties properties;

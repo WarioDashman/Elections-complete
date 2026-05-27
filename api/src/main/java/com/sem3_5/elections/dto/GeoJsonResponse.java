@@ -12,6 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GeoJsonResponse {
+    @Builder.Default
     private String type = "FeatureCollection";
     private List<GeoJsonFeature> features;
 }
