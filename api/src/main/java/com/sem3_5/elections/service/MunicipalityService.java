@@ -2,28 +2,12 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.sem3_5.elections.model.Municipality;
-import com.sem3_5.elections.repository.MunicipalityRepository;
 
-import lombok.RequiredArgsConstructor;
+public interface MunicipalityService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional(readOnly = true)
-public class MunicipalityService implements IMunicipalityService {
-    private final MunicipalityRepository municipalityRepository;
+    List<Municipality> getAllMunicipalities();
 
-
-    @Override
-    public List<Municipality> getAllMunicipalities() {
-        return municipalityRepository.findAll();
-    }
-
-    @Override
-    public Municipality getMunicipalityById(String municipalityId) {
-        return municipalityRepository.findById(municipalityId);
-    }
+    Municipality getMunicipalityById(String municipalityId);
+    
 }
