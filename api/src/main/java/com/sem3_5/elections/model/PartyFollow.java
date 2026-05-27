@@ -8,9 +8,15 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * JPA entity representing a user's follow of a political party.
+ */
 @Entity
 @Table(name = "party_follows",
        uniqueConstraints = @UniqueConstraint(columnNames = {"account_id", "party_id"}))
+/**
+ * JPA entity representing a PartyFollow in the domain model.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -8,6 +8,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository for Constituency persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Constituency persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class ConstituencyRepository extends EntityRepository<Constituency> {

@@ -24,6 +24,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a discussion forum.
+ */
+/**
+ * JPA entity representing a Forum in the domain model.
+ */
 @Entity
 @Table(name = "forums")
 @Setter

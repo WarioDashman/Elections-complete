@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
  * 
  * @author Ali Bahadur
  */
-/**
- * REST controller exposing TweedeKamerPerson endpoints.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tk")

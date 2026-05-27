@@ -11,6 +11,12 @@ import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.model.Reply;
 
+/**
+ * Mapper that converts between Reply JPA entities and their DTOs.
+ */
+/**
+ * Mapper that converts between Reply JPA entities and their DTOs.
+ */
 @Mapper(componentModel = "spring", uses = AccountMapper.class)
 public interface ReplyMapper {
 

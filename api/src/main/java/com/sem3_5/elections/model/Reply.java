@@ -21,6 +21,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a reply to a forum.
+ */
+/**
+ * JPA entity representing a Reply in the domain model.
+ */
 @Entity
 @Table(name = "replies")
 @Getter

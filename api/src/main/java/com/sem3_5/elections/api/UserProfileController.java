@@ -20,9 +20,6 @@ import java.util.UUID;
  * 
  * @author Ali Bahadur
  */
-/**
- * REST controller exposing UserProfile endpoints.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/users")

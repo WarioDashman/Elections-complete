@@ -3,10 +3,16 @@ package com.sem3_5.elections.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * JPA entity representing a municipality.
+ */
 @Entity
 @Table(name = "municipalities", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "name"})
 })
+/**
+ * JPA entity representing a Municipality in the domain model.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

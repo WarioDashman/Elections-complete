@@ -7,6 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Repository for PartyFollow persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for PartyFollow persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class PartyFollowRepository extends EntityRepository<PartyFollow> {

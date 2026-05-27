@@ -8,6 +8,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for reply operations.
+ */
+/**
+ * Request DTO for Reply operations.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

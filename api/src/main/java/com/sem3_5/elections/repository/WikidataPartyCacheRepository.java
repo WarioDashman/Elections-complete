@@ -4,6 +4,12 @@ import com.sem3_5.elections.model.WikidataPartyCache;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Repository for WikidataPartyCache persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for WikidataPartyCache persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class WikidataPartyCacheRepository extends EntityRepository<WikidataPartyCache> {

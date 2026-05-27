@@ -5,6 +5,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+/**
+ * Response DTO carrying map feature properties for a constituency.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @Getter
 @Builder
 @NoArgsConstructor

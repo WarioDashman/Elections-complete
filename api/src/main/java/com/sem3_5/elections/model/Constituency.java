@@ -7,10 +7,16 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * JPA entity representing a constituency.
+ */
 @Entity
 @Table(name = "constituencies", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "contest_id"})
 })
+/**
+ * JPA entity representing a Constituency in the domain model.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

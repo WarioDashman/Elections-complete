@@ -13,6 +13,9 @@ import java.util.Optional;
  * A repository that is responsible for handling Party related database operations.
  * It provides CRUD operations and custom queries for Party entities.
  */
+/**
+ * Repository for Party persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class PartyRepository extends EntityRepository<Party> {

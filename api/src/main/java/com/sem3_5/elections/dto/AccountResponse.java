@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * Response DTO carrying account data.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Builder
 @NoArgsConstructor

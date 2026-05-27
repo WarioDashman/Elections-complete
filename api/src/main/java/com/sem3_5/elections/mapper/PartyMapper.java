@@ -16,6 +16,9 @@ import com.sem3_5.elections.service.WikidataPartyInfo;
  */
 
 
+/**
+ * Mapper that converts between Party JPA entities and their DTOs.
+ */
 @Mapper(componentModel = "spring")
 public interface PartyMapper {
 

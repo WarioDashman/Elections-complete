@@ -25,9 +25,6 @@ import java.util.Map;
  * 
  * @author Monsif Lanjri Lahcinoui
  */
-/**
- * REST controller exposing VotingGuide endpoints.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("voting-guide")

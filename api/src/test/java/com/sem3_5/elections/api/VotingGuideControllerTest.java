@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sem3_5.elections.dto.VotingGuideRequest;
 import com.sem3_5.elections.model.Question;
 import com.sem3_5.elections.service.VotingGuideService;
-import com.sem3_5.elections.service.VotingGuideService.PartyMatchResult;
+import com.sem3_5.elections.service.VotingGuideServiceImpl.PartyMatchResult;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

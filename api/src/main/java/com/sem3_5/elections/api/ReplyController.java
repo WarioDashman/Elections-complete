@@ -30,9 +30,6 @@ import lombok.RequiredArgsConstructor;
  * 
  * @author Ali Bahadur
  */
-/**
- * REST controller exposing Reply endpoints.
- */
 @RestController
 @RequestMapping("/replies")
 @RequiredArgsConstructor

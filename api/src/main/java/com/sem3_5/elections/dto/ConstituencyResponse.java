@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Response DTO carrying constituency data.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @Getter
 @Builder
 @NoArgsConstructor

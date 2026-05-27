@@ -7,6 +7,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository for Candidate persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Candidate persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class CandidateRepository extends EntityRepository<Candidate> {

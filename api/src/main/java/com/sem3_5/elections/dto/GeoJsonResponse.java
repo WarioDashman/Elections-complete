@@ -7,6 +7,11 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Response DTO carrying a GeoJSON FeatureCollection.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @Getter
 @Builder
 @AllArgsConstructor

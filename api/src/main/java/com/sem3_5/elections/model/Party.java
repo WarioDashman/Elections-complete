@@ -18,10 +18,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a political party.
+ */
 @Entity
 @Table(name = "parties", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "affiliation_id"})
 })
+/**
+ * JPA entity representing a Party in the domain model.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

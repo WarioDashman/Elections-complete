@@ -16,6 +16,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a polling station.
+ */
+/**
+ * JPA entity representing a PollingStation in the domain model.
+ */
 @Entity
 @Table(name = "polling_stations")
 @Getter

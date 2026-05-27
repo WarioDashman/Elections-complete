@@ -20,9 +20,6 @@ import java.util.List;
  * 
  * @author Meshano Fransman
  */
-/**
- * REST controller exposing PollingStation endpoints.
- */
 @RestController
 @RequestMapping(path = "/pollingstations", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor

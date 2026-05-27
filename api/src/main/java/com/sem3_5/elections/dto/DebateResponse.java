@@ -1,5 +1,10 @@
 package com.sem3_5.elections.dto;
 
+/**
+ * Response DTO carrying debate data.
+ * 
+ * @author Ali Bahadur
+ */
 public record DebateResponse(
         String id,
         String title,

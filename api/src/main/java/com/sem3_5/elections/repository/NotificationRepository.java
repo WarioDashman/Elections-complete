@@ -7,6 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Repository for Notification persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Notification persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class NotificationRepository extends EntityRepository<Notification> {

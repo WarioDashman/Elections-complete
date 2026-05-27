@@ -22,9 +22,6 @@ import java.util.stream.Collectors;
  * @author Ali Bahadur
  * @author Kyle Duttenhofer
  */
-/**
- * REST controller exposing Votes endpoints.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")

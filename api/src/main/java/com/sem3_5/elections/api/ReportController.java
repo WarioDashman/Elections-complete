@@ -25,9 +25,6 @@ import lombok.RequiredArgsConstructor;
  * 
  * @author Ali Bahadur
  */
-/**
- * REST controller exposing Report endpoints.
- */
 @RestController
 @RequestMapping("/reports")
 @RequiredArgsConstructor
