@@ -20,7 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
@@ -33,7 +33,7 @@ public class ConstituencyController {
         return ResponseEntity.ok(constituencyMapper.toResponseList(constituencyService.getAllConstituencies()));
     }
 
-    @GetMapping("/{constituencyId}")
+    @GetMapping("/api/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
     public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
         Constituency constituency = constituencyService.getConstituencyById(constituencyId);
@@ -45,7 +45,7 @@ public class ConstituencyController {
         return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
 
-    @GetMapping("/election/{electionId}")
+    @GetMapping("/api/election/{electionId}")
     public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
 
         List<Constituency> constituencies = constituencyService.getByElectionId(electionId);
