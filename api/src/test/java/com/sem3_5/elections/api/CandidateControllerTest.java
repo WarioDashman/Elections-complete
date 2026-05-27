@@ -5,7 +5,7 @@ import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Candidate;
 import com.sem3_5.elections.repository.CandidateRepository;
 import com.sem3_5.elections.service.CandidateWikidataService;
-import com.sem3_5.elections.service.ICandidateService;
+import com.sem3_5.elections.service.CandidateService;
 
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +31,7 @@ class CandidateControllerTest {
     private CandidateMapper candidateMapper;
 
     @MockitoBean
-    private ICandidateService candidateService;
+    private CandidateService candidateService;
 
     @MockitoBean
     private CandidateRepository candidateRepository;

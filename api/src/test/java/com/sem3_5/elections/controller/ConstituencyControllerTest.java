@@ -5,7 +5,7 @@ import com.sem3_5.elections.dto.ConstituencyResponse;
 import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.service.ConstituencyService;
-import com.sem3_5.elections.service.IConstituencyService;
+import com.sem3_5.elections.service.ConstituencyService;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -28,7 +28,7 @@ class ConstituencyControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private IConstituencyService constituencyService;
+    private ConstituencyService constituencyService;
 
     @MockBean
     private ConstituencyMapper constituencyMapper;

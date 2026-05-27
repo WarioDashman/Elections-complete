@@ -3,7 +3,7 @@ package com.sem3_5.elections.api;
 import com.sem3_5.elections.dto.PartyResponse;
 import com.sem3_5.elections.mapper.PartyMapper;
 import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.service.IPartyService;
+import com.sem3_5.elections.service.PartyService;
 import com.sem3_5.elections.service.WikidataPartyInfo;
 import com.sem3_5.elections.service.WikidataService;
 
@@ -31,7 +31,7 @@ class PartyControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private IPartyService partyService;
+    private PartyService partyService;
 
     @MockitoBean
     private PartyMapper partyMapper;
