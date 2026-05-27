@@ -279,16 +279,3 @@ onMounted(() => {
   </section>
 
 </template>
-
-<style scoped>
-.reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
-  transition-delay: var(--delay, 0ms);
-}
-.reveal-in {
-  opacity: 1;
-  transform: translateY(0);
-}
-</style>
