@@ -2,8 +2,6 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onMounted, ref, watch, nextTick } from 'vue'
-import { getConstituenciesByElection } from '@/services/constituencyService'
-import type { Constituency } from '@/types'
 
 const props = defineProps<{ electionId: string }>()
 
@@ -14,9 +12,6 @@ const error        = ref(false)
 
 let map: L.Map | null = null
 let geoLayer: L.GeoJSON | null = null
-let gemeentenCache: any = null
-
-const normalize = (s: string) => s?.toLowerCase().replace(/[^a-z]/g, '')
 
 function fmt(n: number | null): string {
   if (n === null || n === undefined) return '—'
@@ -30,12 +25,11 @@ async function loadConstituencies() {
 
   try {
     // Fetch geojson once and cache it
-    if (!gemeentenCache) {
-      const res = await fetch('/gemeente.geojson')
-      gemeentenCache = await res.json()
-    }
+      const res = await fetch(
+          `/api/map/constituencies?electionId=${props.electionId}`
+      )
 
-    const constituencies = await getConstituenciesByElection(props.electionId)
+      const geojson = await res.json()
 
     loading.value = false
 
@@ -57,7 +51,7 @@ async function loadConstituencies() {
       geoLayer = null
     }
 
-    geoLayer = L.geoJSON(gemeentenCache, {
+    geoLayer = L.geoJSON(geojson, {
       style: () => ({
         color: '#15365F',
         weight: 1,
@@ -65,19 +59,16 @@ async function loadConstituencies() {
         fillOpacity: 0.35,
       }),
       onEachFeature: (feature: any, layer: any) => {
-        const geoName = feature.properties?.statnaam
-        const match   = constituencies.find(
-          (c: Constituency) => normalize(c.name) === normalize(geoName)
-        )
+          const props = feature.properties
 
         layer.on('click', () => {
-          selected.value = match ?? {
-            name: geoName,
-            cast: null,
-            totalCounted: null,
-            invalidVotes: null,
-            blankVotes: null,
-          }
+            selected.value = {
+                name: props.name,
+                cast: props.cast,
+                totalCounted: props.totalCounted,
+                invalidVotes: props.invalidVotes,
+                blankVotes: props.blankVotes,
+            }
         })
         layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' }))
         layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' }))
