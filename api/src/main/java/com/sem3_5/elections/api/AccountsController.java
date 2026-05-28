@@ -13,7 +13,7 @@ import com.sem3_5.elections.exceptions.*;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IAccountService;
+import com.sem3_5.elections.service.AccountService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,7 +29,7 @@ import java.util.List;
 @RequestMapping("/accounts")
 @Tag(name = "Accounts", description = "Endpoints for managing user accounts")
 public class AccountsController {
-    private final IAccountService accountService;
+    private final AccountService accountService;
     private final AccountMapper accountMapper;
 
     @GetMapping(path = "", produces = "application/json")
