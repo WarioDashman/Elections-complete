@@ -32,7 +32,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for {@link ForumService}.
+ * Unit tests for {@link ForumServiceImpl}.
  *
  * All dependencies are mocked so no database or Spring context is needed.
  * Tests are grouped into nested classes, one per service method.
@@ -66,7 +66,7 @@ class ForumServiceTest {
     private UserFollowService userFollowService;
 
     @InjectMocks
-    private ForumService forumService;
+    private ForumServiceImpl forumService;
 
     private UUID accountId;
     private Account author;
