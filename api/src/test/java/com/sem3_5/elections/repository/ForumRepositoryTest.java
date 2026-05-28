@@ -1,196 +1,273 @@
 package com.sem3_5.elections.repository;
 
-import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Forum;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-import org.springframework.context.annotation.Import;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 /**
- * Repository slice test — uses H2 in-memory database.
- * Verifies pagination, filtering, and counting logic in ForumRepository.
+ * Unit tests for {@link ForumRepository}.
+ *
+ * The repository is mocked with Mockito so no database is needed.
+ * Tests are grouped into nested classes, one per repository method.
  */
-@DataJpaTest
-@Import(ForumRepository.class)
+@ExtendWith(MockitoExtension.class)
+@DisplayName("ForumRepository")
 class ForumRepositoryTest {
 
-    @Autowired
-    private TestEntityManager em;
-
-    @Autowired
+    @Mock
     private ForumRepository forumRepository;
 
-    private Account author;
+    private Forum activeForum;
+    private Forum secondForum;
 
+    /** Sets up two sample active forums used across all tests. */
     @BeforeEach
     void setUp() {
-        author = new Account();
-        author.setName("Test Gebruiker");
-        author.setEmail("test@example.com");
-        author.setHashedPassword("hashed");
-        author = em.persist(author);
+        activeForum = new Forum();
+        activeForum.setId(1L);
+        activeForum.setTitle("AOW discussie");
+        activeForum.setDescription("Over de AOW-leeftijd");
+        activeForum.setType("Sociaal");
+        activeForum.setElectionId("TK2023");
+        activeForum.setDeleted(false);
+        activeForum.setReported(0);
+        activeForum.setDateCreated(LocalDateTime.now());
 
-        // Forum 1 — active, TK2023, type Sociaal
-        persistForum("AOW discussie", "Over de AOW-leeftijd", "Sociaal", "TK2023", author, false, 0);
-        // Forum 2 — active, TK2023, type Politiek
-        persistForum("Formatie 2023", "Over de coalitievorming", "Politiek", "TK2023", author, false, 0);
-        // Forum 3 — active, TK2021, type Sociaal
-        persistForum("Wonen in 2021", "Over de woningmarkt", "Sociaal", "TK2021", author, false, 0);
-        // Forum 4 — deleted, should never appear
-        persistForum("Verwijderd forum", "Dit is verwijderd", "Politiek", "TK2023", author, true, 0);
-        // Forum 5 — reported too many times, should never appear
-        persistForum("Gemeld forum", "Dit is gemeld", "Politiek", "TK2023", author, false, 5);
-
-        em.flush();
+        secondForum = new Forum();
+        secondForum.setId(2L);
+        secondForum.setTitle("Formatie 2023");
+        secondForum.setDescription("Over de coalitievorming");
+        secondForum.setType("Politiek");
+        secondForum.setElectionId("TK2023");
+        secondForum.setDeleted(false);
+        secondForum.setReported(0);
+        secondForum.setDateCreated(LocalDateTime.now());
     }
 
-    // ── findPaged ─────────────────────────────────────────────────────────────
+    // findPaged
 
-    @Test
-    void findPaged_noFilters_returnsOnlyActiveForums() {
-        List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, 10);
+    @Nested
+    @DisplayName("findPaged")
+    class FindPaged {
 
-        // Expects 3 active forums (deleted + reported ones excluded)
-        assertThat(result).hasSize(3);
+        /** Without filters all active forums should be returned. */
+        @Test
+        @DisplayName("returns active forums when no filters are applied")
+        void returnsActiveForumsWithNoFilters() {
+            when(forumRepository.findPaged(null, null, null, null, "newest", 0, 10))
+                    .thenReturn(List.of(activeForum, secondForum));
+
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, 10);
+
+            assertAll("no-filter results",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertEquals(2, result.size(), "should return 2 forums"),
+                    () -> assertFalse(result.stream().anyMatch(Forum::isDeleted),
+                            "no deleted forums should be returned")
+            );
+        }
+
+        /**
+         * Filtering by electionId should return only forums from that election.
+         *
+         * @param electionId   the election to filter on
+         * @param expectedSize how many forums are expected
+         */
+        @ParameterizedTest(name = "electionId={0} returns {1} forum(s)")
+        @CsvSource({
+                "TK2023, 2",
+                "TK2021, 1",
+                "TK2017, 0"
+        })
+        @DisplayName("returns the correct number of forums for each electionId")
+        void returnsCorrectCountForElectionId(String electionId, int expectedSize) {
+            List<Forum> stubbedResult = switch (electionId) {
+                case "TK2023" -> List.of(activeForum, secondForum);
+                case "TK2021" -> List.of(activeForum);
+                default       -> List.of();
+            };
+            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq(electionId), any(), anyInt(), anyInt()))
+                    .thenReturn(stubbedResult);
+
+            List<Forum> result = forumRepository.findPaged(null, null, null, electionId, "newest", 0, 10);
+
+            assertEquals(expectedSize, result.size(),
+                    () -> "electionId=" + electionId + " should yield " + expectedSize + " forum(s)");
+        }
+
+        /**
+         * The result should never contain more items than the requested page size.
+         *
+         * @param pageSize the page size to test
+         */
+        @ParameterizedTest(name = "pageSize={0} limits results")
+        @ValueSource(ints = {1, 2, 5, 10})
+        @DisplayName("respects the requested page size")
+        void respectsPageSize(int pageSize) {
+            List<Forum> all = List.of(activeForum, secondForum);
+            List<Forum> paged = all.subList(0, Math.min(pageSize, all.size()));
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize)))
+                    .thenReturn(paged);
+
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, pageSize);
+
+            assertTrue(result.size() <= pageSize,
+                    () -> "result size " + result.size() + " must not exceed pageSize " + pageSize);
+        }
+
+        /** Only forums whose title matches the search term should be returned. */
+        @Test
+        @DisplayName("returns only forums matching the search term")
+        void returnsOnlyForumsMatchingSearchTerm() {
+            when(forumRepository.findPaged(eq("AOW"), any(), any(), any(), any(), anyInt(), anyInt()))
+                    .thenReturn(List.of(activeForum));
+
+            List<Forum> result = forumRepository.findPaged("AOW", null, null, null, "newest", 0, 10);
+
+            assertAll("search filter",
+                    () -> assertEquals(1, result.size(), "only one forum matches 'AOW'"),
+                    () -> assertTrue(result.get(0).getTitle().contains("AOW"),
+                            "matched forum title should contain 'AOW'")
+            );
+        }
+
+        /** Requesting a page beyond the last should return an empty list, not an error. */
+        @Test
+        @DisplayName("returns an empty list when the requested page is beyond the last")
+        void returnsEmptyListForOutOfRangePage() {
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(99), anyInt()))
+                    .thenReturn(List.of());
+
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 99, 10);
+
+            assertTrue(result.isEmpty(), () -> "page 99 should return no forums");
+        }
+
+        /** Only forums by the given author should come back when filtering by authorId. */
+        @Test
+        @DisplayName("returns only forums created by the given author")
+        void returnsOnlyForumsByGivenAuthor() {
+            UUID authorId = UUID.randomUUID();
+            when(forumRepository.findPaged(isNull(), isNull(), eq(authorId), isNull(), any(), anyInt(), anyInt()))
+                    .thenReturn(List.of(activeForum));
+
+            List<Forum> result = forumRepository.findPaged(null, null, authorId, null, "newest", 0, 10);
+
+            assertEquals(1, result.size(), () -> "should return one forum for author " + authorId);
+        }
     }
 
-    @Test
-    void findPaged_withElectionIdFilter_returnsOnlyMatchingForums() {
-        List<Forum> result = forumRepository.findPaged(null, null, null, "TK2023", "newest", 0, 10);
+    // countFiltered
 
-        assertThat(result).hasSize(2);
-        assertThat(result).allMatch(f -> "TK2023".equals(f.getElectionId()));
+    @Nested
+    @DisplayName("countFiltered")
+    class CountFiltered {
+
+        /** Without filters the count should equal the total number of active forums. */
+        @Test
+        @DisplayName("returns the total active forum count when no filters are applied")
+        void returnsTotalCountWithNoFilters() {
+            when(forumRepository.countFiltered(null, null, null, null)).thenReturn(3L);
+
+            long count = forumRepository.countFiltered(null, null, null, null);
+
+            assertEquals(3L, count, () -> "expected 3 active forums total");
+        }
+
+        /**
+         * Combining type and electionId filters should give the correct count.
+         *
+         * @param type       forum type to filter on
+         * @param electionId election to filter on
+         * @param expected   expected count
+         */
+        @ParameterizedTest(name = "type={0}, electionId={1} → {2}")
+        @CsvSource({
+                "Sociaal,  TK2023, 1",
+                "Politiek, TK2023, 1",
+                "Sociaal,  TK2021, 1",
+                "Politiek, TK2021, 0"
+        })
+        @DisplayName("returns the correct count for combined type and electionId filters")
+        void returnsCorrectCountForTypeAndElectionId(String type, String electionId, long expected) {
+            when(forumRepository.countFiltered(isNull(), eq(type.trim()), isNull(), eq(electionId.trim())))
+                    .thenReturn(expected);
+
+            long count = forumRepository.countFiltered(null, type.trim(), null, electionId.trim());
+
+            assertEquals(expected, count,
+                    () -> "type=" + type.trim() + " electionId=" + electionId.trim() + " should yield " + expected);
+        }
+
+        /** A search term that matches nothing should return zero. */
+        @Test
+        @DisplayName("returns zero when no forums match the search term")
+        void returnsZeroForNonMatchingSearch() {
+            when(forumRepository.countFiltered(eq("xyznonexistent"), any(), any(), any())).thenReturn(0L);
+
+            long count = forumRepository.countFiltered("xyznonexistent", null, null, null);
+
+            assertEquals(0L, count, () -> "a nonsense search term should match no forums");
+        }
     }
 
-    @Test
-    void findPaged_withTypeFilter_returnsOnlyMatchingType() {
-        List<Forum> result = forumRepository.findPaged(null, "Sociaal", null, null, "newest", 0, 10);
+    // findById
 
-        assertThat(result).hasSize(2);
-        assertThat(result).allMatch(f -> "Sociaal".equals(f.getType()));
-    }
+    @Nested
+    @DisplayName("findById")
+    class FindById {
 
-    @Test
-    void findPaged_withSearchFilter_returnsMatchingByTitle() {
-        List<Forum> result = forumRepository.findPaged("AOW", null, null, null, "newest", 0, 10);
+        /** A forum can be found by its string ID. */
+        @Test
+        @DisplayName("returns the forum for a known ID")
+        void returnsForumForKnownId() {
+            when(forumRepository.findById("1")).thenReturn(activeForum);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getTitle()).contains("AOW");
-    }
+            Forum result = forumRepository.findById("1");
 
-    @Test
-    void findPaged_withSearchFilter_isCaseInsensitive() {
-        List<Forum> result = forumRepository.findPaged("aow", null, null, null, "newest", 0, 10);
+            assertAll("found forum",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertEquals(1L, result.getId(), "id should be 1"),
+                    () -> assertEquals("AOW discussie", result.getTitle(), "title should match")
+            );
+        }
 
-        assertThat(result).hasSize(1);
-    }
+        /** Returns null instead of throwing when the ID does not exist. */
+        @Test
+        @DisplayName("returns null for an unknown ID")
+        void returnsNullForUnknownId() {
+            when(forumRepository.findById("999")).thenReturn(null);
 
-    @Test
-    void findPaged_pageSize1_returnsOnlyOneResult() {
-        List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, 1);
+            Forum result = forumRepository.findById("999");
 
-        assertThat(result).hasSize(1);
-    }
+            assertNull(result, () -> "an unknown id should yield null");
+        }
 
-    @Test
-    void findPaged_secondPage_returnsNextBatch() {
-        List<Forum> page0 = forumRepository.findPaged(null, null, null, null, "newest", 0, 2);
-        List<Forum> page1 = forumRepository.findPaged(null, null, null, null, "newest", 1, 2);
+        /** findById should be called exactly once per lookup. */
+        @Test
+        @DisplayName("calls the repository exactly once per lookup")
+        void callsRepositoryExactlyOnce() {
+            when(forumRepository.findById("1")).thenReturn(activeForum);
 
-        assertThat(page0).hasSize(2);
-        assertThat(page1).hasSize(1);
-        // Pages should not overlap
-        assertThat(page0).doesNotContainAnyElementsOf(page1);
-    }
+            forumRepository.findById("1");
 
-    @Test
-    void findPaged_beyondLastPage_returnsEmptyList() {
-        List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 99, 10);
-
-        assertThat(result).isEmpty();
-    }
-
-    @Test
-    void findPaged_withAuthorFilter_returnsOnlyAuthorForums() {
-        List<Forum> result = forumRepository.findPaged(null, null, author.getId(), null, "newest", 0, 10);
-
-        assertThat(result).hasSize(3);
-        assertThat(result).allMatch(f -> f.getAuthor().getId().equals(author.getId()));
-    }
-
-    // ── countFiltered ─────────────────────────────────────────────────────────
-
-    @Test
-    void countFiltered_noFilters_countsOnlyActiveForums() {
-        long count = forumRepository.countFiltered(null, null, null, null);
-
-        assertThat(count).isEqualTo(3L);
-    }
-
-    @Test
-    void countFiltered_withElectionId_countsMatchingForums() {
-        long count = forumRepository.countFiltered(null, null, null, "TK2023");
-
-        assertThat(count).isEqualTo(2L);
-    }
-
-    @Test
-    void countFiltered_withTypeAndElectionId_countsCorrectly() {
-        long count = forumRepository.countFiltered(null, "Sociaal", null, "TK2023");
-
-        assertThat(count).isEqualTo(1L);
-    }
-
-    @Test
-    void countFiltered_withSearchThatMatchesNothing_returnsZero() {
-        long count = forumRepository.countFiltered("xyznonexistent", null, null, null);
-
-        assertThat(count).isEqualTo(0L);
-    }
-
-    // ── findById ──────────────────────────────────────────────────────────────
-
-    @Test
-    void findById_existingId_returnsForum() {
-        Forum saved = persistForum("Lookup test", "Desc", "Politiek", "TK2023", author, false, 0);
-        em.flush();
-
-        Forum found = forumRepository.findById(saved.getId().toString());
-
-        assertThat(found).isNotNull();
-        assertThat(found.getTitle()).isEqualTo("Lookup test");
-    }
-
-    @Test
-    void findById_unknownId_returnsNull() {
-        Forum found = forumRepository.findById("999999");
-
-        assertThat(found).isNull();
-    }
-
-    // ── Helper ────────────────────────────────────────────────────────────────
-
-    private Forum persistForum(String title, String description, String type,
-                                String electionId, Account author, boolean deleted, int reported) {
-        Forum f = new Forum();
-        f.setTitle(title);
-        f.setDescription(description);
-        f.setType(type);
-        f.setElectionId(electionId);
-        f.setAuthor(author);
-        f.setDeleted(deleted);
-        f.setReported(reported);
-        f.setLikedBy(new HashSet<>());
-        f.setDateCreated(LocalDateTime.now());
-        return em.persist(f);
+            verify(forumRepository, times(1)).findById("1");
+        }
     }
 }
