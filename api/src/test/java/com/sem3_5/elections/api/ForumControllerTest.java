@@ -6,7 +6,7 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IForumService;
+import com.sem3_5.elections.service.ForumService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 class ForumControllerTest {
 
     @Mock
-    private IForumService forumService;
+    private ForumService forumService;
 
     @InjectMocks
     private ForumController forumController;
