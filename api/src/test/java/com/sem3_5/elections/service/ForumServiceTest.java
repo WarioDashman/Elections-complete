@@ -12,8 +12,12 @@ import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.security.JWToken;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,21 +27,43 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link ForumService}.
+ *
+ * All dependencies are mocked so no database or Spring context is needed.
+ * Tests are grouped into nested classes, one per service method.
+ */
 @ExtendWith(MockitoExtension.class)
+@DisplayName("ForumService")
 class ForumServiceTest {
 
-    @Mock private ForumRepository forumRepository;
-    @Mock private ForumMapper forumMapper;
-    @Mock private AccountRepository accountRepository;
-    @Mock private EmailService emailService;
-    @Mock private PartyFollowService partyFollowService;
-    @Mock private NotificationService notificationService;
-    @Mock private PartyRepository partyRepository;
-    @Mock private UserFollowService userFollowService;
+    @Mock
+    private ForumRepository forumRepository;
+
+    @Mock
+    private ForumMapper forumMapper;
+    
+    @Mock
+    private AccountRepository accountRepository;
+    
+    @Mock
+    private EmailService emailService;
+    
+    @Mock
+    private PartyFollowService partyFollowService;
+    
+    @Mock
+    private NotificationService notificationService;
+    
+    @Mock
+    private PartyRepository partyRepository;
+    
+    @Mock
+    private UserFollowService userFollowService;
 
     @InjectMocks
     private ForumService forumService;
@@ -48,6 +74,7 @@ class ForumServiceTest {
     private ForumResponse forumResponse;
     private JWToken jwt;
 
+    /** Sets up a sample account, forum entity, response DTO and JWT token. */
     @BeforeEach
     void setUp() {
         accountId = UUID.randomUUID();
@@ -84,242 +111,351 @@ class ForumServiceTest {
         jwt = new JWToken("testuser", accountId, "USER");
     }
 
-    // ── getAllForums ───────────────────────────────────────────────────────────
+    // getAllForums
 
-    @Test
-    void getAllForums_returnsOnlyActiveForums() {
-        Forum deletedForum = new Forum();
-        deletedForum.setDeleted(true);
-        deletedForum.setLikedBy(new HashSet<>());
+    @Nested
+    @DisplayName("getAllForums")
+    class GetAllForums {
 
-        Forum reportedForum = new Forum();
-        reportedForum.setDeleted(false);
-        reportedForum.setReported(5); // above threshold
-        reportedForum.setLikedBy(new HashSet<>());
+        /** Deleted and over-reported forums should not appear in the result. */
+        @Test
+        @DisplayName("returns only active forums, excluding deleted and over-reported ones")
+        void returnsOnlyActiveForums() {
+            Forum deletedForum = new Forum();
+            deletedForum.setDeleted(true);
+            deletedForum.setLikedBy(new HashSet<>());
 
-        when(forumRepository.findAll()).thenReturn(List.of(forum, deletedForum, reportedForum));
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+            Forum reportedForum = new Forum();
+            reportedForum.setDeleted(false);
+            reportedForum.setReported(5);
+            reportedForum.setLikedBy(new HashSet<>());
 
-        List<ForumResponse> result = forumService.getAllForums(null);
+            when(forumRepository.findAll()).thenReturn(List.of(forum, deletedForum, reportedForum));
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getId()).isEqualTo(1L);
+            List<ForumResponse> result = forumService.getAllForums(null);
+
+            assertAll("active-only filter",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertEquals(1, result.size(), "only the active forum should be returned"),
+                    () -> assertEquals(1L, result.get(0).getId(), "returned forum should have id 1")
+            );
+        }
+
+        /** When the user has liked a forum, likedByMe should be true. */
+        @Test
+        @DisplayName("sets likedByMe=true for forums liked by the authenticated user")
+        void setsLikedByMeWhenForumIsLikedByCurrentUser() {
+            forum.getLikedBy().add(author);
+
+            ForumResponse responseWithLike = ForumResponse.builder()
+                    .id(1L).title("Test").description("Desc").type("Sociaal")
+                    .electionId("TK2023").dateCreated(LocalDateTime.now())
+                    .likeCount(1).likedByMe(false).build();
+
+            when(forumRepository.findAll()).thenReturn(List.of(forum));
+            when(forumMapper.toResponse(forum)).thenReturn(responseWithLike);
+
+            List<ForumResponse> result = forumService.getAllForums(jwt);
+
+            assertTrue(result.get(0).isLikedByMe(),
+                    () -> "likedByMe should be true when the user has liked this forum");
+        }
     }
 
-    @Test
-    void getAllForums_withJwt_setsLikedByMe() {
-        forum.getLikedBy().add(author);
+    // getForumById
 
-        ForumResponse responseWithLike = ForumResponse.builder()
-                .id(1L).title("Test").description("Desc").type("Sociaal")
-                .electionId("TK2023").dateCreated(LocalDateTime.now())
-                .likeCount(1).likedByMe(false).build();
+    @Nested
+    @DisplayName("getForumById")
+    class GetForumById {
 
-        when(forumRepository.findAll()).thenReturn(List.of(forum));
-        when(forumMapper.toResponse(forum)).thenReturn(responseWithLike);
+        /** A known active forum should be returned and the view count saved. */
+        @Test
+        @DisplayName("returns forum and increments view count for a known, active ID")
+        void returnsForumAndIncrementsViewCount() {
+            when(forumRepository.findById("1")).thenReturn(forum);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+            when(forumRepository.save(forum)).thenReturn(forum);
 
-        List<ForumResponse> result = forumService.getAllForums(jwt);
+            ForumResponse result = forumService.getForumById("1", null);
 
-        assertThat(result.get(0).isLikedByMe()).isTrue();
+            assertAll("forum retrieval",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertEquals(1L, result.getId(), "returned forum should have id 1")
+            );
+            verify(forumRepository).save(forum);
+        }
+
+        /** A deleted forum should not be returned. */
+        @Test
+        @DisplayName("returns null for a deleted forum")
+        void returnsNullForDeletedForum() {
+            forum.setDeleted(true);
+            when(forumRepository.findById("1")).thenReturn(forum);
+
+            ForumResponse result = forumService.getForumById("1", null);
+
+            assertNull(result, () -> "a deleted forum should not be returned");
+        }
+
+        /** Returns null when the forum ID does not exist. */
+        @Test
+        @DisplayName("returns null when forum ID does not exist")
+        void returnsNullForUnknownId() {
+            when(forumRepository.findById("999")).thenReturn(null);
+
+            ForumResponse result = forumService.getForumById("999", null);
+
+            assertNull(result, () -> "an unknown id should yield null");
+        }
     }
 
-    // ── getForumById ──────────────────────────────────────────────────────────
+    // getForumsPaged
 
-    @Test
-    void getForumById_existingId_returnsForumAndIncrementsViewCount() {
-        when(forumRepository.findById("1")).thenReturn(forum);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
-        when(forumRepository.save(forum)).thenReturn(forum);
+    @Nested
+    @DisplayName("getForumsPaged")
+    class GetForumsPaged {
 
-        ForumResponse result = forumService.getForumById("1", null);
+        /** Should return a correctly assembled PagedResponse with one forum. */
+        @Test
+        @DisplayName("returns correct paged response metadata when results exist")
+        void returnsPagedResponse() {
+            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023"), eq("newest"), eq(0), eq(10)))
+                    .thenReturn(List.of(forum));
+            when(forumRepository.countFiltered(isNull(), isNull(), isNull(), eq("TK2023")))
+                    .thenReturn(1L);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
-        assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(1L);
-        verify(forumRepository).save(forum); // view count incremented
+            PagedResponse<ForumResponse> result = forumService.getForumsPaged(
+                    null, null, null, "TK2023", "newest", 0, 10, null);
+
+            assertAll("paged response",
+                    () -> assertEquals(1, result.content().size(), "should contain one forum"),
+                    () -> assertEquals(1L, result.totalElements(), "totalElements should be 1"),
+                    () -> assertEquals(1, result.totalPages(), "totalPages should be 1"),
+                    () -> assertEquals(0, result.page(), "page index should be 0")
+            );
+        }
+
+        /** The search term should be passed to the repository unchanged. */
+        @Test
+        @DisplayName("forwards the search term to the repository")
+        void forwardsSearchTermToRepository() {
+            when(forumRepository.findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10)))
+                    .thenReturn(List.of(forum));
+            when(forumRepository.countFiltered(eq("AOW"), isNull(), isNull(), isNull()))
+                    .thenReturn(1L);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+
+            forumService.getForumsPaged("AOW", null, null, null, "newest", 0, 10, null);
+
+            verify(forumRepository).findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10));
+        }
+
+        /** Zero total elements should result in zero total pages. */
+        @Test
+        @DisplayName("returns zero totalPages when no forums match the query")
+        void returnsZeroTotalPagesWhenEmpty() {
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), anyInt(), anyInt()))
+                    .thenReturn(List.of());
+            when(forumRepository.countFiltered(any(), any(), any(), any()))
+                    .thenReturn(0L);
+
+            PagedResponse<ForumResponse> result = forumService.getForumsPaged(
+                    null, null, null, null, "newest", 0, 10, null);
+
+            assertAll("empty page",
+                    () -> assertTrue(result.content().isEmpty(), "content should be empty"),
+                    () -> assertEquals(0L, result.totalElements(), "totalElements should be 0"),
+                    () -> assertEquals(0, result.totalPages(), "totalPages should be 0")
+            );
+        }
+
+        /**
+         * The requested page size should be forwarded to the repository as-is.
+         *
+         * @param pageSize the page size to test
+         */
+        @ParameterizedTest(name = "pageSize={0} is forwarded to the repository")
+        @ValueSource(ints = {1, 5, 10, 25, 50})
+        @DisplayName("forwards the requested page size to the repository")
+        void forwardsPageSizeToRepository(int pageSize) {
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize)))
+                    .thenReturn(List.of());
+            when(forumRepository.countFiltered(any(), any(), any(), any()))
+                    .thenReturn(0L);
+
+            forumService.getForumsPaged(null, null, null, null, "newest", 0, pageSize, null);
+
+            verify(forumRepository).findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize));
+        }
     }
 
-    @Test
-    void getForumById_deletedForum_returnsNull() {
-        forum.setDeleted(true);
-        when(forumRepository.findById("1")).thenReturn(forum);
+    // createForum
 
-        ForumResponse result = forumService.getForumById("1", null);
+    @Nested
+    @DisplayName("createForum")
+    class CreateForum {
 
-        assertThat(result).isNull();
+        /** A valid request from a known account should return the saved forum. */
+        @Test
+        @DisplayName("returns created forum when the account exists")
+        void returnsCreatedForumWhenAccountExists() {
+            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023");
+
+            when(accountRepository.findById(accountId.toString())).thenReturn(author);
+            when(forumMapper.toEntity(request)).thenReturn(forum);
+            when(forumRepository.save(forum)).thenReturn(forum);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+            when(userFollowService.getFollowerIds(any())).thenReturn(List.of());
+
+            ForumResponse result = forumService.createForum(request, jwt);
+
+            assertAll("created forum",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertEquals(1L, result.getId(), "returned forum should have id 1")
+            );
+            verify(forumRepository).save(forum);
+        }
+
+        /** When the account is not found, nothing should be saved and null is returned. */
+        @Test
+        @DisplayName("returns null and does not save when the account is unknown")
+        void returnsNullAndDoesNotSaveWhenAccountNotFound() {
+            ForumRequest request = buildRequest("Test", "Test", "Politiek", "TK2023");
+
+            when(accountRepository.findById(accountId.toString())).thenReturn(null);
+
+            ForumResponse result = forumService.createForum(request, jwt);
+
+            assertNull(result, () -> "an unknown account should yield null");
+            verify(forumRepository, never()).save(any());
+        }
     }
 
-    @Test
-    void getForumById_unknownId_returnsNull() {
-        when(forumRepository.findById("999")).thenReturn(null);
+    // toggleLike
 
-        ForumResponse result = forumService.getForumById("999", null);
+    @Nested
+    @DisplayName("toggleLike")
+    class ToggleLike {
 
-        assertThat(result).isNull();
+        /** Liking a forum that was not yet liked should return liked=true and count 1. */
+        @Test
+        @DisplayName("adds a like when the forum was not yet liked by the user")
+        void addsLikeWhenForumWasNotYetLiked() {
+            when(forumRepository.findById("1")).thenReturn(forum);
+            when(accountRepository.findById(accountId.toString())).thenReturn(author);
+            when(forumRepository.save(forum)).thenReturn(forum);
+
+            LikeResponse result = forumService.toggleLike("1", jwt);
+
+            assertAll("add like",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertTrue(result.isLiked(), "liked should be true after toggling"),
+                    () -> assertEquals(1, result.getLikeCount(), "like count should be 1")
+            );
+        }
+
+        /** Liking a forum the user already liked should remove the like and return liked=false. */
+        @Test
+        @DisplayName("removes the like when the forum was already liked by the user")
+        void removesLikeWhenForumWasAlreadyLiked() {
+            forum.getLikedBy().add(author);
+
+            when(forumRepository.findById("1")).thenReturn(forum);
+            when(accountRepository.findById(accountId.toString())).thenReturn(author);
+            when(forumRepository.save(forum)).thenReturn(forum);
+
+            LikeResponse result = forumService.toggleLike("1", jwt);
+
+            assertAll("remove like",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertFalse(result.isLiked(), "liked should be false after removing"),
+                    () -> assertEquals(0, result.getLikeCount(), "like count should be 0")
+            );
+        }
+
+        /** A deleted forum should not accept likes. */
+        @Test
+        @DisplayName("returns null when the forum has been deleted")
+        void returnsNullForDeletedForum() {
+            forum.setDeleted(true);
+            when(forumRepository.findById("1")).thenReturn(forum);
+
+            LikeResponse result = forumService.toggleLike("1", jwt);
+
+            assertNull(result, () -> "a deleted forum should not accept likes");
+        }
     }
 
-    // ── getForumsPaged ────────────────────────────────────────────────────────
+    // deleteForum
 
-    @Test
-    void getForumsPaged_returnsPagedResponse() {
-        when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023"), eq("newest"), eq(0), eq(10)))
-                .thenReturn(List.of(forum));
-        when(forumRepository.countFiltered(isNull(), isNull(), isNull(), eq("TK2023")))
-                .thenReturn(1L);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+    @Nested
+    @DisplayName("deleteForum")
+    class DeleteForum {
 
-        PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                null, null, null, "TK2023", "newest", 0, 10, null);
+        /** The owner deleting their forum should set the deleted flag and save, not hard-delete. */
+        @Test
+        @DisplayName("soft-deletes the forum when called by the forum owner")
+        void softDeletesByOwner() {
+            when(forumRepository.findById("1")).thenReturn(forum);
+            when(forumRepository.save(forum)).thenReturn(forum);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
-        assertThat(result.content()).hasSize(1);
-        assertThat(result.totalElements()).isEqualTo(1L);
-        assertThat(result.totalPages()).isEqualTo(1);
-        assertThat(result.page()).isEqualTo(0);
+            JWToken ownerJwt = new JWToken("owner", accountId, "USER");
+            ForumResponse result = forumService.deleteForum("1", ownerJwt);
+
+            assertAll("soft delete",
+                    () -> assertNotNull(result, "result must not be null"),
+                    () -> assertTrue(forum.isDeleted(), "forum deleted flag should be set")
+            );
+            verify(forumRepository).save(forum);
+            verify(forumRepository, never()).deleteById(any());
+        }
+
+        /** An admin deleting a forum should call deleteById, not save. */
+        @Test
+        @DisplayName("hard-deletes the forum when called by an admin")
+        void hardDeletesByAdmin() {
+            when(forumRepository.findById("1")).thenReturn(forum);
+            when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+
+            JWToken adminJwt = new JWToken("admin", UUID.randomUUID(), "ADMIN");
+            forumService.deleteForum("1", adminJwt);
+
+            verify(forumRepository).deleteById("1");
+            verify(forumRepository, never()).save(any());
+        }
+
+        /** Returns null when the forum ID does not exist. */
+        @Test
+        @DisplayName("returns null when the forum ID does not exist")
+        void returnsNullForUnknownId() {
+            when(forumRepository.findById("999")).thenReturn(null);
+
+            ForumResponse result = forumService.deleteForum("999", jwt);
+
+            assertNull(result, () -> "an unknown forum id should yield null");
+        }
     }
 
-    @Test
-    void getForumsPaged_withSearch_passesSearchToRepository() {
-        when(forumRepository.findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10)))
-                .thenReturn(List.of(forum));
-        when(forumRepository.countFiltered(eq("AOW"), isNull(), isNull(), isNull()))
-                .thenReturn(1L);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
+    // helpers
 
-        PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                "AOW", null, null, null, "newest", 0, 10, null);
-
-        assertThat(result.content()).hasSize(1);
-        verify(forumRepository).findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10));
-    }
-
-    @Test
-    void getForumsPaged_emptyResult_returnsZeroTotalPages() {
-        when(forumRepository.findPaged(any(), any(), any(), any(), any(), anyInt(), anyInt()))
-                .thenReturn(List.of());
-        when(forumRepository.countFiltered(any(), any(), any(), any()))
-                .thenReturn(0L);
-
-        PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                null, null, null, null, "newest", 0, 10, null);
-
-        assertThat(result.content()).isEmpty();
-        assertThat(result.totalElements()).isEqualTo(0L);
-        assertThat(result.totalPages()).isEqualTo(0);
-    }
-
-    // ── createForum ───────────────────────────────────────────────────────────
-
-    @Test
-    void createForum_validRequest_returnsSavedForum() {
-        ForumRequest request = new ForumRequest();
-        request.setTitle("Nieuw forum");
-        request.setDescription("Beschrijving");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
-
-        when(accountRepository.findById(accountId.toString())).thenReturn(author);
-        when(forumMapper.toEntity(request)).thenReturn(forum);
-        when(forumRepository.save(forum)).thenReturn(forum);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
-        when(userFollowService.getFollowerIds(any())).thenReturn(List.of());
-
-        ForumResponse result = forumService.createForum(request, jwt);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(1L);
-        verify(forumRepository).save(forum);
-    }
-
-    @Test
-    void createForum_unknownAccount_returnsNull() {
-        ForumRequest request = new ForumRequest();
-        request.setTitle("Test");
-        request.setDescription("Test");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
-
-        when(accountRepository.findById(accountId.toString())).thenReturn(null);
-
-        ForumResponse result = forumService.createForum(request, jwt);
-
-        assertThat(result).isNull();
-        verify(forumRepository, never()).save(any());
-    }
-
-    // ── toggleLike ────────────────────────────────────────────────────────────
-
-    @Test
-    void toggleLike_unlikedForum_addsLike() {
-        when(forumRepository.findById("1")).thenReturn(forum);
-        when(accountRepository.findById(accountId.toString())).thenReturn(author);
-        when(forumRepository.save(forum)).thenReturn(forum);
-
-        LikeResponse result = forumService.toggleLike("1", jwt);
-
-        assertThat(result).isNotNull();
-        assertThat(result.isLiked()).isTrue();
-        assertThat(result.getLikeCount()).isEqualTo(1);
-    }
-
-    @Test
-    void toggleLike_alreadyLikedForum_removesLike() {
-        forum.getLikedBy().add(author); // already liked
-
-        when(forumRepository.findById("1")).thenReturn(forum);
-        when(accountRepository.findById(accountId.toString())).thenReturn(author);
-        when(forumRepository.save(forum)).thenReturn(forum);
-
-        LikeResponse result = forumService.toggleLike("1", jwt);
-
-        assertThat(result).isNotNull();
-        assertThat(result.isLiked()).isFalse();
-        assertThat(result.getLikeCount()).isEqualTo(0);
-    }
-
-    @Test
-    void toggleLike_deletedForum_returnsNull() {
-        forum.setDeleted(true);
-        when(forumRepository.findById("1")).thenReturn(forum);
-
-        LikeResponse result = forumService.toggleLike("1", jwt);
-
-        assertThat(result).isNull();
-    }
-
-    // ── deleteForum ───────────────────────────────────────────────────────────
-
-    @Test
-    void deleteForum_byOwner_setsSoftDelete() {
-        when(forumRepository.findById("1")).thenReturn(forum);
-        when(forumRepository.save(forum)).thenReturn(forum);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
-
-        JWToken ownerJwt = new JWToken("owner", accountId, "USER");
-        ForumResponse result = forumService.deleteForum("1", ownerJwt);
-
-        assertThat(result).isNotNull();
-        assertThat(forum.isDeleted()).isTrue();
-        verify(forumRepository).save(forum);
-        verify(forumRepository, never()).deleteById(any());
-    }
-
-    @Test
-    void deleteForum_byAdmin_hardDeletes() {
-        when(forumRepository.findById("1")).thenReturn(forum);
-        when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
-
-        JWToken adminJwt = new JWToken("admin", UUID.randomUUID(), "ADMIN");
-        forumService.deleteForum("1", adminJwt);
-
-        verify(forumRepository).deleteById("1");
-        verify(forumRepository, never()).save(any());
-    }
-
-    @Test
-    void deleteForum_unknownForum_returnsNull() {
-        when(forumRepository.findById("999")).thenReturn(null);
-
-        ForumResponse result = forumService.deleteForum("999", jwt);
-
-        assertThat(result).isNull();
+    /**
+     * Helper to build a ForumRequest with the given values.
+     *
+     * @param title       forum title
+     * @param description forum description
+     * @param type        forum type
+     * @param electionId  election the forum belongs to
+     * @return a filled ForumRequest
+     */
+    private ForumRequest buildRequest(String title, String description, String type, String electionId) {
+        ForumRequest r = new ForumRequest();
+        r.setTitle(title);
+        r.setDescription(description);
+        r.setType(type);
+        r.setElectionId(electionId);
+        return r;
     }
 }
