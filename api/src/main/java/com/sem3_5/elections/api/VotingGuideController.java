@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,7 +58,7 @@ public class VotingGuideController {
      */
     @PostMapping("results")
     @Operation(summary = "Submit answers and get ranked party match results")
-    public ResponseEntity<List<PartyMatchResult>> getResults(@RequestBody VotingGuideRequest request) {
+    public ResponseEntity<List<PartyMatchResult>> getResults(@Valid @RequestBody VotingGuideRequest request) {
         return ResponseEntity.ok(votingGuideService.calculateMatches(
                 request.answers() != null ? request.answers() : Map.of(),
                 request.weights()
