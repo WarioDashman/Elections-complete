@@ -1,7 +1,7 @@
 package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.dto.NewsArticleResponse;
-import com.sem3_5.elections.service.INewsService;
+import com.sem3_5.elections.service.NewsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -12,13 +12,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing news endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequestMapping("/news")
 @RequiredArgsConstructor
 @Tag(name = "News", description = "Dutch political news aggregated from NOS and NU.nl")
 public class NewsController {
 
-    private final INewsService newsService;
+    private final NewsService newsService;
 
     @GetMapping
     @Operation(summary = "Get latest Dutch political news articles")

@@ -7,6 +7,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for account update operations.
+ */
+/**
+ * Request DTO for UpdateAccount operations.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

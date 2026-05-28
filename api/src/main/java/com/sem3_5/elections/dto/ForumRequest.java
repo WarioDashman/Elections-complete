@@ -7,6 +7,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for forum operations.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Setter
 @NoArgsConstructor

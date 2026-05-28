@@ -20,6 +20,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
+/**
+ * Value object representing a decoded JWT carrying account identity and role.
+ */
+/**
+ * Value object that wraps a decoded JWT payload for use in request processing.
+ */
 @Getter
 @Setter
 public class JWToken {

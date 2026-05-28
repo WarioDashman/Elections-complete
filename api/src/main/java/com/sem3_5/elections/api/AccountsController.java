@@ -24,15 +24,20 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Handles admin-level account operations: listing and deleting accounts by ID.
+ *
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/accounts")
-@Tag(name = "Accounts", description = "Endpoints for managing user accounts")
+@Tag(name = "Accounts", description = "Admin endpoints for managing user accounts")
 public class AccountsController {
     private final AccountService accountService;
     private final AccountMapper accountMapper;
 
-    @GetMapping(path = "", produces = "application/json")
+    @GetMapping(produces = "application/json")
     @Operation(summary = "Get all accounts")
     public ResponseEntity<List<AccountResponse>> getAllAccounts() {
         return ResponseEntity.ok(accountMapper.toResponseList(accountService.getAllAccounts()));
@@ -40,23 +45,9 @@ public class AccountsController {
 
     @GetMapping(path = "{id}", produces = "application/json")
     @Operation(summary = "Get account by ID")
-    public ResponseEntity<AccountResponse> getOneAccount(@PathVariable() String id) {
+    public ResponseEntity<AccountResponse> getOneAccount(@PathVariable String id) {
         Account account = accountService.getAccountById(id);
-
-        if (account == null) {
-            throw new ResourceNotFoundException("Cannot provide an account with id="+id);
-        }
-
-        return ResponseEntity.ok().body(accountMapper.toResponse(account));
-    }
-
-    @PutMapping(path = "me")
-    @Operation(summary = "Update the current user's name and email")
-    public ResponseEntity<AccountResponse> updateMe(
-            @Valid @RequestBody UpdateAccountRequest request,
-            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        Account account = accountService.updateAccount(
-                jwtInfo.getAccountId().toString(), request.getName(), request.getEmail());
+        if (account == null) throw new ResourceNotFoundException("Cannot provide an account with id=" + id);
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
@@ -109,42 +100,14 @@ public class AccountsController {
 
     @DeleteMapping(path = "{id}")
     @Operation(summary = "Delete account by ID", description = "Requires admin role")
-    public ResponseEntity<AccountResponse> deleteOneAccount(@PathVariable() String id,
-       @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-
+    public ResponseEntity<AccountResponse> deleteOneAccount(
+            @PathVariable String id,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         if (jwtInfo == null || !jwtInfo.isAdmin()) {
-            throw new UnAuthorizedException(
-                    "Admin role is required to remove an account");
+            throw new UnAuthorizedException("Admin role is required to remove an account");
         }
         Account account = accountService.deleteAccountById(id);
-
-        if (account == null) {
-            throw new ResourceNotFoundException("Cannot delete an account with id="+id);
-        }
-
-        return ResponseEntity.ok().body(accountMapper.toResponse(account));
-    }
-
-    @GetMapping(path = "me/bookmarks")
-    @Operation(summary = "Get bookmarked forum IDs and saved news articles")
-    public ResponseEntity<MyBookmarksResponse> getMyBookmarks(
-            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        return ResponseEntity.ok(accountService.getMyBookmarks(jwtInfo.getAccountId().toString()));
-    }
-
-    @PostMapping(path = "me/bookmarks/forums/{forumId}")
-    @Operation(summary = "Toggle bookmark on a forum")
-    public ResponseEntity<BookmarkToggleResponse> toggleForumBookmark(
-            @PathVariable Long forumId,
-            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        return ResponseEntity.ok(accountService.toggleForumBookmark(jwtInfo.getAccountId().toString(), forumId));
-    }
-
-    @PostMapping(path = "me/bookmarks/news")
-    @Operation(summary = "Toggle bookmark on a news article")
-    public ResponseEntity<BookmarkToggleResponse> toggleNewsBookmark(
-            @jakarta.validation.Valid @RequestBody NewsBookmarkRequest request,
-            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        return ResponseEntity.ok(accountService.toggleNewsBookmark(jwtInfo.getAccountId().toString(), request));
+        if (account == null) throw new ResourceNotFoundException("Cannot delete an account with id=" + id);
+        return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 }

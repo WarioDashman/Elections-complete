@@ -8,6 +8,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response DTO carrying forum data.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Builder
 @NoArgsConstructor

@@ -45,7 +45,7 @@ const answeredCount = computed(() =>
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto">
+    <div>
 
         <!-- Header -->
         <div class="mb-6">

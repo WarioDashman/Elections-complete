@@ -8,6 +8,12 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Response DTO carrying a user's public profile data.
+ */
+/**
+ * Response DTO carrying UserProfile data.
+ */
 @Getter
 @Builder
 @NoArgsConstructor

@@ -63,6 +63,7 @@ onMounted(() => {
   <div class="min-h-screen bg-[var(--surface)]">
     <PageHeroComponent
       title="Politieke Discussies"
+      icon="fas fa-comments"
       :description="forumStore.electionId === 'all' ? 'Discussieer mee over alle Tweede Kamerverkiezingen.' : `Discussieer mee over verkiezingen, formatie en coalitievorming rondom TK${forumStore.electionId.replace('TK','')}.`"
       :error="forumStore.error"
       :stat-value="forumStore.totalElements"

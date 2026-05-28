@@ -6,6 +6,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Repository for Votes persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Votes persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class VotesRepository extends EntityRepository<Votes> {

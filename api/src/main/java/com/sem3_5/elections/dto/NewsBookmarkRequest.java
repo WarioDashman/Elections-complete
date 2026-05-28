@@ -4,6 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Request DTO for news bookmark operations.
+ */
+/**
+ * Request DTO for NewsBookmark operations.
+ */
 @Getter
 @NoArgsConstructor
 public class NewsBookmarkRequest {

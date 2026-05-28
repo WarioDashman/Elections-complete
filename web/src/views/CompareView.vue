@@ -10,8 +10,9 @@ import { usePartyStore } from '@/stores/partyStore'
 import { useCandidateStore } from '@/stores/candidateStore'
 import { getAllConstituencies } from '@/services/constituencyService'
 import { getAllMunicipalities } from '@/services/municipalityService'
-import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality } from '@/services/votesService'
-import type { Party, Candidate, Constituency, Municipality } from '@/types'
+import { getAllPollingStations } from '@/services/pollingStationService'
+import { getVotesByConstituency, getVotesByMunicipality, getCandidateVotesByConstituency, getCandidateVotesByMunicipality, getVotesByPollingStation, getCandidateVotesByPollingStation } from '@/services/votesService'
+import type { Party, Candidate, Constituency, Municipality, PollingStation } from '@/types'
 import { ELECTION_YEARS_WITH_ALL, ELECTION_YEARS } from '@/utils/constants'
 import { candidateDisplayName } from '@/utils/formatters'
 
@@ -22,6 +23,7 @@ const parties        = ref<Party[]>([])
 const candidates     = ref<Candidate[]>([])
 const constituencies = ref<Constituency[]>([])
 const municipalities = ref<Municipality[]>([])
+const pollingStations = ref<PollingStation[]>([])
 const loading        = ref(false)
 const loadError      = ref(false)
 
@@ -33,11 +35,11 @@ const partyB     = ref<Party | null>(null)
 const candidateA = ref<Candidate | null>(null)
 const candidateB = ref<Candidate | null>(null)
 
-type Scope = 'national' | 'constituency' | 'municipality'
+type Scope = 'national' | 'constituency' | 'municipality' | 'pollingStation'
 const scope                 = ref<Scope>('national')
 const selectedConstituency  = ref<Constituency | null>(null)
 const selectedMunicipality  = ref<Municipality | null>(null)
-// parties use party name as key; candidates use candidate ID (as string) as key
+const selectedPollingStation = ref<PollingStation | null>(null)
 const scopeVotes            = ref<Record<string, number> | null>(null)
 const scopeLoading          = ref(false)
 const scopeError            = ref(false)
@@ -56,6 +58,7 @@ const scopeReady = computed(() => {
     if (scope.value === 'national') return true
     if (scope.value === 'constituency') return !!selectedConstituency.value && !scopeLoading.value && !scopeError.value
     if (scope.value === 'municipality') return !!selectedMunicipality.value && !scopeLoading.value && !scopeError.value
+    if (scope.value === 'pollingStation') return !!selectedPollingStation.value && !scopeLoading.value && !scopeError.value
     return false
 })
 
@@ -95,6 +98,7 @@ const labelB = computed(() =>
 const scopeLabel = computed(() => {
     if (scope.value === 'constituency') return selectedConstituency.value?.name ?? 'Kieskring'
     if (scope.value === 'municipality') return selectedMunicipality.value?.name ?? 'Gemeente'
+    if (scope.value === 'pollingStation') return selectedPollingStation.value?.name ?? 'Stembureau'
     return 'Nationaal'
 })
 
@@ -118,6 +122,7 @@ watch(compareType, () => {
     scope.value = 'national'
     selectedConstituency.value = null
     selectedMunicipality.value = null
+    selectedPollingStation.value = null
     scopeVotes.value = null
     scopeError.value = false
 })
@@ -125,12 +130,14 @@ watch(compareType, () => {
 watch(scope, () => {
     selectedConstituency.value = null
     selectedMunicipality.value = null
+    selectedPollingStation.value = null
     scopeVotes.value = null
     scopeError.value = false
 })
 
 watch(selectedConstituency, (c) => { if (c) loadScopeVotes() })
 watch(selectedMunicipality, (m) => { if (m) loadScopeVotes() })
+watch(selectedPollingStation, (ps) => { if (ps) loadScopeVotes() })
 
 async function loadData() {
     loading.value = true
@@ -143,6 +150,7 @@ async function loadData() {
             Promise.all(yearsToLoad.map((y) => candidateStore.fetchAllCandidates(`TK${y}`))),
             constituencies.value.length === 0 ? getAllConstituencies().then(v => { constituencies.value = v }) : Promise.resolve(),
             municipalities.value.length === 0 ? getAllMunicipalities().then(v => { municipalities.value = v }) : Promise.resolve(),
+            pollingStations.value.length === 0 ? getAllPollingStations().then(v => { pollingStations.value = v }) : Promise.resolve(),
         ])
 
         const seenP = new Set<number>()
@@ -178,6 +186,10 @@ async function loadScopeVotes() {
             scopeVotes.value = isCandidate
                 ? await getCandidateVotesByMunicipality(electionId.value, selectedMunicipality.value.name)
                 : await getVotesByMunicipality(electionId.value, selectedMunicipality.value.name)
+        } else if (scope.value === 'pollingStation' && selectedPollingStation.value) {
+            scopeVotes.value = isCandidate
+                ? await getCandidateVotesByPollingStation(electionId.value, String(selectedPollingStation.value.id))
+                : await getVotesByPollingStation(electionId.value, String(selectedPollingStation.value.id))
         }
     } catch {
         scopeError.value = true
@@ -192,6 +204,7 @@ onMounted(loadData)
 <template>
     <PageHeroComponent
         title="Vergelijk Resultaten"
+        icon="fas fa-scale-balanced"
         description="Vergelijk partijen of kandidaten naast elkaar — nationaal, per kieskring of per gemeente."
         :stat-value="loading ? '—' : parties.length"
         stat-label="Partijen"
@@ -269,8 +282,10 @@ onMounted(loadData)
                 v-model="scope"
                 :constituencies="constituencies"
                 :municipalities="municipalities"
+                :polling-stations="pollingStations"
                 v-model:selected-constituency="selectedConstituency"
                 v-model:selected-municipality="selectedMunicipality"
+                v-model:selected-polling-station="selectedPollingStation"
                 :loading="scopeLoading"
                 :error="scopeError"
             />
@@ -284,10 +299,10 @@ onMounted(loadData)
             </div>
 
             <div
-                v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !scopeLoading"
+                v-else-if="scope !== 'national' && !selectedConstituency && !selectedMunicipality && !selectedPollingStation && !scopeLoading"
                 class="flex flex-col items-center justify-center py-12 text-center border border-dashed border-[var(--color-border-hover)] rounded-xl bg-[var(--surface)]"
             >
-                <p class="text-[var(--color-text-muted)] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : 'gemeente' }} hierboven om de regionale stemmen te zien.</p>
+               <p class="text-[var(--color-text-muted)] text-sm">Kies een {{ scope === 'constituency' ? 'kieskring' : scope === 'municipality' ? 'gemeente' : 'stembureau' }} hierboven om de regionale stemmen te zien.</p>
             </div>
 
             <template v-else-if="bothSelected && scopeReady">

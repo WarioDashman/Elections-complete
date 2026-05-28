@@ -6,6 +6,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/**
+ * Repository for PollingStation persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for PollingStation persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class PollingStationRepository extends EntityRepository<PollingStation> {

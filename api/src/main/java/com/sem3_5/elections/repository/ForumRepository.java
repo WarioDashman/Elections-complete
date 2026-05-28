@@ -10,6 +10,12 @@ import com.sem3_5.elections.model.Forum;
 
 import jakarta.persistence.TypedQuery;
 
+/**
+ * Repository for Forum persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Forum persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class ForumRepository extends EntityRepository<Forum> {

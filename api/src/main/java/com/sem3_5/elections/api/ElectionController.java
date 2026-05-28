@@ -15,6 +15,8 @@ import java.util.List;
 
 /**
  * A controller that is responsible for handling Election related requests.
+ * 
+ * @author HVA
  */
 @RestController
 @RequiredArgsConstructor

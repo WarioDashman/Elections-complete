@@ -13,6 +13,8 @@ import java.util.List;
 /**
  * Seeds the voting guide with political questions and known party positions for TK2023.
  * Only inserts data when the database is empty to avoid duplicates on restart.
+ * 
+ * @author Monsif Lanjri Lahcinoui
  */
 @Component
 public class VotingGuideDataInitializer implements CommandLineRunner {

@@ -18,10 +18,10 @@ import { computed } from 'vue'
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto flex flex-col gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-        <!-- Main intro card -->
-        <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
+        <!-- Main intro card — takes 2/3 width on large screens -->
+        <div class="lg:col-span-2 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl shadow-sm overflow-hidden">
 
             <!-- Top accent bar -->
             <div class="h-1 bg-gradient-to-r from-[var(--primary)] to-[var(--accent)]"></div>
@@ -45,22 +45,6 @@ import { computed } from 'vue'
                     <strong class="text-[var(--color-heading)]">overslaan</strong>.
                     Daarna zie je welke partij het meest overeenkomt met jouw standpunten.
                 </p>
-
-                <!-- Stats row -->
-                <div class="grid grid-cols-3 gap-3 mb-6">
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">{{ questions.length || 10 }}</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Stellingen</p>
-                    </div>
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">~3</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Minuten</p>
-                    </div>
-                    <div class="bg-[var(--surface)] rounded-xl p-3 text-center">
-                        <p class="text-2xl font-bold text-[var(--primary-text)]">10</p>
-                        <p class="text-xs text-[var(--color-text-muted)] mt-0.5">Partijen</p>
-                    </div>
-                </div>
 
                 <!-- Categories -->
                 <div v-if="categories.length" class="mb-6">
@@ -91,13 +75,13 @@ import { computed } from 'vue'
             </div>
         </div>
 
-        <!-- How it works -->
+        <!-- How it works — takes 1/3 width on large screens -->
         <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl p-6">
             <h3 class="text-sm font-bold text-[var(--color-heading)] mb-4 flex items-center gap-2">
                 <i class="fas fa-circle-info text-[var(--accent)] text-xs"></i>
                 Hoe werkt het?
             </h3>
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-4">
                 <div v-for="(item, i) in [
                     { icon: 'fa-list-check', text: 'Lees elke stelling aandachtig en kies jouw standpunt.' },
                     { icon: 'fa-star', text: 'Markeer stellingen als &quot;Belangrijk&quot; om ze dubbel mee te laten wegen.' },

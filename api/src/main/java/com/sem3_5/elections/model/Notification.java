@@ -8,6 +8,12 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * JPA entity representing an in-app notification.
+ */
+/**
+ * JPA entity representing a Notification in the domain model.
+ */
 @Entity
 @Table(name = "notifications")
 @Getter

@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * @param <Entity> The type of entity this repository manages.
  */
+/**
+ * Generic base repository providing common JPQL query operations.
+ */
 @Transactional
 public abstract class EntityRepository<Entity> {
     /** The entity manager */

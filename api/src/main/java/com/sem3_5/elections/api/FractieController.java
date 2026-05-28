@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing fractie (party group) endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/fracties")

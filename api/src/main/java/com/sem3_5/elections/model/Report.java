@@ -16,6 +16,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a user report of a forum or reply.
+ */
+/**
+ * JPA entity representing a Report in the domain model.
+ */
 @Entity
 @Table(name = "reports")
 @Getter

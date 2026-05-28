@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * REST controller exposing party follow/unfollow endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Follow", description = "Follow/unfollow parties")

@@ -13,18 +13,23 @@ import com.sem3_5.elections.dto.ConstituencyResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.ConstituencyMapper;
 import com.sem3_5.elections.model.Constituency;
-import com.sem3_5.elections.service.IConstituencyService;
+import com.sem3_5.elections.service.ConstituencyService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * REST controller exposing constituency endpoints.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @RestController
 @RequestMapping(path = "/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 public class ConstituencyController {
-    private final IConstituencyService constituencyService;
+    private final ConstituencyService constituencyService;
     private final ConstituencyMapper constituencyMapper;
 
     @GetMapping
@@ -35,7 +40,7 @@ public class ConstituencyController {
 
     @GetMapping("/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
-    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable String constituencyId) {
+    public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
         Constituency constituency = constituencyService.getConstituencyById(constituencyId);
 
         if (constituency == null) {
@@ -44,4 +49,18 @@ public class ConstituencyController {
 
         return ResponseEntity.ok(constituencyMapper.toResponse(constituency));
     }
+
+    @GetMapping("/election/{electionId}")
+    public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
+
+        List<Constituency> constituencies = constituencyService.getByElectionId(electionId);
+
+        return ResponseEntity.ok(
+                constituencies.stream()
+                        .map(constituencyMapper::toResponse)
+                        .toList()
+        );
+    }
+
+
 }

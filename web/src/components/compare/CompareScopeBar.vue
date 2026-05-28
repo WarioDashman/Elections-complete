@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import LoadingComponent from '@/components/LoadingComponent.vue'
-import type { Constituency, Municipality } from '@/types'
+import type { Constituency, Municipality, PollingStation } from '@/types'
 
-type Scope = 'national' | 'constituency' | 'municipality'
+type Scope = 'national' | 'constituency' | 'municipality' | 'pollingStation'
 
 const props = defineProps<{
     modelValue: Scope
     constituencies: Constituency[]
     municipalities: Municipality[]
+    pollingStations: PollingStation[]
     selectedConstituency: Constituency | null
     selectedMunicipality: Municipality | null
+    selectedPollingStation: PollingStation | null
     loading: boolean
     error: boolean
 }>()
@@ -18,6 +20,7 @@ const emit = defineEmits<{
     'update:modelValue': [Scope]
     'update:selectedConstituency': [Constituency | null]
     'update:selectedMunicipality': [Municipality | null]
+    'update:selectedPollingStation': [PollingStation | null]
 }>()
 
 function onConstituencyChange(event: Event) {
@@ -28,6 +31,11 @@ function onConstituencyChange(event: Event) {
 function onMunicipalityChange(event: Event) {
     const id = Number((event.target as HTMLSelectElement).value)
     emit('update:selectedMunicipality', props.municipalities.find(m => m.id === id) ?? null)
+}
+
+function onPollingStationChange(event: Event) {
+    const id = Number((event.target as HTMLSelectElement).value)
+    emit('update:selectedPollingStation', props.pollingStations.find(p => p.id === id) ?? null)
 }
 </script>
 
@@ -57,6 +65,13 @@ function onMunicipalityChange(event: Event) {
                 >
                     <i class="fas fa-city mr-1.5 text-xs"></i>Gemeente
                 </button>
+                <button
+                    class="px-4 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer"
+                    :class="modelValue === 'pollingStation' ? 'bg-[var(--surface-card)] text-[var(--primary-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
+                    @click="emit('update:modelValue', 'pollingStation')"
+                >
+                    <i class="fas fa-vote-yea mr-1.5 text-xs"></i>Stembureau
+                </button>
             </div>
         </div>
 
@@ -79,6 +94,17 @@ function onMunicipalityChange(event: Event) {
             >
                 <option value="" disabled>Kies een gemeente</option>
                 <option v-for="m in municipalities" :key="m.id" :value="m.id">{{ m.name }}</option>
+            </select>
+        </div>
+
+        <div v-if="modelValue === 'pollingStation'" class="max-w-sm">
+            <select
+                :value="selectedPollingStation?.id ?? ''"
+                class="w-full px-4 py-2.5 border border-[var(--input-border)] rounded-lg text-sm bg-[var(--input-bg)] text-[var(--color-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
+                @change="onPollingStationChange"
+            >
+                <option value="" disabled>Kies een stembureau</option>
+                <option v-for="p in pollingStations" :key="p.id" :value="p.id">{{ p.name }}</option>
             </select>
         </div>
 

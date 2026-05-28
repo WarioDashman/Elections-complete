@@ -1,30 +1,16 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Candidate;
-import com.sem3_5.elections.repository.CandidateRepository;
-
-import org.springframework.stereotype.Service;
-
-import jakarta.transaction.Transactional;
 
 import java.util.List;
 
-import lombok.RequiredArgsConstructor;
+/**
+ * Service interface defining candidate business operations.
+ */
+public interface CandidateService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class CandidateService implements ICandidateService {
-    private final CandidateRepository candidateRepository;
+    List<Candidate> getAllCandidates();
 
-    @Override
-    public List<Candidate> getAllCandidates() {
-        return candidateRepository.findAll();
-    }
+    Candidate getCandidateById(Long candidateId);
 
-    @Override
-    public Candidate getCandidateById(Long candidateId) {
-        return candidateRepository.findById(candidateId)
-                .orElse(null);
-    }
 }

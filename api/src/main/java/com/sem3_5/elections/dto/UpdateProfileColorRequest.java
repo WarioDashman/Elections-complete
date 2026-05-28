@@ -7,6 +7,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for profile colour update operations.
+ */
+/**
+ * Request DTO for UpdateProfileColor operations.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -10,6 +10,9 @@ import lombok.*;
 @Table(name = "candidates", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "party_id", "list_position"})
 })
+/**
+ * JPA entity representing a Candidate in the domain model.
+ */
 @NoArgsConstructor
 @Getter
 @Setter

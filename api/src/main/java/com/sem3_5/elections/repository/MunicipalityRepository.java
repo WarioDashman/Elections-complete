@@ -7,6 +7,12 @@ import com.sem3_5.elections.model.Municipality;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
+/**
+ * Repository for Municipality persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Municipality persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class MunicipalityRepository extends EntityRepository<Municipality> {

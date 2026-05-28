@@ -8,8 +8,8 @@ import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IAccountService;
-import com.sem3_5.elections.service.IAuthenticationService;
+import com.sem3_5.elections.service.AccountService;
+import com.sem3_5.elections.service.AuthenticationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,14 +26,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller exposing authentication endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/authentication")
 @Tag(name = "Authentication", description = "Endpoints for login, registration and logout")
 public class AuthenticationController {
 
-    private final IAuthenticationService authenticationService;
-    private final IAccountService accountService;
+    private final AuthenticationService authenticationService;
+    private final AccountService accountService;
     private final AccountMapper accountMapper;
     private final APIConfig apiConfig;
 

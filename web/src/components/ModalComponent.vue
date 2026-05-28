@@ -122,13 +122,3 @@ onUnmounted(() => {
         </div>
     </Teleport>
 </template>
-
-<style scoped>
-@keyframes modal-in {
-    from { opacity: 0; transform: scale(0.95) translateY(8px); }
-    to   { opacity: 1; transform: scale(1)    translateY(0);   }
-}
-.animate-modal {
-    animation: modal-in 0.18s ease-out both;
-}
-</style>
