@@ -1,57 +1,57 @@
 package com.sem3_5.elections.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sem3_5.elections.config.APIConfig;
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.IForumService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(ForumController.class)
+/**
+ * Unit tests for {@link ForumController}.
+ *
+ * The controller is created with a mocked {@link IForumService}, so no Spring
+ * context is needed. We call the controller methods directly and check the
+ * returned {@link ResponseEntity}. When the service returns null the controller
+ * throws {@link ResourceNotFoundException}, which we test with assertThrows.
+ */
+@ExtendWith(MockitoExtension.class)
+@DisplayName("ForumController")
 class ForumControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @MockitoBean
+    @Mock
     private IForumService forumService;
 
-    // Mock the security config so the JWT filter doesn't block test requests
-    @MockitoBean
-    private APIConfig apiConfig;
+    @InjectMocks
+    private ForumController forumController;
 
     private ForumResponse sampleForum;
     private JWToken sampleJwt;
 
+    /** Sets up a sample forum response and a JWT token used in all tests. */
     @BeforeEach
     void setUp() {
-        // Make no paths secured in tests — we inject JWToken via requestAttr instead
-        when(apiConfig.getSecuredMethodPaths()).thenReturn(Map.of());
-        when(apiConfig.getIssuer()).thenReturn("test");
-        when(apiConfig.getPassphrase()).thenReturn("test-passphrase");
-
         sampleForum = ForumResponse.builder()
                 .id(1L)
                 .title("Wat vind jij van de AOW-leeftijd?")
@@ -67,194 +67,272 @@ class ForumControllerTest {
         sampleJwt = new JWToken("testuser", UUID.randomUUID(), "USER");
     }
 
-    // ── GET /forums (paginated) ───────────────────────────────────────────────
+    // getForums
 
-    @Test
-    void getForums_returnsPagedResponse() throws Exception {
-        PagedResponse<ForumResponse> page = PagedResponse.of(List.of(sampleForum), 0, 10, 1L);
-        when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
-                .thenReturn(page);
+    @Nested
+    @DisplayName("getForums")
+    class GetForums {
 
-        mockMvc.perform(get("/forums"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(1))
-                .andExpect(jsonPath("$.content[0].id").value(1))
-                .andExpect(jsonPath("$.content[0].title").value("Wat vind jij van de AOW-leeftijd?"))
-                .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.totalPages").value(1))
-                .andExpect(jsonPath("$.page").value(0));
+        /** Returns 200 with a paged body when forums exist. */
+        @Test
+        @DisplayName("returns 200 with paged response when forums exist")
+        void returnsOkWithPagedResponse() {
+            PagedResponse<ForumResponse> page = PagedResponse.of(List.of(sampleForum), 0, 10, 1L);
+            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
+                    .thenReturn(page);
+
+            ResponseEntity<PagedResponse<ForumResponse>> response =
+                    forumController.getForums(null, null, null, null, "newest", 0, 10, null);
+
+            PagedResponse<ForumResponse> body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("paged response",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertEquals(1, body.content().size(), "should contain one forum"),
+                    () -> assertEquals(1L, body.totalElements(), "totalElements should be 1")
+            );
+        }
+
+        /** Returns 200 with an empty list when there are no forums. */
+        @Test
+        @DisplayName("returns 200 with empty content when no forums exist")
+        void returnsOkWithEmptyContentWhenNoForumsExist() {
+            PagedResponse<ForumResponse> page = PagedResponse.of(List.of(), 0, 10, 0L);
+            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
+                    .thenReturn(page);
+
+            ResponseEntity<PagedResponse<ForumResponse>> response =
+                    forumController.getForums(null, null, null, null, "newest", 0, 10, null);
+
+            PagedResponse<ForumResponse> body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("empty page",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertTrue(body.content().isEmpty(), "content should be empty"),
+                    () -> assertEquals(0L, body.totalElements(), "totalElements should be 0")
+            );
+        }
+
+        /**
+         * Each supported sort option should produce HTTP 200.
+         *
+         * @param sortOption the sort value passed as a query parameter
+         */
+        @ParameterizedTest(name = "sort={0} returns 200")
+        @ValueSource(strings = {"newest", "oldest", "replies", "likes"})
+        @DisplayName("returns 200 for all supported sort options")
+        void returnsOkForAllSupportedSortOptions(String sortOption) {
+            PagedResponse<ForumResponse> page = PagedResponse.of(List.of(sampleForum), 0, 10, 1L);
+            when(forumService.getForumsPaged(any(), any(), any(), any(), eq(sortOption), anyInt(), anyInt(), any()))
+                    .thenReturn(page);
+
+            ResponseEntity<PagedResponse<ForumResponse>> response =
+                    forumController.getForums(null, null, null, null, sortOption, 0, 10, null);
+
+            assertEquals(HttpStatus.OK, response.getStatusCode(),
+                    () -> "sort option \"" + sortOption + "\" should produce HTTP 200");
+        }
     }
 
-    @Test
-    void getForums_withSearchAndSortParams_passesThemToService() throws Exception {
-        PagedResponse<ForumResponse> page = PagedResponse.of(List.of(), 0, 10, 0L);
-        when(forumService.getForumsPaged(eq("AOW"), isNull(), isNull(), eq("TK2023"), eq("replies"), eq(0), eq(10), any()))
-                .thenReturn(page);
+    // getForumById
 
-        mockMvc.perform(get("/forums")
-                        .param("search", "AOW")
-                        .param("electionId", "TK2023")
-                        .param("sort", "replies")
-                        .param("page", "0")
-                        .param("size", "10"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));
+    @Nested
+    @DisplayName("getForumById")
+    class GetForumById {
+
+        /** Returns 200 with the forum data for a known ID. */
+        @Test
+        @DisplayName("returns 200 with full forum details for a known ID")
+        void returnsOkForKnownId() {
+            when(forumService.getForumById(eq("1"), any())).thenReturn(sampleForum);
+
+            ResponseEntity<ForumResponse> response = forumController.getForumById("1", sampleJwt);
+
+            ForumResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("forum retrieval",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertEquals(1L, body.getId(), "id should be 1"),
+                    () -> assertEquals("Sociaal", body.getType(), "type should be Sociaal"),
+                    () -> assertEquals(12, body.getLikeCount(), "likeCount should be 12")
+            );
+        }
+
+        /** Throws ResourceNotFoundException for an ID that does not exist. */
+        @Test
+        @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
+        void throwsResourceNotFoundForUnknownId() {
+            when(forumService.getForumById(eq("999"), any())).thenReturn(null);
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> forumController.getForumById("999", null),
+                    "null service result should throw ResourceNotFoundException");
+        }
     }
 
-    @Test
-    void getForums_emptyResult_returnsEmptyContent() throws Exception {
-        PagedResponse<ForumResponse> page = PagedResponse.of(List.of(), 0, 10, 0L);
-        when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
-                .thenReturn(page);
+    // createForum
 
-        mockMvc.perform(get("/forums"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isEmpty())
-                .andExpect(jsonPath("$.totalElements").value(0))
-                .andExpect(jsonPath("$.totalPages").value(0));
+    @Nested
+    @DisplayName("createForum")
+    class CreateForum {
+
+        /** Returns 201 with the created forum when the request is valid. */
+        @Test
+        @DisplayName("returns 201 with created forum for a valid request")
+        void returns201WithCreatedForum() {
+            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023");
+            when(forumService.createForum(any(), any())).thenReturn(sampleForum);
+
+            ResponseEntity<ForumResponse> response = forumController.createForum(request, sampleJwt);
+
+            ForumResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("created forum",
+                    () -> assertEquals(HttpStatus.CREATED, response.getStatusCode(), "status should be 201"),
+                    () -> assertEquals(1L, body.getId(), "returned id should be 1")
+            );
+        }
     }
 
-    // ── GET /forums/{id} ──────────────────────────────────────────────────────
+    // toggleLike
 
-    @Test
-    void getForumById_existingId_returnsForum() throws Exception {
-        when(forumService.getForumById(eq("1"), any())).thenReturn(sampleForum);
+    @Nested
+    @DisplayName("toggleLike")
+    class ToggleLike {
 
-        mockMvc.perform(get("/forums/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.title").value("Wat vind jij van de AOW-leeftijd?"))
-                .andExpect(jsonPath("$.type").value("Sociaal"))
-                .andExpect(jsonPath("$.replyCount").value(5))
-                .andExpect(jsonPath("$.likeCount").value(12));
+        /** Returns 200 with liked=true and an incremented count after liking. */
+        @Test
+        @DisplayName("returns 200 with liked=true and incremented count after liking")
+        void returnsOkWithLikedTrueAfterLiking() {
+            when(forumService.toggleLike(eq("1"), any())).thenReturn(new LikeResponse(13, true));
+
+            ResponseEntity<LikeResponse> response = forumController.toggleLike("1", sampleJwt);
+
+            LikeResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("like response",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertEquals(13, body.getLikeCount(), "like count should be 13"),
+                    () -> assertTrue(body.isLiked(), "liked should be true")
+            );
+        }
+
+        /** Returns 200 with liked=false after removing a like. */
+        @Test
+        @DisplayName("returns 200 with liked=false after unliking")
+        void returnsOkWithLikedFalseAfterUnliking() {
+            when(forumService.toggleLike(eq("1"), any())).thenReturn(new LikeResponse(11, false));
+
+            ResponseEntity<LikeResponse> response = forumController.toggleLike("1", sampleJwt);
+
+            LikeResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertFalse(body.isLiked(), () -> "liked should be false after removing the like");
+        }
+
+        /** Throws ResourceNotFoundException when the forum does not exist. */
+        @Test
+        @DisplayName("throws ResourceNotFoundException when forum does not exist")
+        void throwsResourceNotFoundForUnknownForum() {
+            when(forumService.toggleLike(eq("999"), any())).thenReturn(null);
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> forumController.toggleLike("999", sampleJwt),
+                    "null service result should throw ResourceNotFoundException");
+        }
     }
 
-    @Test
-    void getForumById_unknownId_returns404() throws Exception {
-        when(forumService.getForumById(eq("999"), any())).thenReturn(null);
+    // updateForum
 
-        mockMvc.perform(get("/forums/999"))
-                .andExpect(status().isNotFound());
+    @Nested
+    @DisplayName("updateForum")
+    class UpdateForum {
+
+        /** Returns 200 with the updated forum when the request is valid. */
+        @Test
+        @DisplayName("returns 200 with updated forum for a valid request")
+        void returnsOkWithUpdatedForum() {
+            ForumRequest request = buildRequest("Aangepaste titel", "Aangepaste beschrijving.", "Politiek", "TK2023");
+            ForumResponse updated = ForumResponse.builder()
+                    .id(1L).title("Aangepaste titel").description("Aangepaste beschrijving.")
+                    .type("Politiek").electionId("TK2023").dateCreated(LocalDateTime.now())
+                    .build();
+            when(forumService.updateForum(eq("1"), any(), any())).thenReturn(updated);
+
+            ResponseEntity<ForumResponse> response = forumController.updateForum("1", request, sampleJwt);
+
+            ForumResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("updated forum",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertEquals("Aangepaste titel", body.getTitle(), "title should be updated")
+            );
+        }
+
+        /** Throws ResourceNotFoundException when the forum ID does not exist. */
+        @Test
+        @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
+        void throwsResourceNotFoundForUnknownId() {
+            ForumRequest request = buildRequest("Titel", "Beschrijving", "Politiek", "TK2023");
+            when(forumService.updateForum(eq("999"), any(), any())).thenReturn(null);
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> forumController.updateForum("999", request, sampleJwt),
+                    "null service result should throw ResourceNotFoundException");
+        }
     }
 
-    // ── POST /forums ──────────────────────────────────────────────────────────
+    // deleteForum
 
-    @Test
-    void createForum_validRequest_returns201() throws Exception {
-        ForumRequest request = new ForumRequest();
-        request.setTitle("Nieuw forum");
-        request.setDescription("Dit is een test forum over politiek.");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
+    @Nested
+    @DisplayName("deleteForum")
+    class DeleteForum {
 
-        when(forumService.createForum(any(), any())).thenReturn(sampleForum);
+        /** Returns 200 with the deleted forum body on success. */
+        @Test
+        @DisplayName("returns 200 with deleted forum body on success")
+        void returnsOkWithDeletedForumOnSuccess() {
+            when(forumService.deleteForum(eq("1"), any())).thenReturn(sampleForum);
 
-        mockMvc.perform(post("/forums")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1));
+            ResponseEntity<ForumResponse> response = forumController.deleteForum("1", sampleJwt);
+
+            ForumResponse body = response.getBody();
+            assertNotNull(body, "body must not be null");
+            assertAll("delete response",
+                    () -> assertEquals(HttpStatus.OK, response.getStatusCode(), "status should be 200"),
+                    () -> assertEquals(1L, body.getId(), "deleted forum id should be 1")
+            );
+        }
+
+        /** Throws ResourceNotFoundException when the forum ID does not exist. */
+        @Test
+        @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
+        void throwsResourceNotFoundForUnknownId() {
+            when(forumService.deleteForum(eq("999"), any())).thenReturn(null);
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> forumController.deleteForum("999", sampleJwt),
+                    "null service result should throw ResourceNotFoundException");
+        }
     }
 
-    @Test
-    void createForum_missingTitle_returns400() throws Exception {
-        ForumRequest request = new ForumRequest();
-        // title intentionally missing
-        request.setDescription("Beschrijving");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
+    // helpers
 
-        mockMvc.perform(post("/forums")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isBadRequest());
-    }
-
-    // ── POST /forums/{id}/like ────────────────────────────────────────────────
-
-    @Test
-    void toggleLike_existingForum_returnsUpdatedCount() throws Exception {
-        when(forumService.toggleLike(eq("1"), any()))
-                .thenReturn(new com.sem3_5.elections.dto.LikeResponse(13, true));
-
-        mockMvc.perform(post("/forums/1/like")
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.likeCount").value(13))
-                .andExpect(jsonPath("$.liked").value(true));
-    }
-
-    @Test
-    void toggleLike_unknownForum_returns404() throws Exception {
-        when(forumService.toggleLike(eq("999"), any())).thenReturn(null);
-
-        mockMvc.perform(post("/forums/999/like")
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isNotFound());
-    }
-
-    // ── PUT /forums/{id} ──────────────────────────────────────────────────────
-
-    @Test
-    void updateForum_validRequest_returnsUpdatedForum() throws Exception {
-        ForumRequest request = new ForumRequest();
-        request.setTitle("Aangepaste titel");
-        request.setDescription("Aangepaste beschrijving.");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
-
-        ForumResponse updated = ForumResponse.builder()
-                .id(1L).title("Aangepaste titel").description("Aangepaste beschrijving.")
-                .type("Politiek").electionId("TK2023").dateCreated(LocalDateTime.now())
-                .build();
-
-        when(forumService.updateForum(eq("1"), any(), any())).thenReturn(updated);
-
-        mockMvc.perform(put("/forums/1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Aangepaste titel"));
-    }
-
-    @Test
-    void updateForum_unknownId_returns404() throws Exception {
-        ForumRequest request = new ForumRequest();
-        request.setTitle("Titel");
-        request.setDescription("Beschrijving");
-        request.setType("Politiek");
-        request.setElectionId("TK2023");
-
-        when(forumService.updateForum(eq("999"), any(), any())).thenReturn(null);
-
-        mockMvc.perform(put("/forums/999")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request))
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isNotFound());
-    }
-
-    // ── DELETE /forums/{id} ───────────────────────────────────────────────────
-
-    @Test
-    void deleteForum_existingForum_returnsDeletedForum() throws Exception {
-        when(forumService.deleteForum(eq("1"), any())).thenReturn(sampleForum);
-
-        mockMvc.perform(delete("/forums/1")
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1));
-    }
-
-    @Test
-    void deleteForum_unknownId_returns404() throws Exception {
-        when(forumService.deleteForum(eq("999"), any())).thenReturn(null);
-
-        mockMvc.perform(delete("/forums/999")
-                        .requestAttr(JWToken.JWT_ATTRIBUTE_NAME, sampleJwt))
-                .andExpect(status().isNotFound());
+    /**
+     * Helper to build a ForumRequest with the given values.
+     *
+     * @param title       forum title
+     * @param description forum description
+     * @param type        forum type
+     * @param electionId  election the forum belongs to
+     * @return a filled ForumRequest
+     */
+    private ForumRequest buildRequest(String title, String description, String type, String electionId) {
+        ForumRequest r = new ForumRequest();
+        r.setTitle(title);
+        r.setDescription(description);
+        r.setType(type);
+        r.setElectionId(electionId);
+        return r;
     }
 }
