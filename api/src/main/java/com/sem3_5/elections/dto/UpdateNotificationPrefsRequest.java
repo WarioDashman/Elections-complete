@@ -4,6 +4,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for notification preference update operations.
+ */
+/**
+ * Request DTO for UpdateNotificationPrefs operations.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

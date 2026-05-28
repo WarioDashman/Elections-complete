@@ -15,6 +15,12 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * JPA entity representing a user account.
+ */
+/**
+ * JPA entity representing a Account in the domain model.
+ */
 @Entity
 @NoArgsConstructor
 @Getter

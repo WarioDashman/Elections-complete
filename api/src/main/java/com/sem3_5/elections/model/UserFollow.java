@@ -7,9 +7,15 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * JPA entity representing a user-to-user follow relationship.
+ */
 @Entity
 @Table(name = "user_follows",
         uniqueConstraints = @UniqueConstraint(columnNames = {"follower_id", "following_id"}))
+/**
+ * JPA entity representing a UserFollow in the domain model.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

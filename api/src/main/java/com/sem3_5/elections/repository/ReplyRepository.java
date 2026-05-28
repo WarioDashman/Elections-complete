@@ -8,6 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.model.Reply;
 
+/**
+ * Repository for Reply persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Reply persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class ReplyRepository extends EntityRepository<Reply> {

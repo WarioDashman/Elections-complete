@@ -7,6 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Repository for UserFollow persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for UserFollow persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class UserFollowRepository extends EntityRepository<UserFollow> {

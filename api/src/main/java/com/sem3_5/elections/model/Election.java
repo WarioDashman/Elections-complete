@@ -19,6 +19,9 @@ import java.util.List;
  * Beside an ID, the election date and a list containing all the parties involved in this election, there
  * is a lot of data, directly or indirectly, missing!
  */
+/**
+ * JPA entity representing a Election in the domain model.
+ */
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor

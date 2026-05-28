@@ -8,6 +8,12 @@ import org.mapstruct.Mapper;
 import com.sem3_5.elections.dto.ElectionResponse;
 import com.sem3_5.elections.model.Election;
 
+/**
+ * Mapper that converts between Election JPA entities and their DTOs.
+ */
+/**
+ * Mapper that converts between Election JPA entities and their DTOs.
+ */
 @Mapper(componentModel = "spring")
 public interface ElectionMapper {
 

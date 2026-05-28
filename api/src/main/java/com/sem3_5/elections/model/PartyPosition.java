@@ -16,6 +16,9 @@ import lombok.Setter;
 /**
  * Represents a political party's stance on a specific question in the voting guide.
  */
+/**
+ * JPA entity representing a PartyPosition in the domain model.
+ */
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor

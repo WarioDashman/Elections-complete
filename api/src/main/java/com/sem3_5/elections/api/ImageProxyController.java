@@ -20,8 +20,12 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * REST controller exposing ImageProxy endpoints.
+ * 
  * Proxies external image requests (Wikimedia Commons) to avoid browser-side rate limiting.
  * The browser never touches Wikimedia directly — all requests go through this endpoint.
+ * 
+ * @author Ali Bahadur
  */
 @RestController
 @RequestMapping("/image-proxy")

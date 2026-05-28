@@ -9,6 +9,12 @@ import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.model.Forum;
 
+/**
+ * Mapper that converts between Forum JPA entities and their DTOs.
+ */
+/**
+ * Mapper that converts between Forum JPA entities and their DTOs.
+ */
 @Mapper(componentModel = "spring", uses = AccountMapper.class)
 public interface ForumMapper {
 

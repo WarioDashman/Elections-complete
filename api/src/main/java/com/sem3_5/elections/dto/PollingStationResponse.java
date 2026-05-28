@@ -5,6 +5,12 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Response DTO carrying polling station data.
+ */
+/**
+ * Response DTO carrying PollingStation data.
+ */
 @Getter
 @Builder
 @NoArgsConstructor

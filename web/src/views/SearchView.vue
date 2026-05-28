@@ -69,7 +69,7 @@ const totalResults = computed(() =>
   <!-- Hero search bar -->
   <div class="bg-[var(--primary)] px-6 py-12">
     <div class="max-w-2xl mx-auto">
-      <h1 class="text-3xl font-bold text-white mb-6 text-center">Zoeken</h1>
+      <h1 class="text-3xl font-bold text-white mb-6 text-center flex items-center justify-center gap-3"><i class="fas fa-magnifying-glass text-[var(--accent)] text-xl"></i>Zoeken</h1>
       <div class="relative">
         <i class="fas fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] text-sm" />
         <input

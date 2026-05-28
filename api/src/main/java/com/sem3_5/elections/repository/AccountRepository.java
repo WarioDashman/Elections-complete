@@ -7,6 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+/**
+ * Repository for Account persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Account persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class AccountRepository extends EntityRepository<Account> {

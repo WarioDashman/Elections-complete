@@ -18,6 +18,12 @@ import java.util.List;
 
 import static org.springframework.util.ClassUtils.getUserClass;
 
+/**
+ * CommandLineRunner that seeds initial accounts, forums, and replies on startup.
+ */
+/**
+ * Application startup component that loads Dutch election data into the database.
+ */
 @Component
 public class DataLoader implements CommandLineRunner {
 

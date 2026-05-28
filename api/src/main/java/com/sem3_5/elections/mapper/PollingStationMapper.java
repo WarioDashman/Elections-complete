@@ -8,6 +8,12 @@ import org.mapstruct.Mapping;
 import com.sem3_5.elections.dto.PollingStationResponse;
 import com.sem3_5.elections.model.PollingStation;
 
+/**
+ * Mapper that converts between PollingStation JPA entities and their DTOs.
+ */
+/**
+ * Mapper that converts between PollingStation JPA entities and their DTOs.
+ */
 @Mapper(componentModel = "spring")
 public interface PollingStationMapper {
 

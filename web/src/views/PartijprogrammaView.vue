@@ -150,6 +150,7 @@ function toggleParty(id: number) {
   <!-- Hero -->
   <PageHeroComponent
     title="Partijprogramma Vergelijker"
+    icon="fas fa-book-open"
     :description="`Vergelijk tot ${MAX_COMPARE_PARTIES} partijen op basis van de Chapel Hill Expert Survey (CHES) 2024 — expertscores op meer dan 20 politieke dimensies.`"
     :stat-value="loading ? '—' : allParties.length"
     stat-label="Partijen"

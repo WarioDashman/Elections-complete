@@ -6,6 +6,12 @@ import lombok.Getter;
 
 import java.util.Set;
 
+/**
+ * Response DTO carrying the current user's bookmarked forums and news articles.
+ */
+/**
+ * Response DTO carrying MyBookmarks data.
+ */
 @Getter
 @AllArgsConstructor
 public class MyBookmarksResponse {

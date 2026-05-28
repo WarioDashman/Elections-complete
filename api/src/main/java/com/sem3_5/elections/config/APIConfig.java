@@ -16,6 +16,9 @@ import java.util.Map;
 import java.util.Set;
 
 //@EnableWebMvc  -- has a side effect of changing JSON LocalDate format, also impacts cors on unmapped paths
+/**
+ * Central application configuration providing CORS, JWT settings, and a BCrypt password encoder bean.
+ */
 @Configuration
 public class APIConfig implements WebMvcConfigurer {
     public static final String IP_FORWARDED_FOR = "X-Forwarded-For";

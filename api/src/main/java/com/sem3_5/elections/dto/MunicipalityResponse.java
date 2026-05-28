@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Response DTO carrying municipality data.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Builder
 @NoArgsConstructor

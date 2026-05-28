@@ -5,6 +5,12 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
+/**
+ * JPA entity representing vote counts for a party or candidate at a given level.
+ */
+/**
+ * JPA entity representing a Votes in the domain model.
+ */
 @Entity
 @Table(name = "votes")
 @AllArgsConstructor

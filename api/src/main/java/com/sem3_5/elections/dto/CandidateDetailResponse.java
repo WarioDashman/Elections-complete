@@ -7,6 +7,12 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Response DTO carrying detailed candidate data, including Wikidata-enriched information.
+ * 
+ * @author Glidden Walle
+ * @author Ali Bahadur
+ */
 @Getter
 @Builder
 @NoArgsConstructor

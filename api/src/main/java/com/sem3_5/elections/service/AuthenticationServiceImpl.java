@@ -14,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+/**
+ * Implementation of {@link AuthenticationService} providing authentication business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

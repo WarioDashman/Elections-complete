@@ -75,10 +75,10 @@ onMounted(() => debateStore.fetchDebates())
 </script>
 
 <template>
-  <div class="bg-[var(--primary)] text-white py-10">
-    <div class="max-w-6xl mx-auto px-6 flex items-start justify-between gap-6">
+  <div class="bg-[var(--primary)] text-white px-6 py-10">
+    <div class="max-w-6xl mx-auto flex items-start justify-between gap-6">
       <div>
-        <h1 class="text-4xl font-bold m-0">Debattenkalender</h1>
+        <h1 class="text-4xl font-bold m-0 flex items-center gap-3"><i class="fas fa-calendar-days text-[var(--accent)] text-lg"></i>Debattenkalender</h1>
         <p class="text-white/60 mt-2 text-base m-0">
           Volg aankomende debatten in de Tweede Kamer. Stel herinneringen in om niets te missen.
         </p>
@@ -135,7 +135,7 @@ onMounted(() => debateStore.fetchDebates())
     <div v-for="n in 3" :key="n" class="flex gap-5 mb-10">
       <div class="flex flex-col items-center shrink-0 pt-0.5">
         <div class="w-4 h-4 rounded-full bg-[var(--color-background-mute)] animate-pulse" />
-        <div class="w-px flex-1 bg-[var(--color-background-mute)] mt-1" />
+        <div class="w-px flex-1 bg-[var(--color-border)] mt-1" />
       </div>
       <div class="flex-1 flex flex-col gap-3 pb-2">
         <div class="h-6 w-48 bg-[var(--color-background-mute)] rounded-full animate-pulse mb-1" />
@@ -165,9 +165,9 @@ onMounted(() => debateStore.fetchDebates())
       <div class="flex flex-col items-center shrink-0 pt-0.5">
         <div
           class="w-4 h-4 rounded-full shrink-0"
-          :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary)]'"
+          :class="isToday(date as string) ? 'bg-[var(--accent)]' : 'bg-[var(--primary-text)]'"
         />
-        <div class="w-px flex-1 bg-[var(--color-background-mute)] mt-1" />
+        <div class="w-px flex-1 bg-[var(--color-border)] mt-1" />
       </div>
 
       <!-- Day content -->
