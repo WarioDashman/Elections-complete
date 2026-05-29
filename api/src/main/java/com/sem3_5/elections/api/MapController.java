@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/map")
+@RequestMapping("api/map")
 @RequiredArgsConstructor
 public class MapController {
 
@@ -19,7 +19,7 @@ public class MapController {
 
     private final MapService mapService;
 
-    @GetMapping("/api/constituencies")
+    @GetMapping("/constituencies")
     public GeoJsonResponse getMap() {
 
         logger.info("GET /map/constituencies called");
