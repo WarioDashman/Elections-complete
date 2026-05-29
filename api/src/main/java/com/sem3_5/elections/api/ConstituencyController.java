@@ -48,7 +48,7 @@ public class ConstituencyController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/api/{constituencyId}")
+    @GetMapping("/{constituencyId}")
     @Operation(summary = "Get constituency by ID")
     public ResponseEntity<ConstituencyResponse> getConstituencyById(@PathVariable Long constituencyId) {
         logger.info("GET /constituencies/{} called", constituencyId);
@@ -73,7 +73,7 @@ public class ConstituencyController {
         );
     }
 
-    @GetMapping("/api/election/{electionId}")
+    @GetMapping("/election/{electionId}")
     public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
 
         logger.info("GET /constituencies/election/{} called", electionId);
