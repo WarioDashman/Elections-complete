@@ -30,8 +30,8 @@ public class MapServiceImpl implements MapService {
 
     private final ConstituencyRepository constituencyRepository;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
+    private final ObjectMapper objectMapper;
+    
     @Override
     public GeoJsonResponse getConstituencyMap() {
 
