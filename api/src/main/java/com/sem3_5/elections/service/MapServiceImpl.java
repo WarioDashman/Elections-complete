@@ -25,13 +25,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MapServiceImpl implements MapService {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(MapServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(MapServiceImpl.class);
 
     private final ConstituencyRepository constituencyRepository;
 
     private final ObjectMapper objectMapper;
-    
+
     @Override
     public GeoJsonResponse getConstituencyMap() {
 
