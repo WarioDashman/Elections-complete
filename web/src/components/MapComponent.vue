@@ -6,9 +6,18 @@ import { onMounted, ref, watch, nextTick } from 'vue'
 const props = defineProps<{ electionId: string }>()
 
 const mapContainer = ref<HTMLElement | null>(null)
-const selected     = ref<Constituency | { name: string; cast: null; totalCounted: null; invalidVotes: null; blankVotes: null } | null>(null)
 const loading      = ref(true)
 const error        = ref(false)
+
+type SelectedConstituency = {
+    name: string
+    cast: number | null
+    totalCounted: number | null
+    invalidVotes: number | null
+    blankVotes: number | null
+}
+
+const selected = ref<SelectedConstituency | null>(null)
 
 let map: L.Map | null = null
 let geoLayer: L.GeoJSON | null = null
