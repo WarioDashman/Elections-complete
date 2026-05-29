@@ -10,25 +10,27 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("api/map")
+@RequestMapping("/api/map")
 @RequiredArgsConstructor
 public class MapController {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(MapController.class);
+    private static final Logger logger = LoggerFactory.getLogger(MapController.class);
 
     private final MapService mapService;
 
     @GetMapping("/constituencies")
     public GeoJsonResponse getMap() {
 
-        logger.info("GET /map/constituencies called");
+        logger.info("GET /api/map/constituencies called");
 
         GeoJsonResponse response = mapService.getConstituencyMap();
 
-        logger.info("GeoJSON map successfully returned with {} features",
-                response.getFeatures() != null ? response.getFeatures().size() : 0);
-
+        logger.info(
+                "GeoJSON map successfully returned with {} features",
+                response.getFeatures() != null
+                        ? response.getFeatures().size()
+                        : 0
+        );
         return response;
     }
 }
