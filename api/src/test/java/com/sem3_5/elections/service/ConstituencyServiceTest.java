@@ -21,7 +21,7 @@ class ConstituencyServiceTest {
     private ConstituencyRepository constituencyRepository;
 
     @InjectMocks
-    private ConstituencyService constituencyService;
+    private ConstituencyServiceImpl constituencyService;
 
     @Test
     void shouldReturnAllConstituencies() {
