@@ -2,6 +2,8 @@ package com.sem3_5.elections.api;
 
 import java.util.List;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -73,8 +75,13 @@ public class ConstituencyController {
         );
     }
 
+
     @GetMapping("/election/{electionId}")
-    public ResponseEntity<List<ConstituencyResponse>> getByElectionId(@PathVariable String electionId) {
+    public ResponseEntity<List<ConstituencyResponse>> getByElectionId(
+            @PathVariable
+            @NotBlank(message = "ElectionId mag niet leeg zijn")
+            @Pattern(regexp = "TK\\d{4}", message = "ElectionId moet format TK2023 hebben")
+            String electionId) {
 
         logger.info("GET /constituencies/election/{} called", electionId);
 
@@ -91,6 +98,5 @@ public class ConstituencyController {
                         .toList()
         );
     }
-
 
 }
