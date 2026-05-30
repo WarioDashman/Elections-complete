@@ -3,9 +3,11 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onMounted, ref, watch, nextTick } from 'vue'
 import { getConstituenciesByElection } from '@/services/constituencyService'
+import { useDarkMode } from '@/composables/useDarkMode'
 import type { Constituency } from '@/types'
 
 const props = defineProps<{ electionId: string }>()
+const { isDark } = useDarkMode()
 
 const mapContainer = ref<HTMLElement | null>(null)
 const selected     = ref<Constituency | { name: string; cast: null; totalCounted: null; invalidVotes: null; blankVotes: null } | null>(null)
@@ -13,8 +15,25 @@ const loading      = ref(true)
 const error        = ref(false)
 
 let map: L.Map | null = null
+let tileLayer: L.TileLayer | null = null
 let geoLayer: L.GeoJSON | null = null
 let gemeentenCache: any = null
+
+function tileUrl() {
+  return isDark.value
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+}
+
+function polyStyle() {
+  return isDark.value
+    ? { color: '#5BA3D0', weight: 1, fillColor: '#2E6E9E', fillOpacity: 0.5 }
+    : { color: '#15365F', weight: 1, fillColor: '#4B87B5', fillOpacity: 0.35 }
+}
+
+function hoverFill() {
+  return isDark.value ? '#D4AF5A' : '#C3A456'
+}
 
 const normalize = (s: string) => s?.toLowerCase().replace(/[^a-z]/g, '')
 
@@ -44,7 +63,7 @@ async function loadConstituencies() {
 
     if (!map) {
       map = L.map(mapContainer.value!).setView([52.2, 5.3], 7)
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      tileLayer = L.tileLayer(tileUrl(), {
         attribution: '© <a href="https://carto.com/">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 19,
@@ -58,12 +77,7 @@ async function loadConstituencies() {
     }
 
     geoLayer = L.geoJSON(gemeentenCache, {
-      style: () => ({
-        color: '#15365F',
-        weight: 1,
-        fillColor: '#4B87B5',
-        fillOpacity: 0.35,
-      }),
+      style: polyStyle,
       onEachFeature: (feature: any, layer: any) => {
         const geoName = feature.properties?.statnaam
         const match   = constituencies.find(
@@ -79,8 +93,8 @@ async function loadConstituencies() {
             blankVotes: null,
           }
         })
-        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' }))
-        layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' }))
+        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.7, fillColor: hoverFill() }))
+        layer.on('mouseout',  () => layer.setStyle(polyStyle()))
       },
     }).addTo(map)
 
@@ -93,6 +107,17 @@ async function loadConstituencies() {
 
 onMounted(loadConstituencies)
 watch(() => props.electionId, loadConstituencies)
+
+watch(isDark, () => {
+  if (!map) return
+  if (tileLayer) { tileLayer.remove() }
+  tileLayer = L.tileLayer(tileUrl(), {
+    attribution: '© <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(map)
+  if (geoLayer) { geoLayer.setStyle(polyStyle()) }
+})
 </script>
 
 <template>
