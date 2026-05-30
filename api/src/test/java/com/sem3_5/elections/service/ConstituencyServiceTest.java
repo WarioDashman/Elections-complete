@@ -109,12 +109,23 @@ class ConstituencyServiceTest {
     }
 
     @Test
-    void shouldCallRepositoryOnlyOnce() {
-        when(constituencyRepository.findAll())
-                .thenReturn(List.of());
+    void shouldReturnMultipleConstituenciesForElection() {
 
-        constituencyService.getAllConstituencies();
+        Constituency c1 = new Constituency();
+        c1.setElectionId("TK2023");
 
-        verify(constituencyRepository, times(1)).findAll();
+        Constituency c2 = new Constituency();
+        c2.setElectionId("TK2023");
+
+        when(constituencyRepository.findByElectionId("TK2023"))
+                .thenReturn(List.of(c1, c2));
+
+        List<Constituency> result =
+                constituencyService.getByElectionId("TK2023");
+
+        assertEquals(2, result.size());
+
+        verify(constituencyRepository)
+                .findByElectionId("TK2023");
     }
 }
