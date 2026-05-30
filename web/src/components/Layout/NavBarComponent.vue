@@ -77,6 +77,7 @@ function isActive(path: string) {
 
 const navLinks = [
   { to: '/partylist', label: 'Partijen' },
+  { to: '/zetelverdeling', label: 'Zetelverdeling' },
   { to: '/map', label: 'Kaart' },
   { to: '/forums', label: 'Forums' },
   { to: '/nieuws', label: 'Nieuws' },
