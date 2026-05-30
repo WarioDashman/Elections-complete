@@ -134,102 +134,115 @@ function dotColor(hex: string): string {
   return isDark.value ? (DARK_OVERRIDES[hex.toUpperCase()] ?? DARK_OVERRIDES[hex] ?? hex) : hex
 }
 
-const legend = computed(() => [...parties.value].sort((a, b) => b.seats - a.seats))
+const ranked = computed(() => [...parties.value].sort((a, b) => b.seats - a.seats))
+const top8 = computed(() => ranked.value.slice(0, 8))
+const rest = computed(() => ranked.value.slice(8))
+const maxSeats = computed(() => ranked.value[0]?.seats ?? 1)
 </script>
 
 <template>
-  <section class="bg-[var(--surface)] py-20 px-6">
-    <div class="max-w-5xl mx-auto flex flex-col items-center gap-14">
+  <section class="bg-[var(--color-background-soft)] px-6 py-16">
+    <div class="max-w-6xl mx-auto flex flex-col gap-10">
 
-      <!-- heading -->
-      <div class="text-center">
-        <span class="inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--primary-tint)] text-[var(--primary-text)]">
-          Tweede Kamer · {{ electionLabel }}
-        </span>
-        <h2 class="text-4xl font-bold text-[var(--primary-text)] mb-3">Zetelverdeling</h2>
-        <p class="text-[var(--color-text-muted)] text-base max-w-md mx-auto">
-          {{ TOTAL_SEATS }} zetels verdeeld over {{ parties.length }} partijen.
-          Beweeg over een zetel voor meer informatie.
-        </p>
+      <!-- election date chip -->
+      <div class="flex items-center gap-2 text-xs">
+        <i class="fas fa-calendar-days text-[var(--accent)] text-[10px]" />
+        <span class="font-semibold text-[var(--color-text-muted)] uppercase tracking-widest">{{ electionLabel }}</span>
       </div>
 
-      <!-- hemicycle -->
-      <div ref="containerRef" class="relative w-full max-w-[640px]">
-        <svg viewBox="0 0 640 365" class="w-full" aria-label="Hemicycle zetelverdeling">
+      <!-- two-column: hemicycle | ranked list -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
 
-          <path
-            d="M 76 345 A 244 244 0 0 1 564 345"
-            fill="none"
-            :stroke="isDark ? 'rgba(255,255,255,0.10)' : '#e2e8f0'"
-            stroke-width="1"
-            stroke-dasharray="3 5"
-          />
-
-          <line x1="66" y1="345" x2="574" y2="345"
-                :stroke="isDark ? 'rgba(255,255,255,0.18)' : '#cbd5e1'"
+        <!-- LEFT: hemicycle -->
+        <div>
+          <div ref="containerRef" class="relative w-full">
+            <svg viewBox="0 0 640 365" class="w-full drop-shadow-sm" aria-label="Hemicycle zetelverdeling">
+              <!-- subtle arc guide -->
+              <path d="M 76 345 A 244 244 0 0 1 564 345" fill="none"
+                :stroke="isDark ? 'rgba(195,164,86,0.12)' : 'rgba(195,164,86,0.25)'"
+                stroke-width="1" stroke-dasharray="4 6" />
+              <!-- floor line -->
+              <line x1="60" y1="345" x2="580" y2="345"
+                :stroke="isDark ? 'rgba(195,164,86,0.2)' : 'rgba(195,164,86,0.4)'"
                 stroke-width="1.5" stroke-linecap="round" />
 
-          <circle
-            v-for="(dot, i) in dots"
-            :key="i"
-            :cx="dot.x"
-            :cy="dot.y"
-            r="6"
-            :fill="dotColor(dot.color)"
-            class="cursor-pointer transition-opacity hover:opacity-70"
-            @mouseenter="showTooltip($event, dot)"
-            @mouseleave="hideTooltip"
-          />
+              <circle
+                v-for="(dot, i) in dots" :key="i"
+                :cx="dot.x" :cy="dot.y" r="6"
+                :fill="dotColor(dot.color)"
+                class="cursor-pointer transition-opacity hover:opacity-60"
+                @mouseenter="showTooltip($event, dot)"
+                @mouseleave="hideTooltip"
+              />
 
-          <text
-            x="320" y="317"
-            text-anchor="middle"
-            font-size="30"
-            font-weight="700"
-            fill="var(--primary-text)"
-            font-family="sans-serif"
-          >150</text>
-          <text
-            x="320" y="336"
-            text-anchor="middle"
-            font-size="9"
-            fill="#94a3b8"
-            font-family="sans-serif"
-            letter-spacing="2.5"
-          >ZETELS</text>
-        </svg>
+              <!-- centre label -->
+              <text x="320" y="314" text-anchor="middle" font-size="32" font-weight="800"
+                fill="var(--accent)" font-family="sans-serif">150</text>
+              <text x="320" y="333" text-anchor="middle" font-size="8.5"
+                fill="var(--color-text-muted, #94a3b8)" font-family="sans-serif" letter-spacing="3">ZETELS</text>
+            </svg>
 
-        <!-- tooltip -->
-        <div
-          v-if="tooltip"
-          class="pointer-events-none absolute z-20 flex items-center gap-2 bg-gray-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg whitespace-nowrap"
-          :style="{
-            left: tooltip.x + 'px',
-            top: (tooltip.y - 10) + 'px',
-            transform: 'translate(-50%, -100%)',
-          }"
-        >
-          <span class="w-2 h-2 rounded-full shrink-0" :style="{ backgroundColor: tooltip.color }" />
-          {{ tooltip.text }}
-        </div>
-      </div>
-
-      <!-- legend grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
-        <div
-          v-for="party in legend"
-          :key="party.shortName"
-          class="flex items-center gap-3 bg-[var(--surface-card)] rounded-xl px-3 py-3 border border-[var(--color-border)] shadow-sm hover:shadow-md transition-shadow"
-          :style="{ borderLeftColor: dotColor(party.color), borderLeftWidth: '3px' }"
-        >
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-[var(--color-heading)] truncate">{{ party.shortName }}</p>
-            <p class="text-[10px] text-[var(--color-text-muted)] mt-0.5">{{ party.seats }} zetels</p>
+            <div
+              v-if="tooltip"
+              class="pointer-events-none absolute z-20 flex items-center gap-2 bg-[var(--primary)]/95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl whitespace-nowrap backdrop-blur-sm"
+              :style="{ left: tooltip.x + 'px', top: (tooltip.y - 10) + 'px', transform: 'translate(-50%, -100%)' }"
+            >
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: tooltip.color }" />
+              {{ tooltip.text }}
+            </div>
           </div>
-          <span
-            class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white leading-none"
-            :style="{ backgroundColor: dotColor(party.color) }"
-          >{{ party.seats }}</span>
+
+          <!-- proportional colour bar -->
+          <div class="mt-2 flex rounded-lg overflow-hidden h-2.5 gap-[1px]">
+            <div
+              v-for="p in ranked" :key="p.shortName"
+              :title="`${p.name}: ${p.seats} zetels`"
+              class="transition-opacity hover:opacity-70 cursor-default"
+              :style="{ width: (p.seats / TOTAL_SEATS * 100) + '%', backgroundColor: dotColor(p.color) }"
+            />
+          </div>
+          <p class="text-[10px] text-[var(--color-text-muted)] mt-1.5 uppercase tracking-widest">Zetelverhouding</p>
+        </div>
+
+        <!-- RIGHT: ranked bar chart (top 8) -->
+        <div class="flex flex-col gap-2 bg-[var(--surface-card)] rounded-2xl p-6 border border-[var(--color-border)]">
+          <div
+            v-for="(p, idx) in top8" :key="p.shortName"
+            class="flex items-center gap-3 group"
+          >
+            <!-- rank -->
+            <span class="w-5 text-right text-[10px] font-bold shrink-0"
+              :class="idx === 0 ? 'text-[var(--accent)]' : 'text-[var(--color-text-muted)]'">
+              {{ idx + 1 }}
+            </span>
+
+            <!-- name + bar -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-[var(--color-heading)] truncate">{{ p.shortName }}</span>
+                <span class="text-xs font-black tabular-nums ml-2 shrink-0"
+                  :style="{ color: dotColor(p.color) }">{{ p.seats }}</span>
+              </div>
+              <div class="h-2 rounded-full overflow-hidden" :class="isDark ? 'bg-white/10' : 'bg-[var(--primary)]/10'">
+                <div class="h-full rounded-full transition-all duration-500"
+                  :style="{ width: (p.seats / maxSeats * 100) + '%', backgroundColor: dotColor(p.color) }" />
+              </div>
+            </div>
+          </div>
+
+          <!-- divider + remaining parties as pills -->
+          <div class="mt-3 pt-3 border-t border-[var(--color-border)]">
+            <p class="text-[10px] uppercase tracking-widest text-[var(--color-text-muted)] mb-2">Overige partijen</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span
+                v-for="p in rest" :key="p.shortName"
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-[var(--color-border)] text-[var(--color-text-muted)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" :style="{ backgroundColor: dotColor(p.color) }" />
+                {{ p.shortName }} · {{ p.seats }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
