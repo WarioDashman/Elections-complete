@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import * as turf from '@turf/turf'
+import constituencyData from './constituencyData'
 import { onMounted, ref, watch, nextTick } from 'vue'
 
 const props = defineProps<{ electionId: string }>()
