@@ -17,7 +17,7 @@ class StructureParserTests extends AbstractParserTests {
         List<Map<String, String>> expectedDataList  = new LinkedList<>();
         createExpectedDataList(expectedDataList, "Verkiezingsdefinitie_TK2023-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023-Partial", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/Structure")));
+        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023/Structure")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();
@@ -43,7 +43,7 @@ class StructureParserTests extends AbstractParserTests {
         baseData.put(TRANSACTION_ID, "1");
         baseData.put(ISSUE_DATE, "2023-10-13");
         baseData.put(CREATION_DATE_TIME, "2023-10-13T17:59:22.402");
-        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023-Partial");
+        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023");
         baseData.put(ELECTION_NAME, "Tweede Kamer der Staten-Generaal 2023");
         baseData.put(ELECTION_CATEGORY, "TK");
         baseData.put(ELECTION_SUBCATEGORY, "TK");

@@ -45,7 +45,7 @@ class ForumRepositoryTest {
         activeForum.setTitle("AOW discussie");
         activeForum.setDescription("Over de AOW-leeftijd");
         activeForum.setType("Sociaal");
-        activeForum.setElection(new Election("TK2023-Partial"));
+        activeForum.setElection(new Election("TK2023"));
         activeForum.setDeleted(false);
         activeForum.setReported(0);
         activeForum.setDateCreated(LocalDateTime.now());
@@ -55,7 +55,7 @@ class ForumRepositoryTest {
         secondForum.setTitle("Formatie 2023");
         secondForum.setDescription("Over de coalitievorming");
         secondForum.setType("Politiek");
-        secondForum.setElection(new Election("TK2023-Partial"));
+        secondForum.setElection(new Election("TK2023"));
         secondForum.setDeleted(false);
         secondForum.setReported(0);
         secondForum.setDateCreated(LocalDateTime.now());
@@ -99,7 +99,7 @@ class ForumRepositoryTest {
         @DisplayName("returns the correct number of forums for each electionId")
         void returnsCorrectCountForElectionId(String electionId, int expectedSize) {
             List<Forum> stubbedResult = switch (electionId) {
-                case "TK2023-Partial" -> List.of(activeForum, secondForum);
+                case "TK2023" -> List.of(activeForum, secondForum);
                 case "TK2021" -> List.of(activeForum);
                 default       -> List.of();
             };

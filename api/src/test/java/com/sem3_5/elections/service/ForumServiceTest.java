@@ -94,7 +94,7 @@ class ForumServiceTest {
         forum.setTitle("Wat vind jij van de AOW-leeftijd?");
         forum.setDescription("Discussie over de AOW-leeftijd.");
         forum.setType("Sociaal");
-        forum.setElection(new Election("TK2023-Partial"));
+        forum.setElection(new Election("TK2023"));
         forum.setAuthor(author);
         forum.setDateCreated(LocalDateTime.now());
         forum.setLikedBy(new HashSet<>());
@@ -106,7 +106,7 @@ class ForumServiceTest {
                 .title("Wat vind jij van de AOW-leeftijd?")
                 .description("Discussie over de AOW-leeftijd.")
                 .type("Sociaal")
-                .electionId("TK2023-Partial")
+                .electionId("TK2023")
                 .dateCreated(forum.getDateCreated())
                 .replyCount(0)
                 .likeCount(0)
@@ -155,7 +155,7 @@ class ForumServiceTest {
 
             ForumResponse responseWithLike = ForumResponse.builder()
                     .id(1L).title("Test").description("Desc").type("Sociaal")
-                    .electionId("TK2023-Partial").dateCreated(LocalDateTime.now())
+                    .electionId("TK2023").dateCreated(LocalDateTime.now())
                     .likeCount(1).likedByMe(false).build();
 
             when(forumRepository.findAll()).thenReturn(List.of(forum));
@@ -225,14 +225,14 @@ class ForumServiceTest {
         @Test
         @DisplayName("returns correct paged response metadata when results exist")
         void returnsPagedResponse() {
-            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023-Partial"), eq("newest"), eq(0), eq(10)))
+            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023"), eq("newest"), eq(0), eq(10)))
                     .thenReturn(List.of(forum));
-            when(forumRepository.countFiltered(isNull(), isNull(), isNull(), eq("TK2023-Partial")))
+            when(forumRepository.countFiltered(isNull(), isNull(), isNull(), eq("TK2023")))
                     .thenReturn(1L);
             when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
             PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                    null, null, null, "TK2023-Partial", "newest", 0, 10, null);
+                    null, null, null, "TK2023", "newest", 0, 10, null);
 
             assertAll("paged response",
                     () -> assertEquals(1, result.content().size(), "should contain one forum"),
@@ -306,7 +306,7 @@ class ForumServiceTest {
         @Test
         @DisplayName("returns created forum when the account exists")
         void returnsCreatedForumWhenAccountExists() {
-            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023-Partial");
+            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023");
 
             when(accountRepository.findById(accountId.toString())).thenReturn(author);
             when(forumMapper.toEntity(request)).thenReturn(forum);
@@ -327,7 +327,7 @@ class ForumServiceTest {
         @Test
         @DisplayName("returns null and does not save when the account is unknown")
         void returnsNullAndDoesNotSaveWhenAccountNotFound() {
-            ForumRequest request = buildRequest("Test", "Test", "Politiek", "TK2023-Partial");
+            ForumRequest request = buildRequest("Test", "Test", "Politiek", "TK2023");
 
             when(accountRepository.findById(accountId.toString())).thenReturn(null);
 

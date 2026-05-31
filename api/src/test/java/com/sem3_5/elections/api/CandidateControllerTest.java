@@ -68,7 +68,7 @@ class CandidateControllerTest {
     @BeforeEach
     void setUp() {
         // Setup test data
-        Election testElection = new Election("TK2023-Partial");
+        Election testElection = new Election("TK2023");
 
         testParty = new Party();
         testParty.setId(1L);
@@ -94,7 +94,7 @@ class CandidateControllerTest {
 
         testCandidateResponse = CandidateResponse.builder()
                 .id(1L)
-                .electionId("TK2023-Partial")
+                .electionId("TK2023")
                 .partyName("VVD")
                 .firstName("Jan")
                 .lastName("Pieterse")
@@ -233,7 +233,7 @@ class CandidateControllerTest {
 
             CandidateDetailResponse expectedResponse = CandidateDetailResponse.builder()
                     .id(1L)
-                    .electionId("TK2023-Partial")
+                    .electionId("TK2023")
                     .listPosition(1L)
                     .partyName("VVD")
                     .firstName("Jan")
@@ -347,7 +347,7 @@ class CandidateControllerTest {
 
             List<CandidateResponse> responses = Arrays.asList(testCandidateResponse, response2);
 
-            when(candidateRepository.findByElectionIdAndPartyName("TK2023-Partial", "VVD"))
+            when(candidateRepository.findByElectionIdAndPartyName("TK2023", "VVD"))
                     .thenReturn(candidates);
             when(candidateMapper.toResponseList(candidates)).thenReturn(responses);
 
@@ -358,14 +358,14 @@ class CandidateControllerTest {
                     .andExpect(jsonPath("$[0].partyName").value("VVD"))
                     .andExpect(jsonPath("$[1].partyName").value("VVD"));
 
-            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023-Partial", "VVD");
+            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023", "VVD");
         }
 
         @Test
         @DisplayName("Should return empty list for party with no candidates (Happy path - edge case)")
         void getCandidates_ByParty_NoResults() throws Exception {
             // Arrange
-            when(candidateRepository.findByElectionIdAndPartyName("TK2023-Partial", "NONEXISTENT"))
+            when(candidateRepository.findByElectionIdAndPartyName("TK2023", "NONEXISTENT"))
                     .thenReturn(Collections.emptyList());
             when(candidateMapper.toResponseList(Collections.emptyList()))
                     .thenReturn(Collections.emptyList());
@@ -375,7 +375,7 @@ class CandidateControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(0));
 
-            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023-Partial", "NONEXISTENT");
+            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023", "NONEXISTENT");
         }
 
         @Test
@@ -389,7 +389,7 @@ class CandidateControllerTest {
 
             // Should only return TK2023 candidates
             List<Candidate> candidates = Arrays.asList(testCandidate);
-            when(candidateRepository.findByElectionIdAndPartyName("TK2023-Partial", "VVD"))
+            when(candidateRepository.findByElectionIdAndPartyName("TK2023", "VVD"))
                     .thenReturn(candidates);
             when(candidateMapper.toResponseList(candidates))
                     .thenReturn(Arrays.asList(testCandidateResponse));
@@ -398,10 +398,10 @@ class CandidateControllerTest {
             mockMvc.perform(get("/elections/TK2023/parties/VVD/candidates"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(1))
-                    .andExpect(jsonPath("$[0].electionId").value("TK2023-Partial"));
+                    .andExpect(jsonPath("$[0].electionId").value("TK2023"));
 
             // Verify correct parameters were passed
-            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023-Partial", "VVD");
+            verify(candidateRepository, times(1)).findByElectionIdAndPartyName("TK2023", "VVD");
         }
     }
 

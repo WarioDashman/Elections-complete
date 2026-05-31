@@ -17,7 +17,7 @@ class NationalVotesParserTests extends AbstractParserTests {
         List<Map<String, String>> expectedDataList  = new LinkedList<>();
         createExpectedDataList(expectedDataList, "Totaaltelling_TK2023-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023-Partial", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/National")));
+        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023/National")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();
@@ -44,7 +44,7 @@ class NationalVotesParserTests extends AbstractParserTests {
         baseData.put(AUTHORITY_IDENTIFIER, "De Kiesraad");
         baseData.put(CREATION_DATE_TIME, "2023-12-03T14:20:55.204");
         baseData.put(CANONICALIZATION_METHOD_ALGORITHM, "http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments");
-        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023-Partial");
+        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023");
         baseData.put(ELECTION_NAME, "Tweede Kamer der Staten-Generaal 2023");
         baseData.put(ELECTION_CATEGORY, "TK");
         baseData.put(ELECTION_SUBCATEGORY, "TK");

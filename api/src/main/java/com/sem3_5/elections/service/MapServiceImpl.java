@@ -63,6 +63,15 @@ public class MapServiceImpl implements MapService {
 
             for (Constituency constituency : constituencies) {
 
+                logger.info(
+                        "{} cast={} counted={} invalid={} blank={}",
+                        constituency.getName(),
+                        constituency.getCast(),
+                        constituency.getTotalCounted(),
+                        constituency.getInvalidVotes(),
+                        constituency.getBlankVotes()
+                );
+
                 logger.info("Database naam: {}", constituency.getName());
 
                 logger.debug("Processing constituency: {}",

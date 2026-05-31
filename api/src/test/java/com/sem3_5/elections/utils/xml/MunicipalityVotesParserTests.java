@@ -18,7 +18,7 @@ class MunicipalityVotesParserTests extends AbstractParserTests {
         createExpectedDataList(expectedDataList, "Telling_TK2023_gemeente_Velsen-Partial-Copy.eml.xml");
         createExpectedDataList(expectedDataList, "Telling_TK2023_gemeente_Velsen-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023-Partial", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/Municipality")));
+        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023/Municipality")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();
@@ -45,7 +45,7 @@ class MunicipalityVotesParserTests extends AbstractParserTests {
         baseData.put(AUTHORITY_IDENTIFIER, "Velsen");
         baseData.put(CREATION_DATE_TIME, "2023-11-23T15:43:01.887");
         baseData.put(CANONICALIZATION_METHOD_ALGORITHM, "http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments");
-        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023-Partial");
+        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023");
         baseData.put(ELECTION_NAME, "Tweede Kamer der Staten-Generaal 2023");
         baseData.put(ELECTION_CATEGORY, "TK");
         baseData.put(ELECTION_SUBCATEGORY, "TK");

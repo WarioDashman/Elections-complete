@@ -44,7 +44,7 @@ class CandidateServiceTest {
     @BeforeEach
     void setUp() {
         // Setup test data
-        Election testElection = new Election("TK2023-Partial");
+        Election testElection = new Election("TK2023");
 
         testParty = new Party();
         testParty.setId(1L);
@@ -300,7 +300,7 @@ class CandidateServiceTest {
 
             // Assert - Verify all fields
             assertEquals(1L, result.getId());
-            assertEquals("TK2023-Partial", result.getElection().getId());
+            assertEquals("TK2023", result.getElection().getId());
             assertNotNull(result.getParty());
             assertEquals(1L, result.getListPosition());
             assertEquals("J.P.", result.getInitials());
