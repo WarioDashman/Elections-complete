@@ -45,6 +45,8 @@ public class MapServiceImpl implements MapService {
         List<Constituency> constituencies =
                 constituencyRepository.findAll();
 
+        logger.info("Aantal constituencies: {}", constituencies.size());
+
         logger.debug("Loaded {} constituencies from database",
                 constituencies.size());
 
@@ -60,6 +62,8 @@ public class MapServiceImpl implements MapService {
             JsonNode geoFeatures = root.get("features");
 
             for (Constituency constituency : constituencies) {
+
+                logger.info("Database naam: {}", constituency.getName());
 
                 logger.debug("Processing constituency: {}",
                         constituency.getName());
@@ -129,6 +133,9 @@ public class MapServiceImpl implements MapService {
                         .get("properties")
                         .get("statnaam")
                         .asText();
+
+                logger.info("GeoJSON naam: {}", geoName);
+
                 if (normalize(geoName)
                         .equals(normalize(constituencyName))) {
                     logger.debug(

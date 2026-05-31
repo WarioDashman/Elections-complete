@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
  * @author Kyle Duttenhofer
  */
 @RestController
-@RequestMapping(path = "/api/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Tag(name = "Constituency", description = "Endpoints related to constituencies")
 @Validated
