@@ -3,14 +3,14 @@ package com.sem3_5.elections.api;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sem3_5.elections.dto.CandidateDetailResponse;
 import com.sem3_5.elections.dto.CandidateResponse;
-import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.mapper.CandidateMapper;
 import com.sem3_5.elections.model.Candidate;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.CandidateRepository;
-import com.sem3_5.elections.service.CandidateWikidataService;
-import com.sem3_5.elections.service.ICandidateService;
+import com.sem3_5.elections.service.CandidateService;
 import com.sem3_5.elections.service.WikidataCandidateInfo;
+import com.sem3_5.elections.service.WikidataService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -21,7 +21,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -54,13 +53,13 @@ class CandidateControllerTest {
     private CandidateMapper candidateMapper;
 
     @MockitoBean
-    private ICandidateService candidateService;
+    private CandidateService candidateService;
 
     @MockitoBean
     private CandidateRepository candidateRepository;
 
     @MockitoBean
-    private CandidateWikidataService candidateWikidataService;
+    private WikidataService wikidataService;
 
     private Candidate testCandidate;
     private Party testParty;
@@ -69,16 +68,18 @@ class CandidateControllerTest {
     @BeforeEach
     void setUp() {
         // Setup test data
+        Election testElection = new Election("TK2023");
+
         testParty = new Party();
         testParty.setId(1L);
         testParty.setName("VVD");
         testParty.setElected(true);
-        testParty.setElectionId("TK2023");
+        testParty.setElection(testElection);
         testParty.setNationalVotes(1500000L);
 
         testCandidate = new Candidate();
         testCandidate.setId(1L);
-        testCandidate.setElectionId("TK2023");
+        testCandidate.setElection(testElection);
         testCandidate.setParty(testParty);
         testCandidate.setFirstName("Jan");
         testCandidate.setLastName("Pieterse");
@@ -227,7 +228,7 @@ class CandidateControllerTest {
             );
 
             when(candidateService.getCandidateById(1L)).thenReturn(testCandidate);
-            when(candidateWikidataService.getCandidateInfo("Jan", "Pieterse"))
+            when(wikidataService.getCandidateInfo("Jan", "Pieterse"))
                     .thenReturn(wikidataInfo);
 
             CandidateDetailResponse expectedResponse = CandidateDetailResponse.builder()
@@ -277,7 +278,7 @@ class CandidateControllerTest {
                     .andExpect(jsonPath("$.occupations.length()").value(2));
 
             verify(candidateService, times(1)).getCandidateById(1L);
-            verify(candidateWikidataService, times(1)).getCandidateInfo("Jan", "Pieterse");
+            verify(wikidataService, times(1)).getCandidateInfo("Jan", "Pieterse");
         }
 
         @Test
@@ -291,7 +292,7 @@ class CandidateControllerTest {
                     .andExpect(status().is4xxClientError());
 
             verify(candidateService, times(1)).getCandidateById(999L);
-            verify(candidateWikidataService, times(0)).getCandidateInfo(anyString(), anyString());
+            verify(wikidataService, times(0)).getCandidateInfo(anyString(), anyString());
         }
 
         @Test
@@ -307,7 +308,7 @@ class CandidateControllerTest {
             );
 
             when(candidateService.getCandidateById(1L)).thenReturn(testCandidate);
-            when(candidateWikidataService.getCandidateInfo("Jan", "Pieterse"))
+            when(wikidataService.getCandidateInfo("Jan", "Pieterse"))
                     .thenReturn(emptyWikidata);
 
             // Act & Assert
@@ -384,7 +385,7 @@ class CandidateControllerTest {
             Candidate otherElectionCandidate = new Candidate();
             otherElectionCandidate.setId(5L);
             otherElectionCandidate.setFirstName("Other");
-            otherElectionCandidate.setElectionId("TK2021");  // Different election
+            otherElectionCandidate.setElection(new Election("TK2021"));  // Different election
 
             // Should only return TK2023 candidates
             List<Candidate> candidates = Arrays.asList(testCandidate);
@@ -421,11 +422,11 @@ class CandidateControllerTest {
         }
 
         @Test
-        @DisplayName("Should validate election ID format (Validation test)")
-        void validation_InvalidElectionId() throws Exception {
-            // The path parameter should be validated at routing level
-            mockMvc.perform(get("/elections//candidates"))
-                    .andExpect(status().isNotFound());
+        @DisplayName("Should return 400 when candidate ID is not a valid number (Validation test)")
+        void validation_InvalidCandidateId() throws Exception {
+            // candidateId is typed as Long; a non-numeric value causes Spring to return 400
+            mockMvc.perform(get("/elections/TK2023/candidates/not-a-number"))
+                    .andExpect(status().isBadRequest());
         }
     }
 }

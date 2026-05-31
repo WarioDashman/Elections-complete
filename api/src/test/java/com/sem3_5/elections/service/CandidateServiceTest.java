@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Candidate;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.CandidateRepository;
 import org.junit.jupiter.api.*;
@@ -35,7 +36,7 @@ class CandidateServiceTest {
     private CandidateRepository candidateRepository;
 
     @InjectMocks
-    private CandidateService candidateService;
+    private CandidateServiceImpl candidateService;
 
     private Candidate testCandidate;
     private Party testParty;
@@ -43,16 +44,18 @@ class CandidateServiceTest {
     @BeforeEach
     void setUp() {
         // Setup test data
+        Election testElection = new Election("TK2023");
+
         testParty = new Party();
         testParty.setId(1L);
         testParty.setName("VVD");
         testParty.setElected(true);
-        testParty.setElectionId("TK2023");
+        testParty.setElection(testElection);
         testParty.setNationalVotes(1500000L);
 
         testCandidate = new Candidate();
         testCandidate.setId(1L);
-        testCandidate.setElectionId("TK2023");
+        testCandidate.setElection(testElection);
         testCandidate.setParty(testParty);
         testCandidate.setFirstName("Jan");
         testCandidate.setLastName("Pieterse");
@@ -297,7 +300,7 @@ class CandidateServiceTest {
 
             // Assert - Verify all fields
             assertEquals(1L, result.getId());
-            assertEquals("TK2023", result.getElectionId());
+            assertEquals("TK2023", result.getElection().getId());
             assertNotNull(result.getParty());
             assertEquals(1L, result.getListPosition());
             assertEquals("J.P.", result.getInitials());
