@@ -1,0 +1,35 @@
+services:
+  # ── Backend API ──────────────────────────────────────────────────────────────
+  - type: web
+    name: elections-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DB_URL
+        sync: false   # set manually in Render dashboard → use Aiven JDBC URL
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: WEB_URL
+        sync: false   # set to your frontend Render URL after deploying web service
+      - key: JWT_PASSPHRASE
+        generateValue: true
+
+  # ── Frontend ─────────────────────────────────────────────────────────────────
+  - type: web
+    name: elections-web
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: VITE_API_URL
+        sync: false   # set to your backend Render URL, e.g. https://elections-api.onrender.com/api
