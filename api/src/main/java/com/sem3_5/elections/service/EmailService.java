@@ -14,9 +14,9 @@ import org.thymeleaf.context.Context;
 
 /**
  * Service for sending transactional email notifications using Thymeleaf templates.
- */
-/**
- * Service utility class for EmailService.
+ *
+ * <p>All send methods run asynchronously and silently swallow errors to avoid
+ * blocking the calling thread on mail delivery failures.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -32,6 +32,15 @@ public class EmailService {
     @Value("${elections.web.url}")
     private String webUrl;
 
+    /**
+     * Sends an async email notification to the forum author when someone replies.
+     *
+     * @param toEmail    the recipient's email address
+     * @param toName     the recipient's display name
+     * @param forumTitle the title of the forum that received a reply
+     * @param forumId    the forum's database ID (used to build the deep link)
+     * @param replierName the display name of the user who replied
+     */
     @Async
     public void sendReplyNotification(String toEmail, String toName,
                                       String forumTitle, long forumId,
@@ -48,6 +57,15 @@ public class EmailService {
              "email/reply-notification", ctx);
     }
 
+    /**
+     * Sends an async email notification to the forum author when someone likes their forum.
+     *
+     * @param toEmail    the recipient's email address
+     * @param toName     the recipient's display name
+     * @param forumTitle the title of the forum that was liked
+     * @param forumId    the forum's database ID (used to build the deep link)
+     * @param likerName  the display name of the user who liked the forum
+     */
     @Async
     public void sendLikeNotification(String toEmail, String toName,
                                      String forumTitle, long forumId,
