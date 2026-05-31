@@ -102,29 +102,38 @@ async function loadConstituencies() {
       geoLayer = null
     }
 
-    geoLayer = L.geoJSON(geojson, {
-      style: () => ({
-        color: '#15365F',
-        weight: 1,
-        fillColor: '#4B87B5',
-        fillOpacity: 0.35,
-      }),
-      onEachFeature: (feature: any, layer: any) => {
-          const props = feature.properties
+      geoLayer = L.geoJSON(
+          turf.featureCollection(mergedFeatures),
+          {
+              style: () => ({
+                  color: '#15365F',
+                  weight: 1,
+                  fillColor: '#4B87B5',
+                  fillOpacity: 0.35,
+              }),
+              onEachFeature: (feature: any, layer: any) => {
+                  const props = feature.properties
 
-        layer.on('click', () => {
-            selected.value = {
-                name: props.name,
-                cast: props.cast,
-                totalCounted: props.totalCounted,
-                invalidVotes: props.invalidVotes,
-                blankVotes: props.blankVotes,
-            }
-        })
-        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' }))
-        layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' }))
-      },
-    }).addTo(map)
+                  layer.on('click', () => {
+                      selected.value = {
+                          name: props.name,
+                          cast: props.cast,
+                          totalCounted: props.totalCounted,
+                          invalidVotes: props.invalidVotes,
+                          blankVotes: props.blankVotes,
+                      }
+                  })
+
+                  layer.on('mouseover', () =>
+                      layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' })
+                  )
+
+                  layer.on('mouseout', () =>
+                      layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' })
+                  )
+              },
+          }
+      ).addTo(map)
 
     map.fitBounds(geoLayer.getBounds())
   } catch {
