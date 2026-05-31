@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Candidate;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.repository.CandidateRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,7 @@ class CandidateServiceTest {
         sampleCandidate.setId(1L);
         sampleCandidate.setFirstName("Mark");
         sampleCandidate.setLastName("Rutte");
-        sampleCandidate.setElectionId("TK2023");
+        sampleCandidate.setElection(new Election("TK2023"));
         sampleCandidate.setListPosition(1L);
         sampleCandidate.setElected(true);
     }

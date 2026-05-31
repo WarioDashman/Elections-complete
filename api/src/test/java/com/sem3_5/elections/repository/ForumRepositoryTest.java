@@ -1,5 +1,6 @@
 package com.sem3_5.elections.repository;
 
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Forum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,7 +45,7 @@ class ForumRepositoryTest {
         activeForum.setTitle("AOW discussie");
         activeForum.setDescription("Over de AOW-leeftijd");
         activeForum.setType("Sociaal");
-        activeForum.setElectionId("TK2023");
+        activeForum.setElection(new Election("TK2023"));
         activeForum.setDeleted(false);
         activeForum.setReported(0);
         activeForum.setDateCreated(LocalDateTime.now());
@@ -54,7 +55,7 @@ class ForumRepositoryTest {
         secondForum.setTitle("Formatie 2023");
         secondForum.setDescription("Over de coalitievorming");
         secondForum.setType("Politiek");
-        secondForum.setElectionId("TK2023");
+        secondForum.setElection(new Election("TK2023"));
         secondForum.setDeleted(false);
         secondForum.setReported(0);
         secondForum.setDateCreated(LocalDateTime.now());

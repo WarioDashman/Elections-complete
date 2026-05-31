@@ -6,8 +6,10 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.repository.AccountRepository;
+import com.sem3_5.elections.repository.ElectionRepository;
 import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.security.JWToken;
@@ -61,7 +63,10 @@ class ForumServiceTest {
     
     @Mock
     private PartyRepository partyRepository;
-    
+
+    @Mock
+    private ElectionRepository electionRepository;
+
     @Mock
     private UserFollowService userFollowService;
 
@@ -89,7 +94,7 @@ class ForumServiceTest {
         forum.setTitle("Wat vind jij van de AOW-leeftijd?");
         forum.setDescription("Discussie over de AOW-leeftijd.");
         forum.setType("Sociaal");
-        forum.setElectionId("TK2023");
+        forum.setElection(new Election("TK2023"));
         forum.setAuthor(author);
         forum.setDateCreated(LocalDateTime.now());
         forum.setLikedBy(new HashSet<>());

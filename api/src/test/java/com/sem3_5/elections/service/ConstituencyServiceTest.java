@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Constituency;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,7 +22,7 @@ class ConstituencyServiceTest {
     private ConstituencyRepository constituencyRepository;
 
     @InjectMocks
-    private ConstituencyService constituencyService;
+    private ConstituencyServiceImpl constituencyService;
 
     @Test
     void shouldReturnAllConstituencies() {
@@ -45,7 +46,7 @@ class ConstituencyServiceTest {
     void shouldReturnConstituenciesByElectionId() {
         Constituency c1 = new Constituency();
         c1.setId(1L);
-        c1.setElectionId("TK2023");
+        c1.setElection(new Election("TK2023"));
 
         when(constituencyRepository.findByElectionId("TK2023"))
                 .thenReturn(List.of(c1));
@@ -54,7 +55,7 @@ class ConstituencyServiceTest {
                 constituencyService.getByElectionId("TK2023");
 
         assertEquals(1, result.size());
-        assertEquals("TK2023", result.get(0).getElectionId());
+        assertEquals("TK2023", result.get(0).getElection().getId());
         verify(constituencyRepository).findByElectionId("TK2023");
     }
 
