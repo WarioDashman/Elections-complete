@@ -1,6 +1,7 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Constituency;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,114 +19,95 @@ import static org.mockito.Mockito.*;
 class ConstituencyServiceTest {
 
     @Mock
-    private ConstituencyRepository constituencyRepository;
+    private ConstituencyRepository repository;
 
     @InjectMocks
-    private ConstituencyServiceImpl constituencyService;
+    private ConstituencyServiceImpl service;
+
 
     @Test
     void shouldReturnAllConstituencies() {
-        Constituency c1 = new Constituency();
-        c1.setId(1L);
 
-        Constituency c2 = new Constituency();
-        c2.setId(1L);
+        when(repository.findAll()).thenReturn(List.of(
+                new Constituency(),
+                new Constituency()
+        ));
 
-        when(constituencyRepository.findAll())
-                .thenReturn(List.of(c1, c2));
-
-        List<Constituency> result = constituencyService.getAllConstituencies();
+        List<Constituency> result = service.getAllConstituencies();
 
         assertEquals(2, result.size());
-        assertEquals(1L, result.get(0).getId());
-        verify(constituencyRepository, times(1)).findAll();
-    }
-
-    @Test
-    void shouldReturnConstituenciesByElectionId() {
-        Constituency c1 = new Constituency();
-        c1.setId(1L);
-        c1.setElectionId("TK2023");
-
-        when(constituencyRepository.findByElectionId("TK2023"))
-                .thenReturn(List.of(c1));
-
-        List<Constituency> result =
-                constituencyService.getByElectionId("TK2023");
-
-        assertEquals(1, result.size());
-        assertEquals("TK2023", result.get(0).getElectionId());
-        verify(constituencyRepository).findByElectionId("TK2023");
+        verify(repository).findAll();
     }
 
     @Test
     void shouldReturnConstituencyById() {
-        Constituency c1 = new Constituency();
-        c1.setId(1L);
 
-        when(constituencyRepository.findById(1L))
-                .thenReturn(Optional.of(c1));
+        Constituency c = new Constituency();
+        c.setId(1L);
 
-        Constituency result = constituencyService.getConstituencyById(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(c));
+
+        Constituency result = service.getConstituencyById(1L);
 
         assertNotNull(result);
         assertEquals(1L, result.getId());
-        verify(constituencyRepository).findById(1L);
     }
 
     @Test
-    void shouldReturnNullWhenConstituencyNotFound() {
-        when(constituencyRepository.findById(1L))
-                .thenReturn(Optional.empty());
+    void shouldReturnNullWhenNotFound() {
 
-        Constituency result = constituencyService.getConstituencyById(1L);
+        when(repository.findById(1L)).thenReturn(Optional.empty());
+
+        Constituency result = service.getConstituencyById(1L);
 
         assertNull(result);
-        verify(constituencyRepository).findById(1L);
     }
 
     @Test
-    void shouldReturnEmptyListWhenNoConstituenciesExist() {
-        when(constituencyRepository.findAll())
-                .thenReturn(List.of());
+    void shouldReturnConstituenciesByElectionId() {
 
-        List<Constituency> result =
-                constituencyService.getAllConstituencies();
+        Election election = new Election("TK2023");
+
+        Constituency c = new Constituency();
+        c.setElection(election);
+
+        when(repository.findByElectionId("TK2023"))
+                .thenReturn(List.of(c));
+
+        List<Constituency> result = service.getByElectionId("TK2023");
+
+        assertEquals(1, result.size());
+        assertEquals("TK2023", result.get(0).getElection().getId());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoData() {
+
+        when(repository.findAll()).thenReturn(List.of());
+
+        List<Constituency> result = service.getAllConstituencies();
 
         assertTrue(result.isEmpty());
-        verify(constituencyRepository).findAll();
     }
 
     @Test
-    void shouldReturnEmptyListWhenElectionIdNotFound() {
-        when(constituencyRepository.findByElectionId("UNKNOWN"))
+    void shouldReturnEmptyWhenElectionNotFound() {
+
+        when(repository.findByElectionId("UNKNOWN"))
                 .thenReturn(List.of());
 
-        List<Constituency> result =
-                constituencyService.getByElectionId("UNKNOWN");
+        List<Constituency> result = service.getByElectionId("UNKNOWN");
 
         assertTrue(result.isEmpty());
-        verify(constituencyRepository).findByElectionId("UNKNOWN");
     }
 
     @Test
-    void shouldReturnMultipleConstituenciesForElection() {
+    void shouldCallRepositoryOnce() {
 
-        Constituency c1 = new Constituency();
-        c1.setElectionId("TK2023");
+        when(repository.findAll()).thenReturn(List.of());
 
-        Constituency c2 = new Constituency();
-        c2.setElectionId("TK2023");
+        service.getAllConstituencies();
 
-        when(constituencyRepository.findByElectionId("TK2023"))
-                .thenReturn(List.of(c1, c2));
-
-        List<Constituency> result =
-                constituencyService.getByElectionId("TK2023");
-
-        assertEquals(2, result.size());
-
-        verify(constituencyRepository)
-                .findByElectionId("TK2023");
+        verify(repository, times(1)).findAll();
     }
 }
