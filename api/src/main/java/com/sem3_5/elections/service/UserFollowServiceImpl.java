@@ -70,7 +70,7 @@ public class UserFollowServiceImpl implements UserFollowService {
                 .name(target.getName())
                 .profileColor(target.getProfileColor())
                 .avatarUrl(target.getAvatarUrl())
-                .memberSince(target.getMemberSince())
+                .memberSince(target.getDateCreated())
                 .forumCount(forums.size())
                 .totalLikesReceived(totalForumLikes)
                 .totalReplyLikesReceived(totalReplyLikes)
