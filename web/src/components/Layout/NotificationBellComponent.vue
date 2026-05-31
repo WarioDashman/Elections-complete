@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import DropdownTransition from '@/components/DropdownTransition.vue'
 import { useRouter } from 'vue-router'
 import { useDebateStore } from '@/stores/debateStore'
 import { useNotificationStore } from '@/stores/notificationStore'
@@ -58,14 +59,7 @@ onUnmounted(() => {
       </span>
     </button>
 
-    <Transition
-      enter-active-class="transition duration-150 ease-out"
-      enter-from-class="opacity-0 scale-95 -translate-y-1"
-      enter-to-class="opacity-100 scale-100 translate-y-0"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100 scale-100 translate-y-0"
-      leave-to-class="opacity-0 scale-95 -translate-y-1"
-    >
+    <DropdownTransition>
       <div
         v-if="showDropdown"
         class="absolute right-0 top-full mt-2 w-80 bg-[var(--surface-card)] rounded-2xl shadow-xl border border-[var(--color-border)] overflow-hidden z-50"
@@ -192,6 +186,6 @@ onUnmounted(() => {
           </div>
         </div>
       </div>
-    </Transition>
+    </DropdownTransition>
   </div>
 </template>

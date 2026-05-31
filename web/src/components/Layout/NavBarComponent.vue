@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { logout } from '@/services/accountService'
 import ModalComponent from '@/components/ModalComponent.vue'
+import DropdownTransition from '@/components/DropdownTransition.vue'
 import NotificationBellComponent from '@/components/Layout/NotificationBellComponent.vue'
 import { useDarkMode } from '@/composables/useDarkMode'
 
@@ -169,14 +170,7 @@ const navItems = [
                 class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent)] rounded-full" />
             </button>
 
-            <Transition
-              enter-active-class="transition duration-150 ease-out"
-              enter-from-class="opacity-0 scale-95 -translate-y-1"
-              enter-to-class="opacity-100 scale-100 translate-y-0"
-              leave-active-class="transition duration-100 ease-in"
-              leave-from-class="opacity-100 scale-100 translate-y-0"
-              leave-to-class="opacity-0 scale-95 -translate-y-1"
-            >
+            <DropdownTransition>
               <div
                 v-if="openDropdown === item.key"
                 class="absolute top-full left-0 mt-1.5 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl shadow-2xl overflow-hidden min-w-[190px] z-[200]"
@@ -196,7 +190,7 @@ const navItems = [
                   {{ link.label }}
                 </RouterLink>
               </div>
-            </Transition>
+            </DropdownTransition>
           </div>
 
           <!-- Direct link -->

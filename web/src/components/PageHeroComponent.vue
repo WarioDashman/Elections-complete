@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import DropdownTransition from '@/components/DropdownTransition.vue'
 
 const props = defineProps<{
     title: string
@@ -92,14 +93,7 @@ const yearSublabel = (year: number | string) =>
                     </button>
 
                     <!-- Dropdown panel -->
-                    <Transition
-                        enter-active-class="transition duration-150 ease-out"
-                        enter-from-class="opacity-0 scale-95 -translate-y-1"
-                        enter-to-class="opacity-100 scale-100 translate-y-0"
-                        leave-active-class="transition duration-100 ease-in"
-                        leave-from-class="opacity-100 scale-100 translate-y-0"
-                        leave-to-class="opacity-0 scale-95 -translate-y-1"
-                    >
+                    <DropdownTransition>
                         <div
                             v-if="yearOpen"
                             class="absolute top-full right-0 mt-3 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl shadow-2xl overflow-hidden min-w-[150px] z-[200]"
@@ -123,7 +117,7 @@ const yearSublabel = (year: number | string) =>
                                 </button>
                             </div>
                         </div>
-                    </Transition>
+                    </DropdownTransition>
                 </div>
 
                 <!-- Action slot (e.g. "+ Nieuw onderwerp" button) -->
