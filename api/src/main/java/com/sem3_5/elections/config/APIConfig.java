@@ -35,6 +35,10 @@ public class APIConfig implements WebMvcConfigurer {
     // a variable reboot signature can be used as an additional security layer in authentication tokens.
     private static final double REBOOT_CODE = 63.0427; // Math.random();
 
+    // The deployed frontend URL (used in CORS + email links)
+    @Value("${elections.web.url:http://localhost:5173}")
+    private String webUrl;
+
     // JWT configuration that can be adjusted from application.properties
     @Value("${elections.api.jwt.issuer:private company}")
     private String issuer;
@@ -48,12 +52,17 @@ public class APIConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("http://localhost:*", getHostIPAddressPattern(), "http://*.hva.nl:*")
+                .allowedOriginPatterns(
+                        "http://localhost:*",
+                        getHostIPAddressPattern(),
+                        "http://*.hva.nl:*",
+                        "https://*.hva.nl",
+                        webUrl               // production frontend (e.g. https://elections-web.onrender.com)
+                )
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
                 .allowedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, IP_FORWARDED_FOR)
                 .exposedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, IP_FORWARDED_FOR)
                 .allowCredentials(true)
-                //.allowedOrigins("*")
         ;
     }
 
