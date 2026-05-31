@@ -35,7 +35,9 @@ public class VotingGuideController {
     private final VotingGuideService votingGuideService;
 
     /**
-     * Returns all political statements for the voting guide.
+     * Returns all political statements used as questions in the voting guide.
+     *
+     * @return list of all {@link Question} entities
      */
     @GetMapping("questions")
     @Operation(summary = "Get all voting guide questions")
@@ -45,6 +47,8 @@ public class VotingGuideController {
 
     /**
      * Returns all party positions so the frontend can render a per-question breakdown.
+     *
+     * @return list of {@link PartyPositionDto} objects, one per party-question combination
      */
     @GetMapping("party-positions")
     @Operation(summary = "Get all party positions for every question")
@@ -53,8 +57,13 @@ public class VotingGuideController {
     }
 
     /**
-     * Accepts the user's answers (and optional weights) and returns parties ranked by match.
-     * weights: map of questionId → multiplier (1 = normal, 2 = important/double weight)
+     * Accepts the user's answers and optional per-question weights, then returns parties
+     * ranked by how closely they match the user's views.
+     *
+     * @param request the voting guide submission containing answers (map of questionId →
+     *                answer value) and optional weights (map of questionId → multiplier,
+     *                where 1 = normal weight and 2 = double/important weight)
+     * @return ordered list of party match results, highest match percentage first
      */
     @PostMapping("results")
     @Operation(summary = "Submit answers and get ranked party match results")
