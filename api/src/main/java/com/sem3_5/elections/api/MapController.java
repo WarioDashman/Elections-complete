@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
  * @author Kyle Duttenhofer
  */
 @RestController
-@RequestMapping("/api/map")
+@RequestMapping("/map")
 @RequiredArgsConstructor
 @Tag(name = "Map", description = "GeoJSON endpoints for map visualisations")
 public class MapController {

@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import * as turf from '@turf/turf'
 import constituencyData from './constituencyData'
 import { onMounted, ref, watch, nextTick } from 'vue'
-import type { Feature, FeatureCollection } from 'geojson'
+import type { Feature, FeatureCollection, Geometry } from 'geojson'
 
 const props = defineProps<{ electionId: string }>()
 
@@ -25,9 +25,8 @@ const selected = ref<SelectedConstituency | null>(null)
 let map: L.Map | null = null
 let geoLayer: L.GeoJSON | null = null
 
-function fmt(n: number | null): string {
-    if (n === null || n === undefined) return '—'
-    return n.toLocaleString('nl-NL')
+function fmt(n: number | null) {
+    return n == null ? '—' : n.toLocaleString('nl-NL')
 }
 
 async function loadConstituencies() {
@@ -37,56 +36,70 @@ async function loadConstituencies() {
 
     try {
         const res = await fetch(
-            `/api/map/constituencies?electionId=${props.electionId}`
+            `${import.meta.env.VITE_API_URL}/map/constituencies?electionId=${props.electionId}`
         )
-
         const geojson: FeatureCollection = await res.json()
+
+        console.log("Aantal features:", geojson.features.length)
+        console.log("Eerste feature:", geojson.features[0])
 
         const municipalities = constituencyData.municipalities as Record<string, number>
 
         const grouped: Record<number, Feature[]> = {}
 
+        let matched = 0
+        let unmatched = 0
+
+
         for (const feature of geojson.features) {
-            const name = feature.properties?.name as string | undefined
-            if (!name) continue
+            const name = feature.properties?.name
 
-            const constituencyId = municipalities[name]
-            if (!constituencyId) continue
-
-            if (!grouped[constituencyId]) {
-                grouped[constituencyId] = []
+            if (!name) {
+                unmatched++
+                continue
             }
 
-            grouped[constituencyId].push(feature)
+            const id = municipalities[name]
+
+            if (!id) {
+                console.log("Niet gevonden:", name)
+                unmatched++
+                continue
+            }
+
+            matched++
+
+            if (!grouped[id]) grouped[id] = []
+            grouped[id].push(feature)
         }
 
-        const mergedFeatures: Feature[] = []
+        console.log("Matched:", matched)
+        console.log("Unmatched:", unmatched)
+        console.log("Aantal kieskringen:", Object.keys(grouped).length)
+        console.log(grouped)
+
+        const mergedFeatures: Feature<Geometry>[] = []
 
         for (const [idStr, features] of Object.entries(grouped)) {
-            const id = Number(idStr)
             if (!features.length) continue
 
             let merged: any = features[0]
 
             for (let i = 1; i < features.length; i++) {
-                try {
-                    merged = turf.union(
-                        turf.featureCollection([merged, features[i]])
-                    ) as any
-                } catch (e) {
-                    console.warn('union failed for', id, e)
-                }
+                const result = turf.union(
+                    turf.featureCollection([merged, features[i]])
+                )
+                if (result) merged = result
             }
 
             merged.properties = {
-                constituencyId: id,
-                name: (constituencyData.constituencies as Record<number, string>)[id]
+                constituencyId: Number(idStr),
+                name: (constituencyData.constituencies as Record<number, string>)[Number(idStr)]
             }
 
             mergedFeatures.push(merged)
         }
 
-        loading.value = false
         await nextTick()
 
         if (!map) {
@@ -96,16 +109,12 @@ async function loadConstituencies() {
                 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
                 {
                     attribution: '© CARTO',
-                    subdomains: 'abcd',
                     maxZoom: 19
                 }
             ).addTo(map)
         }
 
-        if (geoLayer) {
-            geoLayer.remove()
-            geoLayer = null
-        }
+        if (geoLayer) geoLayer.remove()
 
         geoLayer = L.geoJSON(turf.featureCollection(mergedFeatures), {
             style: () => ({
@@ -115,15 +124,14 @@ async function loadConstituencies() {
                 fillOpacity: 0.35
             }),
             onEachFeature: (feature: any, layer: any) => {
-                const props = feature.properties
-
                 layer.on('click', () => {
+                    const p = feature.properties
                     selected.value = {
-                        name: props.name,
-                        cast: props.cast,
-                        totalCounted: props.totalCounted,
-                        invalidVotes: props.invalidVotes,
-                        blankVotes: props.blankVotes
+                        name: p.name,
+                        cast: p.cast,
+                        totalCounted: p.totalCounted,
+                        invalidVotes: p.invalidVotes,
+                        blankVotes: p.blankVotes
                     }
                 })
 
@@ -138,10 +146,12 @@ async function loadConstituencies() {
         }).addTo(map)
 
         map.fitBounds(geoLayer.getBounds())
+
     } catch (e) {
         console.error(e)
-        loading.value = false
         error.value = true
+    } finally {
+        loading.value = false
     }
 }
 
@@ -152,121 +162,33 @@ watch(() => props.electionId, loadConstituencies)
 <template>
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
-        <!-- Error -->
-        <div v-if="error" class="bg-[var(--color-error-bg)] border border-[var(--danger-border)] rounded-xl p-6 text-[var(--color-error-text)] text-sm text-center">
-            <i class="fas fa-circle-exclamation mr-2" />
-            Kon de kaartdata niet laden. Probeer de pagina te vernieuwen.
+        <div v-if="error" class="text-red-500">
+            Kon de kaart niet laden.
         </div>
-        <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
-            <!-- Map — always in the DOM so Leaflet can attach; overlay shows while loading -->
-            <div class="rounded-xl overflow-hidden border border-[var(--color-border)] shadow-sm relative">
-                <div ref="mapContainer" style="height: 560px; width: 100%;" />
+        <div class="relative border rounded-xl overflow-hidden">
+            <div ref="mapContainer" class="h-[560px] w-full" />
 
-                <!-- Loading overlay on top of the map -->
-                <div
-                    v-if="loading"
-                    class="absolute inset-0 flex items-center justify-center gap-3 bg-[var(--surface-card)]/80 text-[var(--color-text-muted)] z-[999]"
-                >
-                    <i class="fas fa-spinner fa-spin" />
-                    <span class="text-sm">Kaart laden…</span>
+            <div v-if="loading" class="absolute inset-0 flex items-center justify-center">
+                Laden...
+            </div>
+        </div>
+
+        <div class="border rounded-xl p-6">
+            <div v-if="selected">
+                <h2 class="text-xl font-bold">{{ selected.name }}</h2>
+
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div>Uitgebracht: {{ fmt(selected.cast) }}</div>
+                    <div>Geteld: {{ fmt(selected.totalCounted) }}</div>
+                    <div>Ongeldig: {{ fmt(selected.invalidVotes) }}</div>
+                    <div>Blanco: {{ fmt(selected.blankVotes) }}</div>
                 </div>
             </div>
 
-            <!-- Info panel -->
-            <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl p-6 shadow-sm">
-
-                <template v-if="selected">
-                    <div class="flex items-center gap-3 mb-5">
-                        <i class="fas fa-location-dot text-[var(--accent)]" />
-                        <h2 class="text-xl font-bold text-[var(--color-heading)] m-0">{{ selected.name }}</h2>
-                        <!-- Error -->
-                        <div v-if="error" class="bg-[var(--color-error-bg)] border border-[var(--danger-border)] rounded-xl p-6 text-[var(--color-error-text)] text-sm text-center">
-                            <i class="fas fa-circle-exclamation mr-2" />
-                            Kon de kaartdata niet laden. Probeer de pagina te vernieuwen.
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Uitgebracht</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.cast) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Geteld</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.totalCounted) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Ongeldig</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.invalidVotes) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Blanco</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.blankVotes) }}</p>
-                            </div>
-                            <!-- Map — always in the DOM so Leaflet can attach; overlay shows while loading -->
-                            <div class="rounded-xl overflow-hidden border border-[var(--color-border)] shadow-sm relative">
-                                <div ref="mapContainer" style="height: 560px; width: 100%;" />
-
-                                <!-- Loading overlay on top of the map -->
-                                <div
-                                    v-if="loading"
-                                    class="absolute inset-0 flex items-center justify-center gap-3 bg-[var(--surface-card)]/80 text-[var(--color-text-muted)] z-[999]"
-                                >
-                                    <i class="fas fa-spinner fa-spin" />
-                                    <span class="text-sm">Kaart laden…</span>
-                                </div>
-                            </div>
-                </template>
-
-                <div v-else class="flex items-center gap-3 text-[var(--color-text-muted)]">
-                    <i class="fas fa-hand-pointer text-[var(--accent)]" />
-                    <p class="text-sm">Klik op een gemeente op de kaart om stemgegevens te bekijken.</p>
-                </div>
-                <!-- Info panel -->
-                <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl p-6 shadow-sm">
-
-                    <template v-if="selected">
-                        <div class="flex items-center gap-3 mb-5">
-                            <i class="fas fa-location-dot text-[var(--accent)]" />
-                            <h2 class="text-xl font-bold text-[var(--color-heading)] m-0">{{ selected.name }}</h2>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Uitgebracht</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.cast) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Geteld</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.totalCounted) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Ongeldig</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.invalidVotes) }}</p>
-                            </div>
-                            <div class="bg-[var(--surface)] border border-[var(--color-border)] rounded-xl p-4">
-                                <p class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-1">Blanco</p>
-                                <p class="text-2xl font-black tabular-nums text-[var(--color-heading)]">{{ fmt(selected.blankVotes) }}</p>
-                            </div>
-                            <div class="w-full h-[560px] relative">
-                                <div ref="mapContainer" class="w-full h-full" />
-
-                                <div
-                                    v-if="loading"
-                                    class="absolute inset-0 flex items-center justify-center"
-                                >
-                                    Laden...
-                                </div>
-                    </template>
-
-                    <div v-else class="flex items-center gap-3 text-[var(--color-text-muted)]">
-                        <i class="fas fa-hand-pointer text-[var(--accent)]" />
-                        <p class="text-sm">Klik op een gemeente op de kaart om stemgegevens te bekijken.</p>
-                    </div>
-
-                </div>
+            <div v-else class="text-gray-500">
+                Klik op een gebied op de kaart.
             </div>
-
         </div>
     </div>
 </template>
