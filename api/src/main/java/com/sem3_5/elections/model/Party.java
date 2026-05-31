@@ -11,6 +11,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -40,8 +42,9 @@ public class Party {
     private String name;
     @Column(name = "affiliation_id")
     private Long affiliationId;
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
     @Column(name = "elected", nullable = false)
     private boolean elected;
     @Column(name = "national_votes")

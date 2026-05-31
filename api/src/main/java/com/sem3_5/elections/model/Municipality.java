@@ -23,8 +23,9 @@ public class Municipality {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "constituency_id")

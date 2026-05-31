@@ -30,8 +30,9 @@ public class Constituency {
     @Column(name = "contest_id")
     private Long contestId;
 
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
 
     @JsonIgnore
     @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
