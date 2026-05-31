@@ -26,7 +26,7 @@ public class CandidateRepository extends EntityRepository<Candidate> {
 
     public List<Candidate> findByElectionIdAndPartyName(String electionId, String partyName) {
         return entityManager.createQuery(
-                "SELECT c FROM Candidate c JOIN FETCH c.party WHERE c.electionId = :electionId AND c.party.name = :partyName",
+                "SELECT c FROM Candidate c JOIN FETCH c.party WHERE c.election.id = :electionId AND c.party.name = :partyName",
                 Candidate.class)
                 .setParameter("electionId", electionId)
                 .setParameter("partyName", partyName)
@@ -43,7 +43,7 @@ public class CandidateRepository extends EntityRepository<Candidate> {
 
     public boolean existsByElectionId(String electionId) {
         return entityManager.createQuery(
-                "SELECT COUNT(c) FROM Candidate c WHERE c.electionId = :electionId",
+                "SELECT COUNT(c) FROM Candidate c WHERE c.election.id = :electionId",
                 Long.class)
                 .setParameter("electionId", electionId)
                 .getSingleResult() > 0;

@@ -23,7 +23,7 @@ public class NotificationRepository extends EntityRepository<Notification> {
 
     public List<Notification> findByAccountId(UUID accountId) {
         return entityManager.createQuery(
-                "SELECT n FROM Notification n WHERE n.accountId = :accountId ORDER BY n.createdAt DESC",
+                "SELECT n FROM Notification n WHERE n.account.id = :accountId ORDER BY n.createdAt DESC",
                 Notification.class)
                 .setParameter("accountId", accountId)
                 .setMaxResults(50)
@@ -32,7 +32,7 @@ public class NotificationRepository extends EntityRepository<Notification> {
 
     public long countUnreadByAccountId(UUID accountId) {
         return entityManager.createQuery(
-                "SELECT COUNT(n) FROM Notification n WHERE n.accountId = :accountId AND n.read = false",
+                "SELECT COUNT(n) FROM Notification n WHERE n.account.id = :accountId AND n.read = false",
                 Long.class)
                 .setParameter("accountId", accountId)
                 .getSingleResult();
@@ -40,7 +40,7 @@ public class NotificationRepository extends EntityRepository<Notification> {
 
     public void markAllReadByAccountId(UUID accountId) {
         entityManager.createQuery(
-                "UPDATE Notification n SET n.read = true WHERE n.accountId = :accountId AND n.read = false")
+                "UPDATE Notification n SET n.read = true WHERE n.account.id = :accountId AND n.read = false")
                 .setParameter("accountId", accountId)
                 .executeUpdate();
     }

@@ -22,7 +22,7 @@ public class MunicipalityRepository extends EntityRepository<Municipality> {
 
     public Optional<Municipality> findByElectionIdAndName(String electionId, String name) {
         return entityManager.createQuery(
-                "SELECT m FROM Municipality m WHERE m.electionId = :electionId AND m.name = :name",
+                "SELECT m FROM Municipality m WHERE m.election.id = :electionId AND m.name = :name",
                 Municipality.class)
                 .setParameter("electionId", electionId)
                 .setParameter("name", name)
