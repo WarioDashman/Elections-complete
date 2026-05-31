@@ -46,17 +46,17 @@ class ConstituencyServiceTest {
     void shouldReturnConstituenciesByElectionId() {
         Constituency c1 = new Constituency();
         c1.setId(1L);
-        c1.setElection(new Election("TK2023"));
+        c1.setElection(new Election("TK2023-Partial"));
 
-        when(constituencyRepository.findByElectionId("TK2023"))
+        when(constituencyRepository.findByElectionId("TK2023-Partial"))
                 .thenReturn(List.of(c1));
 
         List<Constituency> result =
-                constituencyService.getByElectionId("TK2023");
+                constituencyService.getByElectionId("TK2023-Partial");
 
         assertEquals(1, result.size());
-        assertEquals("TK2023", result.get(0).getElection().getId());
-        verify(constituencyRepository).findByElectionId("TK2023");
+        assertEquals("TK2023-Partial", result.get(0).getElection().getId());
+        verify(constituencyRepository).findByElectionId("TK2023-Partial");
     }
 
     @Test

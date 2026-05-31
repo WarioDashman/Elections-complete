@@ -57,7 +57,7 @@ class ForumControllerTest {
                 .title("Wat vind jij van de AOW-leeftijd?")
                 .description("Discussie over de AOW-leeftijd in Nederland.")
                 .type("Sociaal")
-                .electionId("TK2023")
+                .electionId("TK2023-Partial")
                 .dateCreated(LocalDateTime.of(2024, 1, 15, 10, 0))
                 .replyCount(5)
                 .likeCount(12)
@@ -180,7 +180,7 @@ class ForumControllerTest {
         @Test
         @DisplayName("returns 201 with created forum for a valid request")
         void returns201WithCreatedForum() {
-            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023");
+            ForumRequest request = buildRequest("Nieuw forum", "Beschrijving", "Politiek", "TK2023-Partial");
             when(forumService.createForum(any(), any())).thenReturn(sampleForum);
 
             ResponseEntity<ForumResponse> response = forumController.createForum(request, sampleJwt);
@@ -252,10 +252,10 @@ class ForumControllerTest {
         @Test
         @DisplayName("returns 200 with updated forum for a valid request")
         void returnsOkWithUpdatedForum() {
-            ForumRequest request = buildRequest("Aangepaste titel", "Aangepaste beschrijving.", "Politiek", "TK2023");
+            ForumRequest request = buildRequest("Aangepaste titel", "Aangepaste beschrijving.", "Politiek", "TK2023-Partial");
             ForumResponse updated = ForumResponse.builder()
                     .id(1L).title("Aangepaste titel").description("Aangepaste beschrijving.")
-                    .type("Politiek").electionId("TK2023").dateCreated(LocalDateTime.now())
+                    .type("Politiek").electionId("TK2023-Partial").dateCreated(LocalDateTime.now())
                     .build();
             when(forumService.updateForum(eq("1"), any(), any())).thenReturn(updated);
 
@@ -273,7 +273,7 @@ class ForumControllerTest {
         @Test
         @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
         void throwsResourceNotFoundForUnknownId() {
-            ForumRequest request = buildRequest("Titel", "Beschrijving", "Politiek", "TK2023");
+            ForumRequest request = buildRequest("Titel", "Beschrijving", "Politiek", "TK2023-Partial");
             when(forumService.updateForum(eq("999"), any(), any())).thenReturn(null);
 
             assertThrows(ResourceNotFoundException.class,

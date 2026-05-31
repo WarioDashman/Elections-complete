@@ -19,7 +19,7 @@ class CandidateListsParserTests extends AbstractParserTests {
         createExpectedDataList(expectedDataList, "Kandidatenlijsten_TK2023_Haarlem-Partial-Copy.eml.xml");
         createExpectedDataList(expectedDataList, "Kandidatenlijsten_TK2023_Haarlem-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023", PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/CandidateLists")));
+        electionProcessor.parseResults("TK2023-Partial", PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/CandidateLists")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();
@@ -47,7 +47,7 @@ class CandidateListsParserTests extends AbstractParserTests {
         baseData.put(ISSUE_DATE, "2023-10-13");
         baseData.put(CREATION_DATE_TIME, "2023-10-13T17:59:22.402");
         baseData.put(CANONICALIZATION_METHOD_ALGORITHM, "http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments");
-        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023");
+        baseData.put(ELECTION_IDENTIFIER_ID, "TK2023-Partial");
         baseData.put(ELECTION_NAME, "Tweede Kamer der Staten-Generaal 2023");
         baseData.put(ELECTION_CATEGORY, "TK");
         baseData.put(ELECTION_SUBCATEGORY, "TK");
