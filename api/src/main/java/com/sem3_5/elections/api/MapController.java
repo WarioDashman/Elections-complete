@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
  * @author Kyle Duttenhofer
  */
 @RestController
-@RequestMapping("/map")
+@RequestMapping("/api/map")
 @RequiredArgsConstructor
 public class MapController {
 
