@@ -20,14 +20,12 @@ classDiagram
         - id : Long
         - name : String
         - affiliationId : Long
-        - electionId : String
         - elected : boolean
         - nationalVotes : Long
     }
 
     class Candidate {
         - id : Long
-        - electionId : String
         - listPosition : Long
         - initials : String
         - firstName : String
@@ -46,19 +44,32 @@ classDiagram
     }
 
     class Constituency {
-        - id : String
+        - id : Long
+        - contestId : Long
         - name : String
+        - cast : Long
+        - totalCounted : Long
+        - invalidVotes : Long
+        - blankVotes : Long
     }
 
     class Municipality {
-        - id : String
+        - id : Long
         - name : String
+        - cast : Long
+        - totalCounted : Long
+        - invalidVotes : Long
+        - blankVotes : Long
     }
 
     class PollingStation {
-        - id : String
+        - id : Long
+        - stationId : String
         - name : String
-        - postalCode : String
+        - cast : Long
+        - totalCounted : Long
+        - invalidVotes : Long
+        - blankVotes : Long
     }
 
     %% ── Account / social domain ──────────────────────────────────────────────
@@ -89,8 +100,6 @@ classDiagram
         - title : String
         - description : String
         - type : String
-        - electionId : String
-        - partyId : Long
         - dateCreated : LocalDateTime
         - dateUpdated : LocalDateTime
         - deleted : boolean
@@ -115,12 +124,10 @@ classDiagram
 
     class Notification {
         - id : Long
-        - accountId : UUID
         - type : String
         - title : String
         - body : String
-        - partyId : Long
-        - forumId : Long
+        - partyName : String
         - actorId : String
         - actorName : String
         - read : boolean
@@ -129,9 +136,6 @@ classDiagram
 
     class PartyFollow {
         - id : Long
-        - accountId : UUID
-        - partyId : Long
-        - electionId : String
         - followedAt : LocalDateTime
     }
 
@@ -159,6 +163,7 @@ classDiagram
     class PartyPosition {
         - id : Long
         - partyName : String
+        - position : Position
     }
 
     %% ── Wikidata cache ───────────────────────────────────────────────────────
@@ -187,6 +192,9 @@ classDiagram
 
     Election "1" --> "0..*" Party : has
     Election "1" --> "1..*" Constituency : divided into
+    Election "1" --> "0..*" Candidate : has
+    Election "1" --> "0..*" Municipality : has
+    Election "1" --> "0..*" PollingStation : has
 
     Party "1" --> "0..*" Candidate : has
     Candidate "0..*" --> "1" Party : belongs to
@@ -207,8 +215,17 @@ classDiagram
     Account "1" --> "0..*" SavedNews : bookmarks
     Account "1" --> "0..*" Notification : receives
 
+    Forum "0..*" --> "0..1" Election : about
+    Forum "0..*" --> "0..1" Party : about
     Forum "1" --> "0..*" Reply : has
     Reply "0..1" --> "0..*" Reply : parent of
+
+    Notification "0..*" --> "0..1" Party : mentions
+    Notification "0..*" --> "0..1" Forum : links to
+
+    PartyFollow "0..*" --> "1" Account : follower
+    PartyFollow "0..*" --> "1" Party : follows
+    PartyFollow "0..*" --> "1" Election : in
 
     Report "0..*" --> "0..1" Forum : targets
     Report "0..*" --> "0..1" Reply : targets
@@ -220,4 +237,5 @@ classDiagram
     %% ── Stemwijzer relations ─────────────────────────────────────────────────
 
     PartyPosition "0..*" --> "1" Question : answers
+    PartyPosition "0..*" --> "0..1" Party : position of
 ```
