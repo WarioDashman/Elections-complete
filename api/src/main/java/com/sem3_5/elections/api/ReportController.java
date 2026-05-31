@@ -33,6 +33,14 @@ public class ReportController {
 
     private final ReportService reportService;
 
+    /**
+     * Reports a forum post. Requires the user to be authenticated.
+     *
+     * @param forumId the forum's string ID
+     * @param request the report request containing the reason
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the created report with status 201, or 404 if the forum was not found
+     */
     @PostMapping("/forums/{forumId}")
     @Operation(summary = "Report a forum post")
     public ResponseEntity<ReportResponse> reportForum(
@@ -49,6 +57,14 @@ public class ReportController {
         return ResponseEntity.status(201).body(response);
     }
 
+    /**
+     * Reports a reply. Requires the user to be authenticated.
+     *
+     * @param replyId the reply's string ID
+     * @param request the report request containing the reason
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the created report with status 201, or 404 if the reply was not found
+     */
     @PostMapping("/replies/{replyId}")
     @Operation(summary = "Report a reply")
     public ResponseEntity<ReportResponse> reportReply(

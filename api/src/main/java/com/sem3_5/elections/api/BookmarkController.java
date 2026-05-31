@@ -14,8 +14,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Handles bookmarking of forums and news articles for the authenticated user.
- * 
+ * REST controller exposing endpoints for managing the current user's bookmarks.
+ *
+ * <p>Endpoints in this controller require authentication and operate on the current user's bookmarks, which are stored as lists of forum IDs and news article IDs in the Account entity.</p>
+ *
  * @author Ali Bahadur
  */
 @RestController
@@ -25,6 +27,12 @@ import org.springframework.web.bind.annotation.*;
 public class BookmarkController {
     private final AccountService accountService;
 
+    /**
+     * Returns the current user's bookmarked forum IDs and saved news articles.
+     *
+     * @param jwtInfo the JWT token information extracted from the request
+     * @return the current user's bookmarks
+     */
     @GetMapping
     @Operation(summary = "Get bookmarked forum IDs and saved news articles")
     public ResponseEntity<MyBookmarksResponse> getMyBookmarks(
@@ -32,6 +40,13 @@ public class BookmarkController {
         return ResponseEntity.ok(accountService.getMyBookmarks(jwtInfo.getAccountId().toString()));
     }
 
+    /**
+     * Toggles a forum bookmark for the current user. If the forum is already bookmarked, it will be removed from the bookmarks. If it is not bookmarked, it will be added.
+     *
+     * @param forumId the ID of the forum to toggle bookmark for
+     * @param jwtInfo the JWT token information extracted from the request
+     * @return the updated bookmark toggle response indicating whether the forum is now bookmarked or not
+     */
     @PostMapping(path = "forums/{forumId}")
     @Operation(summary = "Toggle bookmark on a forum")
     public ResponseEntity<BookmarkToggleResponse> toggleForumBookmark(
@@ -40,6 +55,13 @@ public class BookmarkController {
         return ResponseEntity.ok(accountService.toggleForumBookmark(jwtInfo.getAccountId().toString(), forumId));
     }
 
+    /**
+     * Toggles a news article bookmark for the current user. If the news article is already bookmarked, it will be removed from the bookmarks. If it is not bookmarked, it will be added.
+     *
+     * @param request the request containing the ID of the news article to toggle bookmark for
+     * @param jwtInfo the JWT token information extracted from the request
+     * @return the updated bookmark toggle response indicating whether the news article is now bookmarked or not
+     */
     @PostMapping(path = "news")
     @Operation(summary = "Toggle bookmark on a news article")
     public ResponseEntity<BookmarkToggleResponse> toggleNewsBookmark(

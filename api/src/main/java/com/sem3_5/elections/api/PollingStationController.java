@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * REST controller exposing polling station endpoints.
- * 
+ *
  * @author Meshano Fransman
  */
 @RestController
