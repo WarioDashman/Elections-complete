@@ -10,10 +10,6 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A repository that is responsible for handling Party related database operations.
- * It provides CRUD operations and custom queries for Party entities.
- */
-/**
  * Repository for Party persistence, providing JPQL query methods.
  */
 @Repository
@@ -27,6 +23,12 @@ public class PartyRepository extends EntityRepository<Party> {
         super(Party.class);
     }
 
+    /**
+     * Returns all parties for the given election.
+     *
+     * @param electionId the election identifier
+     * @return list of parties in that election
+     */
     public List<Party> findByElectionId(String electionId) {
         return entityManager.createQuery(
                         "SELECT p FROM Party p WHERE p.election.id = :electionId",
@@ -35,6 +37,13 @@ public class PartyRepository extends EntityRepository<Party> {
                 .getResultList();
     }
 
+    /**
+     * Returns the party matching the given election and party name, or an empty Optional if not found.
+     *
+     * @param electionId the election identifier
+     * @param name       the party name (e.g. "D66")
+     * @return Optional containing the party, or empty
+     */
     public Optional<Party> findByElectionIdAndName(String electionId, String name) {
         return entityManager.createQuery(
                         "SELECT p FROM Party p WHERE p.election.id = :electionId AND p.name = :name",
@@ -45,7 +54,13 @@ public class PartyRepository extends EntityRepository<Party> {
                 .findFirst();
     }
 
-        public Party findByLongId(Long id) {
+    /**
+     * Returns the party with the given numeric database ID, or {@code null} if not found.
+     *
+     * @param id the party's database ID
+     * @return matching party, or {@code null}
+     */
+    public Party findByLongId(Long id) {
         return entityManager.find(Party.class, id);
     }
 
