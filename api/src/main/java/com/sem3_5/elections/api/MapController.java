@@ -9,6 +9,11 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST controller exposing map (GeoJSON) endpoints.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @RestController
 @RequestMapping("/api/map")
 @RequiredArgsConstructor

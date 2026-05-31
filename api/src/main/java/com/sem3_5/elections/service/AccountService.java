@@ -8,6 +8,9 @@ import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
 import com.sem3_5.elections.model.Account;
 
+/**
+ * Service interface defining account business operations.
+ */
 public interface AccountService {
 
     List<Account> getAllAccounts();

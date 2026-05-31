@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Handles bookmarking of forums and news articles for the authenticated user.
+ * 
+ * @author Ali Bahadur
  */
 @RestController
 @RequiredArgsConstructor

@@ -2,6 +2,12 @@ package com.sem3_5.elections.dto;
 
 import java.util.List;
 
+/**
+ * Response DTO carrying a paginated list of items.
+ */
+/**
+ * Response DTO carrying Paged data.
+ */
 public record PagedResponse<T>(
         List<T> content,
         int page,

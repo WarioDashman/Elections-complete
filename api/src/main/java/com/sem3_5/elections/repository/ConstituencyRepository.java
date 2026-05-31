@@ -7,6 +7,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository for Constituency persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for Constituency persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class ConstituencyRepository extends EntityRepository<Constituency> {
@@ -21,7 +27,7 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
 
     public Optional<Constituency> findByElectionIdAndContestId(String electionId, Long contestId) {
         return entityManager.createQuery(
-                "SELECT c FROM Constituency c WHERE c.electionId = :electionId AND c.contestId = :contestId",
+                "SELECT c FROM Constituency c WHERE c.election.id = :electionId AND c.contestId = :contestId",
                 Constituency.class
         ).setParameter("electionId", electionId)
                 .setParameter("contestId", contestId)
@@ -31,7 +37,7 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
 
     public List<Constituency> findByElectionId(String electionId) {
         return entityManager.createQuery(
-                        "SELECT c FROM Constituency c WHERE c.electionId = :electionId",
+                        "SELECT c FROM Constituency c WHERE c.election.id = :electionId",
                         Constituency.class
                 )
                 .setParameter("electionId", electionId)

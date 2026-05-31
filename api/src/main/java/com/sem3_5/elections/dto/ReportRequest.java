@@ -4,6 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Request DTO for report operations.
+ */
+/**
+ * Request DTO for Report operations.
+ */
 @Getter
 @Setter
 public class ReportRequest {

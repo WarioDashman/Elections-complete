@@ -8,6 +8,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+/**
+ * Global exception handler that maps domain exceptions to structured HTTP error responses.
+ */
+/**
+ * Global exception handler that maps application exceptions to HTTP error responses.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

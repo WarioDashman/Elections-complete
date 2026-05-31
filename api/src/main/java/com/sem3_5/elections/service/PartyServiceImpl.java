@@ -14,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * A service that is responsible for handling Party related business logic for a given election.
  */
+/**
+ * Implementation of {@link PartyService} providing Party business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

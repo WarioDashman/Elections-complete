@@ -6,8 +6,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
+/**
+ * JPA entity representing an in-app notification.
+ */
+/**
+ * JPA entity representing a Notification in the domain model.
+ */
 @Entity
 @Table(name = "notifications")
 @Getter
@@ -19,8 +24,9 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "account_id", nullable = false)
-    private UUID accountId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account account;
 
     private String type;
     private String title;
@@ -28,9 +34,16 @@ public class Notification {
     @Column(length = 500)
     private String body;
 
-    private Long partyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "party_id")
+    private Party party;
+
+    /** Denormalized party name for display without an extra join. */
     private String partyName;
-    private Long forumId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forum_id")
+    private Forum forum;
 
     private String actorId;
     private String actorName;
@@ -39,15 +52,15 @@ public class Notification {
 
     private LocalDateTime createdAt;
 
-    public Notification(UUID accountId, String type, String title, String body,
-                        Long partyId, String partyName, Long forumId) {
-        this.accountId = accountId;
+    public Notification(Account account, String type, String title, String body,
+                        Party party, String partyName, Forum forum) {
+        this.account = account;
         this.type = type;
         this.title = title;
         this.body = body;
-        this.partyId = partyId;
+        this.party = party;
         this.partyName = partyName;
-        this.forumId = forumId;
+        this.forum = forum;
     }
 
     @PrePersist

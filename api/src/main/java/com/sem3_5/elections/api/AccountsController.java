@@ -17,6 +17,8 @@ import java.util.List;
 
 /**
  * Handles admin-level account operations: listing and deleting accounts by ID.
+ *
+ * @author Ali Bahadur
  */
 @RestController
 @RequiredArgsConstructor

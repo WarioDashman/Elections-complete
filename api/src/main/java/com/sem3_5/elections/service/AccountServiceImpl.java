@@ -17,6 +17,12 @@ import com.sem3_5.elections.repository.AccountRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link AccountService} providing account business logic.
+ */
+/**
+ * Implementation of {@link AccountService} providing Account business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

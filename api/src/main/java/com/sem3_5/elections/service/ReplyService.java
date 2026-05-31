@@ -7,6 +7,9 @@ import com.sem3_5.elections.dto.ReplyRequest;
 import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.security.JWToken;
 
+/**
+ * Service interface defining reply business operations.
+ */
 public interface ReplyService {
 
     List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo);

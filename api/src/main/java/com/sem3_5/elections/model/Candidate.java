@@ -10,6 +10,9 @@ import lombok.*;
 @Table(name = "candidates", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "party_id", "list_position"})
 })
+/**
+ * JPA entity representing a Candidate in the domain model.
+ */
 @NoArgsConstructor
 @Getter
 @Setter
@@ -18,8 +21,9 @@ public class Candidate {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "election_id")
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id")
+    private Election election;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")

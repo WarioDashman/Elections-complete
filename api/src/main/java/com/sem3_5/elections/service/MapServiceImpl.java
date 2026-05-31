@@ -21,6 +21,12 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Implementation of {@link MapService} providing constituency GeoJSON map data.
+ */
+/**
+ * Implementation of {@link MapService} providing Map business logic.
+ */
 @Service
 @RequiredArgsConstructor
 public class MapServiceImpl implements MapService {

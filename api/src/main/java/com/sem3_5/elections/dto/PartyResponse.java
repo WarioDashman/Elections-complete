@@ -11,6 +11,9 @@ import java.util.List;
  * A DTO that is responsible for handling Party data that is sent to the client. It contains all the necessary information about a party.
  */
 
+/**
+ * Response DTO carrying Party data.
+ */
 @Getter
 @Builder
 @NoArgsConstructor

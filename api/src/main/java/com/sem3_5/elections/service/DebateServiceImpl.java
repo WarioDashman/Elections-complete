@@ -23,6 +23,12 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * Implementation of {@link DebateService} providing live debate data from the Tweede Kamer API.
+ */
+/**
+ * Implementation of {@link DebateService} providing Debate business logic.
+ */
 @Service
 public class DebateServiceImpl implements DebateService {
 

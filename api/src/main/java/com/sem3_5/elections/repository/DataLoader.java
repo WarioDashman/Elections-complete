@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Account.Role;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.model.Reply;
 
@@ -18,6 +19,12 @@ import java.util.List;
 
 import static org.springframework.util.ClassUtils.getUserClass;
 
+/**
+ * CommandLineRunner that seeds initial accounts, forums, and replies on startup.
+ */
+/**
+ * Application startup component that loads Dutch election data into the database.
+ */
 @Component
 public class DataLoader implements CommandLineRunner {
 
@@ -28,6 +35,9 @@ public class DataLoader implements CommandLineRunner {
 
     @Autowired
     private ForumRepository forumRepository;
+
+    @Autowired
+    private ElectionRepository electionRepository;
 
     @Autowired
     private ReplyRepository replyRepository;
@@ -254,7 +264,10 @@ public class DataLoader implements CommandLineRunner {
         forum.setTitle(title);
         forum.setDescription(description);
         forum.setType(type);
-        forum.setElectionId(electionId);
+        if (electionId != null) {
+            Election election = electionRepository.findById(electionId);
+            forum.setElection(election);
+        }
         forum.setDateCreated(dateCreated);
         return forumRepository.save(forum);
     }

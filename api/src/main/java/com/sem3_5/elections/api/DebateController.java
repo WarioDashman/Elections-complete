@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing debate endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequestMapping("/debates")
 @RequiredArgsConstructor

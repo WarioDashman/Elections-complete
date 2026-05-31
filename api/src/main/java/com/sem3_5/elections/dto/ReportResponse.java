@@ -7,6 +7,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response DTO carrying report data.
+ */
+/**
+ * Response DTO carrying Report data.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

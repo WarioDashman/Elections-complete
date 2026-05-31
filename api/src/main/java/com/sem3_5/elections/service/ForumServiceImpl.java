@@ -12,15 +12,23 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
 import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.repository.AccountRepository;
+import com.sem3_5.elections.repository.ElectionRepository;
 import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.PartyRepository;
 import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ForumService} providing forum business logic.
+ */
+/**
+ * Implementation of {@link ForumService} providing Forum business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -32,6 +40,7 @@ public class ForumServiceImpl implements ForumService {
     private final PartyFollowService partyFollowService;
     private final NotificationService notificationService;
     private final PartyRepository partyRepository;
+    private final ElectionRepository electionRepository;
     private final UserFollowService userFollowService;
 
     @Override
@@ -84,18 +93,26 @@ public class ForumServiceImpl implements ForumService {
 
         Forum forum = forumMapper.toEntity(request);
         forum.setAuthor(author);
+        if (request.getElectionId() != null) {
+            Election election = electionRepository.findById(request.getElectionId());
+            forum.setElection(election);
+        }
+        if (request.getPartyId() != null) {
+            Party party = partyRepository.findByLongId(request.getPartyId());
+            forum.setParty(party);
+        }
         Forum saved = forumRepository.save(forum);
 
-        if (saved.getPartyId() != null) {
-            Party party = partyRepository.findByLongId(saved.getPartyId());
-            String partyName = party != null ? party.getName() : "een partij";
-            partyFollowService.getFollowers(saved.getPartyId()).forEach(followerId ->
+        if (saved.getParty() != null) {
+            Party party = saved.getParty();
+            String partyName = party.getName();
+            partyFollowService.getFollowers(party.getId()).forEach(followerId ->
                 notificationService.create(
                         followerId,
                         "PARTY_FORUM",
                         "Nieuw forumbericht over " + partyName,
                         author.getName() + " plaatste: \"" + saved.getTitle() + "\"",
-                        saved.getPartyId(), partyName, saved.getId()
+                        party.getId(), partyName, saved.getId()
                 )
             );
         }

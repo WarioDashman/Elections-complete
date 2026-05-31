@@ -21,6 +21,8 @@ import java.util.Map;
 
 /**
  * Handles the currently authenticated user's own profile: update, password change, and deletion.
+ * 
+ * @author Ali Bahadur
  */
 @RestController
 @RequiredArgsConstructor

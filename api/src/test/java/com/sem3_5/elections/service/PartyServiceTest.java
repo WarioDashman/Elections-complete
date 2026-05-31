@@ -21,25 +21,20 @@ import static org.mockito.Mockito.when;
 class PartyServiceTest {
 
     @Mock
-    private DutchElectionService electionService;
-
-    @Mock
     private PartyRepository partyRepository;
 
     @InjectMocks
-    private PartyService partyService;
+    private PartyServiceImpl partyService;
 
     @Test
     void shouldReturnAllPartiesForElection() {
 
         Party party = new Party();
         party.setName("D66");
+        party.setElection(new Election("2025"));
 
-        Election election = new Election();
-        election.addParty(party);
-
-        when(electionService.getElection("2025"))
-                .thenReturn(election);
+        when(partyRepository.findByElectionId("2025"))
+                .thenReturn(List.of(party));
 
         List<Party> result =
                 partyService.getAllParties("2025");
@@ -51,8 +46,8 @@ class PartyServiceTest {
     @Test
     void shouldReturnEmptyListWhenElectionNotFound() {
 
-        when(electionService.getElection("2025"))
-                .thenReturn(null);
+        when(partyRepository.findByElectionId("2025"))
+                .thenReturn(List.of());
 
         List<Party> result =
                 partyService.getAllParties("2025");
@@ -65,7 +60,7 @@ class PartyServiceTest {
 
         Party party = new Party();
         party.setName("D66");
-        party.setElectionId("2025");
+        party.setElection(new Election("2025"));
 
         when(partyRepository.findByElectionIdAndName("2025", "D66"))
                 .thenReturn(Optional.of(party));

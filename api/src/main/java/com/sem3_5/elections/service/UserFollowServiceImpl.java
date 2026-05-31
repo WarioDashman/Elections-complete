@@ -21,6 +21,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Implementation of {@link UserFollowService} providing user follow business logic.
+ */
+/**
+ * Implementation of {@link UserFollowService} providing UserFollow business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

@@ -2,6 +2,12 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+/**
+ * Record holding Wikidata-sourced information for a political party.
+ */
+/**
+ * Service utility class for WikidataPartyInfo.
+ */
 public record WikidataPartyInfo(
         String logoUrl,
         String websiteUrl,

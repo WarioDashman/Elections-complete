@@ -20,6 +20,12 @@ import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ReplyService} providing reply business logic.
+ */
+/**
+ * Implementation of {@link ReplyService} providing Reply business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional

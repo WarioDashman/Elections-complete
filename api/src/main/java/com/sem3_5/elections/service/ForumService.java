@@ -8,6 +8,9 @@ import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.security.JWToken;
 
+/**
+ * Service interface defining forum business operations.
+ */
 public interface ForumService {
 
     List<ForumResponse> getAllForums(JWToken jwtInfo);

@@ -21,6 +21,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Implementation of {@link CandidateWikidataService} providing Wikidata-enriched candidate information.
+ */
+/**
+ * Implementation of {@link CandidateWikidataService} providing CandidateWikidata business logic.
+ */
 @Service
 public class CandidateWikidataServiceImpl implements CandidateWikidataService {
 

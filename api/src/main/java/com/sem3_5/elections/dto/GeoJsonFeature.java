@@ -5,6 +5,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+/**
+ * Response DTO carrying a single GeoJSON feature with geometry and properties.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @Getter
 @Builder
 @NoArgsConstructor

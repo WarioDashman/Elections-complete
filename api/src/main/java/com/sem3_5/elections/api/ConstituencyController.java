@@ -22,6 +22,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * REST controller exposing constituency endpoints.
+ * 
+ * @author Kyle Duttenhofer
+ */
 @RestController
 @RequestMapping(path = "/api/constituencies", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor

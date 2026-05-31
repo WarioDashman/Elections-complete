@@ -6,6 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for login operations.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Setter
 @NoArgsConstructor

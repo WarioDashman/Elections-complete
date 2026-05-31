@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Response DTO carrying candidate data.
+ * 
+ * @author Glidden Walle
+ */
 @Getter
 @Builder
 @NoArgsConstructor

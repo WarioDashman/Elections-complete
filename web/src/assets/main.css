@@ -4,3 +4,26 @@
 #app {
     font-weight: normal;
 }
+
+/* ── Modal entrance animation ─────────────────────────────────────────────── */
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0);   }
+}
+
+@utility animate-modal {
+    animation: modal-in 0.18s ease-out both;
+}
+
+/* ── Scroll-reveal utility (toggled via IntersectionObserver) ─────────────── */
+@utility reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+    transition-delay: var(--delay, 0ms);
+}
+
+@utility reveal-in {
+    opacity: 1;
+    transform: translateY(0);
+}

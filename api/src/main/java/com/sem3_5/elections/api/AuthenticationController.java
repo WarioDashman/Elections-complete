@@ -7,6 +7,7 @@ import com.sem3_5.elections.dto.RegisterRequest;
 import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.mapper.AccountMapper;
 import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.RefreshToken;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.AccountService;
 import com.sem3_5.elections.service.AuthenticationService;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -26,6 +28,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller exposing authentication endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/authentication")
@@ -59,9 +66,11 @@ public class AuthenticationController {
 
         Account account = authenticationService.login(loginRequest.getEmail(), loginRequest.getPassword());
         String tokenString = authenticationService.generateToken(account, ipAddress);
+        RefreshToken refreshToken = authenticationService.createRefreshToken(account);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
+                .header(HttpHeaders.SET_COOKIE, createJwtCookie(tokenString).toString())
+                .header(HttpHeaders.SET_COOKIE, createRefreshCookie(refreshToken.getToken()).toString())
                 .body(accountMapper.toResponse(account));
     }
 
@@ -81,34 +90,84 @@ public class AuthenticationController {
                 registerRequest.getEmail(),
                 registerRequest.getPassword());
         String tokenString = authenticationService.generateToken(account, ipAddress);
+        RefreshToken refreshToken = authenticationService.createRefreshToken(account);
 
         return ResponseEntity.status(201)
-                .header(HttpHeaders.SET_COOKIE, createTokenCookie(tokenString).toString())
+                .header(HttpHeaders.SET_COOKIE, createJwtCookie(tokenString).toString())
+                .header(HttpHeaders.SET_COOKIE, createRefreshCookie(refreshToken.getToken()).toString())
                 .body(accountMapper.toResponse(account));
     }
 
+    @PostMapping(path = "/refresh")
+    @Operation(summary = "Use a refresh token to obtain a new JWT access token")
+    public ResponseEntity<Void> refreshAccessToken(
+            @CookieValue(name = "refresh_token", required = false) String refreshTokenValue,
+            HttpServletRequest request) {
+
+        if (refreshTokenValue == null) {
+            throw new NotAcceptableException("No refresh token provided.");
+        }
+
+        String ipAddress = JWToken.getIpAddress(request);
+        if (ipAddress == null) {
+            throw new NotAcceptableException("Cannot identify your source IP-Address.");
+        }
+
+        RefreshToken rotated = authenticationService.validateAndRotateRefreshToken(refreshTokenValue);
+        String newJwt = authenticationService.generateToken(rotated.getAccount(), ipAddress);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, createJwtCookie(newJwt).toString())
+                .header(HttpHeaders.SET_COOKIE, createRefreshCookie(rotated.getToken()).toString())
+                .build();
+    }
+
     @PostMapping(path = "/logout")
-    @Operation(summary = "Log out and clear the session cookie")
-    public ResponseEntity<Void> logout() {
-        ResponseCookie expiredCookie = ResponseCookie.from("jwt_token", "")
+    @Operation(summary = "Log out and clear all session cookies")
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = "refresh_token", required = false) String refreshTokenValue,
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME, required = false) JWToken jwtInfo) {
+
+        // Revoke refresh tokens from DB if user is authenticated
+        if (jwtInfo != null) {
+            Account account = accountService.getAccountById(jwtInfo.getAccountId().toString());
+            if (account != null) {
+                authenticationService.revokeRefreshTokens(account);
+            }
+        }
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie("jwt_token").toString())
+                .header(HttpHeaders.SET_COOKIE, expiredCookie("refresh_token").toString())
+                .build();
+    }
+
+    private ResponseCookie createJwtCookie(String token) {
+        return ResponseCookie.from("jwt_token", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(this.apiConfig.getTokenDurationOfValidity())
+                .sameSite("Lax")
+                .build();
+    }
+
+    private ResponseCookie createRefreshCookie(String token) {
+        return ResponseCookie.from("refresh_token", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/authentication/refresh")
+                .maxAge(RefreshToken.REFRESH_TOKEN_DURATION_DAYS * 24L * 60 * 60)
+                .sameSite("Lax")
+                .build();
+    }
+
+    private ResponseCookie expiredCookie(String name) {
+        return ResponseCookie.from(name, "")
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
-                .build();
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString())
-                .build();
-    }
-
-    private ResponseCookie createTokenCookie(String token) {
-        return ResponseCookie.from("jwt_token", token)
-                .httpOnly(true)
-                .secure(false) // set to true in production (requires HTTPS)
-                .path("/")
-                .maxAge(this.apiConfig.getTokenDurationOfValidity())
                 .sameSite("Lax")
                 .build();
     }

@@ -1,5 +1,6 @@
 package com.sem3_5.elections.repository;
 
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -24,9 +25,12 @@ class PartyRepositoryTest {
     @Test
     void shouldFindPartyByElectionIdAndName() {
 
+        Election election = new Election("2025");
+        entityManager.persist(election);
+
         Party party = new Party();
         party.setName("D66");
-        party.setElectionId("2025");
+        party.setElection(election);
 
         entityManager.persist(party);
         entityManager.flush();
@@ -41,9 +45,12 @@ class PartyRepositoryTest {
     @Test
     void shouldReturnEmptyWhenPartyNotFound() {
 
+        Election election = new Election("2025");
+        entityManager.persist(election);
+
         Party party = new Party();
         party.setName("GroenLinks");
-        party.setElectionId("2025");
+        party.setElection(election);
 
         entityManager.persist(party);
         entityManager.flush();

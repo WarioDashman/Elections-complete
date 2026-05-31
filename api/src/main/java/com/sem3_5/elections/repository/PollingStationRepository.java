@@ -6,6 +6,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/**
+ * Repository for PollingStation persistence, providing JPQL query methods.
+ */
+/**
+ * Repository for PollingStation persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class PollingStationRepository extends EntityRepository<PollingStation> {
@@ -30,7 +36,7 @@ public class PollingStationRepository extends EntityRepository<PollingStation> {
 
     public Optional<PollingStation> findByElectionIdAndStationId(String electionId, String stationId) {
         return entityManager.createQuery(
-                "SELECT p FROM PollingStation p WHERE p.electionId = :electionId AND p.stationId = :stationId",
+                "SELECT p FROM PollingStation p WHERE p.election.id = :electionId AND p.stationId = :stationId",
                 PollingStation.class)
                 .setParameter("electionId", electionId)
                 .setParameter("stationId", stationId)

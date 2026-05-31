@@ -21,6 +21,8 @@ import java.util.List;
 /**
  * A controller that is responsible for handling Party related requests for a given election, based on the
  * election id.
+ * 
+ * @author Meshano Fransman
  */
 @RestController
 @RequiredArgsConstructor

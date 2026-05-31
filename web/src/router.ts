@@ -33,6 +33,7 @@ const routes = [
     { path: '/democratie',                         name: 'DemocratieLes',        component: () => import('@/views/DemocratieLesView.vue'),      meta: { title: `Democratieles` } },
     { path: '/peilingen',                          name: 'Peilingen',            component: () => import('@/views/PeilingenView.vue'),          meta: { title: `Peilingen` } },
     { path: '/map',                                name: 'Map',                  component: () => import('@/views/MapView.vue'),                meta: { title: `Stemmenkaart` } },
+    { path: '/zetelverdeling',                     name: 'Zetelverdeling',       component: () => import('@/views/ZetelverdelingView.vue'),     meta: { title: `Zetelverdeling` } },
     { path: '/users/:id',                          name: 'UserProfile',          component: () => import('@/views/UserProfileView.vue'),        meta: { title: `Profiel` }, props: true },
 ]
 

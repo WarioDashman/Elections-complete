@@ -6,11 +6,16 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
+/**
+ * JPA entity representing a user's follow of a political party.
+ */
 @Entity
 @Table(name = "party_follows",
        uniqueConstraints = @UniqueConstraint(columnNames = {"account_id", "party_id"}))
+/**
+ * JPA entity representing a PartyFollow in the domain model.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,21 +25,24 @@ public class PartyFollow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "account_id", nullable = false)
-    private UUID accountId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account account;
 
-    @Column(name = "party_id", nullable = false)
-    private Long partyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "party_id", nullable = false)
+    private Party party;
 
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
 
     private LocalDateTime followedAt;
 
-    public PartyFollow(UUID accountId, Long partyId, String electionId) {
-        this.accountId = accountId;
-        this.partyId = partyId;
-        this.electionId = electionId;
+    public PartyFollow(Account account, Party party, Election election) {
+        this.account = account;
+        this.party = party;
+        this.election = election;
     }
 
     @PrePersist

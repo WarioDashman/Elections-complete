@@ -6,6 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for password change operations.
+ * 
+ * @author Ali Bahadur
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,6 +20,6 @@ public class ChangePasswordRequest {
     private String currentPassword;
 
     @NotBlank(message = "Nieuw wachtwoord is verplicht")
-    @Size(min = 6, message = "Wachtwoord moet minimaal 6 tekens bevatten")
+    @Size(min = 8, message = "Wachtwoord moet minimaal 8 tekens bevatten")
     private String newPassword;
 }

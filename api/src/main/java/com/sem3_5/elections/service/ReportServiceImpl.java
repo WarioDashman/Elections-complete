@@ -1,5 +1,7 @@
 package com.sem3_5.elections.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,10 +19,14 @@ import com.sem3_5.elections.security.JWToken;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Implementation of {@link ReportService} providing report business logic.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class ReportServiceImpl implements ReportService {
+    private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
 
     private final ReportRepository reportRepository;
     private final ForumRepository forumRepository;
@@ -29,8 +35,12 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public ReportResponse reportForum(String forumId, ReportRequest request, JWToken jwtInfo) {
+        log.info("Reporting forum id={} reason={}", forumId, request.getReason());
         Forum forum = forumRepository.findById(forumId);
-        if (forum == null || forum.isDeleted()) return null;
+        if (forum == null || forum.isDeleted()) {
+            log.warn("Forum not found or deleted for report: id={}", forumId);
+            return null;
+        }
 
         forum.setReported(forum.getReported() + 1);
         forumRepository.save(forum);
