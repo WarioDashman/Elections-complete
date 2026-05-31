@@ -104,14 +104,7 @@ async function loadConstituencies() {
 
         if (!map) {
             map = L.map(mapContainer.value!).setView([52.2, 5.3], 7)
-
-            L.tileLayer(
-                'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-                {
-                    attribution: '© CARTO',
-                    maxZoom: 19
-                }
-            ).addTo(map)
+            
         }
 
         if (geoLayer) geoLayer.remove()
