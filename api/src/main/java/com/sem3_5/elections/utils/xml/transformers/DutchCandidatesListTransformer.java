@@ -56,7 +56,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
             log.warn("Party not found in election, creating new entry: {}", partyName);
             currentParty = new Party();
             currentParty.setName(partyName);
-            currentParty.setElectionId(election.getId());
+            currentParty.setElection(election);
             if (affiliationIdStr != null) {
                 currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
             }
@@ -93,7 +93,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         if (currentParty.getCandidateByListPosition(candidateId) != null) return;
 
         Candidate candidate = new Candidate();
-        candidate.setElectionId(election.getId());
+        candidate.setElection(election);
         candidate.setParty(currentParty);
         candidate.setListPosition(candidateId); // position on the party list, e.g. 1
         candidate.setInitials(electionData.get(NAME_LINE));          // e.g. "D." or "S.T.M."
