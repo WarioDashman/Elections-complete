@@ -182,6 +182,8 @@ public class VotingGuideDataInitializer implements CommandLineRunner {
     }
 
     private PartyPosition pos(Question question, String partyName, Position position) {
-        return new PartyPosition(null, question, partyName, position);
+        // party FK is null here because election data may not be loaded yet at seed time;
+        // partyName is kept as a denormalized fallback for the VotingGuide logic.
+        return new PartyPosition(null, question, null, partyName, position);
     }
 }

@@ -57,7 +57,7 @@ public class CandidateController {
 
         CandidateDetailResponse response = CandidateDetailResponse.builder()
                 .id(candidate.getId())
-                .electionId(candidate.getElectionId())
+                .electionId(candidate.getElection() != null ? candidate.getElection().getId() : null)
                 .listPosition(candidate.getListPosition())
                 .partyName(candidate.getParty() != null ? candidate.getParty().getName() : null)
                 .initials(candidate.getInitials())
