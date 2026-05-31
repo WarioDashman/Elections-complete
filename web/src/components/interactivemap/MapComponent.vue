@@ -42,6 +42,46 @@ async function loadConstituencies() {
 
       const geojson = await res.json()
 
+      const grouped: Record<number, any[]> = {}
+
+      for (const feature of geojson.features) {
+          const name = feature.properties?.name
+          const constituencyId = constituencyData.municipalities[name]
+
+          if (!constituencyId) continue
+
+          if (!grouped[constituencyId]) {
+              grouped[constituencyId] = []
+          }
+
+          grouped[constituencyId].push(feature)
+      }
+
+      const mergedFeatures: any[] = []
+
+      for (const [id, features] of Object.entries(grouped)) {
+          if (!features || features.length === 0) continue
+
+          let merged = features[0]
+
+          for (let i = 1; i < features.length; i++) {
+              try {
+                  merged = turf.union(
+                      turf.featureCollection([merged, features[i]])
+                  )
+              } catch (e) {
+                  console.warn('union failed for', id, e)
+              }
+          }
+
+          merged.properties = {
+              constituencyId: Number(id),
+              name: constituencyData.constituencies[id]
+          }
+
+          mergedFeatures.push(merged)
+      }
+
     loading.value = false
 
     // Wait for Vue to render the map container before initialising Leaflet
