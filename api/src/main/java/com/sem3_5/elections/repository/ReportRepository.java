@@ -7,9 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Repository for Report persistence, providing JPQL query methods.
  */
-/**
- * Repository for Report persistence, providing JPQL query methods.
- */
 @Repository
 @Transactional
 public class ReportRepository extends EntityRepository<Report> {

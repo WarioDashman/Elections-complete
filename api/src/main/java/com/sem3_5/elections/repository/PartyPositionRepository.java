@@ -6,9 +6,6 @@ import org.springframework.stereotype.Repository;
 /**
  * Repository for PartyPosition persistence, providing JPQL query methods.
  */
-/**
- * Repository for PartyPosition persistence, providing JPQL query methods.
- */
 @Repository
 public class PartyPositionRepository extends EntityRepository<PartyPosition> {
     public PartyPositionRepository() {

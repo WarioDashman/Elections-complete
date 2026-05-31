@@ -29,8 +29,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST controller exposing authentication endpoints.
- * 
+ * REST controller exposing endpoints for authentication, registration, token refresh and logout.
+ *
+ * <p>Endpoints in this controller do not require authentication, except for the /me endpoint which returns the current account based on the JWT token.</p>
+ *
  * @author Ali Bahadur
  */
 @RestController
@@ -44,6 +46,12 @@ public class AuthenticationController {
     private final AccountMapper accountMapper;
     private final APIConfig apiConfig;
 
+    /**
+     * Returns the currently authenticated account based on the JWT token.
+     *
+     * @param jwtInfo the JWT token information extracted from the request
+     * @return the current account or 404 if not found
+     */
     @GetMapping(path = "/me")
     @Operation(summary = "Return the currently authenticated account")
     public ResponseEntity<AccountResponse> getCurrentAccount(
@@ -53,6 +61,13 @@ public class AuthenticationController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    /**
+     * Logs in to an existing account.
+     *
+     * @param loginRequest the login request containing email and password
+     * @param request      the HTTP request
+     * @return the authenticated account or 401 if authentication fails
+     */
     @PostMapping(path = "/login")
     @Operation(summary = "Log in to an existing account")
     public ResponseEntity<AccountResponse> authenticateAccount(
@@ -74,6 +89,13 @@ public class AuthenticationController {
                 .body(accountMapper.toResponse(account));
     }
 
+    /**
+     * Registers a new account.
+     *
+     * @param registerRequest the registration request containing name, email and password
+     * @param request         the HTTP request
+     * @return the newly created account or 400 if registration fails
+     */
     @PostMapping(path = "/register")
     @Operation(summary = "Register a new account")
     public ResponseEntity<AccountResponse> registerAccount(
@@ -98,6 +120,13 @@ public class AuthenticationController {
                 .body(accountMapper.toResponse(account));
     }
 
+    /**
+     * Uses a refresh token to obtain a new JWT access token.
+     *
+     * @param refreshTokenValue the refresh token
+     * @param request           the HTTP request
+     * @return the updated tokens or 400 if the refresh token is invalid
+     */
     @PostMapping(path = "/refresh")
     @Operation(summary = "Use a refresh token to obtain a new JWT access token")
     public ResponseEntity<Void> refreshAccessToken(
@@ -122,6 +151,13 @@ public class AuthenticationController {
                 .build();
     }
 
+    /**
+     * Logs out and clears all session cookies. If the user is authenticated, also revokes all refresh tokens from the database.
+     *
+     * @param refreshTokenValue the refresh token (optional)
+     * @param jwtInfo           the JWT token information extracted from the request (optional)
+     * @return 200 OK with cleared cookies
+     */
     @PostMapping(path = "/logout")
     @Operation(summary = "Log out and clear all session cookies")
     public ResponseEntity<Void> logout(
@@ -141,6 +177,8 @@ public class AuthenticationController {
                 .header(HttpHeaders.SET_COOKIE, expiredCookie("refresh_token").toString())
                 .build();
     }
+
+    // Helper methods to create and expire cookies
 
     private ResponseCookie createJwtCookie(String token) {
         return ResponseCookie.from("jwt_token", token)

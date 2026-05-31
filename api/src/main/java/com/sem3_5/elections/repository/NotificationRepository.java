@@ -10,9 +10,6 @@ import java.util.UUID;
 /**
  * Repository for Notification persistence, providing JPQL query methods.
  */
-/**
- * Repository for Notification persistence, providing JPQL query methods.
- */
 @Repository
 @Transactional
 public class NotificationRepository extends EntityRepository<Notification> {
@@ -21,6 +18,12 @@ public class NotificationRepository extends EntityRepository<Notification> {
         super(Notification.class);
     }
 
+    /**
+     * Returns the 50 most recent notifications for the given account, newest first.
+     *
+     * @param accountId the account's UUID
+     * @return list of notifications, ordered by creation date descending
+     */
     public List<Notification> findByAccountId(UUID accountId) {
         return entityManager.createQuery(
                 "SELECT n FROM Notification n WHERE n.account.id = :accountId ORDER BY n.createdAt DESC",
@@ -30,6 +33,12 @@ public class NotificationRepository extends EntityRepository<Notification> {
                 .getResultList();
     }
 
+    /**
+     * Returns the number of unread notifications for the given account.
+     *
+     * @param accountId the account's UUID
+     * @return count of unread notifications
+     */
     public long countUnreadByAccountId(UUID accountId) {
         return entityManager.createQuery(
                 "SELECT COUNT(n) FROM Notification n WHERE n.account.id = :accountId AND n.read = false",
@@ -38,6 +47,11 @@ public class NotificationRepository extends EntityRepository<Notification> {
                 .getSingleResult();
     }
 
+    /**
+     * Marks all unread notifications for the given account as read.
+     *
+     * @param accountId the account's UUID
+     */
     public void markAllReadByAccountId(UUID accountId) {
         entityManager.createQuery(
                 "UPDATE Notification n SET n.read = true WHERE n.account.id = :accountId AND n.read = false")
