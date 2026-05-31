@@ -1,8 +1,14 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.dto.NotificationDto;
+import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.model.Notification;
+import com.sem3_5.elections.model.Party;
+import com.sem3_5.elections.repository.AccountRepository;
+import com.sem3_5.elections.repository.ForumRepository;
 import com.sem3_5.elections.repository.NotificationRepository;
+import com.sem3_5.elections.repository.PartyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,15 +28,23 @@ import java.util.UUID;
 public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
+    private final AccountRepository accountRepository;
+    private final PartyRepository partyRepository;
+    private final ForumRepository forumRepository;
 
     public void create(UUID accountId, String type, String title, String body,
                        Long partyId, String partyName, Long forumId) {
-        notificationRepository.save(new Notification(accountId, type, title, body, partyId, partyName, forumId));
+        Account account = accountRepository.findById(accountId.toString());
+        Party party = partyId != null ? partyRepository.findByLongId(partyId) : null;
+        Forum forum = forumId != null ? (Forum) forumRepository.findById(String.valueOf(forumId)) : null;
+        notificationRepository.save(new Notification(account, type, title, body, party, partyName, forum));
     }
 
     public void createForUser(UUID recipientId, String type, String title, String body,
                                Long forumId, String actorId, String actorName) {
-        Notification n = new Notification(recipientId, type, title, body, null, null, forumId);
+        Account account = accountRepository.findById(recipientId.toString());
+        Forum forum = forumId != null ? (Forum) forumRepository.findById(String.valueOf(forumId)) : null;
+        Notification n = new Notification(account, type, title, body, null, null, forum);
         n.setActorId(actorId);
         n.setActorName(actorName);
         notificationRepository.save(n);
@@ -40,7 +54,9 @@ public class NotificationServiceImpl implements NotificationService {
         return notificationRepository.findByAccountId(accountId).stream()
                 .map(n -> new NotificationDto(
                         n.getId(), n.getType(), n.getTitle(), n.getBody(),
-                        n.getPartyId(), n.getPartyName(), n.getForumId(),
+                        n.getParty() != null ? n.getParty().getId() : null,
+                        n.getPartyName(),
+                        n.getForum() != null ? n.getForum().getId() : null,
                         n.getActorId(), n.getActorName(),
                         n.isRead(), n.getCreatedAt()))
                 .toList();

@@ -40,7 +40,7 @@ public class VotingGuideServiceImpl implements VotingGuideService {
         return partyPositionRepository.findAll().stream()
                 .map(p -> new PartyPositionDto(
                         p.getQuestion().getId(),
-                        p.getPartyName(),
+                        p.getParty() != null ? p.getParty().getName() : p.getPartyName(),
                         p.getPosition().name()))
                 .toList();
     }
@@ -58,7 +58,8 @@ public class VotingGuideServiceImpl implements VotingGuideService {
         // Group positions by party name
         Map<String, List<PartyPosition>> positionsByParty = new HashMap<>();
         for (PartyPosition position : allPositions) {
-            positionsByParty.computeIfAbsent(position.getPartyName(), k -> new ArrayList<>())
+            String name = position.getParty() != null ? position.getParty().getName() : position.getPartyName();
+            positionsByParty.computeIfAbsent(name, k -> new ArrayList<>())
                     .add(position);
         }
 

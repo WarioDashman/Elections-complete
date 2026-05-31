@@ -1,7 +1,13 @@
 package com.sem3_5.elections.service;
 
+import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.model.Election;
+import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.model.PartyFollow;
+import com.sem3_5.elections.repository.AccountRepository;
+import com.sem3_5.elections.repository.ElectionRepository;
 import com.sem3_5.elections.repository.PartyFollowRepository;
+import com.sem3_5.elections.repository.PartyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +27,16 @@ import java.util.UUID;
 public class PartyFollowServiceImpl implements PartyFollowService {
 
     private final PartyFollowRepository partyFollowRepository;
+    private final AccountRepository accountRepository;
+    private final PartyRepository partyRepository;
+    private final ElectionRepository electionRepository;
 
     public void follow(UUID accountId, Long partyId, String electionId) {
         if (partyFollowRepository.existsByAccountIdAndPartyId(accountId, partyId)) return;
-        partyFollowRepository.save(new PartyFollow(accountId, partyId, electionId));
+        Account account = accountRepository.findById(accountId.toString());
+        Party party = partyRepository.findByLongId(partyId);
+        Election election = electionRepository.findById(electionId);
+        partyFollowRepository.save(new PartyFollow(account, party, election));
     }
 
     public void unfollow(UUID accountId, Long partyId) {
@@ -37,7 +49,7 @@ public class PartyFollowServiceImpl implements PartyFollowService {
 
     public List<Long> getFollowedPartyIds(UUID accountId) {
         return partyFollowRepository.findByAccountId(accountId).stream()
-                .map(PartyFollow::getPartyId)
+                .map(pf -> pf.getParty().getId())
                 .toList();
     }
 
