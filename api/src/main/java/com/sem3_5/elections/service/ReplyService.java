@@ -1,141 +1,76 @@
 package com.sem3_5.elections.service;
 
 import java.util.List;
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.ReplyRequest;
 import com.sem3_5.elections.dto.ReplyResponse;
-import com.sem3_5.elections.mapper.ReplyMapper;
-import com.sem3_5.elections.model.Account;
-import com.sem3_5.elections.model.Forum;
-import com.sem3_5.elections.model.Reply;
-import com.sem3_5.elections.repository.AccountRepository;
-import com.sem3_5.elections.repository.ForumRepository;
-import com.sem3_5.elections.repository.ReplyRepository;
 import com.sem3_5.elections.security.JWToken;
 
-import lombok.RequiredArgsConstructor;
+/**
+ * Service interface defining reply business operations.
+ */
+public interface ReplyService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class ReplyService implements IReplyService {
-    private final ReplyRepository replyRepository;
-    private final ForumRepository forumRepository;
-    private final ReplyMapper replyMapper;
-    private final AccountRepository accountRepository;
-    private final EmailService emailService;
+    /**
+     * Returns all replies for the given forum, enriched with like status for the requesting user.
+     *
+     * @param forumId the forum's string ID
+     * @param jwtInfo the JWT of the requesting user, or {@code null} if unauthenticated
+     * @return list of reply responses for that forum
+     */
+    List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo);
 
-    @Override
-    public List<ReplyResponse> getAllRepliesByForumId(String forumId, JWToken jwtInfo) {
-        return replyRepository.findByForumId(forumId)
-                .stream()
-                .filter(r -> !r.isDeleted() && r.getReported() < 4)
-                .map(r -> toResponseWithLike(r, jwtInfo))
-                .toList();
-    }
+    /**
+     * Returns the reply with the given ID, or {@code null} if not found.
+     *
+     * @param id the reply's string ID
+     * @return matching reply response, or {@code null}
+     */
+    ReplyResponse getReplyById(String id);
 
-    @Override
-    @Transactional(readOnly = true)
-    public ReplyResponse getReplyById(String id) {
-        Reply reply = replyRepository.findById(id);
-        if (reply == null || reply.isDeleted() || reply.getReported() >= 4) return null;
-        return replyMapper.toResponse(reply);
-    }
+    /**
+     * Creates a new reply on a forum.
+     *
+     * @param request the reply creation request
+     * @param jwtInfo the JWT of the authenticated user creating the reply
+     * @return the created reply response, or {@code null} if the forum was not found
+     */
+    ReplyResponse createReply(ReplyRequest request, JWToken jwtInfo);
 
-    @Override
-    public ReplyResponse createReply(ReplyRequest request, JWToken jwtInfo) {
-        if (jwtInfo.getAccountId() == null) return null;
+    /**
+     * Updates an existing reply.
+     *
+     * @param id      the reply's string ID
+     * @param request the update request
+     * @param jwtInfo the JWT of the authenticated user (must be the author)
+     * @return the updated reply response, or {@code null} if not found
+     */
+    ReplyResponse updateReply(String id, ReplyRequest request, JWToken jwtInfo);
 
-        Account author = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (author == null) return null;
+    /**
+     * Soft-deletes a reply.
+     *
+     * @param id      the reply's string ID
+     * @param jwtInfo the JWT of the authenticated user (must be the author or admin)
+     * @return the deleted reply response, or {@code null} if not found
+     */
+    ReplyResponse deleteReply(String id, JWToken jwtInfo);
 
-        Forum forum = forumRepository.findById(String.valueOf(request.getForumId()));
-        if (forum == null) return null;
+    /**
+     * Toggles a like on a reply for the authenticated user.
+     *
+     * @param id      the reply's string ID
+     * @param jwtInfo the JWT of the authenticated user
+     * @return like status and total count, or {@code null} if the reply was not found
+     */
+    LikeResponse toggleLike(String id, JWToken jwtInfo);
 
-        Reply reply = replyMapper.toEntity(request, forum);
-        reply.setAuthor(author);
-        ReplyResponse saved = toResponseWithLike(replyRepository.save(reply), jwtInfo);
-
-        Account forumAuthor = forum.getAuthor();
-        if (forumAuthor != null
-                && forumAuthor.isEmailReplies()
-                && !forumAuthor.getId().equals(author.getId())
-                && forumAuthor.getEmail() != null && !forumAuthor.getEmail().isBlank()) {
-            emailService.sendReplyNotification(
-                    forumAuthor.getEmail(), forumAuthor.getName(),
-                    forum.getTitle(), forum.getId(),
-                    author.getName());
-        }
-        return saved;
-    }
-
-    @Override
-    public ReplyResponse updateReply(String id, ReplyRequest request, JWToken jwtInfo) {
-        Reply reply = replyRepository.findById(id);
-        if (reply == null) return null;
-
-        if (jwtInfo.getAccountId().equals(reply.getAuthor().getId()) || jwtInfo.isAdmin()) {
-            reply.setContent(request.getContent());
-        }
-        return toResponseWithLike(replyRepository.save(reply), jwtInfo);
-    }
-
-    @Override
-    public ReplyResponse deleteReply(String id, JWToken jwtInfo) {
-        Reply reply = replyRepository.findById(id);
-        if (reply == null) return null;
-
-        if (jwtInfo.isAdmin()) {
-            replyRepository.deleteById(id);
-        } else if (jwtInfo.getAccountId().equals(reply.getAuthor().getId())) {
-            reply.setDeleted(true);
-            replyRepository.save(reply);
-        }
-        return replyMapper.toResponse(reply);
-    }
-
-    @Override
-    public LikeResponse toggleLike(String id, JWToken jwtInfo) {
-        Reply reply = replyRepository.findById(id);
-        if (reply == null || reply.isDeleted()) return null;
-
-        Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (account == null) return null;
-
-        UUID accountId = jwtInfo.getAccountId();
-        boolean alreadyLiked = reply.getLikedBy().stream()
-                .anyMatch(a -> a.getId().equals(accountId));
-
-        if (alreadyLiked) {
-            reply.getLikedBy().removeIf(a -> a.getId().equals(accountId));
-        } else {
-            reply.getLikedBy().add(account);
-        }
-        replyRepository.save(reply);
-        return new LikeResponse(reply.getLikedBy().size(), !alreadyLiked);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<ReplyResponse> getAllRepliesByAccountId(String accountId) {
-        return replyRepository.findByAuthorId(accountId)
-                .stream()
-                .map(replyMapper::toResponse)
-                .toList();
-    }
-
-    private ReplyResponse toResponseWithLike(Reply reply, JWToken jwtInfo) {
-        ReplyResponse response = replyMapper.toResponse(reply);
-        if (jwtInfo != null) {
-            UUID accountId = jwtInfo.getAccountId();
-            boolean liked = reply.getLikedBy().stream().anyMatch(a -> a.getId().equals(accountId));
-            response.setLikedByMe(liked);
-        }
-        return response;
-    }
+    /**
+     * Returns all non-deleted replies posted by the given account.
+     *
+     * @param accountId the author's UUID as a string
+     * @return list of reply responses by that account
+     */
+    List<ReplyResponse> getAllRepliesByAccountId(String accountId);
 }

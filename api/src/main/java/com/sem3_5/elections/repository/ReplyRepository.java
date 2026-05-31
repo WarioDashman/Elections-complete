@@ -8,6 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.model.Reply;
 
+/**
+ * Repository for Reply persistence, providing JPQL query methods.
+ */
 @Repository
 @Transactional
 public class ReplyRepository extends EntityRepository<Reply> {
@@ -20,6 +23,12 @@ public class ReplyRepository extends EntityRepository<Reply> {
         return entityManager.find(Reply.class, Long.valueOf(id));
     }
 
+    /**
+     * Returns all replies for the given forum.
+     *
+     * @param forumId the forum's string ID
+     * @return list of replies for that forum
+     */
     public List<Reply> findByForumId(String forumId) {
         return entityManager
                 .createQuery("SELECT r FROM Reply r WHERE r.forum.id = :forumId", Reply.class)
@@ -27,6 +36,12 @@ public class ReplyRepository extends EntityRepository<Reply> {
                 .getResultList();
     }
 
+    /**
+     * Returns all non-deleted replies written by the given author.
+     *
+     * @param authorId the author's UUID as a string
+     * @return list of replies by that author
+     */
     public List<Reply> findByAuthorId(String authorId) {
         return entityManager
                 .createQuery("SELECT r FROM Reply r WHERE r.author.id = :authorId AND r.deleted = false", Reply.class)

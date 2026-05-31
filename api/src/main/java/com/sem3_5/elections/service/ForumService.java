@@ -1,147 +1,86 @@
 package com.sem3_5.elections.service;
 
 import java.util.List;
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
-import com.sem3_5.elections.mapper.ForumMapper;
-import com.sem3_5.elections.model.Account;
-import com.sem3_5.elections.model.Forum;
-import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.repository.AccountRepository;
-import com.sem3_5.elections.repository.ForumRepository;
-import com.sem3_5.elections.repository.PartyRepository;
+import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.security.JWToken;
 
-import lombok.RequiredArgsConstructor;
+/**
+ * Service interface defining forum business operations.
+ */
+public interface ForumService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class ForumService implements IForumService {
-    private final ForumRepository forumRepository;
-    private final ForumMapper forumMapper;
-    private final AccountRepository accountRepository;
-    private final EmailService emailService;
-    private final PartyFollowService partyFollowService;
-    private final NotificationService notificationService;
-    private final PartyRepository partyRepository;
+    /**
+     * Returns all non-deleted forums enriched with like status for the requesting user.
+     *
+     * @param jwtInfo the JWT of the requesting user, or {@code null} if unauthenticated
+     * @return list of all forum responses
+     */
+    List<ForumResponse> getAllForums(JWToken jwtInfo);
 
-    @Override
-    public List<ForumResponse> getAllForums(JWToken jwtInfo) {
-        return forumRepository.findAll()
-                .stream()
-                .filter(f -> !f.isDeleted() && f.getReported() < 4)
-                .map(f -> toResponseWithLike(f, jwtInfo))
-                .toList();
-    }
+    /**
+     * Returns a filtered, sorted page of forums.
+     *
+     * @param search     optional search term matched against title and description
+     * @param type       optional forum type filter
+     * @param authorId   optional author UUID filter
+     * @param electionId optional election ID filter
+     * @param sort       sort order: "newest" (default), "likes", or "replies"
+     * @param page       zero-based page number
+     * @param size       number of results per page
+     * @param jwtInfo    the JWT of the requesting user, or {@code null} if unauthenticated
+     * @return paged response containing forums and pagination metadata
+     */
+    PagedResponse<ForumResponse> getForumsPaged(
+            String search, String type, String authorId, String electionId,
+            String sort, int page, int size, JWToken jwtInfo);
 
-    @Override
-    public ForumResponse getForumById(String id, JWToken jwtInfo) {
-        Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
-        forum.setViewCount(forum.getViewCount() + 1);
-        forumRepository.save(forum);
-        return toResponseWithLike(forum, jwtInfo);
-    }
+    /**
+     * Returns the forum with the given ID, or {@code null} if not found.
+     *
+     * @param id      the forum's string ID
+     * @param jwtInfo the JWT of the requesting user, or {@code null} if unauthenticated
+     * @return matching forum response, or {@code null}
+     */
+    ForumResponse getForumById(String id, JWToken jwtInfo);
 
-    @Override
-    public ForumResponse createForum(ForumRequest request, JWToken jwtInfo) {
-        if (jwtInfo.getAccountId() == null) return null;
+    /**
+     * Creates a new forum.
+     *
+     * @param request the forum creation request
+     * @param jwtInfo the JWT of the authenticated user creating the forum
+     * @return the created forum response
+     */
+    ForumResponse createForum(ForumRequest request, JWToken jwtInfo);
 
-        Account author = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (author == null) return null;
+    /**
+     * Updates an existing forum.
+     *
+     * @param id      the forum's string ID
+     * @param request the update request
+     * @param jwtInfo the JWT of the authenticated user (must be the author)
+     * @return the updated forum response, or {@code null} if not found
+     */
+    ForumResponse updateForum(String id, ForumRequest request, JWToken jwtInfo);
 
-        Forum forum = forumMapper.toEntity(request);
-        forum.setAuthor(author);
-        Forum saved = forumRepository.save(forum);
+    /**
+     * Soft-deletes a forum.
+     *
+     * @param id      the forum's string ID
+     * @param jwtInfo the JWT of the authenticated user (must be the author or admin)
+     * @return the deleted forum response, or {@code null} if not found
+     */
+    ForumResponse deleteForum(String id, JWToken jwtInfo);
 
-        if (saved.getPartyId() != null) {
-            Party party = partyRepository.findByLongId(saved.getPartyId());
-            String partyName = party != null ? party.getName() : "een partij";
-            partyFollowService.getFollowers(saved.getPartyId()).forEach(followerId ->
-                notificationService.create(
-                        followerId,
-                        "PARTY_FORUM",
-                        "Nieuw forumbericht over " + partyName,
-                        author.getName() + " plaatste: \"" + saved.getTitle() + "\"",
-                        saved.getPartyId(), partyName, saved.getId()
-                )
-            );
-        }
-
-        return toResponseWithLike(saved, jwtInfo);
-    }
-
-    @Override
-    public ForumResponse updateForum(String id, ForumRequest request, JWToken jwtInfo) {
-        Forum forum = forumRepository.findById(id);
-        if (forum == null) return null;
-
-        if (jwtInfo.getAccountId().equals(forum.getAuthor().getId()) || jwtInfo.isAdmin()) {
-            forum.setTitle(request.getTitle());
-            forum.setDescription(request.getDescription());
-            forum.setType(request.getType());
-        }
-        return toResponseWithLike(forumRepository.save(forum), jwtInfo);
-    }
-
-    @Override
-    public ForumResponse deleteForum(String id, JWToken jwtInfo) {
-        Forum forum = forumRepository.findById(id);
-        if (forum == null) return null;
-        if (jwtInfo.isAdmin()) {
-            forumRepository.deleteById(id);
-        } else if (jwtInfo.getAccountId().equals(forum.getAuthor().getId())) {
-            forum.setDeleted(true);
-            forumRepository.save(forum);
-        }
-        return forumMapper.toResponse(forum);
-    }
-
-    @Override
-    public LikeResponse toggleLike(String id, JWToken jwtInfo) {
-        Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
-
-        Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (account == null) return null;
-
-        UUID accountId = jwtInfo.getAccountId();
-        boolean alreadyLiked = forum.getLikedBy().stream()
-                .anyMatch(a -> a.getId().equals(accountId));
-
-        if (alreadyLiked) {
-            forum.getLikedBy().removeIf(a -> a.getId().equals(accountId));
-        } else {
-            forum.getLikedBy().add(account);
-            Account forumAuthor = forum.getAuthor();
-            if (forumAuthor != null
-                    && forumAuthor.isEmailLikes()
-                    && !forumAuthor.getId().equals(accountId)
-                    && forumAuthor.getEmail() != null && !forumAuthor.getEmail().isBlank()) {
-                emailService.sendLikeNotification(
-                        forumAuthor.getEmail(), forumAuthor.getName(),
-                        forum.getTitle(), forum.getId(),
-                        account.getName());
-            }
-        }
-        forumRepository.save(forum);
-        return new LikeResponse(forum.getLikedBy().size(), !alreadyLiked);
-    }
-
-    private ForumResponse toResponseWithLike(Forum forum, JWToken jwtInfo) {
-        ForumResponse response = forumMapper.toResponse(forum);
-        if (jwtInfo != null) {
-            UUID accountId = jwtInfo.getAccountId();
-            boolean liked = forum.getLikedBy().stream().anyMatch(a -> a.getId().equals(accountId));
-            response.setLikedByMe(liked);
-        }
-        return response;
-    }
+    /**
+     * Toggles a like on a forum for the authenticated user.
+     *
+     * @param id      the forum's string ID
+     * @param jwtInfo the JWT of the authenticated user
+     * @return like status and total count, or {@code null} if the forum was not found
+     */
+    LikeResponse toggleLike(String id, JWToken jwtInfo);
 }

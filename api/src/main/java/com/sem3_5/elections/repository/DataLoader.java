@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.sem3_5.elections.model.Account;
 import com.sem3_5.elections.model.Account.Role;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Forum;
 import com.sem3_5.elections.model.Reply;
 
@@ -18,6 +19,12 @@ import java.util.List;
 
 import static org.springframework.util.ClassUtils.getUserClass;
 
+/**
+ * CommandLineRunner that seeds initial accounts, forums, and replies on startup.
+ */
+/**
+ * Application startup component that loads Dutch election data into the database.
+ */
 @Component
 public class DataLoader implements CommandLineRunner {
 
@@ -28,6 +35,9 @@ public class DataLoader implements CommandLineRunner {
 
     @Autowired
     private ForumRepository forumRepository;
+
+    @Autowired
+    private ElectionRepository electionRepository;
 
     @Autowired
     private ReplyRepository replyRepository;
@@ -193,29 +203,59 @@ public class DataLoader implements CommandLineRunner {
             "Veel kiezers stemden uit economische frustratie. Hogere huren, energiekosten en boodschappen drijven mensen naar extremere partijen. Maar de plannen in het coalitieakkoord zijn vaag. Gelooft u dat het nieuwe kabinet daadwerkelijk de koopkracht verbetert?",
             "Coalitie", "TK2023", LocalDateTime.of(2024, 3, 10, 15, 0));
 
-        createReply(f1, user1,
+        Reply f1r1 = createReply(f1, user1,
             "Ik had het zelf ook niet verwacht, maar achteraf gezien was er wel een duidelijke verschuiving zichtbaar in de peilingen de laatste week. Veel mensen gaven aan pas in het stemhokje te beslissen.",
-            LocalDateTime.of(2023, 11, 23, 10, 30));
+            LocalDateTime.of(2023, 11, 23, 10, 30), null);
 
-        createReply(f1, user2,
+        Reply f1r2 = createReply(f1, user2,
             "De uitslag zegt veel over de frustratie onder Nederlanders. Mensen voelen zich niet gehoord door de gevestigde partijen. Of dat een goede reden is om op de PVV te stemmen, is een andere vraag.",
-            LocalDateTime.of(2023, 11, 23, 12, 45));
+            LocalDateTime.of(2023, 11, 23, 12, 45), null);
+
+        Reply f1r3 = createReply(f1, user3,
+            "Ik vind het zorgwekkend. Een partij die de grondwet wil aanpassen om bepaalde groepen anders te behandelen, zou nooit zo groot mogen worden. Maar blijkbaar raakt die boodschap aan bij een grote groep kiezers.",
+            LocalDateTime.of(2023, 11, 24, 9, 10), null);
+
+        // Replies to replies on f1
+        Reply f1r1a = createReply(f1, user2,
+            "Klopt, die laatste week was echt opvallend. Ik denk dat het debat van donderdag ook een grote rol heeft gespeeld — Wilders was scherp en de rest leek niet goed voorbereid.",
+            LocalDateTime.of(2023, 11, 23, 11, 15), f1r1);
+
+        createReply(f1, admin,
+            "Dat ben ik met je eens. En dat 'stemhokjegeheim' zorgt er ook voor dat mensen eerlijk aangeven wat ze echt denken pas als het erop aankomt.",
+            LocalDateTime.of(2023, 11, 23, 13, 0), f1r1a);
 
         createReply(f1, user3,
-            "Ik vind het zorgwekkend. Een partij die de grondwet wil aanpassen om bepaalde groepen anders te behandelen, zou nooit zo groot mogen worden. Maar blijkbaar raakt die boodschap aan bij een grote groep kiezers.",
-            LocalDateTime.of(2023, 11, 24, 9, 10));
+            "Precies mijn gedachte. Maar frustratie is op zich een begrijpelijke reden om anders te stemmen — de vraag is of de PVV die frustratie ook echt kan omzetten in beleid.",
+            LocalDateTime.of(2023, 11, 23, 14, 20), f1r2);
 
-        createReply(f2, user1,
+        createReply(f1, user1,
+            "Dat is een terecht punt. Maar ik denk dat veel kiezers dat risico op de koop toe nemen — ze willen gewoon dat er iets verandert.",
+            LocalDateTime.of(2023, 11, 24, 10, 5), f1r3);
+
+        Reply f2r1 = createReply(f2, user1,
             "De VVD heeft bewezen dat ze met bijna iedereen kunnen samenwerken als het politiek uitkomt. Of dat verstandig is, weet ik niet, maar een kabinet zonder de PVV lijkt me nu onmogelijk.",
-            LocalDateTime.of(2023, 11, 24, 16, 0));
+            LocalDateTime.of(2023, 11, 24, 16, 0), null);
 
-        createReply(f2, user2,
+        Reply f2r2 = createReply(f2, user2,
             "NSC is de enige partij die nog duidelijke grenzen stelt. Omtzigt heeft gelijk dat je niet zomaar met iedereen in zee gaat. Maar hij moet ook realistisch zijn: als je aan de kant blijft staan, verlies je ook invloed.",
-            LocalDateTime.of(2023, 11, 25, 8, 30));
+            LocalDateTime.of(2023, 11, 25, 8, 30), null);
 
         createReply(f2, user3,
             "Ik ben benieuwd hoe lang zo'n coalitie stand houdt. Vier partijen met totaal verschillende agenda's... dat gaat vroeg of laat mis. Maar misschien leer ik het politiek te zwart-wit te bekijken.",
-            LocalDateTime.of(2023, 11, 25, 11, 20));
+            LocalDateTime.of(2023, 11, 25, 11, 20), null);
+
+        // Replies to replies on f2
+        Reply f2r1a = createReply(f2, admin,
+            "De VVD zit in een lastige positie. Meedoen riskeert hun imago, maar in de oppositie gaan betekent dat ze helemaal geen invloed hebben op het beleid.",
+            LocalDateTime.of(2023, 11, 24, 17, 45), f2r1);
+
+        createReply(f2, user3,
+            "Precies dat dilemma maakt het interessant. Ik denk dat Yeşilgöz uiteindelijk kiest voor meedoen — ze heeft weinig keus.",
+            LocalDateTime.of(2023, 11, 24, 19, 10), f2r1a);
+
+        createReply(f2, user1,
+            "Omtzigt speelt het slim. Door hoge eisen te stellen kan hij altijd zeggen dat hij voor beginselen stond, ook als het uiteindelijk toch misgaat.",
+            LocalDateTime.of(2023, 11, 25, 9, 50), f2r2);
     }
 
     private Forum createForum(Account author, String title, String description, String type, String electionId, LocalDateTime dateCreated) {
@@ -224,17 +264,21 @@ public class DataLoader implements CommandLineRunner {
         forum.setTitle(title);
         forum.setDescription(description);
         forum.setType(type);
-        forum.setElectionId(electionId);
+        if (electionId != null) {
+            Election election = electionRepository.findById(electionId);
+            forum.setElection(election);
+        }
         forum.setDateCreated(dateCreated);
         return forumRepository.save(forum);
     }
 
-    private void createReply(Forum forum, Account author, String content, LocalDateTime dateCreated) {
+    private Reply createReply(Forum forum, Account author, String content, LocalDateTime dateCreated, Reply parentReply) {
         Reply reply = new Reply();
         reply.setForum(forum);
         reply.setAuthor(author);
         reply.setContent(content);
         reply.setDateCreated(dateCreated);
-        replyRepository.save(reply);
+        reply.setParentReply(parentReply);
+        return replyRepository.save(reply);
     }
 }

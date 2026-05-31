@@ -26,7 +26,7 @@ const emit = defineEmits<{ remove: [] }>()
       <div class="flex items-center gap-3 min-w-0">
         <div
           v-if="party.logoUrl"
-          class="w-10 h-10 shrink-0 rounded-lg bg-white p-1 flex items-center justify-center"
+          class="w-10 h-10 shrink-0 rounded-lg bg-[var(--surface-card)] p-1 flex items-center justify-center"
         >
           <img :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" class="max-w-full max-h-full object-contain" />
         </div>
@@ -40,7 +40,7 @@ const emit = defineEmits<{ remove: [] }>()
         class="w-6 h-6 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs transition-colors mt-0.5"
         title="Verwijder partij"
       >
-        <i class="fas fa-times" />
+        <i class="fas fa-xmark" />
       </button>
     </div>
 
@@ -56,7 +56,7 @@ const emit = defineEmits<{ remove: [] }>()
       </div>
       <div class="h-1.5 rounded-full bg-white/20 relative overflow-hidden">
         <div
-          class="absolute top-0 h-full w-2 rounded-full bg-white"
+          class="absolute top-0 h-full w-2 rounded-full bg-[var(--surface-card)]"
           :style="{ left: `calc(${lrgenToPercent(ches!.lrgen!)}% - 4px)` }"
         />
       </div>

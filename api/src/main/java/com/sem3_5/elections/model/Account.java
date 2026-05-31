@@ -1,7 +1,5 @@
 package com.sem3_5.elections.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -9,11 +7,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * JPA entity representing a user account.
+ */
+/**
+ * JPA entity representing a Account in the domain model.
+ */
 @Entity
 @NoArgsConstructor
 @Getter
@@ -28,27 +32,47 @@ public class Account {
     @Id
     private UUID id;
 
+    @Column(name = "name", nullable = true)
     private String name;
+
+    @Column(name = "email", nullable = false, unique = true)
     private String email = "";
+
+    @Column(name = "profile_color", nullable = true)
     private String profileColor;
 
-    private boolean emailReplies = true;
-    private boolean emailLikes   = false;
-    private boolean emailNews    = false;
+    @Column(name = "avatar_url", nullable = true)
+    private String avatarUrl;
 
+    @Column(name = "date_created", nullable = false, updatable = false)
+    private LocalDateTime dateCreated;
+
+    @PrePersist
+    protected void onCreate() {
+        if (dateCreated == null) dateCreated = LocalDateTime.now();
+    }
+
+    @Column(name = "email_replies", nullable = false)
+    private boolean emailReplies = true;
+
+    @Column(name = "email_likes", nullable = false)
+    private boolean emailLikes = false;
+
+    @Column(name = "email_news", nullable = false)
+    private boolean emailNews = false;
+
+    @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;
 
-    @JsonIgnore
+    @Column(name = "password", nullable = false)
     private String hashedPassword = null;
 
-    @JsonIgnore
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "account_bookmarked_forums", joinColumns = @JoinColumn(name = "account_id"))
     @Column(name = "forum_id")
     private Set<Long> bookmarkedForumIds = new HashSet<>();
 
-    @JsonIgnore
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "account_bookmarked_news", joinColumns = @JoinColumn(name = "account_id"))
     private Set<SavedNews> bookmarkedNews = new HashSet<>();
@@ -57,18 +81,4 @@ public class Account {
         this.setEmail(email);
         this.setName(name);
     }
-
-    private static Random randomizer = new Random();
-
-    public static Account createSample() {
-        return createSample(callNames[randomizer.nextInt(Account.callNames.length)]);
-    }
-    public static Account createSample(String callName) {
-        return new Account(callName.toLowerCase()+"@hva.nl", callName);
-    }
-
-    private static final String[] callNames = {
-            "Boekenwurm", "Pageturner", "Papiervreter", "Hobbyist", "Philosopher", "Journalist", "Scientist", "Teacher"
-    };
-
 }

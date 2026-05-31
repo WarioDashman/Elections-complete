@@ -12,6 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * REST controller exposing endpoints for retrieving party positions from the Chapel Hill Expert Survey 2024.
+ *
+ * <p>Currently only supports retrieving CHES data for Dutch parties, but can be extended in the future to support other countries as well.</p>
+ *
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/ches")
@@ -20,6 +27,11 @@ public class ChesController {
 
     private final ChesService chesService;
 
+    /**
+     * Returns CHES 2024 data for all Dutch parties.
+     *
+     * @return list of CHES party responses
+     */
     @GetMapping("/nl-parties")
     @Operation(summary = "Get CHES 2024 data for all Dutch parties")
     public ResponseEntity<List<ChesPartyResponse>> getNlParties() {

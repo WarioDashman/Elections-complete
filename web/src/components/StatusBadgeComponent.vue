@@ -18,7 +18,7 @@ withDefaults(defineProps<{
         class="inline-flex items-center gap-1 text-sm font-medium px-3 py-1 rounded-full"
         :class="variant === 'dark'
             ? (elected ? 'bg-green-500/20 text-green-300' : 'bg-white/10 text-white/60')
-            : (elected ? 'bg-green-100 text-green-700'   : 'bg-gray-100 text-gray-500')"
+            : (elected ? 'bg-[var(--badge-elected-bg)] text-[var(--badge-elected-text)]' : 'bg-[var(--color-background-soft)] text-[var(--color-text-muted)]')"
     >
         <span v-if="elected">✓</span>
         {{ elected ? 'Gekozen' : 'Niet gekozen' }}

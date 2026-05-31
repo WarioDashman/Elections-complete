@@ -8,6 +8,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response DTO carrying reply data.
+ */
+/**
+ * Response DTO carrying Reply data.
+ */
 @Getter
 @Builder
 @NoArgsConstructor
@@ -15,6 +21,7 @@ import lombok.Setter;
 public class ReplyResponse {
     private Long id;
     private Long forumId;
+    private Long parentReplyId;
     private AccountResponse author;
     private String content;
     private LocalDateTime dateCreated;

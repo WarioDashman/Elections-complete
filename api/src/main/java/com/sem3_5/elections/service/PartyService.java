@@ -1,32 +1,30 @@
 package com.sem3_5.elections.service;
- 
+
 import java.util.List;
- 
-import org.springframework.stereotype.Service;
+import java.util.Optional;
 
-import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.model.Party;
-import com.sem3_5.elections.repository.PartyRepository;
 
-import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
+/**
+ * Service interface defining party business operations.
+ */
+public interface PartyService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional(readOnly = true)
-public class PartyService implements IPartyService {
-    private final DutchElectionService electionService;
-    private final PartyRepository partyRepository;
+    /**
+     * Returns all parties that participated in the given election.
+     *
+     * @param electionId the election identifier
+     * @return list of parties for that election
+     */
+    List<Party> getAllParties(String electionId);
 
-    @Override
-    public List<Party> getAllParties(String electionId) {
-        Election election = electionService.getElection(electionId);
-        if (election == null) return List.of();
-        return election.getParties();
-    }
- 
-    @Override
-    public Party getPartyById(String partyId) {
-        return partyRepository.findById(partyId);
-    }
+    /**
+     * Returns the party matching the given election and party name, or an empty Optional if not found.
+     *
+     * @param electionId the election identifier
+     * @param partyId    the party name used as identifier (e.g. "D66")
+     * @return Optional containing the party, or empty
+     */
+    Optional<Party> getPartyById(String electionId, String partyId);
+
 }

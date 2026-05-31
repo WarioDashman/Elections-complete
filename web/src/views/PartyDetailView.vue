@@ -16,7 +16,6 @@ import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
 import PartyTimelineComponent from '@/components/parties/PartyTimelineComponent.vue'
 import PartyActivityFeedComponent from '@/components/parties/PartyActivityFeedComponent.vue'
-import SearchInputComponent from '@/components/SearchInputComponent.vue'
 
 type CandidateWithHistory = Candidate & {
   result2023?: number
@@ -115,7 +114,7 @@ const factsItems = computed(() => [
   { label: 'Verkiezing',    value: party.value?.electionId },
   { label: 'Kandidaten',   value: visibleCandidates.value.length },
   { label: 'Status',       value: party.value?.elected ? 'Gekozen' : 'Niet gekozen',
-    valueClass: party.value?.elected ? 'text-green-600' : '' },
+    valueClass: party.value?.elected ? 'text-[var(--color-success-text)]' : '' },
   { label: 'Opgericht',    value: party.value?.foundingYear,  hidden: !party.value?.foundingYear },
   { label: 'Leider',       value: party.value?.leader,        hidden: !party.value?.leader },
   { label: 'Hoofdkantoor', value: party.value?.headquarters,  hidden: !party.value?.headquarters },
@@ -182,10 +181,10 @@ watch(() => props.id, () => {
     <div class="max-w-6xl mx-auto flex items-center gap-8 max-md:flex-col max-md:text-center">
 
       <!-- Logo -->
-      <div class="shrink-0 w-32 h-32 bg-white rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
+      <div class="shrink-0 w-32 h-32 bg-[var(--surface-card)] rounded-2xl flex items-center justify-center shadow-lg p-3 max-md:w-24 max-md:h-24">
         <img v-if="party?.logoUrl" class="max-w-full max-h-full object-contain"
              :src="imageProxyUrl(party.logoUrl)!" :alt="party.name" @error="onLogoError" />
-        <div v-else class="text-4xl text-[var(--primary)] font-bold select-none max-md:text-3xl">
+        <div v-else class="text-4xl text-[var(--primary-text)] font-bold select-none max-md:text-3xl">
           {{ (party?.name ?? props.id).charAt(0) }}
         </div>
       </div>
@@ -225,8 +224,12 @@ watch(() => props.id, () => {
     </div>
   </div>
 
-  <AlertBannerComponent v-if="loading" variant="loading" />
-  <AlertBannerComponent v-else-if="error" variant="error" :message="error" />
+  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
+    <AlertBannerComponent variant="loading" />
+  </div>
+  <div v-else-if="error" class="max-w-6xl mx-auto px-6">
+    <AlertBannerComponent variant="error" :message="error" />
+  </div>
 
   <template v-else-if="party">
     <div class="max-w-6xl mx-auto px-6 py-8">
@@ -234,20 +237,27 @@ watch(() => props.id, () => {
 
         <!-- Description -->
         <InfoCardComponent v-if="party.description" title="Over deze partij" class="md:col-span-2">
-          <p class="text-[#111827] leading-relaxed m-0">{{ party.description }}</p>
+          <p class="text-[var(--color-heading)] leading-relaxed m-0">{{ party.description }}</p>
         </InfoCardComponent>
 
-        <!-- Facts -->
-        <InfoCardComponent title="Feiten" :items="factsItems" />
+        <!-- Facts — spans full width when there's no ideology/position data to show alongside -->
+        <InfoCardComponent
+          title="Feiten"
+          :items="factsItems"
+          :class="!(party.politicalPosition || party.ideologies?.length || party.websiteUrl) ? 'md:col-span-2' : ''"
+        />
 
-        <!-- Ideology + position + website -->
-        <InfoCardComponent title="" class="flex flex-col gap-4">
+        <!-- Ideology + position + website (only when there's something to show) -->
+        <InfoCardComponent
+          v-if="party.politicalPosition || party.ideologies?.length || party.websiteUrl"
+          title="" class="flex flex-col gap-4"
+        >
           <div v-if="party.politicalPosition">
-            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Politieke positie</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-2">Politieke positie</h2>
             <TagListComponent :tags="[party.politicalPosition]" color="blue" />
           </div>
           <div v-if="party.ideologies?.length">
-            <h2 class="text-xs font-semibold uppercase tracking-widest text-[#6b7280] mb-2">Ideologie</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-2">Ideologie</h2>
             <TagListComponent :tags="party.ideologies" color="gold" />
           </div>
           <div v-if="party.websiteUrl" class="mt-auto pt-2">
@@ -258,18 +268,19 @@ watch(() => props.id, () => {
           </div>
         </InfoCardComponent>
 
+
         <!-- CHES 2024 political position -->
         <InfoCardComponent v-if="ches" title="Politieke positie (CHES 2024)" class="md:col-span-2">
           <div class="flex flex-col gap-4">
             <!-- Links-rechts bar -->
             <div class="flex items-center gap-4 flex-wrap">
               <div class="flex flex-col gap-0.5">
-                <span class="text-xs text-gray-400 uppercase tracking-wider">Links-rechts</span>
-                <span class="text-2xl font-bold text-[var(--primary)]">{{ ches.lrgen?.toFixed(1) ?? '—' }}</span>
-                <span class="text-xs text-gray-400">/ 10 · CHES 2024</span>
+                <span class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">Links-rechts</span>
+                <span class="text-2xl font-bold text-[var(--primary-text)]">{{ ches.lrgen?.toFixed(1) ?? '—' }}</span>
+                <span class="text-xs text-[var(--color-text-muted)]">/ 10 · CHES 2024</span>
               </div>
               <div class="flex-1 min-w-[200px]">
-                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                <div class="flex justify-between text-xs text-[var(--color-text-muted)] mb-1">
                   <span>← Links</span><span>Rechts →</span>
                 </div>
                 <div class="h-3 rounded-full bg-gradient-to-r from-red-200 via-gray-100 to-indigo-200 relative">
@@ -278,34 +289,34 @@ watch(() => props.id, () => {
                     :style="{ left: `calc(${lrgenToPercent(ches.lrgen ?? 5)}% - 8px)` }"
                   />
                 </div>
-                <p class="text-xs text-gray-400 mt-1 text-center">
-                  Positie: <strong class="text-gray-600">{{ ches.position }}</strong>
+                <p class="text-xs text-[var(--color-text-muted)] mt-1 text-center">
+                  Positie: <strong class="text-[var(--color-text)]">{{ ches.position }}</strong>
                 </p>
               </div>
             </div>
             <!-- Key CHES scores grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div class="bg-gray-50 rounded-xl p-3">
-                <p class="text-xs text-gray-400 uppercase tracking-wider">Economisch L/R</p>
-                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.lrecon?.toFixed(1) ?? '—' }}</p>
+              <div class="bg-[var(--surface)] rounded-xl p-3">
+                <p class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">Economisch L/R</p>
+                <p class="text-lg font-bold text-[var(--primary-text)]">{{ ches.lrecon?.toFixed(1) ?? '—' }}</p>
               </div>
-              <div class="bg-gray-50 rounded-xl p-3">
-                <p class="text-xs text-gray-400 uppercase tracking-wider">GAL-TAN</p>
-                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.galtan?.toFixed(1) ?? '—' }}</p>
+              <div class="bg-[var(--surface)] rounded-xl p-3">
+                <p class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">GAL-TAN</p>
+                <p class="text-lg font-bold text-[var(--primary-text)]">{{ ches.galtan?.toFixed(1) ?? '—' }}</p>
               </div>
-              <div class="bg-gray-50 rounded-xl p-3">
-                <p class="text-xs text-gray-400 uppercase tracking-wider">EU-positie</p>
-                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.euPosition?.toFixed(1) ?? '—' }} <span class="text-xs font-normal">/7</span></p>
+              <div class="bg-[var(--surface)] rounded-xl p-3">
+                <p class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">EU-positie</p>
+                <p class="text-lg font-bold text-[var(--primary-text)]">{{ ches.euPosition?.toFixed(1) ?? '—' }} <span class="text-xs font-normal">/7</span></p>
               </div>
-              <div class="bg-gray-50 rounded-xl p-3">
-                <p class="text-xs text-gray-400 uppercase tracking-wider">Populisme</p>
-                <p class="text-lg font-bold text-[var(--primary)]">{{ ches.antieliteSalience?.toFixed(1) ?? '—' }}</p>
+              <div class="bg-[var(--surface)] rounded-xl p-3">
+                <p class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">Populisme</p>
+                <p class="text-lg font-bold text-[var(--primary-text)]">{{ ches.antieliteSalience?.toFixed(1) ?? '—' }}</p>
               </div>
             </div>
-            <p class="text-xs text-gray-400">
+            <p class="text-xs text-[var(--color-text-muted)]">
               Scores zijn gemiddelde expertschattingen (Chapel Hill Expert Survey 2024, enquête okt–dec 2024).
               Links-rechts: 0 = uiterst links, 10 = uiterst rechts. GAL-TAN: 0 = progressief, 10 = traditioneel.
-              Bron: <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary)] hover:underline">chesdata.eu</a>
+              Bron: <a href="https://www.chesdata.eu" target="_blank" class="text-[var(--primary-text)] hover:underline">chesdata.eu</a>
             </p>
           </div>
         </InfoCardComponent>
@@ -314,21 +325,21 @@ watch(() => props.id, () => {
         <InfoCardComponent v-if="fractie" title="Huidige zetels (live)" class="md:col-span-2">
           <div class="flex items-center gap-6">
             <div class="text-center">
-              <p class="text-4xl font-bold text-[var(--primary)]">{{ fractie.aantalZetels }}</p>
-              <p class="text-xs text-gray-400 uppercase tracking-wider">zetels</p>
+              <p class="text-4xl font-bold text-[var(--primary-text)]">{{ fractie.aantalZetels }}</p>
+              <p class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">zetels</p>
             </div>
-            <div class="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div class="flex-1 h-2 rounded-full bg-[var(--color-background-soft)] overflow-hidden">
               <div
                 class="h-full rounded-full bg-[var(--primary)]"
                 :style="{ width: `${(fractie.aantalZetels / 150) * 100}%` }"
               />
             </div>
             <div class="text-center">
-              <p class="text-sm font-semibold text-gray-500">van 150</p>
-              <p class="text-xs text-gray-400">{{ ((fractie.aantalZetels / 150) * 100).toFixed(1) }}%</p>
+              <p class="text-sm font-semibold text-[var(--color-text-muted)]">van 150</p>
+              <p class="text-xs text-[var(--color-text-muted)]">{{ ((fractie.aantalZetels / 150) * 100).toFixed(1) }}%</p>
             </div>
           </div>
-          <p v-if="fractie.aantalStemmen" class="text-xs text-gray-400 mt-3">
+          <p v-if="fractie.aantalStemmen" class="text-xs text-[var(--color-text-muted)] mt-3">
             {{ formatNumber(fractie.aantalStemmen) }} stemmen ontvangen bij de verkiezing.
             Bron: Tweede Kamer OData API.
           </p>
@@ -419,7 +430,13 @@ watch(() => props.id, () => {
 
     <!-- Candidates table — sits right below the info cards -->
     <div class="max-w-6xl mx-auto px-6 pb-2">
-      <CandidatesTable :candidates="visibleCandidates" :loading="loading" :error="error" />
+      <CandidatesTable
+        :candidates="visibleCandidates"
+        :loading="loading"
+        :error="error"
+        :search-query="candidateStore.searchQuery"
+        @update:search-query="candidateStore.setSearchQuery"
+      />
     </div>
 
     <div class="max-w-6xl mx-auto px-6 pb-6">
@@ -428,7 +445,7 @@ watch(() => props.id, () => {
 
     <!-- Activity feed: committees, upcoming debates, news -->
     <div v-if="party.elected" class="max-w-6xl mx-auto px-6 pb-8">
-      <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Partij in de Kamer</h2>
+      <h2 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] mb-4">Partij in de Kamer</h2>
       <PartyActivityFeedComponent :party="party" :candidates="candidates" />
     </div>
 

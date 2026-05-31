@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen bg-[var(--surface)]">
         <ForumDetailHeaderComponent
             :forum="forum"
             :is-loading="isLoading"
@@ -12,30 +12,30 @@
 
             <!-- Loading skeleton -->
             <div v-if="isLoading" class="flex flex-col gap-6 animate-pulse">
-                <div class="bg-white border border-gray-100 rounded-2xl p-5 flex gap-8">
+                <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl p-5 flex gap-8">
                     <div v-for="i in 3" :key="i" class="flex flex-col gap-2">
-                        <div class="h-3 w-16 bg-gray-100 rounded"></div>
-                        <div class="h-4 w-24 bg-gray-200 rounded"></div>
+                        <div class="h-3 w-16 bg-[var(--color-background-soft)] rounded"></div>
+                        <div class="h-4 w-24 bg-[var(--color-background-mute)] rounded"></div>
                     </div>
                 </div>
-                <div class="bg-white border border-gray-100 rounded-2xl p-6 flex flex-col gap-3">
-                    <div class="h-3 w-full bg-gray-100 rounded"></div>
-                    <div class="h-3 w-3/4 bg-gray-100 rounded"></div>
+                <div class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl p-6 flex flex-col gap-3">
+                    <div class="h-3 w-full bg-[var(--color-background-soft)] rounded"></div>
+                    <div class="h-3 w-3/4 bg-[var(--color-background-soft)] rounded"></div>
                 </div>
             </div>
 
             <!-- Error state -->
-            <div v-else-if="error" class="bg-white border border-red-100 rounded-2xl p-10 text-center shadow-sm">
+            <div v-else-if="error" class="bg-[var(--surface-card)] border border-red-100 rounded-2xl p-10 text-center shadow-sm">
                 <p class="text-red-500 text-sm mb-4">{{ error }}</p>
-                <button @click="router.push('/forums')" class="text-sm text-[#15365f] font-medium hover:underline">
+                <button @click="router.push('/forums')" class="text-sm text-[var(--primary-text)] font-medium hover:underline">
                     Terug naar forums
                 </button>
             </div>
 
             <!-- Not found -->
-            <div v-else-if="!forum" class="bg-white border border-gray-100 rounded-2xl p-10 text-center shadow-sm">
-                <p class="text-gray-400 text-sm">Dit onderwerp kon niet worden gevonden.</p>
-                <button @click="router.push('/forums')" class="mt-4 text-sm text-[#15365f] font-medium hover:underline">
+            <div v-else-if="!forum" class="bg-[var(--surface-card)] border border-[var(--color-border)] rounded-2xl p-10 text-center shadow-sm">
+                <p class="text-[var(--color-text-muted)] text-sm">Dit onderwerp kon niet worden gevonden.</p>
+                <button @click="router.push('/forums')" class="mt-4 text-sm text-[var(--primary-text)] font-medium hover:underline">
                     Terug naar forums
                 </button>
             </div>
@@ -63,9 +63,9 @@
                     @require-login="showLoginModal = true"
                 />
 
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col gap-6">
-                    <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider">
-                        Reacties <span class="text-gray-400 font-normal normal-case">({{ replies.length }})</span>
+                <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm p-6 flex flex-col gap-6">
+                    <h2 class="text-sm font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
+                        Reacties <span class="text-[var(--color-text-muted)] font-normal normal-case">({{ replies.length }})</span>
                     </h2>
 
                     <ForumReplyListComponent
@@ -75,9 +75,10 @@
                         @toggle-like="handleReplyLike"
                         @report="(replyId) => openReportModal('reply', replyId)"
                         @require-login="showLoginModal = true"
+                        @submit-reply="({ content, parentReplyId }) => handleReplySubmit({ content, parentReplyId })"
                     />
 
-                    <hr class="border-gray-100" />
+                    <hr class="border-[var(--color-border)]" />
 
                     <ForumReplyFormComponent
                         v-if="authStore.isLoggedIn"
@@ -85,8 +86,8 @@
                         :submit-error="submitError"
                         @submit="handleReplySubmit"
                     />
-                    <p v-else class="text-sm text-gray-400">
-                        <RouterLink to="/login" class="text-[#15365f] font-medium hover:underline">Log in</RouterLink>
+                    <p v-else class="text-sm text-[var(--color-text-muted)]">
+                        <RouterLink to="/login" class="text-[var(--primary-text)] font-medium hover:underline">Log in</RouterLink>
                         om een reactie te plaatsen.
                     </p>
                 </div>
@@ -123,10 +124,10 @@
                     v-for="option in REPORT_REASONS"
                     :key="option"
                     class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
-                    :class="reportReason === option ? 'border-[#15365f] bg-[#15365f]/5' : 'border-gray-100 hover:border-gray-200'"
+                    :class="reportReason === option ? 'border-[var(--primary-text)] bg-[var(--primary-tint)]' : 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]'"
                 >
-                    <input type="radio" :value="option" v-model="reportReason" class="accent-[#15365f]" />
-                    <span class="text-sm text-gray-700">{{ option }}</span>
+                    <input type="radio" :value="option" v-model="reportReason" class="accent-[var(--primary)]" />
+                    <span class="text-sm text-[var(--color-text)]">{{ option }}</span>
                 </label>
             </div>
 
@@ -136,21 +137,21 @@
                     @click="reportAnonymous = !reportAnonymous"
                     :class="[
                         'w-10 h-5 rounded-full transition-colors duration-200 relative shrink-0',
-                        reportAnonymous ? 'bg-[#15365f]' : 'bg-gray-200'
+                        reportAnonymous ? 'bg-[var(--accent-secondary)]' : 'bg-[var(--color-background-mute)]'
                     ]"
                 >
                     <span
                         :class="[
-                            'absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200',
+                            'absolute top-0.5 w-4 h-4 rounded-full bg-[var(--surface-card)] shadow transition-transform duration-200',
                             reportAnonymous ? 'translate-x-5' : 'translate-x-0.5'
                         ]"
                     ></span>
                 </div>
-                <span class="text-sm text-gray-600">Anoniem melden</span>
+                <span class="text-sm text-[var(--color-text)]">Anoniem melden</span>
             </label>
 
             <p v-if="reportError" class="text-xs text-red-500 -mt-1">{{ reportError }}</p>
-            <p v-if="reportSuccess" class="text-xs text-green-600 -mt-1">Melding ingediend. Bedankt!</p>
+            <p v-if="reportSuccess" class="text-xs text-[var(--color-success-text)] -mt-1">Melding ingediend. Bedankt!</p>
         </ModalComponent>
 
         <!-- Login required modal -->
@@ -281,7 +282,7 @@ async function fetchReplies() {
     }
 }
 
-async function handleReplySubmit(payload: { content: string }) {
+async function handleReplySubmit(payload: { content: string; parentReplyId?: number | null }) {
     if (!formId.value) return
     isSubmitting.value = true
     submitError.value = null
@@ -289,6 +290,7 @@ async function handleReplySubmit(payload: { content: string }) {
         const created = await createReply({
             forumId: formId.value,
             content: payload.content.trim(),
+            parentReplyId: payload.parentReplyId ?? null,
         })
         replies.value.push(created)
     } catch {
@@ -320,13 +322,13 @@ async function handleForumLike() {
 async function handleReplyLike(replyId: number) {
     const idx = replies.value.findIndex(r => r.id === replyId)
     if (idx === -1) return
-    const prev = replies.value[idx]
+    const prev = replies.value[idx]!
     const wasLiked = prev.likedByMe
     // Optimistic update
     replies.value[idx] = { ...prev, likeCount: prev.likeCount + (wasLiked ? -1 : 1), likedByMe: !wasLiked }
     try {
         const result = await toggleReplyLike(String(replyId))
-        replies.value[idx] = { ...replies.value[idx], likeCount: result.likeCount, likedByMe: result.liked }
+        replies.value[idx] = { ...replies.value[idx]!, likeCount: result.likeCount, likedByMe: result.liked }
     } catch {
         // Revert
         replies.value[idx] = prev

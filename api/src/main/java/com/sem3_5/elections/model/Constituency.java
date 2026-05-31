@@ -2,13 +2,21 @@ package com.sem3_5.elections.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * JPA entity representing a constituency.
+ */
 @Entity
 @Table(name = "constituencies", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "contest_id"})
 })
+/**
+ * JPA entity representing a Constituency in the domain model.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -22,9 +30,11 @@ public class Constituency {
     @Column(name = "contest_id")
     private Long contestId;
 
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
     private List<Municipality> municipalities;
 

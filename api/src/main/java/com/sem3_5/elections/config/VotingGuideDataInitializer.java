@@ -13,6 +13,8 @@ import java.util.List;
 /**
  * Seeds the voting guide with political questions and known party positions for TK2023.
  * Only inserts data when the database is empty to avoid duplicates on restart.
+ * 
+ * @author Monsif Lanjri Lahcinoui
  */
 @Component
 public class VotingGuideDataInitializer implements CommandLineRunner {
@@ -180,6 +182,8 @@ public class VotingGuideDataInitializer implements CommandLineRunner {
     }
 
     private PartyPosition pos(Question question, String partyName, Position position) {
-        return new PartyPosition(null, question, partyName, position);
+        // party FK is null here because election data may not be loaded yet at seed time;
+        // partyName is kept as a denormalized fallback for the VotingGuide logic.
+        return new PartyPosition(null, question, null, partyName, position);
     }
 }

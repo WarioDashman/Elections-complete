@@ -64,24 +64,24 @@ onUnmounted(() => {
             class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] px-4"
             @click.self="emit('cancel')"
         >
-            <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm flex flex-col gap-5 p-6 animate-modal">
+            <div class="bg-[var(--surface-card)] rounded-2xl shadow-xl w-full max-w-sm flex flex-col gap-5 p-6 animate-modal">
 
                 <!-- ── Header ───────────────────────────────────────────────── -->
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex-1">
                         <h3
                             class="text-base font-bold flex items-center gap-2"
-                            :class="variant === 'danger' ? 'text-red-600' : 'text-gray-900'"
+                            :class="variant === 'danger' ? 'text-red-600' : 'text-[var(--color-heading)]'"
                         >
                             <i v-if="variant === 'danger'" class="fas fa-triangle-exclamation text-sm shrink-0"></i>
-                            <i v-else-if="variant === 'info'" class="fas fa-circle-info text-sm shrink-0 text-[var(--primary)]"></i>
+                            <i v-else-if="variant === 'info'" class="fas fa-circle-info text-sm shrink-0 text-[var(--primary-text)]"></i>
                             {{ title }}
                         </h3>
-                        <p v-if="description" class="text-sm text-gray-500 mt-1 leading-relaxed">{{ description }}</p>
+                        <p v-if="description" class="text-sm text-[var(--color-text-muted)] mt-1 leading-relaxed">{{ description }}</p>
                     </div>
                     <button
                         @click="emit('cancel')"
-                        class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 hover:text-gray-500 hover:bg-gray-100 transition-colors -mt-0.5 -mr-1"
+                        class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-background-soft)] transition-colors -mt-0.5 -mr-1"
                         title="Sluiten"
                     >
                         <i class="fas fa-xmark text-sm"></i>
@@ -97,7 +97,7 @@ onUnmounted(() => {
                         <button
                             v-if="!hideCancel"
                             @click="emit('cancel')"
-                            class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-[var(--color-text)] hover:bg-[var(--surface)] transition-colors"
                         >
                             {{ cancelText }}
                         </button>
@@ -122,13 +122,3 @@ onUnmounted(() => {
         </div>
     </Teleport>
 </template>
-
-<style scoped>
-@keyframes modal-in {
-    from { opacity: 0; transform: scale(0.95) translateY(8px); }
-    to   { opacity: 1; transform: scale(1)    translateY(0);   }
-}
-.animate-modal {
-    animation: modal-in 0.18s ease-out both;
-}
-</style>

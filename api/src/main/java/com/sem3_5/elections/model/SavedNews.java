@@ -8,6 +8,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Embeddable value object representing a bookmarked news article.
+ */
+/**
+ * JPA entity representing a SavedNews in the domain model.
+ */
 @Embeddable
 @Getter
 @Setter

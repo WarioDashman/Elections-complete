@@ -13,6 +13,12 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * JPA entity caching Wikidata information for a party.
+ */
+/**
+ * JPA entity representing a WikidataPartyCache in the domain model.
+ */
 @Entity
 @Table(name = "wikidata_party_cache")
 @Getter

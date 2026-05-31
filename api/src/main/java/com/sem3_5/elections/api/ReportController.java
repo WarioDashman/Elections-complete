@@ -13,21 +13,34 @@ import com.sem3_5.elections.dto.ReportResponse;
 import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.exceptions.UnAuthorizedException;
 import com.sem3_5.elections.security.JWToken;
-import com.sem3_5.elections.service.IReportService;
+import com.sem3_5.elections.service.ReportService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * REST controller exposing report endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequestMapping("/reports")
 @RequiredArgsConstructor
 @Tag(name = "Reports", description = "Endpoints for reporting offensive forums and replies")
 public class ReportController {
 
-    private final IReportService reportService;
+    private final ReportService reportService;
 
+    /**
+     * Reports a forum post. Requires the user to be authenticated.
+     *
+     * @param forumId the forum's string ID
+     * @param request the report request containing the reason
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the created report with status 201, or 404 if the forum was not found
+     */
     @PostMapping("/forums/{forumId}")
     @Operation(summary = "Report a forum post")
     public ResponseEntity<ReportResponse> reportForum(
@@ -44,6 +57,14 @@ public class ReportController {
         return ResponseEntity.status(201).body(response);
     }
 
+    /**
+     * Reports a reply. Requires the user to be authenticated.
+     *
+     * @param replyId the reply's string ID
+     * @param request the report request containing the reason
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the created report with status 201, or 404 if the reply was not found
+     */
     @PostMapping("/replies/{replyId}")
     @Operation(summary = "Report a reply")
     public ResponseEntity<ReportResponse> reportReply(

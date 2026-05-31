@@ -3,10 +3,16 @@ package com.sem3_5.elections.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * JPA entity representing a municipality.
+ */
 @Entity
 @Table(name = "municipalities", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "name"})
 })
+/**
+ * JPA entity representing a Municipality in the domain model.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -17,8 +23,9 @@ public class Municipality {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "constituency_id")

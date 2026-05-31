@@ -33,6 +33,9 @@ import org.apache.commons.csv.CSVRecord;
  *   <li>nationalism       — nationalism (0–10)</li>
  * </ul>
  */
+/**
+ * Utility class providing ChesTransformer helper functionality.
+ */
 public final class ChesTransformer {
 
     private ChesTransformer() {}

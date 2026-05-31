@@ -24,6 +24,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a discussion forum.
+ */
+/**
+ * JPA entity representing a Forum in the domain model.
+ */
 @Entity
 @Table(name = "forums")
 @Setter
@@ -42,9 +48,13 @@ public class Forum {
 
     private String type;
 
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id")
+    private Election election;
 
-    private Long partyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "party_id")
+    private Party party;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")

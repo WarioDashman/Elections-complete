@@ -1,0 +1,54 @@
+services:
+
+  # ── Database ────────────────────────────────────────────────────────────────
+  db:
+    image: mysql:8
+    container_name: elections-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: elections_db
+      MYSQL_USER: elections_user
+      MYSQL_PASSWORD: elections_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend API ─────────────────────────────────────────────────────────────
+  api:
+    build: ./api
+    container_name: elections-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DB_URL: jdbc:mysql://db:3306/elections_db
+      DB_USER: elections_user
+      DB_PASSWORD: elections_pass
+      WEB_URL: http://localhost:5173
+      JWT_PASSPHRASE: change-this-in-production
+    ports:
+      - "8081:8081"
+
+  # ── Frontend ─────────────────────────────────────────────────────────────────
+  web:
+    build: ./web
+    container_name: elections-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      PORT: 5173
+    ports:
+      - "5173:5173"
+
+volumes:
+  db-data:

@@ -21,6 +21,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity representing a reply to a forum.
+ */
+/**
+ * JPA entity representing a Reply in the domain model.
+ */
 @Entity
 @Table(name = "replies")
 @Getter
@@ -45,6 +51,10 @@ public class Reply {
     private LocalDateTime dateCreated;
     
     private LocalDateTime dateUpdated;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_reply_id")
+    private Reply parentReply;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

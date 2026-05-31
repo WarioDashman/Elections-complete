@@ -1,26 +1,26 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.PollingStation;
-import com.sem3_5.elections.repository.PollingStationRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service
-@RequiredArgsConstructor
-@Transactional(readOnly = true)
-public class PollingStationService implements IPollingStationService {
-    private final PollingStationRepository pollingStationRepository;
+/**
+ * Service interface defining polling station business operations.
+ */
+public interface PollingStationService {
 
-    @Override
-    public List<PollingStation> getAllPollingStations() {
-        return pollingStationRepository.findAll();
-    }
+    /**
+     * Returns all polling stations in the database.
+     *
+     * @return list of all polling stations
+     */
+    List<PollingStation> getAllPollingStations();
 
-    @Override
-    public PollingStation getPollingStationById(String id) {
-        return pollingStationRepository.findByStationId(id);
-    }
+    /**
+     * Returns the polling station with the given station identifier, or {@code null} if not found.
+     *
+     * @param id the station identifier
+     * @return matching polling station, or {@code null}
+     */
+    PollingStation getPollingStationById(String id);
 }

@@ -71,7 +71,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                     .orElseGet(() -> {
                         Constituency c = new Constituency();
                         c.setContestId(contestId);
-                        c.setElectionId(election.getId());
+                        c.setElection(election);
                         c.setName(constituencyName);
                         c.setMunicipalities(new ArrayList<>());
                         return constituencyRepository.save(c);
@@ -138,7 +138,7 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
                 .orElseGet(() -> {
                     Constituency c = new Constituency();
                     c.setContestId(contestId);
-                    c.setElectionId(election.getId());
+                    c.setElection(election);
                     c.setName(electionData.get(CONTEST_NAME));
                     c.setMunicipalities(new ArrayList<>());
                     return c;

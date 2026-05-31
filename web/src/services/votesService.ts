@@ -11,3 +11,9 @@ export const getCandidateVotesByConstituency = (electionId: string, constituency
 
 export const getCandidateVotesByMunicipality = (electionId: string, municipalityName: string): Promise<Record<string, number>> =>
     api.get(`/elections/${electionId}/votes/municipalities/${encodeURIComponent(municipalityName)}/candidate-votes`).then((r) => r.data)
+
+export const getVotesByPollingStation = (electionId: string, pollingStationId: string): Promise<Record<string, number>> =>
+    api.get(`/elections/${electionId}/votes/pollingstations/${pollingStationId}/votes`).then((r) => r.data)
+
+export const getCandidateVotesByPollingStation = (electionId: string, pollingStationId: string): Promise<Record<string, number>> =>
+    api.get(`/elections/${electionId}/votes/pollingstations/${pollingStationId}/candidate-votes`).then((r) => r.data)

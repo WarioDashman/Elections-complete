@@ -1,41 +1,52 @@
 package com.sem3_5.elections.service;
 
-import com.sem3_5.elections.model.PartyFollow;
-import com.sem3_5.elections.repository.PartyFollowRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.UUID;
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class PartyFollowService {
+/**
+ * Service interface defining party follow business operations.
+ */
+public interface PartyFollowService {
 
-    private final PartyFollowRepository partyFollowRepository;
+    /**
+     * Creates a follow relationship between the given account and party.
+     *
+     * @param accountId  the follower account's UUID
+     * @param partyId    the party's database ID
+     * @param electionId the election the party belongs to
+     */
+    void follow(UUID accountId, Long partyId, String electionId);
 
-    public void follow(UUID accountId, Long partyId, String electionId) {
-        if (partyFollowRepository.existsByAccountIdAndPartyId(accountId, partyId)) return;
-        partyFollowRepository.save(new PartyFollow(accountId, partyId, electionId));
-    }
+    /**
+     * Removes the follow relationship between the given account and party.
+     *
+     * @param accountId the follower account's UUID
+     * @param partyId   the party's database ID
+     */
+    void unfollow(UUID accountId, Long partyId);
 
-    public void unfollow(UUID accountId, Long partyId) {
-        partyFollowRepository.deleteByAccountIdAndPartyId(accountId, partyId);
-    }
+    /**
+     * Returns {@code true} if the given account is currently following the given party.
+     *
+     * @param accountId the account's UUID
+     * @param partyId   the party's database ID
+     * @return {@code true} if following
+     */
+    boolean isFollowing(UUID accountId, Long partyId);
 
-    public boolean isFollowing(UUID accountId, Long partyId) {
-        return partyFollowRepository.existsByAccountIdAndPartyId(accountId, partyId);
-    }
+    /**
+     * Returns the database IDs of all parties followed by the given account.
+     *
+     * @param accountId the account's UUID
+     * @return list of followed party IDs
+     */
+    List<Long> getFollowedPartyIds(UUID accountId);
 
-    public List<Long> getFollowedPartyIds(UUID accountId) {
-        return partyFollowRepository.findByAccountId(accountId).stream()
-                .map(PartyFollow::getPartyId)
-                .toList();
-    }
-
-    public List<UUID> getFollowers(Long partyId) {
-        return partyFollowRepository.findFollowersByPartyId(partyId);
-    }
+    /**
+     * Returns the UUIDs of all accounts that follow the given party.
+     *
+     * @param partyId the party's database ID
+     * @return list of follower account UUIDs
+     */
+    List<UUID> getFollowers(Long partyId);
 }

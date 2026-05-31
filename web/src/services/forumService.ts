@@ -1,8 +1,21 @@
-import type { Forum, ForumRequest } from '@/types'
+import type { Forum, ForumPage, ForumRequest } from '@/types'
 import api from './api'
 
+export interface ForumParams {
+    search?: string
+    type?: string
+    authorId?: string
+    electionId?: string
+    sort?: string
+    page?: number
+    size?: number
+}
+
 export const getAllForums = () =>
-    api.get<Forum[]>('/forums').then((r) => r.data)
+    api.get<ForumPage>('/forums', { params: { size: 1000 } }).then((r) => r.data.content)
+
+export const getForumsPaged = (params: ForumParams = {}) =>
+    api.get<ForumPage>('/forums', { params }).then((r) => r.data)
 
 export const getForumById = (id: string) =>
     api.get<Forum>(`/forums/${id}`).then((r) => r.data)

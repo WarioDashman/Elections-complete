@@ -76,6 +76,7 @@ const visibleParties = computed(() => {
 <template>
   <PageHeroComponent
     title="Politieke Partijen"
+    icon="fas fa-flag"
     :description="selectedYear === 'all' ? 'Bekijk alle deelnemende partijen over alle Tweede Kamerverkiezingen.' : `Bekijk alle deelnemende partijen aan de Tweede Kamerverkiezingen van ${selectedYear}.`"
     :stat-value="loading ? '—' : parties.length"
     stat-label="Partijen"
@@ -85,7 +86,7 @@ const visibleParties = computed(() => {
   />
 
   <!-- Search bar -->
-  <div class="sticky top-24 z-10 bg-white border-b border-gray-100 shadow-sm px-6 py-3">
+  <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto">
       <div class="max-w-sm">
         <SearchInputComponent v-model="query" placeholder="Zoek een partij…" />
@@ -94,16 +95,20 @@ const visibleParties = computed(() => {
   </div>
 
   <!-- States -->
-  <AlertBannerComponent v-if="loading" variant="loading" message="Partijen laden…" />
-  <AlertBannerComponent v-else-if="error" variant="error" :message="error" />
+  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
+    <AlertBannerComponent variant="loading" message="Partijen laden…" />
+  </div>
+  <div v-else-if="error" class="max-w-6xl mx-auto px-6">
+    <AlertBannerComponent variant="error" :message="error" />
+  </div>
 
-  <div v-else-if="visibleParties.length === 0" class="flex items-center justify-center py-24 text-[#6b7280]">
+  <div v-else-if="visibleParties.length === 0" class="flex items-center justify-center py-24 text-[var(--color-text-muted)]">
     Geen partijen gevonden voor "{{ query }}".
   </div>
 
   <!-- Party grid -->
   <div v-else class="max-w-6xl mx-auto px-6 py-8">
-    <p class="text-sm text-[#6b7280] mb-5">{{ visibleParties.length }} partijen</p>
+    <p class="text-sm text-[var(--color-text-muted)] mb-5">{{ visibleParties.length }} partijen</p>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
       <PartyCard
         v-for="party in visibleParties"

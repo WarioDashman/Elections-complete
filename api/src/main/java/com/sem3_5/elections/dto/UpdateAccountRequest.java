@@ -7,6 +7,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request DTO for account update operations.
+ */
+/**
+ * Request DTO for UpdateAccount operations.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,4 +25,7 @@ public class UpdateAccountRequest {
     @NotBlank(message = "E-mailadres mag niet leeg zijn")
     @Email(message = "Ongeldig e-mailadres")
     private String email;
+
+    @Size(max = 500, message = "Avatar URL mag maximaal 500 tekens bevatten")
+    private String avatarUrl;
 }

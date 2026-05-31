@@ -2,143 +2,130 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.sem3_5.elections.dto.BookmarkToggleResponse;
 import com.sem3_5.elections.dto.MyBookmarksResponse;
 import com.sem3_5.elections.dto.NewsBookmarkRequest;
 import com.sem3_5.elections.dto.UpdateNotificationPrefsRequest;
-import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.model.Account;
-import com.sem3_5.elections.model.SavedNews;
-import com.sem3_5.elections.repository.AccountRepository;
 
-import lombok.RequiredArgsConstructor;
+/**
+ * Service interface defining account business operations.
+ */
+public interface AccountService {
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class AccountService implements IAccountService {
-    private final AccountRepository accountRepository;
-    private final PasswordEncoder passwordEncoder;
+    /**
+     * Returns all accounts in the system.
+     *
+     * @return list of all accounts
+     */
+    List<Account> getAllAccounts();
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Account> getAllAccounts() {
-        return accountRepository.findAll();
-    }
+    /**
+     * Returns the account with the given ID, or {@code null} if not found.
+     *
+     * @param accountId the account's UUID as a string
+     * @return matching account, or {@code null}
+     */
+    Account getAccountById(String accountId);
 
-    @Override
-    @Transactional(readOnly = true)
-    public Account getAccountById(String accountId) {
-        return accountRepository.findById(accountId);
-    }
+    /**
+     * Deletes the account with the given ID and returns it.
+     *
+     * @param accountId the account's UUID as a string
+     * @return the deleted account
+     */
+    Account deleteAccountById(String accountId);
 
-    @Override
-    public Account deleteAccountById(String accountId) {
-        return accountRepository.deleteById(accountId);
-    }
+    /**
+     * Returns the account with the given email address, or {@code null} if not found.
+     *
+     * @param email the email address to look up
+     * @return matching account, or {@code null}
+     */
+    Account findByEmail(String email);
 
-    @Override
-    @Transactional(readOnly = true)
-    public Account findByEmail(String email) {
-        return accountRepository.findByEmail(email);
-    }
+    /**
+     * Creates and persists a new account with the given details.
+     *
+     * @param name     the display name
+     * @param email    the email address
+     * @param password the raw password (will be hashed)
+     * @return the newly created account
+     */
+    Account registerAccount(String name, String email, String password);
 
-    @Override
-    public Account registerAccount(String name, String email, String password) {
-        if (accountRepository.findByEmail(email) != null) {
-            throw new NotAcceptableException("An account with email=" + email + " already exists.");
-        }
-        Account account = new Account(email, name);
-        account.setHashedPassword(passwordEncoder.encode(password));
-        return accountRepository.save(account);
-    }
+    /**
+     * Updates the name and email of the given account.
+     *
+     * @param accountId the account's UUID as a string
+     * @param name      the new display name
+     * @param email     the new email address
+     * @return the updated account
+     */
+    Account updateAccount(String accountId, String name, String email);
 
-    @Override
-    public Account updateAccount(String accountId, String name, String email) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        Account existing = accountRepository.findByEmail(email);
-        if (existing != null && !existing.getId().toString().equals(accountId)) {
-            throw new NotAcceptableException("An account with email=" + email + " already exists.");
-        }
-        account.setName(name);
-        account.setEmail(email);
-        return accountRepository.save(account);
-    }
+    /**
+     * Updates the profile colour of the given account.
+     *
+     * @param accountId    the account's UUID as a string
+     * @param profileColor the new hex colour string
+     * @return the updated account
+     */
+    Account updateProfileColor(String accountId, String profileColor);
 
-    @Override
-    public Account updateProfileColor(String accountId, String profileColor) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        account.setProfileColor(profileColor);
-        return accountRepository.save(account);
-    }
+    /**
+     * Updates the avatar URL of the given account.
+     *
+     * @param accountId the account's UUID as a string
+     * @param avatarUrl the new avatar URL
+     * @return the updated account
+     */
+    Account updateAvatarUrl(String accountId, String avatarUrl);
 
-    @Override
-    public Account updateNotificationPrefs(String accountId, UpdateNotificationPrefsRequest request) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        account.setEmailReplies(request.isEmailReplies());
-        account.setEmailLikes(request.isEmailLikes());
-        account.setEmailNews(request.isEmailNews());
-        return accountRepository.save(account);
-    }
+    /**
+     * Updates the email notification preferences of the given account.
+     *
+     * @param accountId the account's UUID as a string
+     * @param request   the notification preferences to apply
+     * @return the updated account
+     */
+    Account updateNotificationPrefs(String accountId, UpdateNotificationPrefsRequest request);
 
-    @Override
-    public Account changePassword(String accountId, String currentPassword, String newPassword) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        if (!passwordEncoder.matches(currentPassword, account.getHashedPassword())) {
-            throw new NotAcceptableException("Huidig wachtwoord is onjuist.");
-        }
-        account.setHashedPassword(passwordEncoder.encode(newPassword));
-        return accountRepository.save(account);
-    }
+    /**
+     * Changes the password of the given account after verifying the current password.
+     *
+     * @param accountId       the account's UUID as a string
+     * @param currentPassword the current raw password for verification
+     * @param newPassword     the new raw password (will be hashed)
+     * @return the updated account
+     */
+    Account changePassword(String accountId, String currentPassword, String newPassword);
 
-    @Override
-    @Transactional(readOnly = true)
-    public MyBookmarksResponse getMyBookmarks(String accountId) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        return new MyBookmarksResponse(account.getBookmarkedForumIds(), account.getBookmarkedNews());
-    }
+    /**
+     * Returns the bookmarked forum IDs and saved news articles for the given account.
+     *
+     * @param accountId the account's UUID as a string
+     * @return the account's bookmarks
+     */
+    MyBookmarksResponse getMyBookmarks(String accountId);
 
-    @Override
-    public BookmarkToggleResponse toggleForumBookmark(String accountId, Long forumId) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        boolean wasBookmarked = account.getBookmarkedForumIds().contains(forumId);
-        if (wasBookmarked) {
-            account.getBookmarkedForumIds().remove(forumId);
-        } else {
-            account.getBookmarkedForumIds().add(forumId);
-        }
-        accountRepository.save(account);
-        return new BookmarkToggleResponse(!wasBookmarked);
-    }
+    /**
+     * Toggles a forum bookmark for the given account.
+     * Adds the bookmark if not present, removes it if already bookmarked.
+     *
+     * @param accountId the account's UUID as a string
+     * @param forumId   the forum's database ID
+     * @return response indicating the new bookmark state
+     */
+    BookmarkToggleResponse toggleForumBookmark(String accountId, Long forumId);
 
-    @Override
-    public BookmarkToggleResponse toggleNewsBookmark(String accountId, NewsBookmarkRequest request) {
-        Account account = accountRepository.findById(accountId);
-        if (account == null) throw new NotAcceptableException("Account not found.");
-        boolean wasBookmarked = account.getBookmarkedNews().stream()
-                .anyMatch(n -> n.getUrl().equals(request.getUrl()));
-        if (wasBookmarked) {
-            account.getBookmarkedNews().removeIf(n -> n.getUrl().equals(request.getUrl()));
-        } else {
-            account.getBookmarkedNews().add(new SavedNews(
-                    request.getUrl(),
-                    request.getTitle(),
-                    request.getImageUrl(),
-                    request.getSource(),
-                    request.getPublishedAt()
-            ));
-        }
-        accountRepository.save(account);
-        return new BookmarkToggleResponse(!wasBookmarked);
-    }
+    /**
+     * Toggles a news article bookmark for the given account.
+     * Adds the bookmark if not present, removes it if already bookmarked.
+     *
+     * @param accountId the account's UUID as a string
+     * @param request   the request containing the news article URL or ID
+     * @return response indicating the new bookmark state
+     */
+    BookmarkToggleResponse toggleNewsBookmark(String accountId, NewsBookmarkRequest request);
 }

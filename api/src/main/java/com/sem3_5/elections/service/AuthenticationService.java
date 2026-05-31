@@ -1,42 +1,61 @@
 package com.sem3_5.elections.service;
 
-import com.sem3_5.elections.config.APIConfig;
-import com.sem3_5.elections.exceptions.NotAcceptableException;
 import com.sem3_5.elections.model.Account;
-import com.sem3_5.elections.security.JWToken;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.sem3_5.elections.model.RefreshToken;
 
-@Service
-@RequiredArgsConstructor
-@Transactional
-public class AuthenticationService implements IAuthenticationService {
+/**
+ * Service interface defining authentication business operations.
+ */
+public interface AuthenticationService {
 
-    private final IAccountService accountService;
-    private final APIConfig apiConfig;
-    private final PasswordEncoder passwordEncoder;
+    /**
+     * Authenticates a user by email and password.
+     *
+     * @param email    the user's email address
+     * @param password the raw password to verify
+     * @return the authenticated account
+     */
+    Account login(String email, String password);
 
-    @Override
-    public Account login(String email, String password) {
-        Account account = accountService.findByEmail(email);
+    /**
+     * Registers a new account with the given credentials.
+     *
+     * @param name     the display name
+     * @param email    the email address
+     * @param password the raw password (will be hashed)
+     * @return the newly created account
+     */
+    Account register(String name, String email, String password);
 
-        if (account == null || !passwordEncoder.matches(password, account.getHashedPassword())) {
-            throw new NotAcceptableException("Cannot authenticate account with email=" + email);
-        }
+    /**
+     * Generates a signed JWT token for the given account and client IP address.
+     *
+     * @param account   the authenticated account
+     * @param ipAddress the client's IP address, embedded in the token
+     * @return the signed JWT token string
+     */
+    String generateToken(Account account, String ipAddress);
 
-        return account;
-    }
+    /**
+     * Creates and persists a new refresh token for the given account.
+     *
+     * @param account the account to create the refresh token for
+     * @return the newly created refresh token
+     */
+    RefreshToken createRefreshToken(Account account);
 
-    @Override
-    public Account register(String name, String email, String password) {
-        return accountService.registerAccount(name, email, password);
-    }
+    /**
+     * Validates the given refresh token, rotates it (invalidates old, creates new), and returns the new token.
+     *
+     * @param token the raw refresh token string
+     * @return the new refresh token after rotation
+     */
+    RefreshToken validateAndRotateRefreshToken(String token);
 
-    @Override
-    public String generateToken(Account account, String ipAddress) {
-        JWToken jwToken = new JWToken(account.getName(), account.getId(), account.getRole().name(), ipAddress);
-        return jwToken.encode(apiConfig.getIssuer(), apiConfig.getPassphrase(), apiConfig.getTokenDurationOfValidity());
-    }
+    /**
+     * Revokes all refresh tokens belonging to the given account.
+     *
+     * @param account the account whose refresh tokens should be revoked
+     */
+    void revokeRefreshTokens(Account account);
 }

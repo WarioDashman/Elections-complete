@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST controller exposing notification endpoints.
+ * 
+ * @author Ali Bahadur
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/notifications")
@@ -20,6 +25,12 @@ public class NotificationController {
 
     private final NotificationService notificationService;
 
+    /**
+     * Returns the 50 most recent notifications for the authenticated user.
+     *
+     * @param jwtInfo the JWT of the authenticated user
+     * @return list of notifications, ordered newest first
+     */
     @GetMapping
     @Operation(summary = "Get notifications for the current user")
     public ResponseEntity<List<NotificationDto>> getNotifications(
@@ -27,6 +38,12 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getForAccount(jwtInfo.getAccountId()));
     }
 
+    /**
+     * Returns the number of unread notifications for the authenticated user.
+     *
+     * @param jwtInfo the JWT of the authenticated user
+     * @return map containing the key "count" with the unread notification count
+     */
     @GetMapping("/unread-count")
     @Operation(summary = "Get unread notification count")
     public ResponseEntity<Map<String, Long>> getUnreadCount(
@@ -34,6 +51,12 @@ public class NotificationController {
         return ResponseEntity.ok(Map.of("count", notificationService.getUnreadCount(jwtInfo.getAccountId())));
     }
 
+    /**
+     * Marks all unread notifications for the authenticated user as read.
+     *
+     * @param jwtInfo the JWT of the authenticated user
+     * @return 200 OK
+     */
     @PostMapping("/read-all")
     @Operation(summary = "Mark all notifications as read")
     public ResponseEntity<Void> markAllRead(

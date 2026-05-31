@@ -76,7 +76,7 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
 
         Constituency constituency = new Constituency();
         constituency.setContestId(contestId);
-        constituency.setElectionId(election.getId());
+        constituency.setElection(election);
         constituency.setName(electionData.get(REGION_NAME));
         constituencyRepository.save(constituency);
     }
@@ -88,7 +88,7 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
                 .orElseGet(() -> {
                     Party p = new Party();
                     p.setName(name);
-                    p.setElectionId(election.getId());
+                    p.setElection(election);
                     return partyRepository.save(p);
                 });
         election.addParty(party);

@@ -16,6 +16,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller exposing votes endpoints.
+ * 
+ * @author Ali Bahadur
+ * @author Kyle Duttenhofer
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("elections/{electionId}/votes")
@@ -39,6 +45,14 @@ public class VotesController {
                 Collectors.toMap(v -> v.getCandidate().getId(), Votes::getValidVotes, (a, b) -> a + b));
     }
 
+    /**
+     * Returns all party votes for the given election, grouped by constituency name and then
+     * by party name.
+     *
+     * @param electionId the election identifier (e.g. "TK2023")
+     * @return nested map of constituency → party → total valid votes, or 404 if the
+     *         election does not exist
+     */
     @GetMapping
     @Operation(summary = "Get all party votes grouped by constituency")
     public ResponseEntity<Map<String, Map<String, Long>>> getAllVotes(@PathVariable String electionId) {
@@ -53,6 +67,13 @@ public class VotesController {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * Returns party votes for the given constituency within an election.
+     *
+     * @param electionId       the election identifier (e.g. "TK2023")
+     * @param constituencyName the constituency name
+     * @return map of party name → total valid votes, or 404 if not found
+     */
     @GetMapping("constituencies/{constituencyName}/votes")
     @Operation(summary = "Get party votes for a specific constituency")
     public ResponseEntity<Map<String, Long>> getPartyVotesByConstituency(
@@ -66,6 +87,13 @@ public class VotesController {
         return ResponseEntity.ok(toPartyMap(votes));
     }
 
+    /**
+     * Returns candidate votes for the given constituency within an election.
+     *
+     * @param electionId       the election identifier (e.g. "TK2023")
+     * @param constituencyName the constituency name
+     * @return map of candidate ID → total valid votes, or 404 if not found
+     */
     @GetMapping("constituencies/{constituencyName}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific constituency")
     public ResponseEntity<Map<Long, Long>> getCandidateVotesByConstituency(
@@ -79,6 +107,13 @@ public class VotesController {
         return ResponseEntity.ok(toCandidateMap(votes));
     }
 
+    /**
+     * Returns party votes for the given municipality within an election.
+     *
+     * @param electionId       the election identifier (e.g. "TK2023")
+     * @param municipalityName the municipality name
+     * @return map of party name → total valid votes, or 404 if not found
+     */
     @GetMapping("municipalities/{municipalityName}/votes")
     @Operation(summary = "Get party votes for a specific municipality")
     public ResponseEntity<Map<String, Long>> getPartyVotesByMunicipality(
@@ -92,6 +127,13 @@ public class VotesController {
         return ResponseEntity.ok(toPartyMap(votes));
     }
 
+    /**
+     * Returns candidate votes for the given municipality within an election.
+     *
+     * @param electionId       the election identifier (e.g. "TK2023")
+     * @param municipalityName the municipality name
+     * @return map of candidate ID → total valid votes, or 404 if not found
+     */
     @GetMapping("municipalities/{municipalityName}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific municipality")
     public ResponseEntity<Map<Long, Long>> getCandidateVotesByMunicipality(
@@ -105,6 +147,13 @@ public class VotesController {
         return ResponseEntity.ok(toCandidateMap(votes));
     }
 
+    /**
+     * Returns party votes for the given polling station within an election.
+     *
+     * @param electionId      the election identifier (e.g. "TK2023")
+     * @param pollingStationId the polling station's numeric ID
+     * @return map of party name → total valid votes, or 404 if not found
+     */
     @GetMapping("pollingstations/{pollingStationId}/votes")
     @Operation(summary = "Get party votes for a specific polling station")
     public ResponseEntity<Map<String, Long>> getPartyVotesByPollingStation(
@@ -118,6 +167,13 @@ public class VotesController {
         return ResponseEntity.ok(toPartyMap(votes));
     }
 
+    /**
+     * Returns candidate votes for the given polling station within an election.
+     *
+     * @param electionId       the election identifier (e.g. "TK2023")
+     * @param pollingStationId the polling station's numeric ID
+     * @return map of candidate ID → total valid votes, or 404 if not found
+     */
     @GetMapping("pollingstations/{pollingStationId}/candidate-votes")
     @Operation(summary = "Get candidate votes for a specific polling station")
     public ResponseEntity<Map<Long, Long>> getCandidateVotesByPollingStation(

@@ -67,9 +67,9 @@ function barWidth(seats: number) {
 }
 
 function diffClass(diff: number) {
-    if (diff > 0) return 'text-green-600'
+    if (diff > 0) return 'text-[var(--color-success-text)]'
     if (diff < 0) return 'text-red-500'
-    return 'text-gray-400'
+    return 'text-[var(--color-text-muted)]'
 }
 
 function diffLabel(diff: number) {
@@ -86,6 +86,7 @@ function formatDate(iso: string) {
 <template>
   <PageHeroComponent
     title="Peilingen"
+    icon="fas fa-chart-bar"
     subtitle="Verkiezingen"
     description="Zetelpeilingen vergeleken met de officiële verkiezingsuitslag"
     :years="availableYears"
@@ -95,13 +96,13 @@ function formatDate(iso: string) {
 
   <div class="w-full max-w-5xl mx-auto px-6 py-10 flex flex-col gap-10">
 
-    <div v-if="loading" class="flex items-center justify-center py-20 text-gray-400 gap-3">
+    <div v-if="loading" class="flex items-center justify-center py-20 text-[var(--color-text-muted)] gap-3">
       <i class="fas fa-spinner fa-spin" />
       <span class="text-sm">Peilingen laden…</span>
     </div>
 
-    <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700 text-sm text-center">
-      <i class="fas fa-exclamation-circle mr-2" />
+    <div v-else-if="error" class="bg-[var(--color-error-bg)] border border-[var(--danger-border)] rounded-xl p-6 text-[var(--color-error-text)] text-sm text-center">
+      <i class="fas fa-circle-exclamation mr-2" />
       Kon de peiling-data niet laden. Probeer de pagina te vernieuwen.
     </div>
 
@@ -111,7 +112,7 @@ function formatDate(iso: string) {
 
         <!-- Poll selector -->
         <section class="flex flex-col gap-3">
-          <h2 class="text-xl font-bold text-[var(--primary)] m-0">Peiling</h2>
+          <h2 class="text-xl font-bold text-[var(--primary-text)] m-0">Peiling</h2>
           <div class="flex flex-wrap gap-2">
             <button
               v-for="(poll, i) in selectedElection.polls"
@@ -120,7 +121,7 @@ function formatDate(iso: string) {
               class="px-4 py-2 rounded-lg text-sm font-medium transition-colors border"
               :class="selectedPollIndex === i
                 ? 'bg-[var(--accent)] text-[var(--primary)] border-[var(--accent)]'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-[var(--accent)] hover:text-[var(--primary)]'"
+                : 'bg-[var(--surface-card)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--accent)] hover:text-[var(--primary-text)]'"
             >
               {{ poll.firm }}
               <span class="ml-1.5 text-xs opacity-70">{{ formatDate(poll.date) }}</span>
@@ -131,10 +132,10 @@ function formatDate(iso: string) {
         <!-- Chart -->
         <section v-if="selectedPoll" class="flex flex-col gap-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-xl font-bold text-[var(--primary)] m-0">
+            <h2 class="text-xl font-bold text-[var(--primary-text)] m-0">
               {{ selectedPoll.firm }} — {{ formatDate(selectedPoll.date) }}
             </h2>
-            <div class="flex items-center gap-4 text-xs text-gray-500">
+            <div class="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
               <span class="flex items-center gap-1.5">
                 <span class="inline-block w-3 h-3 rounded-sm bg-[var(--primary)]" /> Peiling
               </span>
@@ -144,27 +145,27 @@ function formatDate(iso: string) {
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div class="flex flex-col divide-y divide-gray-50">
+          <div class="bg-[var(--surface-card)] rounded-2xl border border-[var(--color-border)] shadow-sm overflow-hidden">
+            <div class="flex flex-col divide-y divide-[var(--color-border)]">
               <div
                 v-for="row in chartRows"
                 :key="row.name"
-                class="grid grid-cols-[110px_1fr_48px] items-center gap-3 px-4 py-2.5 hover:bg-gray-50/60 transition-colors"
+                class="grid grid-cols-[110px_1fr_48px] items-center gap-3 px-4 py-2.5 hover:bg-[var(--surface)]/60 transition-colors"
               >
-                <span class="text-xs font-semibold text-gray-700 truncate text-right pr-1">{{ row.name }}</span>
+                <span class="text-xs font-semibold text-[var(--color-text)] truncate text-right pr-1">{{ row.name }}</span>
 
                 <div class="flex flex-col gap-1">
                   <div class="flex items-center gap-2">
-                    <div class="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+                    <div class="flex-1 bg-[var(--color-background-soft)] rounded-full h-3 overflow-hidden">
                       <div
                         class="h-3 rounded-full bg-[var(--primary)] transition-all duration-500"
                         :style="{ width: barWidth(row.poll) }"
                       />
                     </div>
-                    <span class="text-xs font-bold text-[var(--primary)] w-5 text-right tabular-nums">{{ row.poll }}</span>
+                    <span class="text-xs font-bold text-[var(--primary-text)] w-5 text-right tabular-nums">{{ row.poll }}</span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                    <div class="flex-1 bg-[var(--color-background-soft)] rounded-full h-2 overflow-hidden">
                       <div
                         class="h-2 rounded-full bg-[var(--accent)]/60 transition-all duration-500"
                         :style="{ width: barWidth(row.result) }"
@@ -181,15 +182,15 @@ function formatDate(iso: string) {
             </div>
           </div>
 
-          <p class="text-xs text-gray-400 text-right">
+          <p class="text-xs text-[var(--color-text-muted)] text-right">
             Zetels zijn peilingsschattingen (totaal 150) · Uitslag: officiële {{ selectedYear }}-resultaten
           </p>
         </section>
 
         <!-- All polls comparison table -->
         <section class="flex flex-col gap-4">
-          <h2 class="text-xl font-bold text-[var(--primary)] m-0">Alle peilingen — {{ selectedYear }}</h2>
-          <div class="overflow-x-auto rounded-2xl border border-gray-100 shadow-sm">
+          <h2 class="text-xl font-bold text-[var(--primary-text)] m-0">Alle peilingen — {{ selectedYear }}</h2>
+          <div class="overflow-x-auto rounded-2xl border border-[var(--color-border)] shadow-sm">
             <table class="w-full text-sm border-collapse">
               <thead>
                 <tr class="bg-[var(--primary)] text-white text-xs">
@@ -211,13 +212,13 @@ function formatDate(iso: string) {
                 <tr
                   v-for="row in chartRows"
                   :key="row.name"
-                  class="border-t border-gray-50 hover:bg-blue-50/30 transition-colors"
+                  class="border-t border-[var(--color-border)] hover:bg-[var(--primary-tint)] transition-colors"
                 >
-                  <td class="px-4 py-2 font-medium text-gray-800">{{ row.name }}</td>
+                  <td class="px-4 py-2 font-medium text-[var(--color-heading)]">{{ row.name }}</td>
                   <td
                     v-for="poll in selectedElection.polls"
                     :key="poll.firm"
-                    class="text-center px-3 py-2 tabular-nums text-gray-700"
+                    class="text-center px-3 py-2 tabular-nums text-[var(--color-text)]"
                   >
                     {{ poll.parties.find(p => p.name === row.name)?.seats ?? '—' }}
                   </td>
@@ -228,7 +229,7 @@ function formatDate(iso: string) {
               </tbody>
             </table>
           </div>
-          <p class="text-xs text-gray-400">
+          <p class="text-xs text-[var(--color-text-muted)]">
             Zetels zijn peilingsschattingen — geen officiële uitslag. Bron: I&O Research, Ipsos, Kantar.
           </p>
         </section>
