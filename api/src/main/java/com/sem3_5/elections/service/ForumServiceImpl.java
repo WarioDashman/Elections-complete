@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.exceptions.UnAuthorizedException;
 import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
 import com.sem3_5.elections.mapper.ForumMapper;
@@ -78,7 +80,8 @@ public class ForumServiceImpl implements ForumService {
     @Override
     public ForumResponse getForumById(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
+        if (forum == null || forum.isDeleted() || forum.getReported() >= 4)
+            throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         forum.setViewCount(forum.getViewCount() + 1);
         forumRepository.save(forum);
         return toResponseWithLike(forum, jwtInfo);
@@ -86,10 +89,10 @@ public class ForumServiceImpl implements ForumService {
 
     @Override
     public ForumResponse createForum(ForumRequest request, JWToken jwtInfo) {
-        if (jwtInfo.getAccountId() == null) return null;
+        if (jwtInfo.getAccountId() == null) throw new UnAuthorizedException("Not authenticated.");
 
         Account author = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (author == null) return null;
+        if (author == null) throw new UnAuthorizedException("Account not found.");
 
         Forum forum = forumMapper.toEntity(request);
         forum.setAuthor(author);
@@ -138,7 +141,7 @@ public class ForumServiceImpl implements ForumService {
     @Override
     public ForumResponse updateForum(String id, ForumRequest request, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null) return null;
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
 
         if (jwtInfo.getAccountId().equals(forum.getAuthor().getId()) || jwtInfo.isAdmin()) {
             forum.setTitle(request.getTitle());
@@ -151,7 +154,7 @@ public class ForumServiceImpl implements ForumService {
     @Override
     public ForumResponse deleteForum(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null) return null;
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
         if (jwtInfo.isAdmin()) {
             forumRepository.deleteById(id);
         } else if (jwtInfo.getAccountId().equals(forum.getAuthor().getId())) {
@@ -164,10 +167,11 @@ public class ForumServiceImpl implements ForumService {
     @Override
     public LikeResponse toggleLike(String id, JWToken jwtInfo) {
         Forum forum = forumRepository.findById(id);
-        if (forum == null || forum.isDeleted() || forum.getReported() >= 4) return null;
+        if (forum == null || forum.isDeleted() || forum.getReported() >= 4)
+            throw new ResourceNotFoundException("Forum niet gevonden: " + id);
 
         Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (account == null) return null;
+        if (account == null) throw new UnAuthorizedException("Account not found.");
 
         UUID accountId = jwtInfo.getAccountId();
         boolean alreadyLiked = forum.getLikedBy().stream()

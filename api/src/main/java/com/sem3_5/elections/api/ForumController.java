@@ -16,7 +16,6 @@ import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.PagedResponse;
-import com.sem3_5.elections.exceptions.ResourceNotFoundException;
 import com.sem3_5.elections.security.JWToken;
 import com.sem3_5.elections.service.ForumService;
 
@@ -78,9 +77,7 @@ public class ForumController {
     @Operation(summary = "Get forum by ID")
     public ResponseEntity<ForumResponse> getForumById(@PathVariable String id,
             @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        ForumResponse forum = forumService.getForumById(id, jwtInfo);
-        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
-        return ResponseEntity.ok(forum);
+        return ResponseEntity.ok(forumService.getForumById(id, jwtInfo));
     }
 
     /**
@@ -108,9 +105,7 @@ public class ForumController {
     @Operation(summary = "Toggle like on a forum")
     public ResponseEntity<LikeResponse> toggleLike(@PathVariable String id,
             @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        LikeResponse result = forumService.toggleLike(id, jwtInfo);
-        if (result == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(forumService.toggleLike(id, jwtInfo));
     }
 
     /**
@@ -126,9 +121,7 @@ public class ForumController {
     public ResponseEntity<ForumResponse> updateForum(@PathVariable String id,
             @Valid @RequestBody ForumRequest request,
             @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        ForumResponse forum = forumService.updateForum(id, request, jwtInfo);
-        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
-        return ResponseEntity.ok(forum);
+        return ResponseEntity.ok(forumService.updateForum(id, request, jwtInfo));
     }
 
     /**
@@ -142,8 +135,6 @@ public class ForumController {
     @Operation(summary = "Delete a forum")
     public ResponseEntity<ForumResponse> deleteForum(@PathVariable String id,
             @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
-        ForumResponse forum = forumService.deleteForum(id, jwtInfo);
-        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + id);
-        return ResponseEntity.ok(forum);
+        return ResponseEntity.ok(forumService.deleteForum(id, jwtInfo));
     }
 }
