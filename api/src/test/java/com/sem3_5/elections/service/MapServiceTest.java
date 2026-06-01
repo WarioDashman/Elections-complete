@@ -1,10 +1,7 @@
 package com.sem3_5.elections.service;
 
-import com.sem3_5.elections.dto.GeoJsonFeature;
-import com.sem3_5.elections.dto.GeoJsonResponse;
 import com.sem3_5.elections.model.Constituency;
 import com.sem3_5.elections.repository.ConstituencyRepository;
-import com.sem3_5.elections.service.MapServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -14,9 +11,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link MapServiceImpl}.
+ *
+ * Verifies GeoJSON transformation logic based on constituency input data.
+ * Repository is mocked to isolate service behaviour.
+ */
 @ExtendWith(MockitoExtension.class)
 class MapServiceTest {
 
@@ -26,29 +28,36 @@ class MapServiceTest {
     @InjectMocks
     private MapServiceImpl mapService;
 
+    /**
+     * Creates a valid GeoJSON FeatureCollection from constituency data.
+     */
     @Test
     void shouldCreateGeoJsonResponseFromConstituencies() {
 
-        Constituency constituency = new Constituency();
-        constituency.setId(1L);
-        constituency.setName("Amsterdam");
-        constituency.setCast(1000L);
-        constituency.setTotalCounted(950L);
-        constituency.setInvalidVotes(20L);
-        constituency.setBlankVotes(30L);
+        Constituency c = new Constituency();
+        c.setId(1L);
+        c.setName("Amsterdam");
+        c.setCast(1000L);
+        c.setTotalCounted(950L);
+        c.setInvalidVotes(20L);
+        c.setBlankVotes(30L);
 
         when(constituencyRepository.findAll())
-                .thenReturn(List.of(constituency));
+                .thenReturn(List.of(c));
 
-        GeoJsonResponse result = mapService.getConstituencyMap();
+        var result = mapService.getConstituencyMap();
 
         assertNotNull(result);
         assertEquals("FeatureCollection", result.getType());
         assertNotNull(result.getFeatures());
+        assertEquals(1, result.getFeatures().size());
 
-        verify(constituencyRepository).findAll();
+        verify(constituencyRepository, times(1)).findAll();
     }
 
+    /**
+     * Ensures at least one GeoJSON feature is created when data exists.
+     */
     @Test
     void shouldReturnFeatureForConstituency() {
 
@@ -59,19 +68,27 @@ class MapServiceTest {
         when(constituencyRepository.findAll())
                 .thenReturn(List.of(c));
 
-        GeoJsonResponse result = mapService.getConstituencyMap();
+        var result = mapService.getConstituencyMap();
 
         assertFalse(result.getFeatures().isEmpty());
+        assertEquals("FeatureCollection", result.getType());
     }
 
+    /**
+     * Returns an empty FeatureCollection when no constituencies exist.
+     */
     @Test
     void shouldReturnEmptyFeatureCollectionWhenNoConstituencies() {
 
         when(constituencyRepository.findAll())
                 .thenReturn(List.of());
 
-        GeoJsonResponse result = mapService.getConstituencyMap();
+        var result = mapService.getConstituencyMap();
 
+        assertNotNull(result);
+        assertEquals("FeatureCollection", result.getType());
         assertTrue(result.getFeatures().isEmpty());
+
+        verify(constituencyRepository, times(1)).findAll();
     }
 }
