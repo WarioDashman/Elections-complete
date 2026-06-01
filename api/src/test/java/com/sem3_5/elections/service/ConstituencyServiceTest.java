@@ -1,7 +1,6 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Constituency;
-import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +14,11 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link ConstituencyServiceImpl}.
+ *
+ * Verifies service behaviour in seperation from the database by mocking the repository layer.
+ */
 @ExtendWith(MockitoExtension.class)
 class ConstituencyServiceTest {
 
@@ -24,7 +28,9 @@ class ConstituencyServiceTest {
     @InjectMocks
     private ConstituencyServiceImpl service;
 
-
+    /**
+     * Retrieves all constituencies from the repository.
+     */
     @Test
     void shouldReturnAllConstituencies() {
 
@@ -36,14 +42,18 @@ class ConstituencyServiceTest {
         List<Constituency> result = service.getAllConstituencies();
 
         assertEquals(2, result.size());
-        verify(repository).findAll();
+        verify(repository, times(1)).findAll();
     }
 
+    /**
+     * Returns a constituency when the ID exists.
+     */
     @Test
     void shouldReturnConstituencyById() {
 
         Constituency c = new Constituency();
         c.setId(1L);
+        c.setName("Amsterdam");
 
         when(repository.findById(1L)).thenReturn(Optional.of(c));
 
@@ -51,8 +61,14 @@ class ConstituencyServiceTest {
 
         assertNotNull(result);
         assertEquals(1L, result.getId());
+        assertEquals("Amsterdam", result.getName());
+
+        verify(repository, times(1)).findById(1L);
     }
 
+    /**
+     * Returns null when no constituency is found.
+     */
     @Test
     void shouldReturnNullWhenNotFound() {
 
@@ -61,15 +77,20 @@ class ConstituencyServiceTest {
         Constituency result = service.getConstituencyById(1L);
 
         assertNull(result);
+
+        verify(repository, times(1)).findById(1L);
     }
 
+    /**
+     * Returns constituencies filtered by election ID.
+     */
     @Test
     void shouldReturnConstituenciesByElectionId() {
 
-        Election election = new Election("TK2023");
-
         Constituency c = new Constituency();
-        c.setElection(election);
+        c.setId(1L);
+        c.setName("Amsterdam");
+        c.setElectionId("TK2023");
 
         when(repository.findByElectionId("TK2023"))
                 .thenReturn(List.of(c));
@@ -77,9 +98,15 @@ class ConstituencyServiceTest {
         List<Constituency> result = service.getByElectionId("TK2023");
 
         assertEquals(1, result.size());
-        assertEquals("TK2023", result.get(0).getElection().getId());
+        assertEquals("TK2023", result.get(0).getElectionId());
+        assertEquals("Amsterdam", result.get(0).getName());
+
+        verify(repository, times(1)).findByElectionId("TK2023");
     }
 
+    /**
+     * Returns an empty list when no data exists.
+     */
     @Test
     void shouldReturnEmptyListWhenNoData() {
 
@@ -88,8 +115,13 @@ class ConstituencyServiceTest {
         List<Constituency> result = service.getAllConstituencies();
 
         assertTrue(result.isEmpty());
+
+        verify(repository, times(1)).findAll();
     }
 
+    /**
+     * Returns an empty list when election ID has no results.
+     */
     @Test
     void shouldReturnEmptyWhenElectionNotFound() {
 
@@ -99,8 +131,13 @@ class ConstituencyServiceTest {
         List<Constituency> result = service.getByElectionId("UNKNOWN");
 
         assertTrue(result.isEmpty());
+
+        verify(repository, times(1)).findByElectionId("UNKNOWN");
     }
 
+    /**
+     * Verifies repository is called exactly once.
+     */
     @Test
     void shouldCallRepositoryOnce() {
 
