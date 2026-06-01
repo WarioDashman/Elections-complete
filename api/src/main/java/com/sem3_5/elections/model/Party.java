@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -34,21 +37,75 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Party {
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final TypeReference<List<String>> LIST_TYPE = new TypeReference<>() {};
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
+
     @Column(name = "name", nullable = false)
     private String name;
+
     @Column(name = "affiliation_id")
     private Long affiliationId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "election_id", nullable = false)
     private Election election;
+
     @Column(name = "elected", nullable = false)
     private boolean elected;
+
     @Column(name = "national_votes")
     private Long nationalVotes;
+
+    // ── Wikidata / Wikipedia enrichment ────────────────────────────────────────
+
+    @Column(name = "logo_url", length = 512)
+    private String logoUrl;
+
+    @Column(name = "website_url", length = 512)
+    private String websiteUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    /** Stored as a JSON array, e.g. ["Conservatisme","Nationalisme"] */
+    @Column(name = "ideologies_json", columnDefinition = "TEXT")
+    private String ideologiesJson;
+
+    @Column(name = "political_position", length = 255)
+    private String politicalPosition;
+
+    @Column(name = "founding_year")
+    private Integer foundingYear;
+
+    @Column(length = 255)
+    private String leader;
+
+    @Column(length = 255)
+    private String headquarters;
+
+    @Column(name = "history_text", columnDefinition = "LONGTEXT")
+    private String historyText;
+
+    @Column(name = "wikipedia_url", length = 512)
+    private String wikipediaUrl;
+
+    // ── Derived List<String> accessors (not stored directly) ─────────────────
+
+    public List<String> getIdeologies() {
+        return deserializeList(ideologiesJson);
+    }
+
+    public void setIdeologies(List<String> ideologies) {
+        this.ideologiesJson = serializeList(ideologies);
+    }
+
+    // ── Candidates / votes ────────────────────────────────────────────────────
 
     /**
      * Candidates belonging to this party. Managed by the owning {@link Candidate#party} FK.
@@ -79,5 +136,24 @@ public class Party {
             }
         }
         return null;
+    }
+
+    // ── JSON helpers ──────────────────────────────────────────────────────────
+
+    private static String serializeList(List<String> list) {
+        try {
+            return MAPPER.writeValueAsString(list == null ? List.of() : list);
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    private static List<String> deserializeList(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            return MAPPER.readValue(json, LIST_TYPE);
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 }
