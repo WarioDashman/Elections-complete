@@ -20,9 +20,6 @@ import lombok.Setter;
 /**
  * JPA entity representing a polling station.
  */
-/**
- * JPA entity representing a PollingStation in the domain model.
- */
 @Entity
 @Table(name = "polling_stations")
 @Getter
@@ -36,9 +33,15 @@ public class PollingStation {
     private Long id;
     @Column(name = "station_id", nullable = false)
     private String stationId;
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "election_id", nullable = false)
     private Election election;
+
+    @JsonProperty("electionId")
+    public String getElectionId() {
+        return election != null ? election.getId() : null;
+    }
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
