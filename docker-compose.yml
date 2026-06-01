@@ -1,26 +1,26 @@
 services:
 
-  # ── Database ────────────────────────────────────────────────────────────────
+  # ── Database (MariaDB) ────────────────────────────────────────────────────
   db:
-    image: mysql:8
+    image: mariadb:11
     container_name: elections-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: elections_db
-      MYSQL_USER: elections_user
-      MYSQL_PASSWORD: elections_pass
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: elections_db
+      MARIADB_USER: elections_user
+      MARIADB_PASSWORD: elections_pass
     ports:
       - "3306:3306"
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  # ── Backend API ─────────────────────────────────────────────────────────────
+  # ── Backend API ──────────────────────────────────────────────────────────
   api:
     build: ./api
     container_name: elections-api
@@ -30,17 +30,20 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: production
-      DB_URL: jdbc:mysql://db:3306/elections_db
+      DB_URL: jdbc:mariadb://db:3306/elections_db
       DB_USER: elections_user
       DB_PASSWORD: elections_pass
       WEB_URL: http://localhost:5173
-      JWT_PASSPHRASE: change-this-in-production
+      JWT_PASSPHRASE: local-docker-jwt-secret-2024
     ports:
       - "8081:8081"
 
-  # ── Frontend ─────────────────────────────────────────────────────────────────
+  # ── Frontend ─────────────────────────────────────────────────────────────
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:8081/api
     container_name: elections-web
     restart: unless-stopped
     depends_on:
