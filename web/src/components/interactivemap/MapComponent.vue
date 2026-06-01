@@ -2,7 +2,9 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import * as turf from '@turf/turf'
+
 import constituencyData from './constituencyData'
+
 import { onMounted, ref, watch, nextTick } from 'vue'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 
@@ -38,45 +40,44 @@ async function loadConstituencies() {
         const res = await fetch(
             `${import.meta.env.VITE_API_URL}/map/constituencies?electionId=${props.electionId}`
         )
+
         const geojson: FeatureCollection = await res.json()
 
         console.log("Aantal features:", geojson.features.length)
-        console.log("Eerste feature:", geojson.features[0])
 
-        const municipalities = constituencyData.municipalities as Record<string, number>
+        const municipalityToConstituency =
+            constituencyData.municipalities as Record<string, number>
 
         const grouped: Record<number, Feature[]> = {}
 
         let matched = 0
         let unmatched = 0
 
-
         for (const feature of geojson.features) {
-            const name = feature.properties?.name
+            const municipalityName = feature.properties?.name
 
-            if (!name) {
+            if (!municipalityName) {
                 unmatched++
                 continue
             }
 
-            const id = municipalities[name]
+            const constituencyId = municipalityToConstituency[municipalityName]
 
-            if (!id) {
-                console.log("Niet gevonden:", name)
+            if (!constituencyId) {
+                console.log("Niet gevonden:", municipalityName)
                 unmatched++
                 continue
             }
 
             matched++
 
-            if (!grouped[id]) grouped[id] = []
-            grouped[id].push(feature)
+            if (!grouped[constituencyId]) grouped[constituencyId] = []
+            grouped[constituencyId].push(feature)
         }
 
         console.log("Matched:", matched)
         console.log("Unmatched:", unmatched)
-        console.log("Aantal kieskringen:", Object.keys(grouped).length)
-        console.log(grouped)
+        console.log("Constituencies:", Object.keys(grouped).length)
 
         const mergedFeatures: Feature<Geometry>[] = []
 
@@ -93,6 +94,7 @@ async function loadConstituencies() {
             }
 
             merged.properties = {
+                ...merged.properties,
                 constituencyId: Number(idStr),
                 name: (constituencyData.constituencies as Record<number, string>)[Number(idStr)]
             }
@@ -104,7 +106,6 @@ async function loadConstituencies() {
 
         if (!map) {
             map = L.map(mapContainer.value!).setView([52.2, 5.3], 7)
-            
         }
 
         if (geoLayer) geoLayer.remove()
@@ -116,24 +117,50 @@ async function loadConstituencies() {
                 fillColor: '#4B87B5',
                 fillOpacity: 0.35
             }),
+
             onEachFeature: (feature: any, layer: any) => {
                 layer.on('click', () => {
-                    const p = feature.properties
+                    const constituencyId = feature.properties.constituencyId
+
                     selected.value = {
-                        name: p.name,
-                        cast: p.cast,
-                        totalCounted: p.totalCounted,
-                        invalidVotes: p.invalidVotes,
-                        blankVotes: p.blankVotes
+                        name: feature.properties.name,
+                        cast: feature.properties.cast,
+                        totalCounted: feature.properties.totalCounted,
+                        invalidVotes: feature.properties.invalidVotes,
+                        blankVotes: feature.properties.blankVotes
                     }
+
+                    // highlight full constituency
+                    geoLayer?.eachLayer((l: any) => {
+                        const f = l.feature
+                        const id = f?.properties?.constituencyId
+
+                        if (id === constituencyId) {
+                            l.setStyle({
+                                fillOpacity: 0.7,
+                                fillColor: '#C3A456'
+                            })
+                        } else {
+                            l.setStyle({
+                                fillOpacity: 0.2,
+                                fillColor: '#4B87B5'
+                            })
+                        }
+                    })
                 })
 
                 layer.on('mouseover', () =>
-                    layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' })
+                    layer.setStyle({
+                        fillOpacity: 0.65,
+                        fillColor: '#C3A456'
+                    })
                 )
 
                 layer.on('mouseout', () =>
-                    layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' })
+                    layer.setStyle({
+                        fillOpacity: 0.35,
+                        fillColor: '#4B87B5'
+                    })
                 )
             }
         }).addTo(map)
