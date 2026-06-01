@@ -13,6 +13,7 @@ Thumbs.db
 # Dutch election data files
 **/EML_bestanden_TK2021/
 **/EML_bestanden_TK2023/
+**/EML_bestanden_TK2023-Partial/
 **/**.eml.xml
 
 # IDE - Intellij
