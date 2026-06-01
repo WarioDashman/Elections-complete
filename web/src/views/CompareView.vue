@@ -213,7 +213,7 @@ onMounted(loadData)
         @select-year="(y) => { selectedYear = String(y) }"
     />
 
-    <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
+    <div class="sticky top-20 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-1 bg-[var(--color-background-soft)] rounded-lg p-1">
                 <button
