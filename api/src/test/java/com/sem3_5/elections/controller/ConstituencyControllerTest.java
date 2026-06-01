@@ -11,7 +11,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -19,6 +18,12 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Controller tests for {@link ConstituencyController}.
+ *
+ * Verifies that constituency endpoints return the expected
+ * HTTP status codes and JSON responses.
+ */
 @WebMvcTest(ConstituencyController.class)
 @AutoConfigureMockMvc(addFilters = false) // belangrijk als security aanwezig is
 class ConstituencyControllerTest {
@@ -32,6 +37,12 @@ class ConstituencyControllerTest {
     @MockitoBean
     private ConstituencyMapper constituencyMapper;
 
+
+    /**
+     * Returns all constituencies as a JSON array.
+     *
+     * @throws Exception when the request fails
+     */
     @Test
     void shouldReturnAllConstituencies() throws Exception {
 
@@ -56,6 +67,11 @@ class ConstituencyControllerTest {
         verify(constituencyMapper, times(1)).toResponseList(List.of(c));
     }
 
+    /**
+     * Returns a single constituency when a valid ID is provided.
+     *
+     * @throws Exception when the request fails
+     */
     @Test
     void shouldReturnConstituencyById() throws Exception {
 
@@ -79,6 +95,11 @@ class ConstituencyControllerTest {
         verify(constituencyService).getConstituencyById(1L);
     }
 
+    /**
+     * Returns HTTP 404 when the requested constituency does not exist.
+     *
+     * @throws Exception when the request fails
+     */
     @Test
     void shouldReturn404WhenConstituencyNotFound() throws Exception {
 
@@ -89,6 +110,11 @@ class ConstituencyControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Returns HTTP 400 when an invalid election ID is supplied.
+     *
+     * @throws Exception when the request fails
+     */
     @Test
     void shouldReturn400WhenElectionIdInvalid() throws Exception {
 
@@ -96,6 +122,11 @@ class ConstituencyControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Returns all constituencies belonging to the specified election.
+     *
+     * @throws Exception when the request fails
+     */
     @Test
     void shouldReturnConstituenciesByElectionId() throws Exception {
 

@@ -13,8 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -48,5 +47,31 @@ class MapServiceTest {
         assertNotNull(result.getFeatures());
 
         verify(constituencyRepository).findAll();
+    }
+
+    @Test
+    void shouldReturnFeatureForConstituency() {
+
+        Constituency c = new Constituency();
+        c.setId(1L);
+        c.setName("Velsen");
+
+        when(constituencyRepository.findAll())
+                .thenReturn(List.of(c));
+
+        GeoJsonResponse result = mapService.getConstituencyMap();
+
+        assertFalse(result.getFeatures().isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyFeatureCollectionWhenNoConstituencies() {
+
+        when(constituencyRepository.findAll())
+                .thenReturn(List.of());
+
+        GeoJsonResponse result = mapService.getConstituencyMap();
+
+        assertTrue(result.getFeatures().isEmpty());
     }
 }
