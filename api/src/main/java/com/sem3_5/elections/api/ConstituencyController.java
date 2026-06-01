@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -90,15 +91,22 @@ public class ConstituencyController {
                     regexp = "TK\\d{4}",
                     message = "ElectionId moet format TK2023 hebben"
             )
-            String electionId
+            String electionId,
+
+            Pageable pageable
     ) {
 
-        logger.info("GET /api/constituencies/election/{} called", electionId);
+        logger.info("GET /api/constituencies/election/{} called (page={}, size={})",
+                electionId,
+                pageable.getPageNumber(),
+                pageable.getPageSize()
+        );
 
         List<ConstituencyResponse> response =
-                constituencyMapper.toResponseList(
-                        constituencyService.getByElectionId(electionId)
-                );
+                constituencyService.getByElectionId(electionId, pageable)
+                        .stream()
+                        .map(constituencyMapper::toResponse)
+                        .toList();
 
         logger.info("Returning {} constituencies for election {}",
                 response.size(),
