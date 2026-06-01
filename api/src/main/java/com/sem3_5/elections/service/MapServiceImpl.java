@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Implementation of {@link MapService} providing constituency GeoJSON map data.
@@ -34,25 +35,38 @@ public class MapServiceImpl implements MapService {
     private static final Logger logger = LoggerFactory.getLogger(MapServiceImpl.class);
 
     private final ConstituencyRepository constituencyRepository;
-
     private final ObjectMapper objectMapper;
 
     @Override
     public GeoJsonResponse getConstituencyMap() {
 
-        logger.info("Generating constituency GeoJSON map");
+        logger.info("Starting GeoJSON generation for constituencies");
 
         List<Constituency> constituencies = constituencyRepository.findAll();
 
-        logger.debug("Loaded {} constituencies from database", constituencies.size());
+        logger.info("Loaded {} constituencies from database", constituencies.size());
+        logger.debug("Constituency sample (first 3): {}",
+                constituencies.stream().limit(3).map(Constituency::getName).toList()
+        );
 
-        JsonNode geoFeatures;
+        Map<String, JsonNode> geoMap;
 
         try (InputStream inputStream =
                      new ClassPathResource("maps/gemeente.geojson").getInputStream()) {
 
+            logger.info("Loading GeoJSON file from resources");
+
             JsonNode root = objectMapper.readTree(inputStream);
-            geoFeatures = root.get("features");
+            JsonNode geoFeatures = root.get("features");
+
+            geoMap = new java.util.HashMap<>();
+
+            for (JsonNode feature : geoFeatures) {
+                String name = feature.get("properties").get("statnaam").asText();
+                geoMap.put(normalize(name), feature.get("geometry"));
+            }
+
+            logger.info("GeoJSON loaded successfully with {} geometries", geoMap.size());
 
         } catch (Exception e) {
             logger.error("Failed to load GeoJSON file", e);
@@ -60,11 +74,11 @@ public class MapServiceImpl implements MapService {
         }
 
         List<GeoJsonFeature> features = constituencies.stream()
-                .map(constituency -> toFeature(constituency, geoFeatures))
+                .map(c -> toFeature(c, geoMap))
                 .filter(java.util.Objects::nonNull)
                 .toList();
 
-        logger.info("Successfully generated GeoJSON with {} features", features.size());
+        logger.info("GeoJSON generation completed with {} features", features.size());
 
         return GeoJsonResponse.builder()
                 .type("FeatureCollection")
@@ -72,11 +86,14 @@ public class MapServiceImpl implements MapService {
                 .build();
     }
 
-    private GeoJsonFeature toFeature(Constituency constituency, JsonNode geoFeatures) {
+    private GeoJsonFeature toFeature(
+            Constituency constituency,
+            Map<String, JsonNode> geoMap
+    ) {
 
-        logger.debug("Processing constituency: {}", constituency.getName());
+        logger.debug("Mapping constituency: {}", constituency.getName());
 
-        JsonNode geometry = loadGeometryFor(geoFeatures, constituency.getName());
+        JsonNode geometry = loadGeometryFor(geoMap, constituency.getName());
 
         if (geometry == null) {
             logger.warn("No geometry found for constituency: {}", constituency.getName());
@@ -100,51 +117,13 @@ public class MapServiceImpl implements MapService {
     }
 
     private JsonNode loadGeometryFor(
-            JsonNode features,
+            Map<String, JsonNode> geoMap,
             String constituencyName
     ) {
-        logger.debug(
-                "Loading geometry for constituency: {}",
-                constituencyName
-        );
-        try {
-            for (JsonNode feature : features) {
-                String geoName = feature
-                        .get("properties")
-                        .get("statnaam")
-                        .asText();
-
-                logger.info("GeoJSON naam: {}", geoName);
-
-                if (normalize(geoName)
-                        .equals(normalize(constituencyName))) {
-                    logger.debug(
-                            "Matched geometry for constituency: {}",
-                            constituencyName
-                    );
-                    return feature.get("geometry");
-                }
-            }
-
-            logger.warn(
-                    "No matching geometry found for constituency: {}",
-                    constituencyName
-            );
-            return null;
-        } catch (Exception e) {
-            logger.error(
-                    "Failed to load geometry for constituency: {}",
-                    constituencyName,
-                    e
-            );
-            return null;
-        }
+        return geoMap.get(normalize(constituencyName));
     }
 
     private String normalize(String value) {
-
-        return value
-                .toLowerCase()
-                .replaceAll("[^a-z]", "");
+        return value.toLowerCase().replaceAll("[^a-z]", "");
     }
 }
