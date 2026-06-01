@@ -25,9 +25,6 @@ import java.util.Map;
 /**
  * Implementation of {@link MapService} providing constituency GeoJSON map data.
  */
-/**
- * Implementation of {@link MapService} providing Map business logic.
- */
 @Service
 @RequiredArgsConstructor
 public class MapServiceImpl implements MapService {
@@ -123,13 +120,14 @@ public class MapServiceImpl implements MapService {
 
     /**
      * Merge multiple municipality geometries into 1 constituency shape
+     * Creates a MultiPolygon or GeometryCollection containing all municipality geometries
      */
     private JsonNode mergeGeometries(
             List<String> municipalities,
             Map<String, JsonNode> geoMap
     ) {
 
-        JsonNode merged = null;
+        List<JsonNode> geometries = new java.util.ArrayList<>();
 
         for (String name : municipalities) {
 
@@ -137,14 +135,41 @@ public class MapServiceImpl implements MapService {
 
             if (geom == null) continue;
 
-            if (merged == null) {
-                merged = geom;
-            } else {
-                merged = geom;
+            geometries.add(geom);
+        }
+
+        if (geometries.isEmpty()) {
+            return null;
+        }
+
+        if (geometries.size() == 1) {
+            return geometries.get(0);
+        }
+
+        // Create a GeometryCollection to combine multiple geometries
+        return createGeometryCollection(geometries);
+    }
+
+    /**
+     * Creates a GeoJSON GeometryCollection from multiple geometries
+     */
+    private JsonNode createGeometryCollection(List<JsonNode> geometries) {
+        List<Object> geometriesArray = new java.util.ArrayList<>();
+
+        for (JsonNode geom : geometries) {
+            try {
+                geometriesArray.add(objectMapper.treeToValue(geom, Object.class));
+            } catch (Exception e) {
+                logger.warn("Failed to convert geometry", e);
             }
         }
 
-        return merged;
+        com.fasterxml.jackson.databind.node.ObjectNode collection =
+                objectMapper.createObjectNode();
+        collection.put("type", "GeometryCollection");
+        collection.set("geometries", objectMapper.valueToTree(geometriesArray));
+
+        return collection;
     }
 
     private String normalize(String value) {
