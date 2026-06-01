@@ -13,9 +13,6 @@ import jakarta.persistence.TypedQuery;
 /**
  * Repository for Forum persistence, providing JPQL query methods.
  */
-/**
- * Repository for Forum persistence, providing JPQL query methods.
- */
 @Repository
 @Transactional
 public class ForumRepository extends EntityRepository<Forum> {
@@ -66,7 +63,7 @@ public class ForumRepository extends EntityRepository<Forum> {
         if (authorId != null)
             q.append(" AND f.author.id = :authorId");
         if (electionId != null && !electionId.isBlank())
-            q.append(" AND f.electionId = :electionId");
+            q.append(" AND f.election.id = :electionId");
 
         if (sort != null && select.startsWith("SELECT f")) {
             q.append(switch (sort) {

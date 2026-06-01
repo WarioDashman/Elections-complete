@@ -32,6 +32,13 @@ public class MyAccountController {
     private final AccountService accountService;
     private final AccountMapper accountMapper;
 
+    /**
+     * Updates the current user's display name and email address.
+     *
+     * @param request the update request containing the new name and email
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the updated account
+     */
     @PutMapping
     @Operation(summary = "Update the current user's name and email")
     public ResponseEntity<AccountResponse> updateMe(
@@ -42,6 +49,13 @@ public class MyAccountController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    /**
+     * Updates the current user's avatar URL.
+     *
+     * @param body    request body containing the "avatarUrl" field
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the updated account
+     */
     @PatchMapping(path = "avatar")
     @Operation(summary = "Update the current user's avatar URL")
     public ResponseEntity<AccountResponse> updateMyAvatar(
@@ -52,6 +66,13 @@ public class MyAccountController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    /**
+     * Updates the current user's profile colour.
+     *
+     * @param request the update request containing the new hex colour
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the updated account
+     */
     @PatchMapping(path = "color")
     @Operation(summary = "Update the current user's profile color")
     public ResponseEntity<AccountResponse> updateMyColor(
@@ -62,6 +83,13 @@ public class MyAccountController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    /**
+     * Updates the current user's email notification preferences.
+     *
+     * @param request the updated notification preferences
+     * @param jwtInfo the JWT of the authenticated user
+     * @return the updated account
+     */
     @PatchMapping(path = "notifications")
     @Operation(summary = "Update the current user's notification preferences")
     public ResponseEntity<AccountResponse> updateMyNotifications(
@@ -71,6 +99,13 @@ public class MyAccountController {
         return ResponseEntity.ok(accountMapper.toResponse(account));
     }
 
+    /**
+     * Changes the current user's password after verifying the current password.
+     *
+     * @param request the request containing the current and new password
+     * @param jwtInfo the JWT of the authenticated user
+     * @return 204 No Content on success
+     */
     @PutMapping(path = "password")
     @Operation(summary = "Change the current user's password")
     public ResponseEntity<Void> changePassword(
@@ -81,6 +116,12 @@ public class MyAccountController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Permanently deletes the currently authenticated account.
+     *
+     * @param jwtInfo the JWT of the authenticated user
+     * @return 204 No Content on success
+     */
     @DeleteMapping
     @Operation(summary = "Delete the currently authenticated account")
     public ResponseEntity<Void> deleteMe(

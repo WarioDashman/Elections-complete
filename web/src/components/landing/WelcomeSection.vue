@@ -50,7 +50,7 @@ onMounted(() => {
     <div class="relative max-w-2xl mx-auto flex flex-col items-center gap-8">
 
       <!-- Label -->
-      <div class="flex items-center gap-3 text-[var(--accent)] text-xs uppercase tracking-[.25em] font-bold">
+      <div class="flex items-center gap-3 text-[var(--accent)] text-sm uppercase tracking-[.25em] font-bold">
         <div class="w-8 h-px bg-[var(--accent)]" />
         Tweede Kamerverkiezingen 2023
         <div class="w-8 h-px bg-[var(--accent)]" />
@@ -62,17 +62,17 @@ onMounted(() => {
         gemaakt.
       </h1>
 
-      <p class="text-white/60 text-lg leading-relaxed max-w-lg">
+      <p class="text-white/60 text-xl leading-relaxed max-w-lg">
         Officiële verkiezingsdata, partijstandpunten en parlementaire activiteit — helder en toegankelijk voor iedereen.
       </p>
 
       <div class="flex gap-4 mt-2">
         <RouterLink to="/partylist"
-          class="px-7 py-3.5 bg-[var(--accent)] text-[#0c1f3a] font-bold text-sm rounded-full no-underline hover:bg-[var(--accent-light)] transition-colors shadow-lg shadow-[var(--accent)]/20">
+          class="px-7 py-3.5 bg-[var(--accent)] text-[#0c1f3a] font-bold text-base rounded-full no-underline hover:bg-[var(--accent-light)] transition-colors shadow-lg shadow-[var(--accent)]/20">
           Bekijk partijen
         </RouterLink>
         <RouterLink to="/stemwijzer"
-          class="px-7 py-3.5 border-2 border-[var(--accent-secondary)] text-[var(--accent-secondary)] font-semibold text-sm rounded-full no-underline hover:bg-[var(--accent-secondary)] hover:text-white transition-colors">
+          class="px-7 py-3.5 border-2 border-[var(--accent-secondary)] text-[var(--accent-secondary)] font-semibold text-base rounded-full no-underline hover:bg-[var(--accent-secondary)] hover:text-white transition-colors">
           Doe de stemwijzer
         </RouterLink>
       </div>
@@ -80,8 +80,8 @@ onMounted(() => {
       <!-- Stats -->
       <div class="flex items-center gap-10 mt-4 pt-8 border-t border-white/10 w-full justify-center">
         <div v-for="s in stats" :key="s.l" class="text-center">
-          <p class="text-2xl font-black" :style="{ color: s.color }">{{ s.n }}</p>
-          <p class="text-xs text-white/40 uppercase tracking-wider mt-0.5">{{ s.l }}</p>
+          <p class="text-3xl font-black" :style="{ color: s.color }">{{ s.n }}</p>
+          <p class="text-sm text-white/40 uppercase tracking-wider mt-0.5">{{ s.l }}</p>
         </div>
       </div>
     </div>
@@ -100,11 +100,11 @@ onMounted(() => {
     <div class="max-w-4xl mx-auto">
 
       <div class="reveal text-center mb-16">
-        <span class="inline-block mb-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[var(--accent)]/10 text-[var(--accent)]">
+        <span class="inline-block mb-3 px-3 py-1 rounded-full text-sm font-bold uppercase tracking-widest bg-[var(--accent)]/10 text-[var(--accent)]">
           Wat kun je doen?
         </span>
-        <h2 class="text-3xl font-black text-[var(--color-heading)] mb-3">Alles op één plek.</h2>
-        <p class="text-[var(--color-text-muted)] text-base">Van stemresultaten tot live debatkalenders.</p>
+        <h2 class="text-4xl font-black text-[var(--color-heading)] mb-3">Alles op één plek.</h2>
+        <p class="text-[var(--color-text-muted)] text-lg">Van stemresultaten tot live debatkalenders.</p>
       </div>
 
       <div class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -118,8 +118,8 @@ onMounted(() => {
             <i :class="`fas ${f.icon} text-xs`" />
           </div>
           <div>
-            <p class="text-sm font-bold text-[var(--color-heading)] mb-1.5">{{ f.label }}</p>
-            <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">{{ f.desc }}</p>
+            <p class="text-base font-bold text-[var(--color-heading)] mb-1.5">{{ f.label }}</p>
+            <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">{{ f.desc }}</p>
           </div>
         </RouterLink>
       </div>
@@ -136,22 +136,22 @@ onMounted(() => {
     <div class="relative max-w-xl mx-auto">
       <div class="inline-flex items-center gap-2 mb-5">
         <div class="w-4 h-px bg-[var(--accent)]" />
-        <span class="text-[var(--accent)] text-xs font-bold uppercase tracking-[.2em]">Open platform</span>
+        <span class="text-[var(--accent)] text-sm font-bold uppercase tracking-[.2em]">Open platform</span>
         <div class="w-4 h-px bg-[var(--accent)]" />
       </div>
       <h3 class="text-3xl font-black text-white mb-4 leading-tight">
         Transparantie begint met<br/><span class="text-[var(--accent)]">toegankelijke data.</span>
       </h3>
-      <p class="text-white/50 text-sm mb-8 leading-relaxed">
+      <p class="text-white/50 text-base mb-8 leading-relaxed">
         Officiële verkiezingsdata volledig gratis beschikbaar. Geen account nodig.
       </p>
       <div class="flex gap-3 justify-center">
         <RouterLink to="/partylist"
-          class="inline-flex items-center gap-2 px-7 py-3 bg-[var(--accent)] text-[#0c1f3a] font-bold text-sm rounded-full no-underline hover:bg-[var(--accent-light)] transition-colors shadow-lg shadow-[var(--accent)]/20">
-          Verken de data <i class="fas fa-arrow-right text-xs" />
+          class="inline-flex items-center gap-2 px-7 py-3 bg-[var(--accent)] text-[#0c1f3a] font-bold text-base rounded-full no-underline hover:bg-[var(--accent-light)] transition-colors shadow-lg shadow-[var(--accent)]/20">
+          Verken de data <i class="fas fa-arrow-right text-sm" />
         </RouterLink>
         <RouterLink to="/zetelverdeling"
-          class="inline-flex items-center gap-2 px-7 py-3 border-2 border-[var(--accent-secondary)] text-[var(--accent-secondary)] font-semibold text-sm rounded-full no-underline hover:bg-[var(--accent-secondary)] hover:text-white transition-colors">
+          class="inline-flex items-center gap-2 px-7 py-3 border-2 border-[var(--accent-secondary)] text-[var(--accent-secondary)] font-semibold text-base rounded-full no-underline hover:bg-[var(--accent-secondary)] hover:text-white transition-colors">
           Zetelverdeling
         </RouterLink>
       </div>

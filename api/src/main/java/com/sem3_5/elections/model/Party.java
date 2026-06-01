@@ -7,9 +7,13 @@ import java.util.Map;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
@@ -25,9 +29,6 @@ import lombok.Setter;
 @Table(name = "parties", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"election_id", "affiliation_id"})
 })
-/**
- * JPA entity representing a Party in the domain model.
- */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -41,15 +42,20 @@ public class Party {
     private String name;
     @Column(name = "affiliation_id")
     private Long affiliationId;
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
     @Column(name = "elected", nullable = false)
     private boolean elected;
     @Column(name = "national_votes")
     private Long nationalVotes;
 
-    @Transient
-    private Map<String, Candidate> candidates = new HashMap<>();
+    /**
+     * Candidates belonging to this party. Managed by the owning {@link Candidate#party} FK.
+     * Loaded lazily to avoid fetching thousands of candidates when a party is queried.
+     */
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
+    private List<Candidate> candidates = new ArrayList<>();
 
     @Transient
     private Map<String, Long> votesPerConstituency = new HashMap<>();
@@ -58,16 +64,16 @@ public class Party {
         votesPerConstituency.merge(constituencyId, votes, (a, b) -> a + b);
     }
 
-   public void addCandidate(Candidate candidate) {
-        candidates.put(candidate.getId().toString(), candidate);
+    public void addCandidate(Candidate candidate) {
+        candidates.add(candidate);
     }
 
     public List<Candidate> getCandidates() {
-        return new ArrayList<>(this.candidates.values());
+        return new ArrayList<>(this.candidates);
     }
 
     public Candidate getCandidateByListPosition(Long position) {
-        for (Candidate candidate : candidates.values()) {
+        for (Candidate candidate : candidates) {
             if (position.equals(candidate.getListPosition())) {
                 return candidate;
             }

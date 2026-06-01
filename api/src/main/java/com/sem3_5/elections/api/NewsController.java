@@ -25,6 +25,11 @@ public class NewsController {
 
     private final NewsService newsService;
 
+    /**
+     * Returns the latest Dutch political news articles aggregated from NOS and NU.nl.
+     *
+     * @return list of news article responses
+     */
     @GetMapping
     @Operation(summary = "Get latest Dutch political news articles")
     public ResponseEntity<List<NewsArticleResponse>> getLatestNews() {

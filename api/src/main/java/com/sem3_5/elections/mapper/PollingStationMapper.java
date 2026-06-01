@@ -17,6 +17,7 @@ import com.sem3_5.elections.model.PollingStation;
 @Mapper(componentModel = "spring")
 public interface PollingStationMapper {
 
+    @Mapping(target = "electionId", source = "election.id")
     @Mapping(source = "municipality.id", target = "municipalityId")
     PollingStationResponse toResponse(PollingStation pollingStation);
 

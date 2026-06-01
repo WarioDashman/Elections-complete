@@ -110,7 +110,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             currentPollingStation = pollingStationCache.computeIfAbsent(stationId, id -> {
                 PollingStation ps = new PollingStation();
                 ps.setStationId(id);
-                ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
+                ps.setElection(election);
                 ps.setMunicipality(currentMunicipality);
                 ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
                 return pollingStationRepository.save(ps);
@@ -188,7 +188,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             currentMunicipality = municipalityRepository.findByElectionIdAndName(election.getId(), municipalityName)
                     .orElseGet(() -> {
                         Municipality m = new Municipality();
-                        m.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
+                        m.setElection(election);
                         m.setConstituency(constituency);
                         m.setName(municipalityName);
                         m.setCast(parseLongOrNull(electionData.get(CAST)));
@@ -205,7 +205,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             PollingStation station = pollingStationCache.computeIfAbsent(stationId, id -> {
                 PollingStation ps = new PollingStation();
                 ps.setStationId(id);
-                ps.setElectionId(electionData.get(ELECTION_IDENTIFIER_ID));
+                ps.setElection(election);
                 ps.setMunicipality(currentMunicipality);
                 ps.setName(electionData.get(REPORTING_UNIT_IDENTIFIER));
                 return ps;

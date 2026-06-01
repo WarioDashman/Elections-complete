@@ -7,9 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Repository for WikidataCandidateCache persistence, providing JPQL query methods.
  */
-/**
- * Repository for WikidataCandidateCache persistence, providing JPQL query methods.
- */
 @Repository
 @Transactional
 public class WikidataCandidateCacheRepository extends EntityRepository<WikidataCandidateCache> {

@@ -20,11 +20,10 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
- * REST controller exposing ImageProxy endpoints.
- * 
- * Proxies external image requests (Wikimedia Commons) to avoid browser-side rate limiting.
- * The browser never touches Wikimedia directly — all requests go through this endpoint.
- * 
+ * REST controller that proxies external image requests (Wikimedia Commons) to avoid
+ * browser-side rate limiting. Only requests to allowed Wikimedia/Wikipedia hosts are
+ * forwarded; all others are rejected with 403.
+ *
  * @author Ali Bahadur
  */
 @RestController
@@ -42,7 +41,17 @@ public class ImageProxyController {
 
     private static final int MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+    /**
+     * Proxies an image from an allowed Wikimedia/Wikipedia host.
+     * Returns 403 if the host is not on the allowlist, 502 on network errors,
+     * and passes through the upstream status code for other failures.
+     * Successful responses are cached for 7 days.
+     *
+     * @param url the full URL of the image to proxy (must be on an allowed host)
+     * @return the image bytes with the upstream Content-Type, or an error response
+     */
     @GetMapping
+    @io.swagger.v3.oas.annotations.Operation(summary = "Proxy an image from Wikimedia/Wikipedia")
     public ResponseEntity<byte[]> proxy(@RequestParam("url") String url) {
         if (!isAllowedHost(url)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * A controller that is responsible for handling Party related requests for a given election, based on the
- * election id.
- * 
+ * REST controller exposing endpoints for retrieving political parties per election,
+ * enriched with live Wikidata information.
+ *
  * @author Meshano Fransman
  */
 @RestController
@@ -34,10 +34,11 @@ public class PartyController {
     private final WikidataService wikidataService;
 
     /**
-     * Returns a list of all the parties involved in a specific election.
-     * @param electionId the election-id for which the list of parties is requested.
-     * @return a list with all the parties for the specified election, or an empty list
-     * in case there is no election with the specified id.
+     * Returns all parties that participated in the given election, each enriched with
+     * Wikidata information (description, logo, etc.).
+     *
+     * @param electionId the election identifier (e.g. "TK2023")
+     * @return list of enriched party responses, or an empty list if no parties found
      */
     @GetMapping("{electionId}")
     @Operation(summary = "Get all parties for an election year")
@@ -48,6 +49,14 @@ public class PartyController {
         return ResponseEntity.ok(parties);
     }
 
+    /**
+     * Returns a specific party by election and party name, enriched with Wikidata information.
+     * Returns 404 if the party does not exist in the given election.
+     *
+     * @param electionId the election identifier (e.g. "TK2023")
+     * @param partyId    the party name used as identifier (e.g. "D66")
+     * @return the enriched party response
+     */
     @GetMapping("{electionId}/{partyId}")
     @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {

@@ -91,7 +91,7 @@ onMounted(() => debateStore.fetchDebates())
   </div>
 
   <!-- Type filter bar -->
-  <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm py-3">
+  <div class="sticky top-20 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm py-3">
     <div class="max-w-6xl mx-auto px-6 flex items-center gap-3 flex-wrap sm:flex-nowrap">
 
       <!-- Search input -->

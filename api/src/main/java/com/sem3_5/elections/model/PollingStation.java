@@ -9,6 +9,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -18,9 +19,6 @@ import lombok.Setter;
 
 /**
  * JPA entity representing a polling station.
- */
-/**
- * JPA entity representing a PollingStation in the domain model.
  */
 @Entity
 @Table(name = "polling_stations")
@@ -35,8 +33,15 @@ public class PollingStation {
     private Long id;
     @Column(name = "station_id", nullable = false)
     private String stationId;
-    @Column(name = "election_id", nullable = false)
-    private String electionId;
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "election_id", nullable = false)
+    private Election election;
+
+    @JsonProperty("electionId")
+    public String getElectionId() {
+        return election != null ? election.getId() : null;
+    }
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)

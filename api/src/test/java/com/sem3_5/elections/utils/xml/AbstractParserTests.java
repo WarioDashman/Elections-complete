@@ -75,8 +75,7 @@ abstract class AbstractParserTests implements TagAndAttributeNames {
 
         @Override
         public void flush() {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'flush'");
+            // no-op in tests — nothing to persist
         }
     }
 

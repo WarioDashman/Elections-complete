@@ -18,6 +18,7 @@ let map: L.Map | null = null
 let tileLayer: L.TileLayer | null = null
 let geoLayer: L.GeoJSON | null = null
 let gemeentenCache: any = null
+let selectedLayer: any = null
 
 function tileUrl() {
   return isDark.value
@@ -46,6 +47,7 @@ async function loadConstituencies() {
   loading.value = true
   error.value = false
   selected.value = null
+  selectedLayer = null
 
   try {
     // Fetch geojson once and cache it
@@ -92,9 +94,25 @@ async function loadConstituencies() {
             invalidVotes: null,
             blankVotes: null,
           }
+
+          // Reset previously selected layer back to default style
+          if (selectedLayer && selectedLayer !== layer) {
+            selectedLayer.setStyle(polyStyle())
+          }
+
+          // Highlight the clicked region and keep it highlighted
+          selectedLayer = layer
+          layer.setStyle({ fillOpacity: 0.85, fillColor: hoverFill() })
+
+          // Zoom the map to fit the clicked constituency
+          map!.fitBounds(layer.getBounds(), { padding: [60, 60], maxZoom: 12 })
         })
-        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.7, fillColor: hoverFill() }))
-        layer.on('mouseout',  () => layer.setStyle(polyStyle()))
+        layer.on('mouseover', () => {
+          if (layer !== selectedLayer) layer.setStyle({ fillOpacity: 0.7, fillColor: hoverFill() })
+        })
+        layer.on('mouseout',  () => {
+          if (layer !== selectedLayer) layer.setStyle(polyStyle())
+        })
       },
     }).addTo(map)
 

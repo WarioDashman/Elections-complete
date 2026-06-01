@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * A controller that is responsible for handling Election related requests.
- * 
+ * REST controller exposing endpoints for retrieving and loading elections.
+ *
+ * <p>Endpoints in this controller allow clients to retrieve a list of all elections or a specific election by ID, as well as load and parse election results from XML files. The POST endpoint for loading election results can be used to process new election data and store it in the database.</p>
+ *
  * @author HVA
  */
 @RestController

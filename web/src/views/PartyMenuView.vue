@@ -86,7 +86,7 @@ const visibleParties = computed(() => {
   />
 
   <!-- Search bar -->
-  <div class="sticky top-24 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
+  <div class="sticky top-20 z-10 bg-[var(--surface-card)] border-b border-[var(--color-border)] shadow-sm px-6 py-3">
     <div class="max-w-6xl mx-auto">
       <div class="max-w-sm">
         <SearchInputComponent v-model="query" placeholder="Zoek een partij…" />

@@ -22,6 +22,7 @@ import com.sem3_5.elections.service.WikidataPartyInfo;
 @Mapper(componentModel = "spring")
 public interface PartyMapper {
 
+    @Mapping(target = "electionId", source = "election.id")
     @Mapping(target = "logoUrl", ignore = true)
     @Mapping(target = "websiteUrl", ignore = true)
     @Mapping(target = "description", ignore = true)
@@ -41,7 +42,7 @@ public interface PartyMapper {
                 .id(party.getId())
                 .name(party.getName())
                 .affiliationId(party.getAffiliationId())
-                .electionId(party.getElectionId())
+                .electionId(party.getElection() != null ? party.getElection().getId() : null)
                 .elected(party.isElected())
                 .nationalVotes(party.getNationalVotes())
                 .logoUrl(info.logoUrl())
