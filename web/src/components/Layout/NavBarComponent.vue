@@ -137,26 +137,26 @@ const navItems = [
 
 <template>
   <header class="sticky top-0 z-50 bg-[var(--primary)] shadow-lg">
-    <div class="px-6 flex items-center h-[68px] gap-4 border-b border-white/10">
+    <div class="px-8 flex items-center h-[80px] gap-4 border-b border-white/10">
 
       <!-- Brand -->
       <RouterLink
         to="/"
-        class="flex items-center gap-2 text-white font-bold text-xl tracking-wide no-underline hover:text-[var(--accent)] transition-colors duration-200 shrink-0"
+        class="flex items-center gap-2 text-white font-bold text-2xl tracking-wide no-underline hover:text-[var(--accent)] transition-colors duration-200 shrink-0"
       >
-        <i class="fas fa-landmark text-[var(--accent)] text-base shrink-0"></i>
+        <i class="fas fa-landmark text-[var(--accent)] text-lg shrink-0"></i>
         Democratie?
       </RouterLink>
 
       <!-- Nav items -->
-      <nav class="flex items-center gap-2 ml-8">
+      <nav class="flex items-center gap-1 ml-8">
 
         <template v-for="item in navItems" :key="item.label">
 
           <!-- Dropdown item -->
           <div v-if="item.type === 'dropdown'" class="relative" @click.stop>
             <button
-              class="relative flex items-center gap-1.5 px-3 h-10 text-sm font-medium transition-colors duration-200 whitespace-nowrap rounded-md cursor-pointer"
+              class="relative flex items-center gap-1.5 px-4 h-11 text-base font-medium transition-colors duration-200 whitespace-nowrap rounded-md cursor-pointer"
               :class="isGroupActive(item.links.map(l => l.to))
                 ? 'text-[var(--accent)]'
                 : 'text-white/70 hover:text-white hover:bg-white/10'"
@@ -179,7 +179,7 @@ const navItems = [
                   v-for="link in item.links"
                   :key="link.to"
                   :to="link.to"
-                  class="flex items-center gap-3 px-4 py-2.5 text-sm no-underline transition-colors"
+                  class="flex items-center gap-3 px-4 py-3 text-base no-underline transition-colors"
                   :class="isActive(link.to)
                     ? 'text-[var(--accent)] bg-[var(--accent)]/5 font-semibold'
                     : 'text-[var(--color-text)] hover:bg-[var(--color-background-soft)] font-normal'"
@@ -197,7 +197,7 @@ const navItems = [
           <RouterLink
             v-else
             :to="item.to"
-            class="relative px-3 h-10 flex items-center text-sm font-medium no-underline transition-colors duration-200 whitespace-nowrap rounded-md"
+            class="relative px-4 h-11 flex items-center text-base font-medium no-underline transition-colors duration-200 whitespace-nowrap rounded-md"
             :class="isActive(item.to)
               ? 'text-[var(--accent)]'
               : 'text-white/70 hover:text-white hover:bg-white/10'"
@@ -212,7 +212,7 @@ const navItems = [
         <!-- Stemwijzer — gold accent direct link -->
         <RouterLink
           to="/stemwijzer"
-          class="relative ml-1 px-3 h-10 flex items-center text-sm font-semibold no-underline transition-colors duration-200 whitespace-nowrap rounded-md border"
+          class="relative ml-2 px-4 h-11 flex items-center text-base font-semibold no-underline transition-colors duration-200 whitespace-nowrap rounded-md border"
           :class="isActive('/stemwijzer')
             ? 'text-[var(--accent)] border-[var(--accent)]/60 bg-[var(--accent)]/10'
             : 'text-[var(--accent)]/80 border-[var(--accent)]/30 hover:text-[var(--accent)] hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/10'"
@@ -227,7 +227,7 @@ const navItems = [
       <div class="flex-1" />
 
       <!-- Search -->
-      <form @submit.prevent="submitSearch" class="w-44 focus-within:w-64 transition-[width] duration-300 ease-in-out shrink-0">
+      <form @submit.prevent="submitSearch" class="w-48 focus-within:w-72 transition-[width] duration-300 ease-in-out shrink-0">
         <div class="relative">
           <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs pointer-events-none" />
           <input
@@ -235,7 +235,7 @@ const navItems = [
             v-model="searchQuery"
             type="search"
             placeholder="Zoeken… (druk /)"
-            class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-sm outline-none focus:bg-white/20 focus:ring-1 focus:ring-[var(--accent)]/60 transition-colors border border-transparent focus:border-[var(--accent)]/40"
+            class="w-full pl-9 pr-3 py-2 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-base outline-none focus:bg-white/20 focus:ring-1 focus:ring-[var(--accent)]/60 transition-colors border border-transparent focus:border-[var(--accent)]/40"
           />
         </div>
       </form>
@@ -245,19 +245,19 @@ const navItems = [
         <button
           @click="toggleDark"
           :title="isDark ? 'Lichtmodus' : 'Donkermodus'"
-          class="w-8 h-8 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
+          class="w-9 h-9 flex items-center justify-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
         >
-          <i :class="isDark ? 'fas fa-sun' : 'fas fa-moon'" class="text-sm" />
+          <i :class="isDark ? 'fas fa-sun' : 'fas fa-moon'" class="text-base" />
         </button>
         <NotificationBellComponent v-if="authStore.isLoggedIn" />
 
         <template v-if="authStore.isLoggedIn">
           <RouterLink
             to="/account"
-            class="flex items-center gap-2 text-white/70 text-sm no-underline hover:text-white transition-colors duration-200 px-2 py-1 rounded-lg hover:bg-white/10"
+            class="flex items-center gap-2 text-white/70 text-base no-underline hover:text-white transition-colors duration-200 px-2 py-1.5 rounded-lg hover:bg-white/10"
           >
             <span
-              class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+              class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
               :style="{ backgroundColor: avatarColor, color: avatarTextColor }"
             >
               {{ authStore.account?.name?.charAt(0).toUpperCase() }}
@@ -265,7 +265,7 @@ const navItems = [
             <span class="hidden xl:inline">{{ authStore.account?.name }}</span>
           </RouterLink>
           <button
-            class="px-3 py-1.5 text-sm font-medium text-white/70 border border-white/20 rounded-lg hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
+            class="px-4 py-2 text-base font-medium text-white/70 border border-white/20 rounded-lg hover:bg-white/10 hover:text-white transition-colors duration-200 cursor-pointer"
             @click="showLogoutModal = true"
           >
             Uitloggen
@@ -275,14 +275,14 @@ const navItems = [
         <template v-else>
           <RouterLink
             to="/login"
-            class="px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200 rounded-lg hover:bg-white/10"
+            class="px-4 py-2 text-base font-medium no-underline transition-colors duration-200 rounded-lg hover:bg-white/10"
             :class="isActive('/login') ? 'text-[var(--accent)]' : 'text-white/70 hover:text-white'"
           >
             Inloggen
           </RouterLink>
           <RouterLink
             to="/register"
-            class="px-3 py-1.5 text-sm font-medium bg-[var(--accent)] text-[var(--primary)] rounded-lg no-underline hover:bg-[#d4b96a] transition-colors duration-200 font-semibold"
+            class="px-4 py-2 text-base font-semibold bg-[var(--accent)] text-[var(--primary)] rounded-lg no-underline hover:bg-[#d4b96a] transition-colors duration-200"
           >
             Registreren
           </RouterLink>
