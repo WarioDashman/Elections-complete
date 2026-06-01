@@ -42,89 +42,60 @@ public class MapServiceImpl implements MapService {
 
         logger.info("Generating constituency GeoJSON map");
 
-        List<Constituency> constituencies =
-                constituencyRepository.findAll();
+        List<Constituency> constituencies = constituencyRepository.findAll();
 
-        logger.info("Aantal constituencies: {}", constituencies.size());
+        logger.debug("Loaded {} constituencies from database", constituencies.size());
 
-        logger.debug("Loaded {} constituencies from database",
-                constituencies.size());
+        JsonNode geoFeatures;
 
-        List<GeoJsonFeature> features = new ArrayList<>();
-
-        try {
-            InputStream inputStream =
-                    new ClassPathResource("maps/gemeente.geojson")
-                            .getInputStream();
+        try (InputStream inputStream =
+                     new ClassPathResource("maps/gemeente.geojson").getInputStream()) {
 
             JsonNode root = objectMapper.readTree(inputStream);
-
-            JsonNode geoFeatures = root.get("features");
-
-            for (Constituency constituency : constituencies) {
-
-                logger.info(
-                        "{} cast={} counted={} invalid={} blank={}",
-                        constituency.getName(),
-                        constituency.getCast(),
-                        constituency.getTotalCounted(),
-                        constituency.getInvalidVotes(),
-                        constituency.getBlankVotes()
-                );
-
-                logger.info("Database naam: {}", constituency.getName());
-
-                logger.debug("Processing constituency: {}",
-                        constituency.getName());
-
-                JsonNode geometry =
-                        loadGeometryFor(
-                                geoFeatures,
-                                constituency.getName()
-                        );
-                if (geometry == null) {
-                    logger.warn(
-                            "No geometry found for constituency: {}",
-                            constituency.getName()
-                    );
-                    continue;
-                }
-
-                MapProperties props = MapProperties.builder()
-                        .id(constituency.getId())
-                        .name(constituency.getName())
-                        .cast(constituency.getCast())
-                        .totalCounted(constituency.getTotalCounted())
-                        .invalidVotes(constituency.getInvalidVotes())
-                        .blankVotes(constituency.getBlankVotes())
-                        .build();
-
-                GeoJsonFeature feature = GeoJsonFeature.builder()
-                        .type("Feature")
-                        .geometry(geometry)
-                        .properties(props)
-                        .build();
-
-                features.add(feature);
-            }
+            geoFeatures = root.get("features");
 
         } catch (Exception e) {
-            logger.error("Failed to generate GeoJSON map", e);
-
-            throw new RuntimeException(
-                    "Failed to load GeoJSON file",
-                    e
-            );
+            logger.error("Failed to load GeoJSON file", e);
+            throw new RuntimeException("Failed to load GeoJSON file", e);
         }
 
-        logger.info(
-                "Successfully generated GeoJSON with {} features",
-                features.size()
-        );
+        List<GeoJsonFeature> features = constituencies.stream()
+                .map(constituency -> toFeature(constituency, geoFeatures))
+                .filter(java.util.Objects::nonNull)
+                .toList();
+
+        logger.info("Successfully generated GeoJSON with {} features", features.size());
 
         return GeoJsonResponse.builder()
                 .type("FeatureCollection")
                 .features(features)
+                .build();
+    }
+
+    private GeoJsonFeature toFeature(Constituency constituency, JsonNode geoFeatures) {
+
+        logger.debug("Processing constituency: {}", constituency.getName());
+
+        JsonNode geometry = loadGeometryFor(geoFeatures, constituency.getName());
+
+        if (geometry == null) {
+            logger.warn("No geometry found for constituency: {}", constituency.getName());
+            return null;
+        }
+
+        MapProperties props = MapProperties.builder()
+                .id(constituency.getId())
+                .name(constituency.getName())
+                .cast(constituency.getCast())
+                .totalCounted(constituency.getTotalCounted())
+                .invalidVotes(constituency.getInvalidVotes())
+                .blankVotes(constituency.getBlankVotes())
+                .build();
+
+        return GeoJsonFeature.builder()
+                .type("Feature")
+                .geometry(geometry)
+                .properties(props)
                 .build();
     }
 
