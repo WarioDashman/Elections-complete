@@ -47,17 +47,17 @@ const yearSublabel = (year: number | string) =>
 
             <!-- Left: title block -->
             <div>
-                <p class="text-white/60 text-xs font-semibold uppercase tracking-widest mb-3">
+                <p class="text-white/60 text-sm font-semibold uppercase tracking-widest mb-3">
                     {{ subtitle ?? 'Tweede Kamer' }}
                 </p>
                 <div class="flex items-center gap-3">
                     <i v-if="icon" :class="[icon, 'text-[var(--accent)] text-lg']"></i>
-                    <h1 class="text-4xl font-bold leading-tight m-0">{{ title }}</h1>
+                    <h1 class="text-5xl font-bold leading-tight m-0">{{ title }}</h1>
                 </div>
-                <p v-if="description" class="text-white/70 text-sm mt-3 max-w-lg leading-relaxed">
+                <p v-if="description" class="text-white/70 text-base mt-3 max-w-lg leading-relaxed">
                     {{ description }}
                 </p>
-                <p v-if="error" class="mt-3 text-white/70 text-sm">{{ error }}</p>
+                <p v-if="error" class="mt-3 text-white/70 text-base">{{ error }}</p>
             </div>
 
             <!-- Right: stat + year selector + action slot -->
@@ -67,7 +67,7 @@ const yearSublabel = (year: number | string) =>
                 <div v-if="statValue !== undefined" class="text-center">
                     <p class="text-5xl font-black tabular-nums">{{ statValue }}</p>
                     <div class="w-8 h-px bg-[var(--accent)] mx-auto my-1.5"></div>
-                    <p class="text-white/60 text-xs uppercase tracking-wider">{{ statLabel }}</p>
+                    <p class="text-white/60 text-sm uppercase tracking-wider">{{ statLabel }}</p>
                 </div>
 
                 <div v-if="statValue !== undefined && years?.length" class="w-px h-10 bg-white/20"></div>
@@ -87,7 +87,7 @@ const yearSublabel = (year: number | string) =>
                                 :class="yearOpen ? 'rotate-180' : ''"
                             />
                         </div>
-                        <span class="text-white/60 text-xs uppercase tracking-wider">
+                        <span class="text-white/60 text-sm uppercase tracking-wider">
                             {{ yearSublabel(selectedYear ?? '') }}
                         </span>
                     </button>
@@ -103,7 +103,7 @@ const yearSublabel = (year: number | string) =>
                                 <button
                                     v-for="year in years"
                                     :key="year"
-                                    class="flex items-center justify-between w-full px-4 py-2.5 text-sm cursor-pointer transition-colors"
+                                    class="flex items-center justify-between w-full px-4 py-3 text-base cursor-pointer transition-colors"
                                     :class="[
                                         year === selectedYear
                                             ? 'font-semibold text-[var(--primary-text)] bg-[var(--primary-tint)]'
