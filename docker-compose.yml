@@ -35,6 +35,8 @@ services:
       DB_PASSWORD: elections_pass
       WEB_URL: http://localhost:5173
       JWT_PASSPHRASE: local-docker-jwt-secret-2024
+    volumes:
+      - ./api/src/main/resources/TK2023:/data-files/TK2023
     ports:
       - "8081:8081"
 

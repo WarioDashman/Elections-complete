@@ -48,7 +48,8 @@ public class Notification {
     private String actorId;
     private String actorName;
 
-    private boolean read = false;
+    @Column(name = "is_read")
+    private boolean isRead = false;
 
     private LocalDateTime createdAt;
 
