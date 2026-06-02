@@ -33,7 +33,6 @@ import java.util.Map;
  * <em>It assumes that filenames have NOT been changed and that the content has not been altered!</em><br>
  * <em>Most likely you don't have to alter this class, but if you feel you need to, please feel free :-)</em><br/>
  * <br/>
- * <i><b>NOTE: </b>There are some TODO's present that need fixing!</i>
  */
 public class DutchElectionParser {
     private static final Logger log = LoggerFactory.getLogger(DutchElectionParser.class);
@@ -55,7 +54,6 @@ public class DutchElectionParser {
      * @param constituencyVotesTransformer the transformer that will be called while processing the constituency votes files.
      * @param municipalityVotesTransformer the transformer that will be called while processing the municipality votes files.
      */
-    // TODO See the DutchElectionService for some refactoring hints for this constructor.
     public DutchElectionParser(DefinitionTransformer definitionTransformer,
                                CandidatesListTransformer candidatesListTransformer,
                                VotesTransformer resultTransformer,
