@@ -18,7 +18,8 @@ import java.time.Duration;
  */
 abstract class AbstractTweedeKamerService {
 
-    protected static final String TK_BASE = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0";
+    protected static final String TK_BASE   = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0";
+    protected static final String USER_AGENT = "Democratie/1.0 (school project)";
 
     protected final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -33,7 +34,7 @@ abstract class AbstractTweedeKamerService {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("Accept", "application/json")
-                .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                .header("User-Agent", USER_AGENT)
                 .timeout(Duration.ofSeconds(15))
                 .GET()
                 .build();
