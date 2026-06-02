@@ -19,9 +19,6 @@ import java.util.Set;
 /**
  * Servlet filter that validates the JWT cookie on every request and sets the token attribute.
  */
-/**
- * Servlet filter that validates the JWT bearer token on every incoming request.
- */
 @Component
 @RequiredArgsConstructor
 public class JWTRequestFilter extends OncePerRequestFilter {
