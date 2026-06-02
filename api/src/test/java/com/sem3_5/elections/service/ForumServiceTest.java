@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -48,19 +50,19 @@ class ForumServiceTest {
 
     @Mock
     private ForumMapper forumMapper;
-    
+
     @Mock
     private AccountRepository accountRepository;
-    
+
     @Mock
     private EmailService emailService;
-    
+
     @Mock
     private PartyFollowService partyFollowService;
-    
+
     @Mock
     private NotificationService notificationService;
-    
+
     @Mock
     private PartyRepository partyRepository;
 
@@ -225,14 +227,16 @@ class ForumServiceTest {
         @Test
         @DisplayName("returns correct paged response metadata when results exist")
         void returnsPagedResponse() {
-            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023"), eq("newest"), eq(0), eq(10)))
+            Pageable pageable = PageRequest.of(0, 10);
+
+            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq("TK2023"), eq("newest"), eq(pageable)))
                     .thenReturn(List.of(forum));
             when(forumRepository.countFiltered(isNull(), isNull(), isNull(), eq("TK2023")))
                     .thenReturn(1L);
             when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
             PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                    null, null, null, "TK2023", "newest", 0, 10, null);
+                    null, null, null, "TK2023", "newest", pageable, null);
 
             assertAll("paged response",
                     () -> assertEquals(1, result.content().size(), "should contain one forum"),
@@ -246,28 +250,32 @@ class ForumServiceTest {
         @Test
         @DisplayName("forwards the search term to the repository")
         void forwardsSearchTermToRepository() {
-            when(forumRepository.findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10)))
+            Pageable pageable = PageRequest.of(0, 10);
+
+            when(forumRepository.findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(pageable)))
                     .thenReturn(List.of(forum));
             when(forumRepository.countFiltered(eq("AOW"), isNull(), isNull(), isNull()))
                     .thenReturn(1L);
             when(forumMapper.toResponse(forum)).thenReturn(forumResponse);
 
-            forumService.getForumsPaged("AOW", null, null, null, "newest", 0, 10, null);
+            forumService.getForumsPaged("AOW", null, null, null, "newest", pageable, null);
 
-            verify(forumRepository).findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(0), eq(10));
+            verify(forumRepository).findPaged(eq("AOW"), isNull(), isNull(), isNull(), eq("newest"), eq(pageable));
         }
 
         /** Zero total elements should result in zero total pages. */
         @Test
         @DisplayName("returns zero totalPages when no forums match the query")
         void returnsZeroTotalPagesWhenEmpty() {
-            when(forumRepository.findPaged(any(), any(), any(), any(), any(), anyInt(), anyInt()))
+            Pageable pageable = PageRequest.of(0, 10);
+
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), any(Pageable.class)))
                     .thenReturn(List.of());
             when(forumRepository.countFiltered(any(), any(), any(), any()))
                     .thenReturn(0L);
 
             PagedResponse<ForumResponse> result = forumService.getForumsPaged(
-                    null, null, null, null, "newest", 0, 10, null);
+                    null, null, null, null, "newest", pageable, null);
 
             assertAll("empty page",
                     () -> assertTrue(result.content().isEmpty(), "content should be empty"),
@@ -285,14 +293,16 @@ class ForumServiceTest {
         @ValueSource(ints = {1, 5, 10, 25, 50})
         @DisplayName("forwards the requested page size to the repository")
         void forwardsPageSizeToRepository(int pageSize) {
-            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize)))
+            Pageable pageable = PageRequest.of(0, pageSize);
+
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(pageable)))
                     .thenReturn(List.of());
             when(forumRepository.countFiltered(any(), any(), any(), any()))
                     .thenReturn(0L);
 
-            forumService.getForumsPaged(null, null, null, null, "newest", 0, pageSize, null);
+            forumService.getForumsPaged(null, null, null, null, "newest", pageable, null);
 
-            verify(forumRepository).findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize));
+            verify(forumRepository).findPaged(any(), any(), any(), any(), any(), eq(pageable));
         }
     }
 
@@ -446,15 +456,6 @@ class ForumServiceTest {
 
     // helpers
 
-    /**
-     * Helper to build a ForumRequest with the given values.
-     *
-     * @param title       forum title
-     * @param description forum description
-     * @param type        forum type
-     * @param electionId  election the forum belongs to
-     * @return a filled ForumRequest
-     */
     private ForumRequest buildRequest(String title, String description, String type, String electionId) {
         ForumRequest r = new ForumRequest();
         r.setTitle(title);
