@@ -128,3 +128,38 @@ onMounted(loadMap)
  */
 watch(() => props.electionId, loadMap)
 </script>
+<template>
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
+
+        <div v-if="error" class="text-red-500">
+            Kon de kaart niet laden.
+        </div>
+
+        <div class="relative border rounded-xl overflow-hidden">
+            <div ref="mapContainer" class="h-[560px] w-full" />
+
+            <div v-if="loading"
+                 class="absolute inset-0 flex items-center justify-center bg-white/60">
+                Laden...
+            </div>
+        </div>
+
+        <div class="border rounded-xl p-6">
+            <div v-if="selected">
+                <h2 class="text-xl font-bold">{{ selected.name }}</h2>
+
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div>Uitgebracht: {{ fmt(selected.cast) }}</div>
+                    <div>Geteld: {{ fmt(selected.totalCounted) }}</div>
+                    <div>Ongeldig: {{ fmt(selected.invalidVotes) }}</div>
+                    <div>Blanco: {{ fmt(selected.blankVotes) }}</div>
+                </div>
+            </div>
+
+            <div v-else class="text-gray-500">
+                Klik op een gebied op de kaart.
+            </div>
+        </div>
+
+    </div>
+</template>
