@@ -137,8 +137,8 @@ const navItems = [
 </script>
 
 <template>
-    <header class="sticky top-0 z-50 bg-[var(--primary)] shadow-lg">
-        <div class="px-4 md:px-6 flex items-center h-[68px] gap-3 border-b border-white/10">
+    <header class="sticky top-0 z-50 bg-(--primary) shadow-lg">
+        <div class="px-4 md:px-6 flex items-center h-17 gap-3 border-b border-white/10">
 
             <button class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
                     @click="mobileMenuOpen = !mobileMenuOpen"
@@ -161,9 +161,9 @@ const navItems = [
 
             <RouterLink
                 to="/"
-                class="flex items-center gap-2 text-white font-bold text-2xl tracking-wide no-underline hover:text-[var(--accent)] transition-colors duration-200 shrink-0"
+                class="flex items-center gap-2 text-white font-bold text-2xl tracking-wide no-underline hover:text-(--accent) transition-colors duration-200 shrink-0"
             >
-                <i class="fas fa-landmark text-[var(--accent)] text-lg shrink-0"></i>
+                <i class="fas fa-landmark text-(--accent) text-lg shrink-0"></i>
                 Democratie?
             </RouterLink>
 
@@ -175,7 +175,7 @@ const navItems = [
                         <button
                             class="relative flex items-center gap-1.5 px-4 h-11 text-base font-medium transition-colors duration-200 whitespace-nowrap rounded-md cursor-pointer"
                             :class="isGroupActive(item.links.map(l => l.to))
-                ? 'text-[var(--accent)]'
+                ? 'text-(--accent)'
                 : 'text-white/70 hover:text-white hover:bg-white/10'"
                             @click="toggleDropdown(item.key)"
                         >
@@ -183,13 +183,13 @@ const navItems = [
                             <i class="fas fa-chevron-down text-[9px] transition-transform duration-200"
                                :class="openDropdown === item.key ? 'rotate-180' : ''" />
                             <span v-if="isGroupActive(item.links.map(l => l.to))"
-                                  class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent)] rounded-full" />
+                                  class="absolute bottom-0 left-0 right-0 h-0.5 bg-(--accent) rounded-full" />
                         </button>
 
                         <DropdownTransition>
                             <div
                                 v-if="openDropdown === item.key"
-                                class="absolute top-full left-0 mt-1.5 bg-[var(--surface-card)] border border-[var(--color-border)] rounded-xl shadow-2xl overflow-hidden min-w-[190px] z-[200]"
+                                class="absolute top-full left-0 mt-1.5 bg-(--surface-card) border border-(--color-border) rounded-xl shadow-2xl overflow-hidden min-w-47.5 z-200"
                             >
                                 <RouterLink
                                     v-for="link in item.links"
@@ -197,8 +197,8 @@ const navItems = [
                                     :to="link.to"
                                     class="flex items-center gap-3 px-4 py-3 text-base no-underline transition-colors"
                                     :class="isActive(link.to)
-                    ? 'text-[var(--accent)] bg-[var(--accent)]/5 font-semibold'
-                    : 'text-[var(--color-text)] hover:bg-[var(--color-background-soft)] font-normal'"
+                    ? 'text-(--accent) bg-(--accent)/5 font-semibold'
+                    : 'text-(--color-text) hover:bg-(--color-background-soft) font-normal'"
                                     @click="closeDropdowns"
                                 >
                                     <i :class="`fas ${link.icon} text-xs w-4 text-center`"
@@ -214,12 +214,12 @@ const navItems = [
                         :to="item.to"
                         class="relative px-4 h-11 flex items-center text-base font-medium no-underline transition-colors duration-200 whitespace-nowrap rounded-md"
                         :class="isActive(item.to)
-              ? 'text-[var(--accent)]'
+              ? 'text-(--accent)'
               : 'text-white/70 hover:text-white hover:bg-white/10'"
                     >
                         {{ item.label }}
                         <span v-if="isActive(item.to)"
-                              class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent)] rounded-full" />
+                              class="absolute bottom-0 left-0 right-0 h-0.5 bg-(--accent) rounded-full" />
                     </RouterLink>
 
                 </template>
@@ -228,8 +228,8 @@ const navItems = [
                     to="/stemwijzer"
                     class="relative ml-2 px-4 h-11 flex items-center text-base font-semibold no-underline transition-colors duration-200 whitespace-nowrap rounded-md border"
                     :class="isActive('/stemwijzer')
-            ? 'text-[var(--accent)] border-[var(--accent)]/60 bg-[var(--accent)]/10'
-            : 'text-[var(--accent)]/80 border-[var(--accent)]/30 hover:text-[var(--accent)] hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/10'"
+            ? 'text-(--accent) border-(--accent)/60 bg-(--accent)/10'
+            : 'text-(--accent)/80 border-(--accent)/30 hover:text-(--accent) hover:border-(--accent)/60 hover:bg-(--accent)/10'"
                 >
                     <i class="fas fa-scale-balanced text-xs mr-1.5" />
                     Stemwijzer
@@ -247,7 +247,7 @@ const navItems = [
                         v-model="searchQuery"
                         type="search"
                         placeholder="Zoeken… (druk /)"
-                        class="w-full pl-9 pr-3 py-2 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-base outline-none focus:bg-white/20 focus:ring-1 focus:ring-[var(--accent)]/60 transition-colors border border-transparent focus:border-[var(--accent)]/40"
+                        class="w-full pl-9 pr-3 py-2 rounded-lg bg-white/10 text-white placeholder:text-white/30 text-base outline-none focus:bg-white/20 focus:ring-1 focus:ring-(--accent)/60 transition-colors border border-transparent focus:border-(--accent)/40"
                     />
                 </div>
             </form>
@@ -287,13 +287,13 @@ const navItems = [
                     <RouterLink
                         to="/login"
                         class="hidden xl:block px-3 py-1.5 text-sm font-medium no-underline transition-colors duration-200 rounded-lg hover:bg-white/10"
-                        :class="isActive('/login') ? 'text-[var(--accent)]' : 'text-white/70 hover:text-white'"
+                        :class="isActive('/login') ? 'text-(--accent)' : 'text-white/70 hover:text-white'"
                     >
                         Inloggen
                     </RouterLink>
                     <RouterLink
                         to="/register"
-                        class="hidden xl:block px-3 py-1.5 text-sm font-medium bg-[var(--accent)] text-[var(--primary)] rounded-lg no-underline hover:bg-[#d4b96a] transition-colors duration-200 font-semibold"
+                        class="hidden xl:block px-3 py-1.5 text-sm font-medium bg-(--accent) text-(--primary) rounded-lg no-underline hover:bg-[#d4b96a] transition-colors duration-200"
                     >
                         Registreren
                     </RouterLink>
@@ -304,7 +304,7 @@ const navItems = [
         <DropdownTransition>
             <div
                 v-if="mobileMenuOpen"
-                class="lg:hidden border-b border-white/10 bg-[var(--primary)]"
+                class="lg:hidden border-b border-white/10 bg-(--primary)"
             >
                 <div class="p-4">
                     <form @submit.prevent="submitSearch">
@@ -368,7 +368,7 @@ const navItems = [
                     <RouterLink
                         to="/stemwijzer"
                         @click="closeMobileMenu"
-                        class="mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30 no-underline"
+                        class="mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-(--accent)/10 text-(--accent) border border-(--accent)/30 no-underline"
                     >
                         <i class="fas fa-scale-balanced" />
                         Stemwijzer
@@ -419,7 +419,7 @@ const navItems = [
                             <RouterLink
                                 to="/register"
                                 @click="closeMobileMenu"
-                                class="px-4 py-2 rounded-lg text-center bg-[var(--accent)] text-[var(--primary)] font-semibold no-underline"
+                                class="px-4 py-2 rounded-lg text-center bg-(--accent) text-(--primary) font-semibold no-underline"
                             >
                                 Registreren
                             </RouterLink>
