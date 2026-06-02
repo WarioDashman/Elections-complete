@@ -40,7 +40,6 @@ public class Notification {
     @JoinColumn(name = "party_id")
     private Party party;
 
-    /** Denormalized party name for display without an extra join. */
     private String partyName;
 
     @ManyToOne(fetch = FetchType.LAZY)

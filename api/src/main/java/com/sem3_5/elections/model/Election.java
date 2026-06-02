@@ -63,6 +63,15 @@ public class Election {
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Constituency> constituencies = new ArrayList<>();
 
+    @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
+    private List<Municipality> municipalities = new ArrayList<>();
+
+    @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
+    private List<PollingStation> pollingStations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
+    private List<Forum> forums = new ArrayList<>();
+
     public Election(String id) {
         this.id = id;
     }

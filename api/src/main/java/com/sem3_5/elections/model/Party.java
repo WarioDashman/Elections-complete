@@ -1,9 +1,7 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +13,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -55,14 +52,10 @@ public class Party {
     @Column(name = "national_votes")
     private Long nationalVotes;
 
-    /**
-     * Candidates belonging to this party. Managed by the owning {@link Candidate#party} FK.
-     * Loaded lazily to avoid fetching thousands of candidates when a party is queried.
-     */
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private List<Candidate> candidates = new ArrayList<>();
 
-    @Transient
-    private Map<String, Long> votesPerConstituency = new HashMap<>();
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
+    private List<Forum> forums = new ArrayList<>();
 
 }
