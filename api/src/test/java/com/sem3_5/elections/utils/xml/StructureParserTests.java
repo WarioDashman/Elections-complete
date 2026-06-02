@@ -17,7 +17,7 @@ class StructureParserTests extends AbstractParserTests {
         List<Map<String, String>> expectedDataList  = new LinkedList<>();
         createExpectedDataList(expectedDataList, "Verkiezingsdefinitie_TK2023-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/Structure")));
+        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023/Structure")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();

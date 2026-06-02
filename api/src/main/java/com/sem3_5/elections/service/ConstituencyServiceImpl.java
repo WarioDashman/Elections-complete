@@ -2,6 +2,7 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.sem3_5.elections.model.Constituency;
@@ -27,9 +28,8 @@ public class ConstituencyServiceImpl implements ConstituencyService {
         return constituencyRepository.findAll();
     }
 
-    @Override
-    public List<Constituency> getByElectionId(String electionId) {
-        return constituencyRepository.findByElectionId(electionId);
+    public List<Constituency> getByElectionId(String electionId, Pageable pageable) {
+        return constituencyRepository.findByElectionId(electionId, pageable);
     }
 
     @Override
