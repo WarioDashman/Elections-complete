@@ -46,7 +46,7 @@ public class PartyController {
     @GetMapping("{electionId}")
     @Operation(summary = "Get all parties for an election year")
     public ResponseEntity<List<PartyResponse>> getAllParties(@PathVariable String electionId) {
-        logger.info("Received request for all parties in election {}", electionId);
+        logger.info("Fetching all parties for election {}", electionId);
 
         List<PartyResponse> parties = partyService.getAllParties(electionId).stream()
                 .map(p -> partyMapper.toEnrichedResponse(p, wikidataService.getPartyInfo(p.getName())))
@@ -68,7 +68,7 @@ public class PartyController {
     @GetMapping("{electionId}/{partyId}")
     @Operation(summary = "Get a specific party by election and party name")
     public ResponseEntity<PartyResponse> getParty(@PathVariable String electionId, @PathVariable String partyId) {
-        logger.info("Received request for party '{}' in election '{}'", partyId, electionId);
+        logger.info("Fetching party '{}' for election '{}'", partyId, electionId);
 
         return partyService.getPartyById(electionId, partyId)
                 .map(p -> { logger.info("Party '{}' found in election '{}'", partyId, electionId);
