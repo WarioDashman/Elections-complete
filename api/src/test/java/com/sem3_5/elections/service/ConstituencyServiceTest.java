@@ -1,23 +1,27 @@
 package com.sem3_5.elections.service;
 
 import com.sem3_5.elections.model.Constituency;
+import com.sem3_5.elections.model.Election;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link ConstituencyServiceImpl}.
  *
- * Verifies service behaviour in seperation from the database by mocking the repository layer.
+ * Verifies service behaviour in separation from the database by mocking the repository layer.
  */
 @ExtendWith(MockitoExtension.class)
 class ConstituencyServiceTest {
@@ -83,25 +87,31 @@ class ConstituencyServiceTest {
 
     /**
      * Returns constituencies filtered by election ID.
+     * Constituency stores its election as a @ManyToOne relationship,
+     * so an Election entity is used rather than a raw electionId string.
      */
     @Test
     void shouldReturnConstituenciesByElectionId() {
 
+        Election election = new Election();
+        election.setId("TK2023");
+
         Constituency c = new Constituency();
         c.setId(1L);
         c.setName("Amsterdam");
-        c.setElectionId("TK2023");
+        c.setElection(election);
 
-        when(repository.findByElectionId("TK2023"))
+        // Repository signature: findByElectionId(String, Pageable)
+        when(repository.findByElectionId(eq("TK2023"), any(Pageable.class)))
                 .thenReturn(List.of(c));
 
-        List<Constituency> result = service.getByElectionId("TK2023");
+        List<Constituency> result = service.getByElectionId("TK2023", Pageable.unpaged());
 
         assertEquals(1, result.size());
-        assertEquals("TK2023", result.get(0).getElectionId());
+        assertEquals("TK2023", result.get(0).getElection().getId());
         assertEquals("Amsterdam", result.get(0).getName());
 
-        verify(repository, times(1)).findByElectionId("TK2023");
+        verify(repository, times(1)).findByElectionId(eq("TK2023"), any(Pageable.class));
     }
 
     /**
@@ -125,14 +135,14 @@ class ConstituencyServiceTest {
     @Test
     void shouldReturnEmptyWhenElectionNotFound() {
 
-        when(repository.findByElectionId("UNKNOWN"))
+        when(repository.findByElectionId(eq("UNKNOWN"), any(Pageable.class)))
                 .thenReturn(List.of());
 
-        List<Constituency> result = service.getByElectionId("UNKNOWN");
+        List<Constituency> result = service.getByElectionId("UNKNOWN", Pageable.unpaged());
 
         assertTrue(result.isEmpty());
 
-        verify(repository, times(1)).findByElectionId("UNKNOWN");
+        verify(repository, times(1)).findByElectionId(eq("UNKNOWN"), any(Pageable.class));
     }
 
     /**
