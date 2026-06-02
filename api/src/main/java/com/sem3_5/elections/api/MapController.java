@@ -5,9 +5,11 @@ import com.sem3_5.elections.service.MapService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.web.bind.annotation.*;
 
 /**
  * REST controller exposing GeoJSON map endpoints.
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Map", description = "GeoJSON endpoints for map visualisations")
 public class MapController {
 
+    private static final Logger logger = LoggerFactory.getLogger(MapController.class);
+
     private final MapService mapService;
 
     /**
@@ -31,6 +35,17 @@ public class MapController {
     @GetMapping("/constituencies")
     @Operation(summary = "Get constituency boundaries as a GeoJSON FeatureCollection")
     public GeoJsonResponse getMap() {
-        return mapService.getConstituencyMap();
+
+        logger.info("GET /api/map/constituencies called");
+
+        GeoJsonResponse response = mapService.getConstituencyMap();
+
+        logger.info(
+                "GeoJSON map successfully returned with {} features",
+                response.getFeatures() != null
+                        ? response.getFeatures().size()
+                        : 0
+        );
+        return response;
     }
 }

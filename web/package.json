@@ -10,6 +10,7 @@
     "build-development": "vite build --mode development",
     "start": "npx http-server -p ${PORT:-3000} ./dist",
     "preview": "vite preview",
+    "test": "vitest run",
     "test:unit": "vitest",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
@@ -24,6 +25,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@tailwindcss/vite": "^4.2.2",
+    "@turf/turf": "^7.3.5",
     "@types/leaflet": "^1.9.21",
     "axios": "^1.15.2",
     "chart.js": "^4.5.1",
