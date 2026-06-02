@@ -14,4 +14,5 @@ public interface MapService {
      * @return GeoJSON FeatureCollection response
      */
     GeoJsonResponse getConstituencyMap();
+
 }
