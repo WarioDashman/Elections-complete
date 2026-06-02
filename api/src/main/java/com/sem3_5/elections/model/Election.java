@@ -4,7 +4,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,8 +41,8 @@ public class Election {
     private Long nationalBlankVotes;
     private Long nationalInvalidVotes; 
 
-    @Transient
-    private final List<Party> parties = new ArrayList<>();
+    @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
+    private List<Party> parties = new ArrayList<>();
 
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Constituency> constituencies = new ArrayList<>();
