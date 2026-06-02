@@ -24,8 +24,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 /**
@@ -53,14 +51,14 @@ public class NewsServiceImpl implements NewsService {
             .connectTimeout(Duration.ofSeconds(8))
             .build();
 
-    private final AtomicReference<List<NewsArticleResponse>> cache = new AtomicReference<>(List.of());
-    private final AtomicLong cacheTime = new AtomicLong(0);
+    private List<NewsArticleResponse> cache = null;
+    private long cacheTime = 0;
 
     @Override
     public List<NewsArticleResponse> getLatestArticles() {
         long now = System.currentTimeMillis();
-        if (now - cacheTime.get() < CACHE_TTL_MS) {
-            return cache.get();
+        if (cache != null && now - cacheTime < CACHE_TTL_MS) {
+            return cache;
         }
 
         List<NewsArticleResponse> articles = new ArrayList<>();
@@ -70,9 +68,9 @@ public class NewsServiceImpl implements NewsService {
 
         articles.sort(Comparator.comparing(NewsArticleResponse::publishedAt).reversed());
 
-        cache.set(List.copyOf(articles));
-        cacheTime.set(now);
-        return cache.get();
+        cache = List.copyOf(articles);
+        cacheTime = now;
+        return cache;
     }
 
     private List<NewsArticleResponse> fetchFeed(String url, String sourceName) {
