@@ -1,7 +1,9 @@
 package com.sem3_5.elections.model;
   
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,17 +34,16 @@ public class Election {
     private String id;
     private String name;
     private LocalDate electionDate;
-    private String electionCategory;   // e.g. "TK" for Tweede Kamer
-    private Long numberOfSeats;         // total seats available, e.g. 150
-    private Long preferenceThreshold;   // votes needed for a preference seat, e.g. 25
-
-    // National-level vote totals from the Totaaltelling XML file
-    private Long nationalCast;          // total ballots cast across the country
-    private Long nationalTotalCounted;  // total valid + blank + invalid ballots counted
-    private Long nationalBlankVotes;    // blank ballots (blanco)
-    private Long nationalInvalidVotes;  // invalid ballots (ongeldig)
+    private String electionCategory;
+    private Long numberOfSeats;
+    private Long preferenceThreshold;
+    private Long nationalCast;
+    private Long nationalTotalCounted;
+    private Long nationalBlankVotes;
+    private Long nationalInvalidVotes; 
 
     @Transient
+    @OneToMany(fetch = FetchType.LAZY)
     private final List<Party> parties = new ArrayList<>();
 
     public Election(String id) {

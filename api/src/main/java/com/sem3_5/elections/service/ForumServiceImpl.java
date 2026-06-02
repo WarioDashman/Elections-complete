@@ -3,6 +3,7 @@ package com.sem3_5.elections.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +26,6 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Implementation of {@link ForumService} providing forum business logic.
- */
-/**
- * Implementation of {@link ForumService} providing Forum business logic.
  */
 @Service
 @RequiredArgsConstructor
@@ -55,24 +53,24 @@ public class ForumServiceImpl implements ForumService {
     @Override
     public PagedResponse<ForumResponse> getForumsPaged(
             String search, String type, String authorId, String electionId,
-            String sort, int page, int size, JWToken jwtInfo) {
+            String sortBy, Pageable pageable, JWToken jwtInfo) {
 
-        String searchParam   = (search     != null && !search.isBlank())     ? search.trim() : null;
-        String typeParam     = (type       != null && !type.isBlank())       ? type           : null;
-        String electionParam = (electionId != null && !electionId.isBlank()) ? electionId     : null;
-        UUID   authorUuid    = null;
+        String searchParam = (search != null && !search.isBlank()) ? search.trim() : null;
+        String typeParam = (type != null && !type.isBlank()) ? type : null;
+        String electionParam = (electionId != null && !electionId.isBlank()) ? electionId : null;
+        UUID authorUuid = null;
         if (authorId != null && !authorId.isBlank()) {
             try { authorUuid = UUID.fromString(authorId); } catch (IllegalArgumentException ignored) {}
         }
 
-        List<Forum> page_ = forumRepository.findPaged(searchParam, typeParam, authorUuid, electionParam, sort, page, size);
-        long total        = forumRepository.countFiltered(searchParam, typeParam, authorUuid, electionParam);
+        List<Forum> forums = forumRepository.findPaged(searchParam, typeParam, authorUuid, electionParam, sortBy, pageable);
+        long total = forumRepository.countFiltered(searchParam, typeParam, authorUuid, electionParam);
 
-        List<ForumResponse> content = page_.stream()
+        List<ForumResponse> content = forums.stream()
                 .map(f -> toResponseWithLike(f, jwtInfo))
                 .toList();
 
-        return PagedResponse.of(content, page, size, total);
+        return PagedResponse.of(content, pageable.getPageNumber(), pageable.getPageSize(), total);
     }
 
     @Override

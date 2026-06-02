@@ -38,15 +38,20 @@ public class Party {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
+
     @Column(name = "name", nullable = false)
     private String name;
+
     @Column(name = "affiliation_id")
     private Long affiliationId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "election_id", nullable = false)
     private Election election;
+
     @Column(name = "elected", nullable = false)
     private boolean elected;
+    
     @Column(name = "national_votes")
     private Long nationalVotes;
 

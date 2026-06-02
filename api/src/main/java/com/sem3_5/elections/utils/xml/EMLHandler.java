@@ -33,7 +33,6 @@ import java.util.*;
  * In case an unknown tag or attribute is being processed this will be reported through standard error
  * <a href="https://en.wikipedia.org/wiki/Standard_streams">stream</a>.<br/>
  * <br/>
- * <i><b>NOTE: </b>There are some TODO's present that need fixing!</i>
  */
 public class EMLHandler extends DefaultHandler implements TagAndAttributeNames {
     private static final Logger log = LoggerFactory.getLogger(EMLHandler.class);

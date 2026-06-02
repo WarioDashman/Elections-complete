@@ -221,27 +221,3 @@ classDiagram
     Reply "1" --> "0..*" Report : subject of
     Reply "1" --> "0..*" Notification : triggers
 ```
-
-## Full System Class Diagram - May 25, 2026
-
-### Architecture Layers:
-
-**🔵 Core Election (7 classes)**
-- Election, Party, Candidate, Votes, Constituency, Municipality, PollingStation
-
-**🟢 User & Community (9 classes)**
-- Account, PartyFollow, Forum, Reply, Notification, Report, Question, PartyPosition, SavedNews
-
-**🟡 Data Enrichment (2 classes)**
-- WikidataCandidateCache, WikidataPartyCache
-
-### Key Features:
-✅ Mermaid v9.1.7 compatible
-✅ All relationships properly labeled
-✅ Real Votes class (not fake VotesPerParty)
-✅ Correct Candidate fields (elected, ranking, nationalVotes)
-✅ Removed non-existent fields (namePrefix, postalCode)
-✅ Added stationId to PollingStation
-✅ All discussion/follow features included
-✅ Data enrichment via Wikidata caching
-'@ | Set-Content "C:\Users\gswal\Documents\School\Semester 3 - Ronde 3\Team project\docs\class_diagram_full.md"

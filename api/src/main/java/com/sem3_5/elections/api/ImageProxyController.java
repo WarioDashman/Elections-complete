@@ -37,7 +37,7 @@ public class ImageProxyController {
             .build();
 
     private static final String USER_AGENT =
-            "ElectionsApp/1.0 (educational project; contact: student@hva.nl)";
+            "Democratie/1.0 (school project; contact: student@hva.nl)";
 
     private static final int MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
