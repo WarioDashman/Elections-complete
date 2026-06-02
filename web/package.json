@@ -10,6 +10,7 @@
     "build-development": "vite build --mode development",
     "start": "npx http-server -p ${PORT:-3000} ./dist",
     "preview": "vite preview",
+    "test": "vitest run",
     "test:unit": "vitest",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
