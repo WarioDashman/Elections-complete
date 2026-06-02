@@ -18,7 +18,7 @@ class ConstituencyVotesParserTests extends AbstractParserTests {
         createExpectedDataList(expectedDataList, "Telling_TK2023_kieskring_Haarlem-Partial-Copy.eml.xml");
         createExpectedDataList(expectedDataList, "Telling_TK2023_kieskring_Haarlem-Partial.eml.xml");
 
-        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023-Partial/Constituency")));
+        electionProcessor.parseResults("TK2023", com.sem3_5.elections.utils.PathUtils.getResourcePath("/%s".formatted("TK2023/Constituency")));
 
         compareMaps(expectedDataList, transformer.data);
         Set<Integer> usedResults = new HashSet<>();

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import PageHeroComponent from '@/components/PageHeroComponent.vue'
-import MapComponent from '@/components/MapComponent.vue'
+import MapComponent from '@/components/interactivemap/MapComponent.vue'
 
 const selectedYear = ref<number | string>(2023)
 const YEARS = [2023, 2021]
