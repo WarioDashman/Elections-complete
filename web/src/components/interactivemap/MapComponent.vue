@@ -14,7 +14,8 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
 import { onMounted, ref, watch } from 'vue'
-import type { FeatureCollection } from 'geojson'
+import { getConstituencyMap } from "@/services/mapService.ts"
+
 const props = defineProps<{ electionId: string }>()
 
 const mapContainer = ref<HTMLElement | null>(null)
@@ -65,19 +66,7 @@ async function loadMap() {
     }
 
     try {
-        const res = await fetch(
-            `${import.meta.env.VITE_API_URL}/map/constituencies?electionId=${props.electionId}`
-        )
-
-        if (!res.ok) {
-            throw new Error(`HTTP error: ${res.status}`)
-        }
-
-        const geojson: FeatureCollection = await res.json()
-
-        if (!geojson || geojson.type !== "FeatureCollection") {
-            throw new Error("Invalid GeoJSON response")
-        }
+        const geojson = await getConstituencyMap(props.electionId)
 
         // Init map only once
         if (!map) {
