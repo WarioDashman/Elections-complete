@@ -27,9 +27,6 @@ import lombok.RequiredArgsConstructor;
 /**
  * Implementation of {@link ForumService} providing forum business logic.
  */
-/**
- * Implementation of {@link ForumService} providing Forum business logic.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -58,16 +55,16 @@ public class ForumServiceImpl implements ForumService {
             String search, String type, String authorId, String electionId,
             String sortBy, Pageable pageable, JWToken jwtInfo) {
 
-        String searchParam   = (search     != null && !search.isBlank())     ? search.trim() : null;
-        String typeParam     = (type       != null && !type.isBlank())       ? type           : null;
-        String electionParam = (electionId != null && !electionId.isBlank()) ? electionId     : null;
-        UUID   authorUuid    = null;
+        String searchParam = (search != null && !search.isBlank()) ? search.trim() : null;
+        String typeParam = (type != null && !type.isBlank()) ? type : null;
+        String electionParam = (electionId != null && !electionId.isBlank()) ? electionId : null;
+        UUID authorUuid = null;
         if (authorId != null && !authorId.isBlank()) {
             try { authorUuid = UUID.fromString(authorId); } catch (IllegalArgumentException ignored) {}
         }
 
         List<Forum> forums = forumRepository.findPaged(searchParam, typeParam, authorUuid, electionParam, sortBy, pageable);
-        long total         = forumRepository.countFiltered(searchParam, typeParam, authorUuid, electionParam);
+        long total = forumRepository.countFiltered(searchParam, typeParam, authorUuid, electionParam);
 
         List<ForumResponse> content = forums.stream()
                 .map(f -> toResponseWithLike(f, jwtInfo))
