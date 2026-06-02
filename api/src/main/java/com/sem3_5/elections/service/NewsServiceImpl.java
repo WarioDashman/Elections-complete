@@ -35,7 +35,8 @@ import java.util.regex.Pattern;
 @Service
 public class NewsServiceImpl implements NewsService {
 
-    private static final Logger log = LoggerFactory.getLogger(NewsServiceImpl.class);
+    private static final Logger log        = LoggerFactory.getLogger(NewsServiceImpl.class);
+    private static final String USER_AGENT = "Democratie/1.0 (school project)";
 
     private static final List<String[]> FEEDS = List.of(
             new String[]{"https://feeds.nos.nl/nosnieuwspolitiek", "NOS Politiek"},
@@ -77,7 +78,7 @@ public class NewsServiceImpl implements NewsService {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build();

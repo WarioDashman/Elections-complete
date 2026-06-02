@@ -169,7 +169,7 @@ public class WikidataServiceImpl implements WikidataService {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Accept", "application/sparql-results+json")
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(45))
                     .GET()
                     .build();
@@ -268,7 +268,7 @@ public class WikidataServiceImpl implements WikidataService {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(WIKIPEDIA_API + title))
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build();
@@ -289,7 +289,7 @@ public class WikidataServiceImpl implements WikidataService {
                     + "&prop=extracts&explaintext=true&format=json";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build();
@@ -372,7 +372,7 @@ public class WikidataServiceImpl implements WikidataService {
     // ── Candidate lookup ───────────────────────────────────────────────────────
 
     private static final String SEARCH_API = "https://www.wikidata.org/w/api.php";
-    private static final String USER_AGENT  = "ElectionsApp/1.0 (educational project)";
+    private static final String USER_AGENT = "Democratie/1.0 (school project)";
 
     /** In-memory candidate cache — fast path within a single JVM run. */
     private final Map<String, WikidataCandidateInfo> candidateCache = new HashMap<>();

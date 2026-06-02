@@ -2,6 +2,8 @@ package com.sem3_5.elections.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+
 import com.sem3_5.elections.dto.ForumRequest;
 import com.sem3_5.elections.dto.ForumResponse;
 import com.sem3_5.elections.dto.LikeResponse;
@@ -28,15 +30,14 @@ public interface ForumService {
      * @param type       optional forum type filter
      * @param authorId   optional author UUID filter
      * @param electionId optional election ID filter
-     * @param sort       sort order: "newest" (default), "likes", or "replies"
-     * @param page       zero-based page number
-     * @param size       number of results per page
+     * @param sortBy     sort order: "newest" (default), "likes", or "replies"
+     * @param pageable   page number and page size (Spring Pageable from request params)
      * @param jwtInfo    the JWT of the requesting user, or {@code null} if unauthenticated
      * @return paged response containing forums and pagination metadata
      */
     PagedResponse<ForumResponse> getForumsPaged(
             String search, String type, String authorId, String electionId,
-            String sort, int page, int size, JWToken jwtInfo);
+            String sortBy, Pageable pageable, JWToken jwtInfo);
 
     /**
      * Returns the forum with the given ID, or {@code null} if not found.

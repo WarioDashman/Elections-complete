@@ -80,10 +80,10 @@ public class DebateServiceImpl extends AbstractTweedeKamerService implements Deb
     private String mapType(String soort) {
         if (soort == null) return "debat";
         String s = soort.toLowerCase();
-        if (s.contains("plenair"))                               return "plenair";
+        if (s.contains("plenair")) return "plenair";
         if (s.contains("commissie") || s.contains("wetgeving")) return "commissie";
-        if (s.contains("vragenuur"))                             return "vragenuur";
-        if (s.contains("stemming"))                              return "stemming";
+        if (s.contains("vragenuur")) return "vragenuur";
+        if (s.contains("stemming")) return "stemming";
         return "debat";
     }
 

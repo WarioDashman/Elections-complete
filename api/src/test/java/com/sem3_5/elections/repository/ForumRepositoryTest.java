@@ -12,6 +12,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -71,10 +73,11 @@ class ForumRepositoryTest {
         @Test
         @DisplayName("returns active forums when no filters are applied")
         void returnsActiveForumsWithNoFilters() {
-            when(forumRepository.findPaged(null, null, null, null, "newest", 0, 10))
+            Pageable pageable = PageRequest.of(0, 10);
+            when(forumRepository.findPaged(null, null, null, null, "newest", pageable))
                     .thenReturn(List.of(activeForum, secondForum));
 
-            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, 10);
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", pageable);
 
             assertAll("no-filter results",
                     () -> assertNotNull(result, "result must not be null"),
@@ -103,10 +106,10 @@ class ForumRepositoryTest {
                 case "TK2021" -> List.of(activeForum);
                 default       -> List.of();
             };
-            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq(electionId), any(), anyInt(), anyInt()))
+            when(forumRepository.findPaged(isNull(), isNull(), isNull(), eq(electionId), any(), any(Pageable.class)))
                     .thenReturn(stubbedResult);
 
-            List<Forum> result = forumRepository.findPaged(null, null, null, electionId, "newest", 0, 10);
+            List<Forum> result = forumRepository.findPaged(null, null, null, electionId, "newest", PageRequest.of(0, 10));
 
             assertEquals(expectedSize, result.size(),
                     () -> "electionId=" + electionId + " should yield " + expectedSize + " forum(s)");
@@ -123,10 +126,11 @@ class ForumRepositoryTest {
         void respectsPageSize(int pageSize) {
             List<Forum> all = List.of(activeForum, secondForum);
             List<Forum> paged = all.subList(0, Math.min(pageSize, all.size()));
-            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(0), eq(pageSize)))
+            Pageable pageable = PageRequest.of(0, pageSize);
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(pageable)))
                     .thenReturn(paged);
 
-            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 0, pageSize);
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", pageable);
 
             assertTrue(result.size() <= pageSize,
                     () -> "result size " + result.size() + " must not exceed pageSize " + pageSize);
@@ -136,10 +140,10 @@ class ForumRepositoryTest {
         @Test
         @DisplayName("returns only forums matching the search term")
         void returnsOnlyForumsMatchingSearchTerm() {
-            when(forumRepository.findPaged(eq("AOW"), any(), any(), any(), any(), anyInt(), anyInt()))
+            when(forumRepository.findPaged(eq("AOW"), any(), any(), any(), any(), any(Pageable.class)))
                     .thenReturn(List.of(activeForum));
 
-            List<Forum> result = forumRepository.findPaged("AOW", null, null, null, "newest", 0, 10);
+            List<Forum> result = forumRepository.findPaged("AOW", null, null, null, "newest", PageRequest.of(0, 10));
 
             assertAll("search filter",
                     () -> assertEquals(1, result.size(), "only one forum matches 'AOW'"),
@@ -152,10 +156,11 @@ class ForumRepositoryTest {
         @Test
         @DisplayName("returns an empty list when the requested page is beyond the last")
         void returnsEmptyListForOutOfRangePage() {
-            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(99), anyInt()))
+            Pageable pageable = PageRequest.of(99, 10);
+            when(forumRepository.findPaged(any(), any(), any(), any(), any(), eq(pageable)))
                     .thenReturn(List.of());
 
-            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", 99, 10);
+            List<Forum> result = forumRepository.findPaged(null, null, null, null, "newest", pageable);
 
             assertTrue(result.isEmpty(), () -> "page 99 should return no forums");
         }
@@ -165,10 +170,10 @@ class ForumRepositoryTest {
         @DisplayName("returns only forums created by the given author")
         void returnsOnlyForumsByGivenAuthor() {
             UUID authorId = UUID.randomUUID();
-            when(forumRepository.findPaged(isNull(), isNull(), eq(authorId), isNull(), any(), anyInt(), anyInt()))
+            when(forumRepository.findPaged(isNull(), isNull(), eq(authorId), isNull(), any(), any(Pageable.class)))
                     .thenReturn(List.of(activeForum));
 
-            List<Forum> result = forumRepository.findPaged(null, null, authorId, null, "newest", 0, 10);
+            List<Forum> result = forumRepository.findPaged(null, null, authorId, null, "newest", PageRequest.of(0, 10));
 
             assertEquals(1, result.size(), () -> "should return one forum for author " + authorId);
         }

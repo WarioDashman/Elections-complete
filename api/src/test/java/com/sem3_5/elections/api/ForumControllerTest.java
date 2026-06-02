@@ -17,6 +17,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -31,7 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * Unit tests for {@link ForumController}.
  *
- * The controller is created with a mocked {@link IForumService}, so no Spring
+ * The controller is created with a mocked {@link ForumService}, so no Spring
  * context is needed. We call the controller methods directly and check the
  * returned {@link ResponseEntity}. When the service returns null the controller
  * throws {@link ResourceNotFoundException}, which we test with assertThrows.
@@ -78,11 +80,11 @@ class ForumControllerTest {
         @DisplayName("returns 200 with paged response when forums exist")
         void returnsOkWithPagedResponse() {
             PagedResponse<ForumResponse> page = PagedResponse.of(List.of(sampleForum), 0, 10, 1L);
-            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
+            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), any(Pageable.class), any()))
                     .thenReturn(page);
 
             ResponseEntity<PagedResponse<ForumResponse>> response =
-                    forumController.getForums(null, null, null, null, "newest", 0, 10, null);
+                    forumController.getForums(null, null, null, null, "newest", PageRequest.of(0, 10), null);
 
             PagedResponse<ForumResponse> body = response.getBody();
             assertNotNull(body, "body must not be null");
@@ -98,11 +100,11 @@ class ForumControllerTest {
         @DisplayName("returns 200 with empty content when no forums exist")
         void returnsOkWithEmptyContentWhenNoForumsExist() {
             PagedResponse<ForumResponse> page = PagedResponse.of(List.of(), 0, 10, 0L);
-            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), anyInt(), anyInt(), any()))
+            when(forumService.getForumsPaged(any(), any(), any(), any(), any(), any(Pageable.class), any()))
                     .thenReturn(page);
 
             ResponseEntity<PagedResponse<ForumResponse>> response =
-                    forumController.getForums(null, null, null, null, "newest", 0, 10, null);
+                    forumController.getForums(null, null, null, null, "newest", PageRequest.of(0, 10), null);
 
             PagedResponse<ForumResponse> body = response.getBody();
             assertNotNull(body, "body must not be null");
@@ -118,16 +120,16 @@ class ForumControllerTest {
          *
          * @param sortOption the sort value passed as a query parameter
          */
-        @ParameterizedTest(name = "sort={0} returns 200")
+        @ParameterizedTest(name = "sortBy={0} returns 200")
         @ValueSource(strings = {"newest", "oldest", "replies", "likes"})
         @DisplayName("returns 200 for all supported sort options")
         void returnsOkForAllSupportedSortOptions(String sortOption) {
             PagedResponse<ForumResponse> page = PagedResponse.of(List.of(sampleForum), 0, 10, 1L);
-            when(forumService.getForumsPaged(any(), any(), any(), any(), eq(sortOption), anyInt(), anyInt(), any()))
+            when(forumService.getForumsPaged(any(), any(), any(), any(), eq(sortOption), any(Pageable.class), any()))
                     .thenReturn(page);
 
             ResponseEntity<PagedResponse<ForumResponse>> response =
-                    forumController.getForums(null, null, null, null, sortOption, 0, 10, null);
+                    forumController.getForums(null, null, null, null, sortOption, PageRequest.of(0, 10), null);
 
             assertEquals(HttpStatus.OK, response.getStatusCode(),
                     () -> "sort option \"" + sortOption + "\" should produce HTTP 200");
@@ -318,15 +320,6 @@ class ForumControllerTest {
 
     // helpers
 
-    /**
-     * Helper to build a ForumRequest with the given values.
-     *
-     * @param title       forum title
-     * @param description forum description
-     * @param type        forum type
-     * @param electionId  election the forum belongs to
-     * @return a filled ForumRequest
-     */
     private ForumRequest buildRequest(String title, String description, String type, String electionId) {
         ForumRequest r = new ForumRequest();
         r.setTitle(title);
