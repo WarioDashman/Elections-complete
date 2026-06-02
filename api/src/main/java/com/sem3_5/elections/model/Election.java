@@ -1,9 +1,11 @@
 package com.sem3_5.elections.model;
-  
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,34 +14,48 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
- 
- 
+
 /**
- * This will hold the information for one specific election.<br/>
- * <b>This class is by no means production ready! You need to alter it extensively!</b><br/>
- * Beside an ID, the election date and a list containing all the parties involved in this election, there
- * is a lot of data, directly or indirectly, missing!
- */
-/**
- * JPA entity representing a Election in the domain model.
+ * JPA entity representing a Dutch election (e.g. TK2023).
  */
 @Entity
+@Table(name = "elections")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 public class Election {
+
     @Id
+    @Column(name = "id", nullable = false)
     private String id;
+
+    @Column(name = "name")
     private String name;
+
+    @Column(name = "election_date")
     private LocalDate electionDate;
+
+    @Column(name = "election_category")
     private String electionCategory;
+
+    @Column(name = "number_of_seats")
     private Long numberOfSeats;
+
+    @Column(name = "preference_threshold")
     private Long preferenceThreshold;
+
+    @Column(name = "national_cast")
     private Long nationalCast;
+
+    @Column(name = "national_total_counted")
     private Long nationalTotalCounted;
+
+    @Column(name = "national_blank_votes")
     private Long nationalBlankVotes;
-    private Long nationalInvalidVotes; 
+
+    @Column(name = "national_invalid_votes")
+    private Long nationalInvalidVotes;
 
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Party> parties = new ArrayList<>();
@@ -49,64 +65,5 @@ public class Election {
 
     public Election(String id) {
         this.id = id;
-    }
-
-    public Candidate getCandidateByFirstNameAndLastName(String firstName, String lastName) {
-        if (firstName == null || lastName == null) return null;
-
-        String normalizedInputFirst = normalizeString(firstName);
-        String normalizedInputLast = normalizeString(lastName);
-
-        for (Party party : parties) {
-            for (Candidate candidate : party.getCandidates()) {
-                String normalizedCandidateFirst = normalizeString(candidate.getFirstName());
-                String normalizedCandidateLast = normalizeString(candidate.getLastName());
-
-                if (normalizedCandidateFirst.equalsIgnoreCase(normalizedInputFirst)
-                        && normalizedCandidateLast.equalsIgnoreCase(normalizedInputLast)) {
-                    return candidate;
-                }
-            }
-        }
-        return null;
-    }
-
-    private String normalizeString(String input) {
-        if (input == null) return "";
-
-        String normalized = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFD);
-
-        normalized = normalized.replaceAll("\\p{M}", "");
-
-        normalized = normalized.replaceAll("[^\\p{IsAlphabetic}]", "");
-
-        normalized = normalized.toLowerCase().trim();
-
-        return normalized;
-    }
-
-    public void addParty(Party party) {
-        parties.add(party);
-    }
- 
-    public Party getParty(String partyName) {
-        for (Party party : parties) {
-            if (partyName.equals(party.getName())) {
-                return party;
-            }
-        }
-        return null;
-    }
-
-    public Candidate getCandidateByShortCode(String shortCode) {
-        if (shortCode == null) return null;
-        for (Party party : parties) {
-            for (Candidate candidate : party.getCandidates()) {
-                if (shortCode.equals(candidate.getShortCode())) {
-                    return candidate;
-                }
-            }
-        }
-        return null;
     }
 }

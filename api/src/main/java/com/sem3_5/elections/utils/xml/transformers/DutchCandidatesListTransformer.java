@@ -50,7 +50,10 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String partyName = electionData.get(REGISTERED_NAME);
         String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
 
-        currentParty = election.getParty(partyName);
+        currentParty = election.getParties().stream()
+                .filter(p -> partyName.equals(p.getName()))
+                .findFirst()
+                .orElse(null);
 
         if (currentParty == null) {
             log.warn("Party not found in election, creating new entry: {}", partyName);
@@ -61,7 +64,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
                 currentParty.setAffiliationId(parseLongOrNull(affiliationIdStr));
             }
             currentParty = partyRepository.save(currentParty);
-            election.addParty(currentParty);
+            election.getParties().add(currentParty);
             return;
         }
 

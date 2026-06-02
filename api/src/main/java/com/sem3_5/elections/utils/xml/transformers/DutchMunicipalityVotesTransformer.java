@@ -78,7 +78,10 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             if (currentMunicipalityName == null) return;
 
             try {
-                Party party = election.getParty(partyName);
+                Party party = election.getParties().stream()
+                        .filter(p -> partyName.equals(p.getName()))
+                        .findFirst()
+                        .orElseThrow(NoSuchElementException::new);
                 currentParty = party;
                 String dedupeKey = currentMunicipalityName + ":" + partyName;
                 if (!savedMunicipalityPartyVoteKeys.contains(dedupeKey)) {
@@ -99,7 +102,10 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             if (stationId == null) return;
 
             try {
-                currentParty = election.getParty(partyName);
+                currentParty = election.getParties().stream()
+                        .filter(p -> partyName.equals(p.getName()))
+                        .findFirst()
+                        .orElseThrow(NoSuchElementException::new);
             } catch (NoSuchElementException e) {
                 log.warn("Party not found for polling station votes: {}", partyName);
                 currentParty = null;

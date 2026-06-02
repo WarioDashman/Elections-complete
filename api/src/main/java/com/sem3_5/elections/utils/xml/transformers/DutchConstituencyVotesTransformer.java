@@ -79,7 +79,10 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         }
 
         try {
-            Party party = election.getParty(partyName);
+            Party party = election.getParties().stream()
+                    .filter(p -> partyName.equals(p.getName()))
+                    .findFirst()
+                    .orElseThrow(NoSuchElementException::new);
             currentParty = party;
             String dedupeKey = constituencyName + ":" + partyName;
             if (!savedPartyVoteKeys.contains(dedupeKey)) {

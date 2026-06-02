@@ -43,7 +43,7 @@ public class DutchElectionServiceImpl implements DutchElectionService {
     @PostConstruct
     public void init() {
         try {
-            readResults("TK2023", "TK2023");
+            readResults("TK2023", "TK2023-Partial");
         } catch (Exception e) {
             log.warn("Failed to load election data during initialization: {}. " +
                     "Elections data will not be available until manually loaded or election data is found.",
@@ -73,7 +73,7 @@ public class DutchElectionServiceImpl implements DutchElectionService {
         if (candidateRepository.existsByElectionId(electionId)) {
             Election loaded = electionRepository.findById(electionId);
             if (loaded != null) {
-                partyRepository.findByElectionId(electionId).forEach(loaded::addParty);
+                partyRepository.findByElectionId(electionId).forEach(p -> loaded.getParties().add(p));
                 elections.put(electionId, loaded);
                 log.info("Election {} already in database — skipping XML import", electionId);
                 return loaded;

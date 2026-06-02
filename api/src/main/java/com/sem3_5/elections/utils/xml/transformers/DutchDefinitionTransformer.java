@@ -91,7 +91,7 @@ public class DutchDefinitionTransformer implements DefinitionTransformer, TagAnd
                     p.setElection(election);
                     return partyRepository.save(p);
                 });
-        election.addParty(party);
+        election.getParties().add(party);
     }
 
     private Long parseLongOrNull(String value) {

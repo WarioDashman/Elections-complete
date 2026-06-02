@@ -42,7 +42,11 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
         Party party;
         try {
-            party = election.getParty(electionData.get(REGISTERED_NAME));
+            String registeredName = electionData.get(REGISTERED_NAME);
+            party = election.getParties().stream()
+                    .filter(p -> registeredName.equals(p.getName()))
+                    .findFirst()
+                    .orElseThrow(NoSuchElementException::new);
         } catch (NoSuchElementException e) {
             return;
         }
@@ -57,10 +61,14 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
         String firstName = electionData.get(FIRST_NAME);
         String lastName = electionData.get(LAST_NAME);
 
-        Candidate candidate = election.getCandidateByFirstNameAndLastName(
-            firstName != null ? firstName.trim() : null,
-            lastName != null ? lastName.trim() : null
-        );
+        String normalizedFirst = normalizeString(firstName != null ? firstName.trim() : null);
+        String normalizedLast  = normalizeString(lastName  != null ? lastName.trim()  : null);
+        Candidate candidate = election.getParties().stream()
+                .flatMap(p -> p.getCandidates().stream())
+                .filter(c -> normalizeString(c.getFirstName()).equalsIgnoreCase(normalizedFirst)
+                          && normalizeString(c.getLastName()).equalsIgnoreCase(normalizedLast))
+                .findFirst()
+                .orElse(null);
 
         if (candidate == null) {
             log.warn("Candidate not found: " + firstName + " " + lastName);
@@ -88,6 +96,14 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
     @Override
     public void registerMetadata(boolean aggregated, Map<String, String> electionData) {
         // No implementation needed for result metadata
+    }
+
+    private static String normalizeString(String input) {
+        if (input == null) return "";
+        String normalized = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFD);
+        normalized = normalized.replaceAll("\\p{M}", "");
+        normalized = normalized.replaceAll("[^\\p{IsAlphabetic}]", "");
+        return normalized.toLowerCase().trim();
     }
 
     private Long parseLongOrNull(String value) {

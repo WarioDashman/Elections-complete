@@ -48,7 +48,10 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         String partyName = electionData.get(REGISTERED_NAME);
         if (partyName != null) {
             try {
-                currentParty = election.getParty(partyName);
+                currentParty = election.getParties().stream()
+                        .filter(p -> partyName.equals(p.getName()))
+                        .findFirst()
+                        .orElseThrow(NoSuchElementException::new);
             } catch (NoSuchElementException e) {
                 log.warn("Party not found for national votes: {}", partyName);
                 currentParty = null;
