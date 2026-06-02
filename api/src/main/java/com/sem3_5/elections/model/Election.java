@@ -1,6 +1,5 @@
 package com.sem3_5.elections.model;
   
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -44,7 +43,6 @@ public class Election {
     private Long nationalInvalidVotes; 
 
     @Transient
-    @OneToMany(fetch = FetchType.LAZY)
     private final List<Party> parties = new ArrayList<>();
 
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
