@@ -12,8 +12,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -139,7 +143,7 @@ class ConstituencyControllerTest {
                 .name("Amsterdam")
                 .build();
 
-        when(constituencyService.getByElectionId("TK2023"))
+        when(constituencyService.getByElectionId(eq("TK2023"), any(Pageable.class)))
                 .thenReturn(List.of(c));
 
         when(constituencyMapper.toResponseList(List.of(c)))
@@ -150,6 +154,6 @@ class ConstituencyControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Amsterdam"));
 
-        verify(constituencyService).getByElectionId("TK2023");
+        verify(constituencyService).getByElectionId(eq("TK2023"), any(Pageable.class));
     }
 }
