@@ -72,7 +72,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         // so the duplicate-check in registerCandidate works correctly on restart.
         if (currentParty.getCandidates().isEmpty()) {
             List<com.sem3_5.elections.model.Candidate> existing = candidateRepository.findByPartyId(currentParty.getId());
-            existing.forEach(currentParty::addCandidate);
+            existing.forEach(currentParty.getCandidates()::add);
         }
 
         if (affiliationIdStr != null) {
@@ -93,7 +93,9 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
 
 
         // Skip if this candidate was already saved from a duplicate file
-        if (currentParty.getCandidateByListPosition(candidateId) != null) return;
+        boolean alreadyExists = currentParty.getCandidates().stream()
+                .anyMatch(c -> candidateId.equals(c.getListPosition()));
+        if (alreadyExists) return;
 
         Candidate candidate = new Candidate();
         candidate.setElection(election);
@@ -115,7 +117,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         if (!pendingCandidates.isEmpty()) {
             List<Candidate> saved = candidateRepository.saveAll(pendingCandidates);
             for (int i = 0; i < saved.size(); i++) {
-                pendingCandidateParties.get(i).addCandidate(saved.get(i));
+                pendingCandidateParties.get(i).getCandidates().add(saved.get(i));
             }
             pendingCandidates.clear();
             pendingCandidateParties.clear();

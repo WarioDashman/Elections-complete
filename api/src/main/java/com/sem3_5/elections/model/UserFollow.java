@@ -1,6 +1,7 @@
 package com.sem3_5.elections.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class UserFollow {
 
     @Id
@@ -34,11 +36,6 @@ public class UserFollow {
     private Account following;
 
     private LocalDateTime createdAt;
-
-    public UserFollow(Account follower, Account following) {
-        this.follower = follower;
-        this.following = following;
-    }
 
     @PrePersist
     protected void onCreate() {

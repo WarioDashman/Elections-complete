@@ -27,12 +27,15 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PollingStation {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", unique = true, nullable = false)
     private Long id;
+
     @Column(name = "station_id", nullable = false)
     private String stationId;
+    
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "election_id", nullable = false)

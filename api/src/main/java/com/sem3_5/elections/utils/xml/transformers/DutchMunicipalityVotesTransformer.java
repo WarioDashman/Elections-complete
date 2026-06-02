@@ -142,7 +142,10 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
         String votesStr = electionData.get(VALID_VOTES);
         if (votesStr == null) return;
 
-        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
+        Candidate candidate = currentParty.getCandidates().stream()
+                .filter(c -> candidateId.equals(c.getListPosition()))
+                .findFirst()
+                .orElse(null);
         if (candidate == null) {
             log.warn("Candidate not found at list position {} for party {}", candidateId, currentParty.getName());
             return;

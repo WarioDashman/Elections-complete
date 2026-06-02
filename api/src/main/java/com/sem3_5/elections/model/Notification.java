@@ -1,6 +1,7 @@
 package com.sem3_5.elections.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class Notification {
 
     @Id
@@ -51,17 +53,6 @@ public class Notification {
     private boolean read = false;
 
     private LocalDateTime createdAt;
-
-    public Notification(Account account, String type, String title, String body,
-                        Party party, String partyName, Forum forum) {
-        this.account = account;
-        this.type = type;
-        this.title = title;
-        this.body = body;
-        this.party = party;
-        this.partyName = partyName;
-        this.forum = forum;
-    }
 
     @PrePersist
     protected void onCreate() {

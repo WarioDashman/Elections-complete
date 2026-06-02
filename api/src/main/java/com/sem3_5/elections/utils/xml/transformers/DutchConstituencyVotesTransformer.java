@@ -110,7 +110,10 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
         if (constituencyId == null || votesStr == null) return;
 
-        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
+        Candidate candidate = currentParty.getCandidates().stream()
+                .filter(c -> candidateId.equals(c.getListPosition()))
+                .findFirst()
+                .orElse(null);
         if (candidate == null) return;
 
         Long voteCount = parseLongOrNull(votesStr);

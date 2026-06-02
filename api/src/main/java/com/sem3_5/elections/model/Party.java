@@ -65,24 +65,4 @@ public class Party {
     @Transient
     private Map<String, Long> votesPerConstituency = new HashMap<>();
 
-    public void addVotes(String constituencyId, Long votes) {
-        votesPerConstituency.merge(constituencyId, votes, (a, b) -> a + b);
-    }
-
-    public void addCandidate(Candidate candidate) {
-        candidates.add(candidate);
-    }
-
-    public List<Candidate> getCandidates() {
-        return new ArrayList<>(this.candidates);
-    }
-
-    public Candidate getCandidateByListPosition(Long position) {
-        for (Candidate candidate : candidates) {
-            if (position.equals(candidate.getListPosition())) {
-                return candidate;
-            }
-        }
-        return null;
-    }
 }

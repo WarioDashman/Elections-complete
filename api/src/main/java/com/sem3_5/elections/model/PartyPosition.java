@@ -17,9 +17,6 @@ import lombok.Setter;
 /**
  * Represents a political party's stance on a specific question in the voting guide.
  */
-/**
- * JPA entity representing a PartyPosition in the domain model.
- */
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -39,15 +36,10 @@ public class PartyPosition {
     @JoinColumn(name = "question_id")
     private Question question;
 
-    /**
-     * Proper FK to the Party entity. May be null if election data is not yet loaded
-     * when the voting guide is seeded; the partyName field is used as a fallback.
-     */
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "party_id")
     private Party party;
 
-    /** Denormalized name used for display and as fallback when party FK is null. */
     private String partyName;
 
     @Enumerated(EnumType.STRING)

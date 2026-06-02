@@ -91,7 +91,10 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
 
         Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
 
-        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
+        Candidate candidate = currentParty.getCandidates().stream()
+                .filter(c -> candidateId.equals(c.getListPosition()))
+                .findFirst()
+                .orElse(null);
         if (candidate == null || candidate.getShortCode() != null) return; // already processed
 
         candidate.setShortCode(shortCode);

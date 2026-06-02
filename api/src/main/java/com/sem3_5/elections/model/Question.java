@@ -12,9 +12,6 @@ import lombok.Setter;
 /**
  * A political statement that users can agree or disagree with in the voting guide.
  */
-/**
- * JPA entity representing a Question in the domain model.
- */
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
