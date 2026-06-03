@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import PageHeroComponent from '@/components/PageHeroComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import { getPeilingen } from '@/services/peilingenService'
 import type { PeilingenData, ElectionPolls } from '@/services/peilingenService'
 
@@ -96,10 +97,7 @@ function formatDate(iso: string) {
 
   <div class="w-full max-w-5xl mx-auto px-6 py-10 flex flex-col gap-10">
 
-    <div v-if="loading" class="flex items-center justify-center py-20 text-[var(--color-text-muted)] gap-3">
-      <i class="fas fa-spinner fa-spin" />
-      <span class="text-sm">Peilingen laden…</span>
-    </div>
+    <LoadingComponent v-if="loading" size="lg" message="Peilingen laden…" />
 
     <div v-else-if="error" class="bg-[var(--color-error-bg)] border border-[var(--danger-border)] rounded-xl p-6 text-[var(--color-error-text)] text-sm text-center">
       <i class="fas fa-circle-exclamation mr-2" />
