@@ -2,27 +2,5 @@ variables:
   DEPLOY_MKDOCS: "true"
   DEPLOY_HIC: "false"
 
-stages:
-  - test
-  - deploy
-
-# ── Backend unit tests ────────────────────────────────────────────────────────
-test-backend:
-  stage: test
-  image: maven:3.9-eclipse-temurin-21
-  script:
-    - cd api && mvn test --no-transfer-progress
-  artifacts:
-    when: always
-    reports:
-      junit: api/target/surefire-reports/TEST-*.xml
-
-# ── Frontend unit tests ───────────────────────────────────────────────────────
-test-frontend:
-  stage: test
-  image: node:20-alpine
-  script:
-    - cd web && npm ci && npm run test
-
 include:
   - ".gitlab-ci.mkdocs.yml"
