@@ -40,6 +40,7 @@ public class Candidate {
     private Long listPosition;
     private String initials;
     private String firstName;
+    private String namePrefix;   // tussenvoegsel, e.g. "van", "de", "van der"
     private String lastName;
     private String gender;
     private String locality;

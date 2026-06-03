@@ -110,6 +110,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         candidate.setListPosition(candidateId); // position on the party list, e.g. 1
         candidate.setInitials(electionData.get(NAME_LINE));          // e.g. "D." or "S.T.M."
         candidate.setFirstName(electionData.get(FIRST_NAME));
+        candidate.setNamePrefix(electionData.get(NAME_PREFIX));      // e.g. "van", "de", "van der"
         candidate.setLastName(electionData.get(LAST_NAME));
         candidate.setGender(gender != null ? gender : "male");        // only "female" is explicitly stated in the XML
         candidate.setLocality(electionData.get(LOCALITY_NAME));      // qualifying address city
