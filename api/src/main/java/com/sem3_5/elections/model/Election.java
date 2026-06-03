@@ -1,5 +1,6 @@
 package com.sem3_5.elections.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -57,18 +58,27 @@ public class Election {
     @Column(name = "national_invalid_votes")
     private Long nationalInvalidVotes;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Party> parties = new ArrayList<>();
 
+    @JsonIgnore
+    @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
+    private List<Candidate> candidates = new ArrayList<>();
+
+    @JsonIgnore
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Constituency> constituencies = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Municipality> municipalities = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<PollingStation> pollingStations = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "election", fetch = FetchType.LAZY)
     private List<Forum> forums = new ArrayList<>();
 
