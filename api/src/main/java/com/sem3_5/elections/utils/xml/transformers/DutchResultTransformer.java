@@ -38,11 +38,21 @@ public class DutchResultTransformer implements VotesTransformer, TagAndAttribute
         this.candidateRepository = candidateRepository;
     }
 
+    private Party lookupParty(Map<String, String> electionData) {
+        Long affiliationId = parseLongOrNull(electionData.get(AFFILIATION_IDENTIFIER_ID));
+        if (affiliationId != null) {
+            try {
+                return election.getPartyByAffiliationId(affiliationId);
+            } catch (NoSuchElementException ignored) {}
+        }
+        return election.getParty(electionData.get(REGISTERED_NAME));
+    }
+
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
         Party party;
         try {
-            party = election.getParty(electionData.get(REGISTERED_NAME));
+            party = lookupParty(electionData);
         } catch (NoSuchElementException e) {
             return;
         }
