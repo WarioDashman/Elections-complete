@@ -65,11 +65,20 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
         this.votesRepository = votesRepository;
     }
 
+    private Party lookupParty(Map<String, String> electionData) {
+        Long affiliationId = parseLongOrNull(electionData.get(AFFILIATION_IDENTIFIER_ID));
+        if (affiliationId != null) {
+            try {
+                return election.getPartyByAffiliationId(affiliationId);
+            } catch (NoSuchElementException ignored) {}
+        }
+        return election.getParty(electionData.get(REGISTERED_NAME));
+    }
+
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
-        String partyName = electionData.get(REGISTERED_NAME);
         String votesStr = electionData.get(VALID_VOTES);
-        if (partyName == null || votesStr == null) return;
+        if (votesStr == null) return;
 
         Long voteCount = parseLongOrNull(votesStr);
         if (voteCount == null) return;
@@ -78,9 +87,10 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             if (currentMunicipalityName == null) return;
 
             try {
-                Party party = election.getParty(partyName);
+                Party party = lookupParty(electionData);
                 currentParty = party;
-                String dedupeKey = currentMunicipalityName + ":" + partyName;
+                String partyKey = party.getAffiliationId() != null ? String.valueOf(party.getAffiliationId()) : party.getName();
+                String dedupeKey = currentMunicipalityName + ":" + partyKey;
                 if (!savedMunicipalityPartyVoteKeys.contains(dedupeKey)) {
                     savedMunicipalityPartyVoteKeys.add(dedupeKey);
                     Votes votes = new Votes();
@@ -90,7 +100,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
                     pendingVotes.add(votes);
                 }
             } catch (NoSuchElementException e) {
-                log.warn("Party not found for municipality votes: {}", partyName);
+                log.warn("Party not found for municipality votes: {}", electionData.get(REGISTERED_NAME));
                 currentParty = null;
             }
         } else {
@@ -99,9 +109,9 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
             if (stationId == null) return;
 
             try {
-                currentParty = election.getParty(partyName);
+                currentParty = lookupParty(electionData);
             } catch (NoSuchElementException e) {
-                log.warn("Party not found for polling station votes: {}", partyName);
+                log.warn("Party not found for polling station votes: {}", electionData.get(REGISTERED_NAME));
                 currentParty = null;
                 return;
             }
@@ -138,7 +148,7 @@ public class DutchMunicipalityVotesTransformer implements VotesTransformer, TagA
 
         Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
         if (candidate == null) {
-            log.warn("Candidate not found at list position {} for party {}", candidateId, currentParty.getName());
+            log.debug("Candidate not found at list position {} for party {}", candidateId, currentParty.getName());
             return;
         }
 
