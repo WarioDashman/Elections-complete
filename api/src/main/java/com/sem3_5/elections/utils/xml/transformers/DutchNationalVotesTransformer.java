@@ -46,9 +46,18 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         // Track current party for both aggregated and non-aggregated so registerCandidateVotes
         // can look up candidates by party + list position when shortCode is not yet set.
         String partyName = electionData.get(REGISTERED_NAME);
-        if (partyName != null) {
+        Long affiliationId = parseLongOrNull(electionData.get(AFFILIATION_IDENTIFIER_ID));
+        if (affiliationId != null || partyName != null) {
             try {
-                currentParty = election.getParty(partyName);
+                if (affiliationId != null) {
+                    try {
+                        currentParty = election.getPartyByAffiliationId(affiliationId);
+                    } catch (NoSuchElementException ignored) {
+                        currentParty = election.getParty(partyName);
+                    }
+                } else {
+                    currentParty = election.getParty(partyName);
+                }
             } catch (NoSuchElementException e) {
                 log.warn("Party not found for national votes: {}", partyName);
                 currentParty = null;
