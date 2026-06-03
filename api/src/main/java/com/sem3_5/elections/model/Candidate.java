@@ -1,7 +1,11 @@
 package com.sem3_5.elections.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Currently a very minimal set of information is being tracked for each candidate.
@@ -38,4 +42,8 @@ public class Candidate {
     private Long ranking;
     private String shortCode;
     private Long nationalVotes;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "candidate", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 }
