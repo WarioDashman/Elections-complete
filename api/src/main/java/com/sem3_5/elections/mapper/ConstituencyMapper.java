@@ -11,9 +11,6 @@ import com.sem3_5.elections.model.Constituency;
 /**
  * Mapper that converts between Constituency JPA entities and their DTOs.
  */
-/**
- * Mapper that converts between Constituency JPA entities and their DTOs.
- */
 @Mapper(componentModel = "spring")
 public interface ConstituencyMapper {
 

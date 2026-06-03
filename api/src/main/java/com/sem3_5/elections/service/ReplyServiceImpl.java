@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sem3_5.elections.dto.LikeResponse;
 import com.sem3_5.elections.dto.ReplyRequest;
+import com.sem3_5.elections.exceptions.ResourceNotFoundException;
+import com.sem3_5.elections.exceptions.UnAuthorizedException;
 import com.sem3_5.elections.dto.ReplyResponse;
 import com.sem3_5.elections.mapper.ReplyMapper;
 import com.sem3_5.elections.model.Account;
@@ -49,19 +51,20 @@ public class ReplyServiceImpl implements ReplyService {
     @Transactional(readOnly = true)
     public ReplyResponse getReplyById(String id) {
         Reply reply = replyRepository.findById(id);
-        if (reply == null || reply.isDeleted() || reply.getReported() >= 4) return null;
+        if (reply == null || reply.isDeleted() || reply.getReported() >= 4)
+            throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
         return replyMapper.toResponse(reply);
     }
 
     @Override
     public ReplyResponse createReply(ReplyRequest request, JWToken jwtInfo) {
-        if (jwtInfo.getAccountId() == null) return null;
+        if (jwtInfo.getAccountId() == null) throw new UnAuthorizedException("Not authenticated.");
 
         Account author = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (author == null) return null;
+        if (author == null) throw new UnAuthorizedException("Account not found.");
 
         Forum forum = forumRepository.findById(String.valueOf(request.getForumId()));
-        if (forum == null) return null;
+        if (forum == null) throw new ResourceNotFoundException("Forum niet gevonden: " + request.getForumId());
 
         Reply reply = replyMapper.toEntity(request, forum);
         reply.setAuthor(author);
@@ -91,7 +94,7 @@ public class ReplyServiceImpl implements ReplyService {
     @Override
     public ReplyResponse updateReply(String id, ReplyRequest request, JWToken jwtInfo) {
         Reply reply = replyRepository.findById(id);
-        if (reply == null) return null;
+        if (reply == null) throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
 
         if (jwtInfo.getAccountId().equals(reply.getAuthor().getId()) || jwtInfo.isAdmin()) {
             reply.setContent(request.getContent());
@@ -102,7 +105,7 @@ public class ReplyServiceImpl implements ReplyService {
     @Override
     public ReplyResponse deleteReply(String id, JWToken jwtInfo) {
         Reply reply = replyRepository.findById(id);
-        if (reply == null) return null;
+        if (reply == null) throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
 
         if (jwtInfo.isAdmin()) {
             replyRepository.deleteById(id);
@@ -116,10 +119,11 @@ public class ReplyServiceImpl implements ReplyService {
     @Override
     public LikeResponse toggleLike(String id, JWToken jwtInfo) {
         Reply reply = replyRepository.findById(id);
-        if (reply == null || reply.isDeleted()) return null;
+        if (reply == null || reply.isDeleted())
+            throw new ResourceNotFoundException("Reactie niet gevonden: " + id);
 
         Account account = accountRepository.findById(jwtInfo.getAccountId().toString());
-        if (account == null) return null;
+        if (account == null) throw new UnAuthorizedException("Account not found.");
 
         UUID accountId = jwtInfo.getAccountId();
         boolean alreadyLiked = reply.getLikedBy().stream()

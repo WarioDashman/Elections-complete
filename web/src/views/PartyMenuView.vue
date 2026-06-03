@@ -4,6 +4,7 @@ import PageHeroComponent from '@/components/PageHeroComponent.vue'
 import SearchInputComponent from '@/components/SearchInputComponent.vue'
 import PartyCard from '@/components/parties/PartyCard.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import { usePartyStore } from '@/stores/partyStore'
 import { getFractieByAfkorting } from '@/services/fractieService'
 import type { Party, Fractie } from '@/types'
@@ -95,8 +96,8 @@ const visibleParties = computed(() => {
   </div>
 
   <!-- States -->
-  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
-    <AlertBannerComponent variant="loading" message="Partijen laden…" />
+  <div v-if="loading" class="max-w-6xl mx-auto px-6">
+    <LoadingComponent size="lg" message="Partijen laden…" />
   </div>
   <div v-else-if="error" class="max-w-6xl mx-auto px-6">
     <AlertBannerComponent variant="error" :message="error" />

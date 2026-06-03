@@ -37,8 +37,7 @@
                 class="border border-[var(--input-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-heading)] bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-text)]/20 focus:border-[var(--input-border-focus)] transition-colors"
             >
                 <option value="" disabled>Kies een verkiezingsjaar</option>
-                <option value="TK2023">TK2023</option>
-                <option value="TK2021">TK2021</option>
+                <option v-for="year in ELECTION_YEARS" :key="year" :value="`TK${year}`">TK{{ year }}</option>
             </select>
             <p v-if="errors.electionYear" class="text-xs text-red-500">{{ errors.electionYear }}</p>
         </div>
@@ -85,6 +84,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { usePartyStore } from '@/stores/partyStore'
+import { ELECTION_YEARS } from '@/utils/constants'
 import ForumCreateActionsComponent from './ForumCreateActionsComponent.vue'
 
 defineProps<{

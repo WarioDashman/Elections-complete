@@ -10,33 +10,25 @@ import com.sem3_5.elections.model.Party;
 import com.sem3_5.elections.service.WikidataPartyInfo;
 
 /**
- * A Mapper that is responsible for converting Party entities to PartyResponse DTOs. It uses MapStruct to generate the implementation of the mapping methods. 
- * The toEnrichedResponse method is a custom mapping method that takes a Party entity and a WikidataPartyInfo object and returns a PartyResponse DTO with all the 
- * information from both objects.
- */
-
-
-/**
  * Mapper that converts between Party JPA entities and their DTOs.
+ * Wikidata fields are now stored directly on the Party model and mapped automatically.
+ * The {@link #toEnrichedResponse} fallback is kept for backwards compatibility with
+ * the Wikidata service enrichment flow.
  */
 @Mapper(componentModel = "spring")
 public interface PartyMapper {
 
     @Mapping(target = "electionId", source = "election.id")
-    @Mapping(target = "logoUrl", ignore = true)
-    @Mapping(target = "websiteUrl", ignore = true)
-    @Mapping(target = "description", ignore = true)
-    @Mapping(target = "ideologies", ignore = true)
-    @Mapping(target = "politicalPosition", ignore = true)
-    @Mapping(target = "foundingYear", ignore = true)
-    @Mapping(target = "leader", ignore = true)
-    @Mapping(target = "headquarters", ignore = true)
-    @Mapping(target = "historyText", ignore = true)
-    @Mapping(target = "wikipediaUrl", ignore = true)
+    @Mapping(target = "ideologies", source = "ideologies")
     PartyResponse toResponse(Party party);
 
     List<PartyResponse> toResponseList(List<Party> parties);
 
+    /**
+     * Builds a response by merging model data with a {@link WikidataPartyInfo}.
+     * Model fields take precedence — Wikidata info is used as fallback for any
+     * fields not yet populated in the database.
+     */
     default PartyResponse toEnrichedResponse(Party party, WikidataPartyInfo info) {
         return PartyResponse.builder()
                 .id(party.getId())
@@ -45,16 +37,16 @@ public interface PartyMapper {
                 .electionId(party.getElection() != null ? party.getElection().getId() : null)
                 .elected(party.isElected())
                 .nationalVotes(party.getNationalVotes())
-                .logoUrl(info.logoUrl())
-                .websiteUrl(info.websiteUrl())
-                .description(info.description())
-                .ideologies(info.ideologies())
-                .politicalPosition(info.politicalPosition())
-                .foundingYear(info.foundingYear())
-                .leader(info.leader())
-                .headquarters(info.headquarters())
-                .historyText(info.historyText())
-                .wikipediaUrl(info.wikipediaUrl())
+                .logoUrl(party.getLogoUrl()             != null ? party.getLogoUrl()             : info.logoUrl())
+                .websiteUrl(party.getWebsiteUrl()       != null ? party.getWebsiteUrl()           : info.websiteUrl())
+                .description(party.getDescription()     != null ? party.getDescription()          : info.description())
+                .ideologies(!party.getIdeologies().isEmpty() ? party.getIdeologies()              : info.ideologies())
+                .politicalPosition(party.getPoliticalPosition() != null ? party.getPoliticalPosition() : info.politicalPosition())
+                .foundingYear(party.getFoundingYear()   != null ? party.getFoundingYear()         : info.foundingYear())
+                .leader(party.getLeader()               != null ? party.getLeader()               : info.leader())
+                .headquarters(party.getHeadquarters()   != null ? party.getHeadquarters()         : info.headquarters())
+                .historyText(party.getHistoryText()     != null ? party.getHistoryText()          : info.historyText())
+                .wikipediaUrl(party.getWikipediaUrl()   != null ? party.getWikipediaUrl()         : info.wikipediaUrl())
                 .build();
     }
 }

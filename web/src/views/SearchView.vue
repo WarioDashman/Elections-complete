@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useNewsStore } from '@/stores/newsStore'
 import { useForumStore } from '@/stores/forumStore'
 import { usePartyStore } from '@/stores/partyStore'
+import { useCandidateStore } from '@/stores/candidateStore'
 import { formatDate, formatDateLong, imageProxyUrl } from '@/utils/formatters'
 
 const route = useRoute()
@@ -11,6 +12,7 @@ const router = useRouter()
 const newsStore = useNewsStore()
 const forumStore = useForumStore()
 const partyStore = usePartyStore()
+const candidateStore = useCandidateStore()
 
 const query = ref((route.query.q as string) ?? '')
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -27,11 +29,35 @@ onMounted(() => {
   inputRef.value?.focus()
   newsStore.fetchArticles()
   partyStore.fetchParties('TK2023')
+  candidateStore.fetchAllCandidates('TK2023')
   if (query.value.trim()) forumStore.applyFilters({ search: query.value.trim() })
 })
 
 const q = computed(() => query.value.trim().toLowerCase())
 const hasQuery = computed(() => q.value.length >= 2)
+
+const CANDIDATE_PAGE_SIZE = 4
+const visibleCandidateCount = ref(CANDIDATE_PAGE_SIZE)
+
+// Reset pagination whenever the search query changes
+watch(q, () => { visibleCandidateCount.value = CANDIDATE_PAGE_SIZE })
+
+const allCandidateResults = computed(() => {
+  if (!hasQuery.value) return []
+  return candidateStore.getCandidates('TK2023')
+    .filter((c) => {
+      const fullName = `${c.firstName ?? ''} ${c.lastName ?? ''}`.toLowerCase()
+      return fullName.includes(q.value) || c.partyName?.toLowerCase().includes(q.value)
+    })
+})
+
+const candidateResults = computed(() =>
+  allCandidateResults.value.slice(0, visibleCandidateCount.value)
+)
+
+function loadMoreCandidates() {
+  visibleCandidateCount.value += CANDIDATE_PAGE_SIZE
+}
 
 const partyResults = computed(() => {
   if (!hasQuery.value) return []
@@ -61,7 +87,7 @@ const forumResults = computed(() => {
 })
 
 const totalResults = computed(() =>
-  partyResults.value.length + newsResults.value.length + forumResults.value.length
+  allCandidateResults.value.length + partyResults.value.length + newsResults.value.length + forumResults.value.length
 )
 </script>
 
@@ -101,6 +127,44 @@ const totalResults = computed(() =>
       <p class="text-[var(--color-text-muted)] text-sm mt-1">Probeer een andere zoekterm.</p>
     </div>
 
+    <!-- Kandidaten -->
+    <section v-if="allCandidateResults.length">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] mb-4 flex items-center gap-2">
+        <i class="fas fa-user text-[var(--primary-text)]" /> Kandidaten
+        <span class="ml-auto text-[var(--color-text-muted)] font-normal normal-case">{{ allCandidateResults.length }}</span>
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <RouterLink
+          v-for="candidate in candidateResults"
+          :key="candidate.id"
+          :to="{ name: 'CandidateDetail', params: { electionId: 'TK2023', id: candidate.id } }"
+          class="flex items-center gap-3 bg-[var(--surface-card)] rounded-xl px-4 py-3 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--primary-text)]/30 transition-all no-underline group"
+        >
+          <div class="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+            <span class="text-sm font-bold text-[var(--primary-text)]">{{ candidate.initials?.charAt(0) ?? '?' }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-[var(--color-heading)] truncate group-hover:text-[var(--primary-text)] transition-colors">
+              {{ candidate.firstName }} {{ candidate.lastName }}
+            </p>
+            <p class="text-xs text-[var(--color-text-muted)]">{{ candidate.partyName }}</p>
+          </div>
+          <i class="fas fa-chevron-right text-[var(--color-text-muted)] text-xs shrink-0" />
+        </RouterLink>
+      </div>
+      <button
+        v-if="visibleCandidateCount < allCandidateResults.length"
+        @click="loadMoreCandidates"
+        class="mt-3 w-full py-2.5 rounded-xl border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--primary-text)] hover:border-[var(--primary-text)]/30 hover:bg-[var(--surface-card)] transition-all"
+      >
+        <i class="fas fa-chevron-down text-xs mr-1.5" />
+        Meer laden
+        <span class="text-[var(--color-text-muted)] font-normal ml-1">
+          ({{ Math.min(CANDIDATE_PAGE_SIZE, allCandidateResults.length - visibleCandidateCount) }} van {{ allCandidateResults.length - visibleCandidateCount }} resterend)
+        </span>
+      </button>
+    </section>
+
     <!-- Partijen -->
     <section v-if="partyResults.length">
       <h2 class="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)] mb-4 flex items-center gap-2">
@@ -111,7 +175,7 @@ const totalResults = computed(() =>
         <RouterLink
           v-for="party in partyResults"
           :key="party.id"
-          :to="`/parties/${party.id}`"
+          :to="{ name: 'PartyDetail', params: { id: party.name } }"
           class="flex items-center gap-3 bg-[var(--surface-card)] rounded-xl px-4 py-3 border border-[var(--color-border)] shadow-sm hover:shadow-md hover:border-[var(--primary-text)]/30 transition-all no-underline group"
         >
           <div class="w-10 h-10 rounded-lg bg-[var(--surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0 overflow-hidden">

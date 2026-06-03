@@ -11,10 +11,10 @@ import {
 // ── Election years ────────────────────────────────────────────────────────────
 
 /** All available election years plus the "all years" option, for year-picker dropdowns. */
-export const ELECTION_YEARS_WITH_ALL: (number | string)[] = ['all', 2023, 2021]
+export const ELECTION_YEARS_WITH_ALL: (number | string)[] = ['all', 2025, 2023, 2021, 2017]
 
 /** Just the numeric election years, for loading data across all years. */
-export const ELECTION_YEARS: number[] = [2023, 2021]
+export const ELECTION_YEARS: number[] = [2025, 2023, 2021, 2017]
 
 // ── Forum ─────────────────────────────────────────────────────────────────────
 

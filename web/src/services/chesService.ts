@@ -17,7 +17,7 @@ export async function getNlChesParties(): Promise<ChesParty[]> {
  * the CHES party column, which uses the same standard Dutch abbreviations.
  */
 const DUTCH_NAME_TO_CHES: Record<string, string> = {
-  // Exact XML names (RegisteredName from Kiesraad EML files)
+  // ── TK2023 / TK2025 XML names ──────────────────────────────────────────────
   'vvd':                                                      'VVD',
   'pvv (partij voor de vrijheid)':                            'PVV',
   'groenlinks / partij van de arbeid (pvda)':                 'GL',
@@ -26,29 +26,39 @@ const DUTCH_NAME_TO_CHES: Record<string, string> = {
   'cda':                                                      'CDA',
   'bbb':                                                      'BBB',
   'bij1':                                                     'BIJ1',
-  // Full Dutch names (as may appear in other data sources)
+  'christenunie':                                             'CU',
+  'denk':                                                     'DENK',
+  'forum voor democratie':                                    'FvD',
+  'nieuw sociaal contract':                                   'NSC',
+  'nieuw sociaal contract (nsc)':                             'NSC',
+  'partij voor de dieren':                                    'PvdD',
+  'volt':                                                     'Volt',
+  'd66':                                                      'D66',
+  'ja21':                                                     'JA21',
+  // ── TK2017 / TK2021 XML names (full official names with abbreviation suffix) ─
+  'partij van de arbeid (p.v.d.a.)':                          'PvdA',
+  'democraten 66 (d66)':                                      'D66',
+  'groenlinks':                                               'GL',
+  // ── Bare abbreviations (TK2017 used short names in vote files) ────────────
+  'sp':                                                       'SP',
+  'pvv':                                                      'PVV',
+  'sgp':                                                      'SGP',
+  'pvda':                                                     'PvdA',
+  'cu':                                                       'CU',
+  'pvdd':                                                     'PvdD',
+  // ── Full Dutch names ────────────────────────────────────────────────────────
   'volkspartij voor vrijheid en democratie':                  'VVD',
   'partij voor de vrijheid':                                  'PVV',
-  // CHES 2024 has GL and PvdA as separate entries; GL-PvdA maps to GL (GroenLinks)
   'groenlinks-pvda':                                          'GL',
-  'groenlinks':                                               'GL',
   'partij van de arbeid':                                     'PvdA',
   'democraten 66':                                            'D66',
-  'd66':                                                      'D66',
   'christen-democratisch appèl':                              'CDA',
   'christen-democratisch appel':                              'CDA',
   'socialistische partij':                                    'SP',
-  'christenunie':                                             'CU',
-  'partij voor de dieren':                                    'PvdD',
   'staatkundig gereformeerde partij':                         'SGP',
-  'forum voor democratie':                                    'FvD',
-  'denk':                                                     'DENK',
   'volt nederland':                                           'Volt',
-  'volt':                                                     'Volt',
-  'ja21':                                                     'JA21',
   'boerburgerbeweging':                                       'BBB',
   'boer burger beweging':                                     'BBB',
-  'nieuw sociaal contract':                                   'NSC',
 }
 
 /**
@@ -79,12 +89,17 @@ export function findChesByDutchName(
   )
   if (containsMatch) return containsMatch
 
-  // 3. Word overlap ≥ 2 significant words
-  const nameWords = lower.split(/\s+/).filter((w) => w.length > 2)
+  // 3. Word overlap ≥ 2 significant words — stop words excluded to prevent
+  //    "Partij voor de Republiek" from matching PVV via shared filler words
+  const STOP_WORDS = new Set(['partij', 'voor', 'van', 'den', 'der', 'van', 'het', 'een', 'met', 'uit'])
+  const sig = (s: string) =>
+    s.split(/\s+/).filter((w) => w.length > 2 && !STOP_WORDS.has(w))
+  const nameWords = sig(lower)
   return (
     parties.find((p) => {
-      const pWords = p.partyName.toLowerCase().split(/\s+/).filter((w) => w.length > 2)
-      return nameWords.filter((w) => pWords.includes(w)).length >= 2
+      const pWords = sig(p.partyName.toLowerCase())
+      return nameWords.length > 0 && pWords.length > 0 &&
+        nameWords.filter((w) => pWords.includes(w)).length >= 2
     }) ?? null
   )
 }

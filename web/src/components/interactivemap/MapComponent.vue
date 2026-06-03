@@ -14,14 +14,15 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
 import { onMounted, ref, watch } from 'vue'
-import type { FeatureCollection } from 'geojson'
+import { getConstituencyMap } from "@/services/mapService.ts"
+
 const props = defineProps<{ electionId: string }>()
 
 const mapContainer = ref<HTMLElement | null>(null)
 
 const loading = ref(true)
 
-const error = ref(false)
+const error = ref<string | null>(null)
 
 const selected = ref<any>(null)
 
@@ -31,6 +32,13 @@ let map: L.Map | null = null
  * GeoJSON layer containing constituency polygons
  */
 let geoLayer: L.GeoJSON | null = null
+
+/**
+ * Frontend validation helper
+ */
+function validateElectionId(id: string): boolean {
+    return /^TK\d{4}$/.test(id)
+}
 
 function fmt(n: number | null) {
     return n == null ? '—' : n.toLocaleString('nl-NL')
@@ -48,26 +56,25 @@ function fmt(n: number | null) {
  */
 async function loadMap() {
     loading.value = true
-    error.value = false
+    error.value = null
     selected.value = null
 
+    if (!props.electionId || !validateElectionId(props.electionId)) {
+        error.value = "Ongeldige electionId (verwacht format TK2023)"
+        loading.value = false
+        return
+    }
+
     try {
-        const res = await fetch(
-            `${import.meta.env.VITE_API_URL}/map/constituencies?electionId=${props.electionId}`
-        )
+        const geojson = await getConstituencyMap(props.electionId)
 
-        const geojson: FeatureCollection = await res.json()
-
-        // Initialize map only once
+        // Init map only once
         if (!map) {
             map = L.map(mapContainer.value!).setView([52.2, 5.3], 7)
         }
 
         if (geoLayer) geoLayer.remove()
 
-        /**
-         * Create GeoJSON layer with styling + interaction
-         */
         geoLayer = L.geoJSON(geojson, {
             style: {
                 color: '#15365F',
@@ -107,12 +114,11 @@ async function loadMap() {
             }
         }).addTo(map)
 
-        // Fit map to GeoJSON bounds
         map.fitBounds(geoLayer.getBounds())
 
-    } catch (e) {
+    } catch (e: any) {
         console.error(e)
-        error.value = true
+        error.value = e.message ?? "Kon de kaart niet laden"
     } finally {
         loading.value = false
     }
