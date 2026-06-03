@@ -7,6 +7,7 @@ import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import org.slf4j.Logger;
@@ -41,13 +42,14 @@ public class DutchElectionServiceImpl implements DutchElectionService {
     private final PollingStationRepository pollingStationRepository;
 
     @PostConstruct
+    @Transactional
     public void init() {
-        try {
-            readResults("TK2023", "TK2023-Partial");
-        } catch (Exception e) {
-            log.warn("Failed to load election data during initialization: {}. " +
-                    "Elections data will not be available until manually loaded or election data is found.",
-                    e.getMessage());
+        for (String year : new String[]{"TK2017", "TK2021", "TK2023", "TK2025"}) {
+            try {
+                readResults(year, year);
+            } catch (Exception e) {
+                log.warn("Failed to load {} during initialization: {}", year, e.getMessage());
+            }
         }
     }
 

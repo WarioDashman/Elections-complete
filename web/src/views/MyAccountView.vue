@@ -50,6 +50,8 @@
 
             <AccountFollowedPartiesComponent />
 
+            <AccountAdminSyncComponent v-if="authStore.isAdmin" />
+
             <AccountDangerZoneComponent
                 :error-message="deleteError"
                 @delete="handleDeleteAccount"
@@ -83,6 +85,7 @@ import AccountLikedForumsComponent from '@/components/account/AccountLikedForums
 import AccountBookmarksComponent from '@/components/account/AccountBookmarksComponent.vue'
 import AccountFollowedPartiesComponent from '@/components/account/AccountFollowedPartiesComponent.vue'
 import AccountDangerZoneComponent from '@/components/account/AccountDangerZoneComponent.vue'
+import AccountAdminSyncComponent from '@/components/account/AccountAdminSyncComponent.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()

@@ -11,6 +11,7 @@ import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +50,12 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
     public void registerParty(Map<String, String> electionData) {
         String partyName = electionData.get(REGISTERED_NAME);
         String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
+
+        if (partyName == null) {
+            log.warn("Skipping affiliation with empty RegisteredName (Id={})", affiliationIdStr);
+            currentParty = null;
+            return;
+        }
 
         currentParty = election.getParties().stream()
                 .filter(p -> partyName.equals(p.getName()))
@@ -103,6 +110,7 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         candidate.setListPosition(candidateId); // position on the party list, e.g. 1
         candidate.setInitials(electionData.get(NAME_LINE));          // e.g. "D." or "S.T.M."
         candidate.setFirstName(electionData.get(FIRST_NAME));
+        candidate.setNamePrefix(electionData.get(NAME_PREFIX));      // e.g. "van", "de", "van der"
         candidate.setLastName(electionData.get(LAST_NAME));
         candidate.setGender(gender != null ? gender : "male");        // only "female" is explicitly stated in the XML
         candidate.setLocality(electionData.get(LOCALITY_NAME));      // qualifying address city

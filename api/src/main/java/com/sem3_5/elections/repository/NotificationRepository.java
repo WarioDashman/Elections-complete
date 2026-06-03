@@ -41,7 +41,7 @@ public class NotificationRepository extends EntityRepository<Notification> {
      */
     public long countUnreadByAccountId(UUID accountId) {
         return entityManager.createQuery(
-                "SELECT COUNT(n) FROM Notification n WHERE n.account.id = :accountId AND n.read = false",
+                "SELECT COUNT(n) FROM Notification n WHERE n.account.id = :accountId AND n.isRead = false",
                 Long.class)
                 .setParameter("accountId", accountId)
                 .getSingleResult();
@@ -54,7 +54,7 @@ public class NotificationRepository extends EntityRepository<Notification> {
      */
     public void markAllReadByAccountId(UUID accountId) {
         entityManager.createQuery(
-                "UPDATE Notification n SET n.read = true WHERE n.account.id = :accountId AND n.read = false")
+                "UPDATE Notification n SET n.isRead = true WHERE n.account.id = :accountId AND n.isRead = false")
                 .setParameter("accountId", accountId)
                 .executeUpdate();
     }

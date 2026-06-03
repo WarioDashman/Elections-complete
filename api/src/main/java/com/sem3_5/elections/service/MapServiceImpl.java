@@ -91,14 +91,12 @@ public class MapServiceImpl implements MapService {
             Map<String, JsonNode> geoMap
     ) {
 
-        // IMPORTANT: backend truth, not frontend mapping anymore
         List<String> municipalities =
                 c.getMunicipalities()
                         .stream()
                         .map(Municipality::getName)
                         .toList();
 
-        // merge geometry of ALL municipalities in constituency
         JsonNode mergedGeometry = mergeGeometries(municipalities, geoMap);
 
         if (mergedGeometry == null) return null;
@@ -119,8 +117,8 @@ public class MapServiceImpl implements MapService {
     }
 
     /**
-     * Merge multiple municipality geometries into 1 constituency shape
-     * Creates a MultiPolygon or GeometryCollection containing all municipality geometries
+     * Merge multiple municipality geometries into 1 constituency shape.
+     * Creates a GeometryCollection containing all municipality geometries.
      */
     private JsonNode mergeGeometries(
             List<String> municipalities,
@@ -130,28 +128,19 @@ public class MapServiceImpl implements MapService {
         List<JsonNode> geometries = new java.util.ArrayList<>();
 
         for (String name : municipalities) {
-
             JsonNode geom = geoMap.get(normalize(name));
-
             if (geom == null) continue;
-
             geometries.add(geom);
         }
 
-        if (geometries.isEmpty()) {
-            return null;
-        }
+        if (geometries.isEmpty()) return null;
+        if (geometries.size() == 1) return geometries.get(0);
 
-        if (geometries.size() == 1) {
-            return geometries.get(0);
-        }
-
-        // Create a GeometryCollection to combine multiple geometries
         return createGeometryCollection(geometries);
     }
 
     /**
-     * Creates a GeoJSON GeometryCollection from multiple geometries
+     * Creates a GeoJSON GeometryCollection from multiple geometries.
      */
     private JsonNode createGeometryCollection(List<JsonNode> geometries) {
         List<Object> geometriesArray = new java.util.ArrayList<>();

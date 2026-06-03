@@ -70,8 +70,12 @@ public class CandidateController {
         Candidate candidate = candidateService.getCandidateById(candidateId);
         if (candidate == null) throw new ResourceNotFoundException("Candidate not found: " + candidateId);
 
+        String prefix = candidate.getNamePrefix();
+        String fullLastName = (prefix != null && !prefix.isBlank())
+                ? prefix + " " + candidate.getLastName()
+                : candidate.getLastName();
         WikidataCandidateInfo wiki = wikidataService.getCandidateInfo(
-                candidate.getFirstName(), candidate.getLastName());
+                candidate.getFirstName(), fullLastName);
 
         CandidateDetailResponse response = CandidateDetailResponse.builder()
                 .id(candidate.getId())

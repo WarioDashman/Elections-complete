@@ -33,35 +33,53 @@ public class PathUtils {
     }
 
     public static String getResourcePath(String resourceName) {
-        // If it is an absolute directory name, we're done
+        // 1. Absolute path — done immediately
         if (Path.of(resourceName).toFile().isDirectory()) {
             return resourceName;
         }
+
+        // Trim leading slashes for relative searches
+        String relName = resourceName;
+        while (relName.startsWith("/")) relName = relName.substring(1);
+
         try {
+            // 2. Classpath resource — only works for file:// URIs (not jar://)
+            //    When running from a fat JAR the URI scheme is "jar:" and
+            //    new File(url.toURI()) would throw "URI is not hierarchical".
             URL url = PathUtils.class.getResource(resourceName);
-            if (url != null) {
+            if (url != null && "file".equals(url.getProtocol())) {
                 return new File(url.toURI()).getPath();
             }
 
-            // trim leading slashes to resolve relatively
-            while (resourceName.startsWith("/")) resourceName = resourceName.substring(1);
+            // 3. Known fixed locations — works in Docker (volume mounts) and
+            //    on developer machines (data-files / Downloads folders).
+            String[] knownRoots = {
+                "/data-files",
+                "/Downloads",
+                System.getProperty("user.dir"),
+                System.getProperty("user.home") + "/data-files",
+                System.getProperty("user.home") + "/Downloads"
+            };
+            for (String root : knownRoots) {
+                Path candidate = Path.of(root, relName);
+                if (Files.isDirectory(candidate)) return candidate.toString();
+            }
 
+            // 4. Walk up from classpath root — works when running from an
+            //    exploded classpath (IDE, mvn spring-boot:run).
             url = PathUtils.class.getResource("/");
-            URI projectRootURI = url.toURI();
-            String resourceFilePath = null;
-            while (resourceFilePath == null && projectRootURI.getPath().length() > 15) {
-                projectRootURI = projectRootURI.resolve("..");
-                // try to find the resource in a data files folder up the project/file system tree
-                resourceFilePath = new File(projectRootURI.resolve("data-files/").resolve(resourceName)).getPath();
-                if (!Files.exists(Path.of(resourceFilePath))) {
-                    resourceFilePath = new File(projectRootURI.resolve("Downloads/").resolve(resourceName)).getPath();
-                }
-                if (!Files.exists(Path.of(resourceFilePath))) {
-                    resourceFilePath = null;
+            if (url != null && "file".equals(url.getProtocol())) {
+                URI projectRootURI = url.toURI();
+                while (projectRootURI.getPath().length() > 1) {
+                    projectRootURI = projectRootURI.resolve("..");
+                    Path candidate = Path.of(new File(projectRootURI.resolve("data-files/").resolve(relName)).getPath());
+                    if (Files.isDirectory(candidate)) return candidate.toString();
+                    candidate = Path.of(new File(projectRootURI.resolve("Downloads/").resolve(relName)).getPath());
+                    if (Files.isDirectory(candidate)) return candidate.toString();
                 }
             }
 
-            return resourceFilePath;
+            return null;
 
         } catch (URISyntaxException e) {
             throw new RuntimeException(e);
