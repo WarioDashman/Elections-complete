@@ -7,6 +7,7 @@ import com.sem3_5.elections.utils.xml.*;
 import com.sem3_5.elections.utils.xml.transformers.*;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class DutchElectionServiceImpl implements DutchElectionService {
     private final PollingStationRepository pollingStationRepository;
 
     @PostConstruct
+    @Transactional
     public void init() {
         for (String year : new String[]{"TK2017", "TK2021", "TK2023", "TK2025"}) {
             try {
