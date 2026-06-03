@@ -50,6 +50,16 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         this.votesRepository = votesRepository;
     }
 
+    private Party lookupParty(Map<String, String> electionData) {
+        Long affiliationId = parseLongOrNull(electionData.get(AFFILIATION_IDENTIFIER_ID));
+        if (affiliationId != null) {
+            try {
+                return election.getPartyByAffiliationId(affiliationId);
+            } catch (NoSuchElementException ignored) {}
+        }
+        return election.getParty(electionData.get(REGISTERED_NAME));
+    }
+
     @Override
     public void registerPartyVotes(boolean aggregated, Map<String, String> electionData) {
         if (!aggregated) return;
@@ -59,7 +69,8 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         String partyName = electionData.get(REGISTERED_NAME);
         String votesStr = electionData.get(VALID_VOTES);
 
-        if (constituencyName == null || partyName == null || votesStr == null) return;
+        if (constituencyName == null || votesStr == null) return;
+        if (partyName == null && electionData.get(AFFILIATION_IDENTIFIER_ID) == null) return;
 
         Long voteCount = parseLongOrNull(votesStr) == null ? 0 : parseLongOrNull(votesStr);
 
@@ -79,9 +90,10 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
         }
 
         try {
-            Party party = election.getParty(partyName);
+            Party party = lookupParty(electionData);
             currentParty = party;
-            String dedupeKey = constituencyName + ":" + partyName;
+            String partyKey = party.getAffiliationId() != null ? String.valueOf(party.getAffiliationId()) : partyName;
+            String dedupeKey = constituencyName + ":" + partyKey;
             if (!savedPartyVoteKeys.contains(dedupeKey)) {
                 savedPartyVoteKeys.add(dedupeKey);
                 Votes votes = new Votes();
