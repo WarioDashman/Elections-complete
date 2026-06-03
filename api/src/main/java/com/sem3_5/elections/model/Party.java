@@ -3,6 +3,7 @@ package com.sem3_5.elections.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -52,10 +53,16 @@ public class Party {
     @Column(name = "national_votes")
     private Long nationalVotes;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private List<Candidate> candidates = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private List<Forum> forums = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 
 }
