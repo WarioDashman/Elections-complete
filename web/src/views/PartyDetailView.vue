@@ -11,6 +11,7 @@ import { followParty, unfollowParty, isFollowingParty } from '@/services/followS
 import { formatNumber, imageProxyUrl } from '@/utils/formatters'
 import CandidatesTable from '@/components/parties/CandidatesTable.vue'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
@@ -224,8 +225,8 @@ watch(() => props.id, () => {
     </div>
   </div>
 
-  <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
-    <AlertBannerComponent variant="loading" />
+  <div v-if="loading" class="max-w-6xl mx-auto px-6">
+    <LoadingComponent size="lg" message="Partij laden…" />
   </div>
   <div v-else-if="error" class="max-w-6xl mx-auto px-6">
     <AlertBannerComponent variant="error" :message="error" />
