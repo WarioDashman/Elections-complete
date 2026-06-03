@@ -11,6 +11,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
  
  
 /**
@@ -88,12 +89,23 @@ public class Election {
     }
  
     public Party getParty(String partyName) {
+        if (partyName == null) throw new NoSuchElementException("Party name is null");
         for (Party party : parties) {
             if (partyName.equals(party.getName())) {
                 return party;
             }
         }
-        return null;
+        throw new NoSuchElementException("Party not found: " + partyName);
+    }
+
+    public Party getPartyByAffiliationId(Long affiliationId) {
+        if (affiliationId == null) throw new NoSuchElementException("Affiliation ID is null");
+        for (Party party : parties) {
+            if (affiliationId.equals(party.getAffiliationId())) {
+                return party;
+            }
+        }
+        throw new NoSuchElementException("Party not found for affiliationId: " + affiliationId);
     }
 
     public Candidate getCandidateByShortCode(String shortCode) {
