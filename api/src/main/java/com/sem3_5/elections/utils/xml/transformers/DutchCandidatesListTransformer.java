@@ -11,6 +11,7 @@ import com.sem3_5.elections.utils.xml.TagAndAttributeNames;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,9 +51,15 @@ public class DutchCandidatesListTransformer implements CandidatesListTransformer
         String partyName = electionData.get(REGISTERED_NAME);
         String affiliationIdStr = electionData.get(AFFILIATION_IDENTIFIER_ID);
 
-        currentParty = election.getParty(partyName);
+        if (partyName == null) {
+            log.warn("Skipping affiliation with empty RegisteredName (Id={})", affiliationIdStr);
+            currentParty = null;
+            return;
+        }
 
-        if (currentParty == null) {
+        try {
+            currentParty = election.getParty(partyName);
+        } catch (NoSuchElementException e) {
             log.warn("Party not found in election, creating new entry: {}", partyName);
             currentParty = new Party();
             currentParty.setName(partyName);
