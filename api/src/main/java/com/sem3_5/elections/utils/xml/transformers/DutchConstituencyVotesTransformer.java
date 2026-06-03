@@ -53,11 +53,17 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
     private Party lookupParty(Map<String, String> electionData) {
         Long affiliationId = parseLongOrNull(electionData.get(AFFILIATION_IDENTIFIER_ID));
         if (affiliationId != null) {
-            try {
-                return election.getPartyByAffiliationId(affiliationId);
-            } catch (NoSuchElementException ignored) {}
+            final Long aid = affiliationId;
+            Party p = election.getParties().stream()
+                    .filter(party -> aid.equals(party.getAffiliationId()))
+                    .findFirst().orElse(null);
+            if (p != null) return p;
         }
-        return election.getParty(electionData.get(REGISTERED_NAME));
+        String name = electionData.get(REGISTERED_NAME);
+        return election.getParties().stream()
+                .filter(p -> name != null && name.equals(p.getName()))
+                .findFirst()
+                .orElseThrow(NoSuchElementException::new);
     }
 
     @Override
@@ -119,7 +125,10 @@ public class DutchConstituencyVotesTransformer implements VotesTransformer, TagA
 
         if (constituencyId == null || votesStr == null) return;
 
-        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
+        Candidate candidate = currentParty.getCandidates().stream()
+                .filter(c -> candidateId.equals(c.getListPosition()))
+                .findFirst()
+                .orElse(null);
         if (candidate == null) return;
 
         Long voteCount = parseLongOrNull(votesStr);

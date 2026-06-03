@@ -3,6 +3,7 @@ package com.sem3_5.elections.repository;
 import com.sem3_5.elections.model.Constituency;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -51,12 +52,14 @@ public class ConstituencyRepository extends EntityRepository<Constituency> {
      * @param electionId the election identifier
      * @return list of constituencies in that election
      */
-    public List<Constituency> findByElectionId(String electionId) {
+    public List<Constituency> findByElectionId(String electionId, Pageable pageable) {
         return entityManager.createQuery(
                         "SELECT c FROM Constituency c WHERE c.election.id = :electionId",
                         Constituency.class
                 )
                 .setParameter("electionId", electionId)
+                .setFirstResult((int) pageable.getOffset())
+                .setMaxResults(pageable.getPageSize())
                 .getResultList();
     }
 

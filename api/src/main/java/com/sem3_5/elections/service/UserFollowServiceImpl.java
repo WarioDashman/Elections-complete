@@ -88,7 +88,10 @@ public class UserFollowServiceImpl implements UserFollowService {
         if (follower == null || following == null) return false;
         if (follower.getId().equals(following.getId())) return false; // can't follow yourself
         if (userFollowRepository.existsByFollowerIdAndFollowingId(followerId, following.getId())) return true;
-        userFollowRepository.save(new UserFollow(follower, following));
+        UserFollow follow = new UserFollow();
+        follow.setFollower(follower);
+        follow.setFollowing(following);
+        userFollowRepository.save(follow);
         return true;
     }
 

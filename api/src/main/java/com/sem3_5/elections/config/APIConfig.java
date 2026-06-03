@@ -33,7 +33,7 @@ public class APIConfig implements WebMvcConfigurer {
     );
 
     // a variable reboot signature can be used as an additional security layer in authentication tokens.
-    private static final double REBOOT_CODE = 63.0427; // Math.random();
+    private static final double REBOOT_CODE = 63.0427;
 
     // The deployed frontend URL (used in CORS + email links)
     @Value("${elections.web.url:http://localhost:5173}")
@@ -55,9 +55,7 @@ public class APIConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(
                         "http://localhost:*",
                         getHostIPAddressPattern(),
-                        "http://*.hva.nl:*",
-                        "https://*.hva.nl",
-                        webUrl               // production frontend (e.g. https://elections-web.onrender.com)
+                        webUrl
                 )
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
                 .allowedHeaders(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, IP_FORWARDED_FOR)
@@ -84,8 +82,6 @@ public class APIConfig implements WebMvcConfigurer {
     }
 
     public String getIssuer() {
-        // include a reboot sequence nr in the issuer signature
-        //  such that authentication tokens can be revoked after a reboot.
         return String.format("%s-%f", this.issuer, REBOOT_CODE);
     }
 

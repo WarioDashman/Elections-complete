@@ -56,13 +56,14 @@ const submitError = ref<string | null>(null)
 const initialTitle = ref('')
 const initialDescription = ref('')
 const initialType = ref('')
+const initialElectionId = ref('')
 
 async function handleSubmit(payload: { title: string; description: string; type: string }) {
     if (!forumId.value) return
     isSubmitting.value = true
     submitError.value = null
     try {
-        await updateForum(forumId.value, payload)
+        await updateForum(forumId.value, { ...payload, electionId: initialElectionId.value })
         router.push(`/forums/${forumId.value}`)
     } catch {
         submitError.value = 'Het onderwerp kon niet worden opgeslagen. Probeer opnieuw.'
@@ -93,6 +94,7 @@ onMounted(async () => {
         initialTitle.value = forum.title
         initialDescription.value = forum.description
         initialType.value = forum.type
+        initialElectionId.value = forum.electionId ?? ''
     } catch {
         router.replace('/forums')
     } finally {

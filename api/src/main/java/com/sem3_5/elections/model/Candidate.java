@@ -1,12 +1,14 @@
 package com.sem3_5.elections.model;
 
-import java.util.List;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * JPA entity representing a candidate in a Dutch election.
@@ -35,18 +37,16 @@ public class Candidate {
     @JoinColumn(name = "party_id")
     private Party party;
 
-    private Long listPosition;  // position on the party list in the XML, e.g. 1 = top of list
-    private String initials;    // e.g. "D." or "S.T.M."
+    private Long listPosition;
+    private String initials;
     private String firstName;
     private String lastName;
-    private String gender;      // "male" or "female"
-    private String locality;    // candidate's qualifying address city, e.g. "Amsterdam"
+    private String gender;
+    private String locality;
     private boolean elected;
     private Long ranking;
     private String shortCode;
     private Long nationalVotes;
-
-    // ── Wikidata / Wikipedia enrichment ────────────────────────────────────────
 
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -108,8 +108,6 @@ public class Candidate {
     @Column(length = 255)
     private String nickname;
 
-    // ── Derived List<String> accessors ────────────────────────────────────────
-
     public List<String> getOccupations()    { return deserializeList(occupationsJson); }
     public List<String> getPositionsHeld()  { return deserializeList(positionsHeldJson); }
     public List<String> getEducatedAt()     { return deserializeList(educatedAtJson); }
@@ -124,7 +122,9 @@ public class Candidate {
     public void setAwards(List<String> v)        { this.awardsJson        = serializeList(v); }
     public void setLanguages(List<String> v)     { this.languagesJson     = serializeList(v); }
 
-    // ── JSON helpers ──────────────────────────────────────────────────────────
+    @JsonIgnore
+    @OneToMany(mappedBy = "candidate", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 
     private static String serializeList(List<String> list) {
         try {

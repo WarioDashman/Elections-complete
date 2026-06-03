@@ -8,7 +8,9 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -76,6 +78,12 @@ public class Account {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "account_bookmarked_news", joinColumns = @JoinColumn(name = "account_id"))
     private Set<SavedNews> bookmarkedNews = new HashSet<>();
+
+    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
+    private List<Forum> forums = new ArrayList<>();
+
+    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
+    private List<Reply> replies = new ArrayList<>();
 
     public Account(String email, String name) {
         this.setEmail(email);

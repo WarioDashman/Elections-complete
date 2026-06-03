@@ -37,14 +37,28 @@ public class NotificationServiceImpl implements NotificationService {
         Account account = accountRepository.findById(accountId.toString());
         Party party = partyId != null ? partyRepository.findByLongId(partyId) : null;
         Forum forum = forumId != null ? (Forum) forumRepository.findById(String.valueOf(forumId)) : null;
-        notificationRepository.save(new Notification(account, type, title, body, party, partyName, forum));
+
+        Notification notification = new Notification();
+        notification.setAccount(account);
+        notification.setType(type);
+        notification.setTitle(title);
+        notification.setBody(body);
+        notification.setParty(party);
+        notification.setPartyName(partyName);
+        notification.setForum(forum);
+        notificationRepository.save(notification);
     }
 
     public void createForUser(UUID recipientId, String type, String title, String body,
                                Long forumId, String actorId, String actorName) {
         Account account = accountRepository.findById(recipientId.toString());
         Forum forum = forumId != null ? (Forum) forumRepository.findById(String.valueOf(forumId)) : null;
-        Notification n = new Notification(account, type, title, body, null, null, forum);
+        Notification n = new Notification();
+        n.setAccount(account);
+        n.setType(type);
+        n.setTitle(title);
+        n.setBody(body);
+        n.setForum(forum);
         n.setActorId(actorId);
         n.setActorName(actorName);
         notificationRepository.save(n);

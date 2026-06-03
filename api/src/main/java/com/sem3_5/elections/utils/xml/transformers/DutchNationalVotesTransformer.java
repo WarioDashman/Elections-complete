@@ -50,13 +50,19 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
         if (affiliationId != null || partyName != null) {
             try {
                 if (affiliationId != null) {
-                    try {
-                        currentParty = election.getPartyByAffiliationId(affiliationId);
-                    } catch (NoSuchElementException ignored) {
-                        currentParty = election.getParty(partyName);
-                    }
+                    final Long aid = affiliationId;
+                    currentParty = election.getParties().stream()
+                            .filter(p -> aid.equals(p.getAffiliationId()))
+                            .findFirst()
+                            .orElseGet(() -> election.getParties().stream()
+                                    .filter(p -> partyName != null && partyName.equals(p.getName()))
+                                    .findFirst()
+                                    .orElseThrow(NoSuchElementException::new));
                 } else {
-                    currentParty = election.getParty(partyName);
+                    currentParty = election.getParties().stream()
+                            .filter(p -> partyName != null && partyName.equals(p.getName()))
+                            .findFirst()
+                            .orElseThrow(NoSuchElementException::new);
                 }
             } catch (NoSuchElementException e) {
                 log.warn("Party not found for national votes: {}", partyName);
@@ -97,7 +103,10 @@ public class DutchNationalVotesTransformer implements VotesTransformer, TagAndAt
 
         Long candidateId = parseLongOrNull(electionData.get(CANDIDATE_IDENTIFIER_ID));
 
-        Candidate candidate = currentParty.getCandidateByListPosition(candidateId);
+        Candidate candidate = currentParty.getCandidates().stream()
+                .filter(c -> candidateId.equals(c.getListPosition()))
+                .findFirst()
+                .orElse(null);
         if (candidate == null || candidate.getShortCode() != null) return; // already processed
 
         candidate.setShortCode(shortCode);

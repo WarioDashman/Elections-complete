@@ -1,5 +1,7 @@
 package com.sem3_5.elections.api;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,12 +60,11 @@ public class ForumController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String authorId,
             @RequestParam(required = false) String electionId,
-            @RequestParam(defaultValue = "newest") String sort,
-            @RequestParam(defaultValue = "0")  int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @PageableDefault(size = 10) Pageable pageable,
             @RequestAttribute(required = false, name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
         return ResponseEntity.ok(
-                forumService.getForumsPaged(search, type, authorId, electionId, sort, page, size, jwtInfo));
+                forumService.getForumsPaged(search, type, authorId, electionId, sortBy, pageable, jwtInfo));
     }
 
     /**

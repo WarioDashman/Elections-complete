@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Implementation of {@link WikidataService}.
@@ -85,8 +84,8 @@ public class WikidataServiceImpl implements WikidataService {
     private WikidataCandidateCacheRepository candidateCacheRepository;
 
     // ── Party cache ────────────────────────────────────────────────────────────
-    private final Map<String, WikidataPartyInfo> cache = new ConcurrentHashMap<>();
-    private volatile boolean loaded = false;
+    private final Map<String, WikidataPartyInfo> cache = new HashMap<>();
+    private boolean loaded = false;
     private Map<String, WikidataPartyInfo> wikidataIndex = new HashMap<>();
 
     // Maps XML RegisteredName values (lowercase) to one or more Wikidata index keys to try.
@@ -150,7 +149,7 @@ public class WikidataServiceImpl implements WikidataService {
         return info;
     }
 
-    private synchronized void ensureLoaded() {
+    private void ensureLoaded() {
         if (loaded) return;
         try {
             // Load from DB if data is already cached there
@@ -170,7 +169,7 @@ public class WikidataServiceImpl implements WikidataService {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Accept", "application/sparql-results+json")
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(45))
                     .GET()
                     .build();
@@ -269,7 +268,7 @@ public class WikidataServiceImpl implements WikidataService {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(WIKIPEDIA_API + title))
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build();
@@ -290,7 +289,7 @@ public class WikidataServiceImpl implements WikidataService {
                     + "&prop=extracts&explaintext=true&format=json";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", "ElectionsApp/1.0 (educational project)")
+                    .header("User-Agent", USER_AGENT)
                     .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build();
@@ -373,10 +372,10 @@ public class WikidataServiceImpl implements WikidataService {
     // ── Candidate lookup ───────────────────────────────────────────────────────
 
     private static final String SEARCH_API = "https://www.wikidata.org/w/api.php";
-    private static final String USER_AGENT  = "ElectionsApp/1.0 (educational project)";
+    private static final String USER_AGENT = "Democratie/1.0 (school project)";
 
     /** In-memory candidate cache — fast path within a single JVM run. */
-    private final Map<String, WikidataCandidateInfo> candidateCache = new ConcurrentHashMap<>();
+    private final Map<String, WikidataCandidateInfo> candidateCache = new HashMap<>();
 
     @Override
     public WikidataCandidateInfo getCandidateInfo(String firstName, String lastName) {

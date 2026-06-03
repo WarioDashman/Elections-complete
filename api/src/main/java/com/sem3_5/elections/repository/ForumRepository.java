@@ -3,6 +3,7 @@ package com.sem3_5.elections.repository;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,12 +31,12 @@ public class ForumRepository extends EntityRepository<Forum> {
      * Returns a filtered, sorted page of forums.
      */
     public List<Forum> findPaged(String search, String type, UUID authorId,
-                                  String electionId, String sort, int page, int size) {
+                                  String electionId, String sort, Pageable pageable) {
         String jpql = buildBaseQuery(search, type, authorId, electionId, "SELECT f FROM Forum f", sort);
         TypedQuery<Forum> query = entityManager.createQuery(jpql, Forum.class);
         bindParams(query, search, type, authorId, electionId);
-        query.setFirstResult(page * size);
-        query.setMaxResults(size);
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
         return query.getResultList();
     }
 

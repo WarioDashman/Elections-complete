@@ -7,6 +7,7 @@ import com.sem3_5.elections.dto.GeoJsonFeature;
 import com.sem3_5.elections.dto.GeoJsonResponse;
 import com.sem3_5.elections.dto.MapProperties;
 import com.sem3_5.elections.model.Constituency;
+import com.sem3_5.elections.model.Municipality;
 import com.sem3_5.elections.repository.ConstituencyRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -18,162 +19,149 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Implementation of {@link MapService} providing constituency GeoJSON map data.
- */
-/**
- * Implementation of {@link MapService} providing Map business logic.
  */
 @Service
 @RequiredArgsConstructor
 public class MapServiceImpl implements MapService {
 
-    private static final Logger logger = LoggerFactory.getLogger(MapServiceImpl.class);
+    private static final Logger logger =
+            LoggerFactory.getLogger(MapServiceImpl.class);
 
     private final ConstituencyRepository constituencyRepository;
-
     private final ObjectMapper objectMapper;
 
     @Override
     public GeoJsonResponse getConstituencyMap() {
 
-        logger.info("Generating constituency GeoJSON map");
+        logger.info("Generating constituency GeoJSON");
 
         List<Constituency> constituencies =
                 constituencyRepository.findAll();
 
-        logger.info("Aantal constituencies: {}", constituencies.size());
+        Map<String, JsonNode> geoMap = loadGeoJson();
 
-        logger.debug("Loaded {} constituencies from database",
-                constituencies.size());
-
-        List<GeoJsonFeature> features = new ArrayList<>();
-
-        try {
-            InputStream inputStream =
-                    new ClassPathResource("maps/gemeente.geojson")
-                            .getInputStream();
-
-            JsonNode root = objectMapper.readTree(inputStream);
-
-            JsonNode geoFeatures = root.get("features");
-
-            for (Constituency constituency : constituencies) {
-
-                logger.info(
-                        "{} cast={} counted={} invalid={} blank={}",
-                        constituency.getName(),
-                        constituency.getCast(),
-                        constituency.getTotalCounted(),
-                        constituency.getInvalidVotes(),
-                        constituency.getBlankVotes()
-                );
-
-                logger.info("Database naam: {}", constituency.getName());
-
-                logger.debug("Processing constituency: {}",
-                        constituency.getName());
-
-                JsonNode geometry =
-                        loadGeometryFor(
-                                geoFeatures,
-                                constituency.getName()
-                        );
-                if (geometry == null) {
-                    logger.warn(
-                            "No geometry found for constituency: {}",
-                            constituency.getName()
-                    );
-                    continue;
-                }
-
-                MapProperties props = MapProperties.builder()
-                        .id(constituency.getId())
-                        .name(constituency.getName())
-                        .cast(constituency.getCast())
-                        .totalCounted(constituency.getTotalCounted())
-                        .invalidVotes(constituency.getInvalidVotes())
-                        .blankVotes(constituency.getBlankVotes())
-                        .build();
-
-                GeoJsonFeature feature = GeoJsonFeature.builder()
-                        .type("Feature")
-                        .geometry(geometry)
-                        .properties(props)
-                        .build();
-
-                features.add(feature);
-            }
-
-        } catch (Exception e) {
-            logger.error("Failed to generate GeoJSON map", e);
-
-            throw new RuntimeException(
-                    "Failed to load GeoJSON file",
-                    e
-            );
-        }
-
-        logger.info(
-                "Successfully generated GeoJSON with {} features",
-                features.size()
-        );
+        List<GeoJsonFeature> features = constituencies.stream()
+                .map(c -> toFeature(c, geoMap))
+                .filter(java.util.Objects::nonNull)
+                .toList();
 
         return GeoJsonResponse.builder()
-                .type("FeatureCollection")
                 .features(features)
                 .build();
     }
 
-    private JsonNode loadGeometryFor(
-            JsonNode features,
-            String constituencyName
-    ) {
-        logger.debug(
-                "Loading geometry for constituency: {}",
-                constituencyName
-        );
-        try {
+    /**
+     * Load GeoJSON once and index by normalized municipality name
+     */
+    private Map<String, JsonNode> loadGeoJson() {
+        try (InputStream inputStream =
+                     new ClassPathResource("maps/gemeente.geojson").getInputStream()) {
+
+            JsonNode root = objectMapper.readTree(inputStream);
+            JsonNode features = root.get("features");
+
+            Map<String, JsonNode> geoMap = new java.util.HashMap<>();
+
             for (JsonNode feature : features) {
-                String geoName = feature
-                        .get("properties")
+                String name = feature.get("properties")
                         .get("statnaam")
                         .asText();
 
-                logger.info("GeoJSON naam: {}", geoName);
-
-                if (normalize(geoName)
-                        .equals(normalize(constituencyName))) {
-                    logger.debug(
-                            "Matched geometry for constituency: {}",
-                            constituencyName
-                    );
-                    return feature.get("geometry");
-                }
+                geoMap.put(normalize(name),
+                        feature.get("geometry"));
             }
 
-            logger.warn(
-                    "No matching geometry found for constituency: {}",
-                    constituencyName
-            );
-            return null;
+            return geoMap;
+
         } catch (Exception e) {
-            logger.error(
-                    "Failed to load geometry for constituency: {}",
-                    constituencyName,
-                    e
-            );
-            return null;
+            throw new RuntimeException("Failed to load GeoJSON", e);
         }
     }
 
-    private String normalize(String value) {
+    /**
+     * Convert ONE constituency → ONE GeoJSON feature
+     */
+    private GeoJsonFeature toFeature(
+            Constituency c,
+            Map<String, JsonNode> geoMap
+    ) {
 
-        return value
-                .toLowerCase()
-                .replaceAll("[^a-z]", "");
+        List<String> municipalities =
+                c.getMunicipalities()
+                        .stream()
+                        .map(Municipality::getName)
+                        .toList();
+
+        JsonNode mergedGeometry = mergeGeometries(municipalities, geoMap);
+
+        if (mergedGeometry == null) return null;
+
+        MapProperties props = MapProperties.builder()
+                .id(c.getId())
+                .name(c.getName())
+                .cast(c.getCast())
+                .totalCounted(c.getTotalCounted())
+                .invalidVotes(c.getInvalidVotes())
+                .blankVotes(c.getBlankVotes())
+                .build();
+
+        return GeoJsonFeature.builder()
+                .geometry(mergedGeometry)
+                .properties(props)
+                .build();
+    }
+
+    /**
+     * Merge multiple municipality geometries into 1 constituency shape.
+     * Creates a GeometryCollection containing all municipality geometries.
+     */
+    private JsonNode mergeGeometries(
+            List<String> municipalities,
+            Map<String, JsonNode> geoMap
+    ) {
+
+        List<JsonNode> geometries = new java.util.ArrayList<>();
+
+        for (String name : municipalities) {
+            JsonNode geom = geoMap.get(normalize(name));
+            if (geom == null) continue;
+            geometries.add(geom);
+        }
+
+        if (geometries.isEmpty()) return null;
+        if (geometries.size() == 1) return geometries.get(0);
+
+        return createGeometryCollection(geometries);
+    }
+
+    /**
+     * Creates a GeoJSON GeometryCollection from multiple geometries.
+     */
+    private JsonNode createGeometryCollection(List<JsonNode> geometries) {
+        List<Object> geometriesArray = new java.util.ArrayList<>();
+
+        for (JsonNode geom : geometries) {
+            try {
+                geometriesArray.add(objectMapper.treeToValue(geom, Object.class));
+            } catch (Exception e) {
+                logger.warn("Failed to convert geometry", e);
+            }
+        }
+
+        com.fasterxml.jackson.databind.node.ObjectNode collection =
+                objectMapper.createObjectNode();
+        collection.put("type", "GeometryCollection");
+        collection.set("geometries", objectMapper.valueToTree(geometriesArray));
+
+        return collection;
+    }
+
+    private String normalize(String value) {
+        return value == null ? "" : value.toLowerCase().replaceAll("[^a-z]", "");
     }
 }

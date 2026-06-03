@@ -13,9 +13,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "party_follows",
        uniqueConstraints = @UniqueConstraint(columnNames = {"account_id", "party_id"}))
-/**
- * JPA entity representing a PartyFollow in the domain model.
- */
 @Getter
 @Setter
 @NoArgsConstructor

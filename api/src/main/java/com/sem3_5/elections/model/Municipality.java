@@ -1,5 +1,9 @@
 package com.sem3_5.elections.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -30,6 +34,14 @@ public class Municipality {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "constituency_id")
     private Constituency constituency;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "municipality", fetch = FetchType.LAZY)
+    private List<PollingStation> pollingStations = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "municipality", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 
     @Column(name = "name")
     private String name;

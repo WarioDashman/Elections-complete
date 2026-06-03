@@ -19,9 +19,6 @@ import lombok.Setter;
 /**
  * JPA entity representing a user report of a forum or reply.
  */
-/**
- * JPA entity representing a Report in the domain model.
- */
 @Entity
 @Table(name = "reports")
 @Getter
@@ -42,10 +39,6 @@ public class Report {
     @JoinColumn(name = "reply_id", nullable = true)
     private Reply reply;
 
-    /**
-     * The account that filed the report.
-     * Null when the user chose to report anonymously.
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporter_id", nullable = true)
     private Account reporter;

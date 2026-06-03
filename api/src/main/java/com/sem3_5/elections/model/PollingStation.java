@@ -11,7 +11,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,12 +31,15 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PollingStation {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", unique = true, nullable = false)
     private Long id;
+
     @Column(name = "station_id", nullable = false)
     private String stationId;
+    
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "election_id", nullable = false)
@@ -66,4 +73,8 @@ public class PollingStation {
 
     @Column(name = "blank_votes")
     private Long blankVotes;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "pollingStation", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 }

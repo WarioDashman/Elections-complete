@@ -1,10 +1,9 @@
 package com.sem3_5.elections.model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -18,7 +17,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -62,8 +60,6 @@ public class Party {
     @Column(name = "national_votes")
     private Long nationalVotes;
 
-    // ── Wikidata / Wikipedia enrichment ────────────────────────────────────────
-
     @Column(name = "logo_url", length = 512)
     private String logoUrl;
 
@@ -73,7 +69,6 @@ public class Party {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    /** Stored as a JSON array, e.g. ["Conservatisme","Nationalisme"] */
     @Column(name = "ideologies_json", columnDefinition = "TEXT")
     private String ideologiesJson;
 
@@ -95,8 +90,6 @@ public class Party {
     @Column(name = "wikipedia_url", length = 512)
     private String wikipediaUrl;
 
-    // ── Derived List<String> accessors (not stored directly) ─────────────────
-
     public List<String> getIdeologies() {
         return deserializeList(ideologiesJson);
     }
@@ -105,40 +98,17 @@ public class Party {
         this.ideologiesJson = serializeList(ideologies);
     }
 
-    // ── Candidates / votes ────────────────────────────────────────────────────
-
-    /**
-     * Candidates belonging to this party. Managed by the owning {@link Candidate#party} FK.
-     * Loaded lazily to avoid fetching thousands of candidates when a party is queried.
-     */
+    @JsonIgnore
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private List<Candidate> candidates = new ArrayList<>();
 
-    @Transient
-    private Map<String, Long> votesPerConstituency = new HashMap<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
+    private List<Forum> forums = new ArrayList<>();
 
-    public void addVotes(String constituencyId, Long votes) {
-        votesPerConstituency.merge(constituencyId, votes, (a, b) -> a + b);
-    }
-
-    public void addCandidate(Candidate candidate) {
-        candidates.add(candidate);
-    }
-
-    public List<Candidate> getCandidates() {
-        return new ArrayList<>(this.candidates);
-    }
-
-    public Candidate getCandidateByListPosition(Long position) {
-        for (Candidate candidate : candidates) {
-            if (position.equals(candidate.getListPosition())) {
-                return candidate;
-            }
-        }
-        return null;
-    }
-
-    // ── JSON helpers ──────────────────────────────────────────────────────────
+    @JsonIgnore
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
+    private List<Votes> votes = new ArrayList<>();
 
     private static String serializeList(List<String> list) {
         try {

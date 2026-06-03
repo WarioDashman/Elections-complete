@@ -1,157 +1,139 @@
 <script setup lang="ts">
+/**
+ * Leaflet map component that renders constituency GeoJSON data
+ * and allows interactive selection of constituencies.
+ *
+ * Responsibilities:
+ * - Fetch GeoJSON from backend
+ * - Render map using Leaflet
+ * - Handle user interaction (hover/click)
+ * - Display selected constituency statistics
+ */
+
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import * as turf from '@turf/turf'
-import constituencyData from './constituencyData'
-import { onMounted, ref, watch, nextTick } from 'vue'
-import type { Feature, FeatureCollection, Geometry } from 'geojson'
+
+import { onMounted, ref, watch } from 'vue'
+import { getConstituencyMap } from "@/services/mapService.ts"
 
 const props = defineProps<{ electionId: string }>()
 
 const mapContainer = ref<HTMLElement | null>(null)
+
 const loading = ref(true)
-const error = ref(false)
 
-type SelectedConstituency = {
-    name: string
-    cast: number | null
-    totalCounted: number | null
-    invalidVotes: number | null
-    blankVotes: number | null
-}
+const error = ref<string | null>(null)
 
-const selected = ref<SelectedConstituency | null>(null)
+const selected = ref<any>(null)
 
 let map: L.Map | null = null
+
+/**
+ * GeoJSON layer containing constituency polygons
+ */
 let geoLayer: L.GeoJSON | null = null
+
+/**
+ * Frontend validation helper
+ */
+function validateElectionId(id: string): boolean {
+    return /^TK\d{4}$/.test(id)
+}
 
 function fmt(n: number | null) {
     return n == null ? '—' : n.toLocaleString('nl-NL')
 }
 
-async function loadConstituencies() {
+/**
+ * Loads GeoJSON map data and renders it on the Leaflet map.
+ *
+ * Flow:
+ * 1. Fetch GeoJSON from backend
+ * 2. Initialize map if not already created
+ * 3. Remove old layer if exists
+ * 4. Render new GeoJSON layer
+ * 5. Attach interaction handlers (click/hover)
+ */
+async function loadMap() {
     loading.value = true
-    error.value = false
+    error.value = null
     selected.value = null
 
+    if (!props.electionId || !validateElectionId(props.electionId)) {
+        error.value = "Ongeldige electionId (verwacht format TK2023)"
+        loading.value = false
+        return
+    }
+
     try {
-        const res = await fetch(
-            `${import.meta.env.VITE_API_URL}/map/constituencies?electionId=${props.electionId}`
-        )
-        const geojson: FeatureCollection = await res.json()
+        const geojson = await getConstituencyMap(props.electionId)
 
-        console.log("Aantal features:", geojson.features.length)
-        console.log("Eerste feature:", geojson.features[0])
-
-        const municipalities = constituencyData.municipalities as Record<string, number>
-
-        const grouped: Record<number, Feature[]> = {}
-
-        let matched = 0
-        let unmatched = 0
-
-
-        for (const feature of geojson.features) {
-            const name = feature.properties?.name
-
-            if (!name) {
-                unmatched++
-                continue
-            }
-
-            const id = municipalities[name]
-
-            if (!id) {
-                console.log("Niet gevonden:", name)
-                unmatched++
-                continue
-            }
-
-            matched++
-
-            if (!grouped[id]) grouped[id] = []
-            grouped[id].push(feature)
-        }
-
-        console.log("Matched:", matched)
-        console.log("Unmatched:", unmatched)
-        console.log("Aantal kieskringen:", Object.keys(grouped).length)
-        console.log(grouped)
-
-        const mergedFeatures: Feature<Geometry>[] = []
-
-        for (const [idStr, features] of Object.entries(grouped)) {
-            if (!features.length) continue
-
-            let merged: any = features[0]
-
-            for (let i = 1; i < features.length; i++) {
-                const result = turf.union(
-                    turf.featureCollection([merged, features[i]])
-                )
-                if (result) merged = result
-            }
-
-            merged.properties = {
-                constituencyId: Number(idStr),
-                name: (constituencyData.constituencies as Record<number, string>)[Number(idStr)]
-            }
-
-            mergedFeatures.push(merged)
-        }
-
-        await nextTick()
-
+        // Init map only once
         if (!map) {
             map = L.map(mapContainer.value!).setView([52.2, 5.3], 7)
-            
         }
 
         if (geoLayer) geoLayer.remove()
 
-        geoLayer = L.geoJSON(turf.featureCollection(mergedFeatures), {
-            style: () => ({
+        geoLayer = L.geoJSON(geojson, {
+            style: {
                 color: '#15365F',
                 weight: 1,
                 fillColor: '#4B87B5',
                 fillOpacity: 0.35
-            }),
+            },
+
             onEachFeature: (feature: any, layer: any) => {
                 layer.on('click', () => {
-                    const p = feature.properties
-                    selected.value = {
-                        name: p.name,
-                        cast: p.cast,
-                        totalCounted: p.totalCounted,
-                        invalidVotes: p.invalidVotes,
-                        blankVotes: p.blankVotes
-                    }
+                    selected.value = feature.properties
+
+                    geoLayer?.eachLayer((l: any) => {
+                        const isSelected =
+                            l.feature?.properties?.id === feature.properties.id
+
+                        l.setStyle({
+                            fillOpacity: isSelected ? 0.75 : 0.25,
+                            fillColor: isSelected ? '#C3A456' : '#4B87B5'
+                        })
+                    })
                 })
 
-                layer.on('mouseover', () =>
-                    layer.setStyle({ fillOpacity: 0.65, fillColor: '#C3A456' })
-                )
+                layer.on('mouseover', () => {
+                    layer.setStyle({
+                        fillOpacity: 0.65,
+                        fillColor: '#C3A456'
+                    })
+                })
 
-                layer.on('mouseout', () =>
-                    layer.setStyle({ fillOpacity: 0.35, fillColor: '#4B87B5' })
-                )
+                layer.on('mouseout', () => {
+                    layer.setStyle({
+                        fillOpacity: 0.35,
+                        fillColor: '#4B87B5'
+                    })
+                })
             }
         }).addTo(map)
 
         map.fitBounds(geoLayer.getBounds())
 
-    } catch (e) {
+    } catch (e: any) {
         console.error(e)
-        error.value = true
+        error.value = e.message ?? "Kon de kaart niet laden"
     } finally {
         loading.value = false
     }
 }
 
-onMounted(loadConstituencies)
-watch(() => props.electionId, loadConstituencies)
-</script>
+/**
+ * Lifecycle hook: initialize map on mount
+ */
+onMounted(loadMap)
 
+/**
+ * Watch electionId changes and reload map data
+ */
+watch(() => props.electionId, loadMap)
+</script>
 <template>
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
@@ -162,7 +144,8 @@ watch(() => props.electionId, loadConstituencies)
         <div class="relative border rounded-xl overflow-hidden">
             <div ref="mapContainer" class="h-[560px] w-full" />
 
-            <div v-if="loading" class="absolute inset-0 flex items-center justify-center">
+            <div v-if="loading"
+                 class="absolute inset-0 flex items-center justify-center bg-white/60">
                 Laden...
             </div>
         </div>
@@ -183,5 +166,6 @@ watch(() => props.electionId, loadConstituencies)
                 Klik op een gebied op de kaart.
             </div>
         </div>
+
     </div>
 </template>
