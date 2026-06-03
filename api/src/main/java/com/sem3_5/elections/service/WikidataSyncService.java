@@ -106,15 +106,19 @@ public class WikidataSyncService {
             // Skip if already populated
             if (candidate.getImageUrl() != null) continue;
 
+            String prefix = candidate.getNamePrefix();
+            String fullLastName = (prefix != null && !prefix.isBlank())
+                    ? prefix + " " + candidate.getLastName()
+                    : candidate.getLastName();
             try {
                 WikidataCandidateInfo info = wikidataService.getCandidateInfo(
-                        candidate.getFirstName(), candidate.getLastName());
+                        candidate.getFirstName(), fullLastName);
 
                 if (info != null) {
                     applyCandidateInfo(candidate, info);
                     candidateRepository.save(candidate);
                     updated++;
-                    log.info("[Candidate] Synced: {} {}", candidate.getFirstName(), candidate.getLastName());
+                    log.info("[Candidate] Synced: {} {}", candidate.getFirstName(), fullLastName);
                 }
                 if (delayMs > 0) Thread.sleep(delayMs);
             } catch (InterruptedException e) {
@@ -122,7 +126,7 @@ public class WikidataSyncService {
                 break;
             } catch (Exception e) {
                 log.warn("[Candidate] Failed to sync {} {}: {}",
-                        candidate.getFirstName(), candidate.getLastName(), e.getMessage());
+                        candidate.getFirstName(), fullLastName, e.getMessage());
             }
         }
         log.info("Candidate sync done — {} / {} updated", updated, candidates.size());
