@@ -90,16 +90,30 @@ public class WikidataServiceImpl implements WikidataService {
 
     // Maps XML RegisteredName values (lowercase) to one or more Wikidata index keys to try.
     // Needed when the XML name format doesn't substring-match the Wikidata label.
-    private static final Map<String, List<String>> XML_TO_WIKIDATA_KEYS = Map.of(
-        "groenlinks / partij van de arbeid (pvda)", List.of("groenlinks-pvda", "groenlinks"),
-        "bvnl / groep van haga",                   List.of("bvnl", "belang van nederland"),
-        "pvv (partij voor de vrijheid)",            List.of("pvv", "partij voor de vrijheid"),
-        "sp (socialistische partij)",               List.of("sp", "socialistische partij"),
-        "staatkundig gereformeerde partij (sgp)",   List.of("staatkundig gereformeerde partij", "sgp"),
-        "50plus",                                   List.of("50plus"),
-        "bij1",                                     List.of("bij1"),
-        "ja21",                                     List.of("ja21")
-    );
+    private static final Map<String, List<String>> XML_TO_WIKIDATA_KEYS;
+    static {
+        Map<String, List<String>> m = new HashMap<>();
+        // ── TK2023 / TK2025 ───────────────────────────────────────────────────
+        m.put("groenlinks / partij van de arbeid (pvda)", List.of("groenlinks-pvda", "groenlinks"));
+        m.put("bvnl / groep van haga",                    List.of("bvnl", "belang van nederland"));
+        m.put("pvv (partij voor de vrijheid)",             List.of("pvv", "partij voor de vrijheid"));
+        m.put("sp (socialistische partij)",                List.of("sp", "socialistische partij"));
+        m.put("staatkundig gereformeerde partij (sgp)",    List.of("staatkundig gereformeerde partij", "sgp"));
+        m.put("nieuw sociaal contract (nsc)",              List.of("nieuw sociaal contract", "nsc"));
+        m.put("50plus",                                    List.of("50plus"));
+        m.put("bij1",                                      List.of("bij1"));
+        m.put("ja21",                                      List.of("ja21"));
+        // ── TK2017 / TK2021 (full official names with abbreviation suffix) ────
+        m.put("partij van de arbeid (p.v.d.a.)",           List.of("partij van de arbeid", "pvda"));
+        m.put("democraten 66 (d66)",                       List.of("d66", "democraten 66"));
+        // ── TK2025 ────────────────────────────────────────────────────────────
+        m.put("belang van nederland (bvnl)",               List.of("bvnl", "belang van nederland"));
+        // ── All years ─────────────────────────────────────────────────────────
+        m.put("lp (libertaire partij)",                    List.of("libertaire partij"));
+        m.put("libertarische partij (lp)",                 List.of("libertaire partij")); // TK2017 spelling variant
+        m.put("50 plus",                                   List.of("50plus"));             // TK2017 spacing variant
+        XML_TO_WIKIDATA_KEYS = java.util.Collections.unmodifiableMap(m);
+    }
 
     public WikidataPartyInfo getPartyInfo(String partyName) {
         ensureLoaded();
