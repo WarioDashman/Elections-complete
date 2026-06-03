@@ -42,12 +42,12 @@ public class DutchElectionServiceImpl implements DutchElectionService {
 
     @PostConstruct
     public void init() {
-        try {
-            readResults("TK2023", "TK2023");
-        } catch (Exception e) {
-            log.warn("Failed to load election data during initialization: {}. " +
-                    "Elections data will not be available until manually loaded or election data is found.",
-                    e.getMessage());
+        for (String year : new String[]{"TK2017", "TK2021", "TK2023", "TK2025"}) {
+            try {
+                readResults(year, year);
+            } catch (Exception e) {
+                log.warn("Failed to load {} during initialization: {}", year, e.getMessage());
+            }
         }
     }
 
