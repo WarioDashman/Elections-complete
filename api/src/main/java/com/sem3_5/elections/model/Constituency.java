@@ -38,6 +38,10 @@ public class Constituency {
     @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
     private List<Municipality> municipalities;
 
+    @JsonIgnore
+    @OneToMany(mappedBy = "constituency", fetch = FetchType.LAZY)
+    private List<Votes> votes;
+
     @Column(name = "name")
     private String name;
 
