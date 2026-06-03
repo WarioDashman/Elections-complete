@@ -29,4 +29,5 @@ public class AccountResponse {
     private boolean emailReplies;
     private boolean emailLikes;
     private boolean emailNews;
+    private boolean emailFollowed;
 }
