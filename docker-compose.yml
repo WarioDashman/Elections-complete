@@ -11,11 +11,11 @@ services:
       MARIADB_USER: elections_user
       MARIADB_PASSWORD: elections_pass
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -36,7 +36,10 @@ services:
       WEB_URL: http://localhost:5173
       JWT_PASSPHRASE: local-docker-jwt-secret-2024
     volumes:
+      - ./api/src/main/resources/TK2017:/data-files/TK2017
+      - ./api/src/main/resources/TK2021:/data-files/TK2021
       - ./api/src/main/resources/TK2023:/data-files/TK2023
+      - ./api/src/main/resources/TK2025:/data-files/TK2025
     ports:
       - "8081:8081"
 
