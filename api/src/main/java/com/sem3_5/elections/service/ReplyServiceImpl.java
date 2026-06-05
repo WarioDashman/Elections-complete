@@ -78,6 +78,7 @@ public class ReplyServiceImpl implements ReplyService {
 
         ReplyResponse saved = toResponseWithLike(replyRepository.save(reply), jwtInfo);
 
+        // Email forum author when someone replies to their forum
         Account forumAuthor = forum.getAuthor();
         if (forumAuthor != null
                 && forumAuthor.isEmailReplies()
@@ -88,6 +89,22 @@ public class ReplyServiceImpl implements ReplyService {
                     forum.getTitle(), forum.getId(),
                     author.getName());
         }
+
+        // Email parent reply author when someone replies to their reply
+        if (reply.getParentReply() != null) {
+            Account parentAuthor = reply.getParentReply().getAuthor();
+            if (parentAuthor != null
+                    && parentAuthor.isEmailReplies()
+                    && !parentAuthor.getId().equals(author.getId())
+                    // avoid double-emailing if parent reply author == forum author
+                    && !parentAuthor.getId().equals(forumAuthor != null ? forumAuthor.getId() : null)
+                    && parentAuthor.getEmail() != null && !parentAuthor.getEmail().isBlank()) {
+                emailService.sendReplyToReplyNotification(
+                        parentAuthor.getEmail(), parentAuthor.getName(),
+                        author.getName(), forum.getTitle(), forum.getId());
+            }
+        }
+
         return saved;
     }
 
@@ -133,6 +150,19 @@ public class ReplyServiceImpl implements ReplyService {
             reply.getLikedBy().removeIf(a -> a.getId().equals(accountId));
         } else {
             reply.getLikedBy().add(account);
+
+            // Email reply author when someone likes their reply
+            Account replyAuthor = reply.getAuthor();
+            Forum forum = reply.getForum();
+            if (replyAuthor != null
+                    && replyAuthor.isEmailLikes()
+                    && !replyAuthor.getId().equals(accountId)
+                    && replyAuthor.getEmail() != null && !replyAuthor.getEmail().isBlank()
+                    && forum != null) {
+                emailService.sendReplyLikeNotification(
+                        replyAuthor.getEmail(), replyAuthor.getName(),
+                        account.getName(), forum.getTitle(), forum.getId());
+            }
         }
         replyRepository.save(reply);
         return new LikeResponse(reply.getLikedBy().size(), !alreadyLiked);

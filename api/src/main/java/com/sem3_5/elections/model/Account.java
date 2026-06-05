@@ -63,6 +63,10 @@ public class Account {
     @Column(name = "email_news", nullable = false)
     private boolean emailNews = false;
 
+    /** Email when an account the user follows posts a new forum. */
+    @Column(name = "email_followed", nullable = false)
+    private boolean emailFollowed = true;
+
     @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;

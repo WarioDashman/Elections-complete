@@ -118,7 +118,7 @@ public class ForumServiceImpl implements ForumService {
             );
         }
 
-        // Notify users who follow the author
+        // Notify users who follow the author (in-app + email)
         userFollowService.getFollowerIds(author.getId()).forEach(followerId -> {
             if (!followerId.equals(jwtInfo.getAccountId())) {
                 notificationService.createForUser(
@@ -130,6 +130,16 @@ public class ForumServiceImpl implements ForumService {
                         author.getId().toString(),
                         author.getName()
                 );
+
+                // Also send email if the follower has emailFollowed enabled
+                Account follower = accountRepository.findById(followerId.toString());
+                if (follower != null
+                        && follower.isEmailFollowed()
+                        && follower.getEmail() != null && !follower.getEmail().isBlank()) {
+                    emailService.sendFollowedUserForumNotification(
+                            follower.getEmail(), follower.getName(),
+                            author.getName(), saved.getTitle(), saved.getId());
+                }
             }
         });
 

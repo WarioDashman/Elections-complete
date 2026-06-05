@@ -1,7 +1,10 @@
 package com.sem3_5.elections.api;
 
 import com.sem3_5.elections.exceptions.UnAuthorizedException;
+import com.sem3_5.elections.model.Account;
+import com.sem3_5.elections.repository.AccountRepository;
 import com.sem3_5.elections.security.JWToken;
+import com.sem3_5.elections.service.EmailService;
 import com.sem3_5.elections.service.WikidataSyncService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,6 +27,8 @@ import java.util.Map;
 public class AdminController {
 
     private final WikidataSyncService wikidataSyncService;
+    private final EmailService emailService;
+    private final AccountRepository accountRepository;
 
     /**
      * Starts a background job that fetches Wikidata/Wikipedia enrichment data
@@ -57,6 +62,39 @@ public class AdminController {
                 "partyDelayMs",    partyDelayMs,
                 "candidateDelayMs", candidateDelayMs,
                 "message",         "Sync started in background. Check API logs for progress."
+        ));
+    }
+
+    /**
+     * Sends a test email to the currently logged-in admin to verify the mail service is working.
+     */
+    @PostMapping("/test-mail")
+    @Operation(summary = "Send a test email to the logged-in admin")
+    public ResponseEntity<Map<String, Object>> sendTestMail(
+            @RequestAttribute(name = JWToken.JWT_ATTRIBUTE_NAME) JWToken jwtInfo) {
+
+        if (!jwtInfo.isAdmin()) throw new UnAuthorizedException("Admin role required.");
+
+        Account admin = accountRepository.findById(jwtInfo.getAccountId().toString());
+        if (admin == null || admin.getEmail() == null || admin.getEmail().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "status",  "error",
+                    "message", "Admin account has no email address configured."
+            ));
+        }
+
+        emailService.sendReplyNotification(
+                admin.getEmail(),
+                admin.getName(),
+                "Test forumonderwerp",
+                0L,
+                "Testgebruiker"
+        );
+
+        return ResponseEntity.ok(Map.of(
+                "status",  "sent",
+                "to",      admin.getEmail(),
+                "message", "Test email sent to " + admin.getEmail()
         ));
     }
 
