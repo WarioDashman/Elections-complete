@@ -1,7 +1,6 @@
 
 ```mermaid
 classDiagram
-    %% ===== CORE ELECTION CLASSES =====
     class Election {
         - id : String
         - name : String
@@ -27,6 +26,16 @@ classDiagram
         - affiliationId : Long
         - elected : boolean
         - nationalVotes : Long
+        - logoUrl : String
+        - websiteUrl : String
+        - description : String
+        - ideologiesJson : String
+        - politicalPosition : String
+        - foundingYear : Integer
+        - leader : String
+        - headquarters : String
+        - historyText : String
+        - wikipediaUrl : String
         - candidates : List~Candidate~
         - forums : List~Forum~
         - votes : List~Votes~
@@ -38,12 +47,33 @@ classDiagram
         - shortCode : String
         - initials : String
         - firstName : String
+        - namePrefix : String
         - lastName : String
         - gender : String
         - locality : String
         - elected : boolean
         - ranking : Long
         - nationalVotes : Long
+        - description : String
+        - birthDate : String
+        - birthPlace : String
+        - nationality : String
+        - wikidataParty : String
+        - partyStartYear : String
+        - imageUrl : String
+        - wikipediaTitle : String
+        - twitterHandle : String
+        - spouse : String
+        - religion : String
+        - ethnicity : String
+        - height : String
+        - nickname : String
+        - occupationsJson : String
+        - positionsHeldJson : String
+        - educatedAtJson : String
+        - notableWorksJson : String
+        - awardsJson : String
+        - languagesJson : String
         - votes : List~Votes~
     }
 
@@ -86,7 +116,6 @@ classDiagram
         - votes : List~Votes~
     }
 
-    %% ===== USER COMMUNITY CLASSES =====
     class Account {
         - id : UUID
         - name : String
@@ -95,10 +124,11 @@ classDiagram
         - role : Role
         - profileColor : String
         - avatarUrl : String
+        - dateCreated : LocalDateTime
         - emailReplies : boolean
         - emailLikes : boolean
         - emailNews : boolean
-        - dateCreated : LocalDateTime
+        - emailFollowed : boolean
         - bookmarkedForumIds : Set~Long~
         - bookmarkedNews : Set~SavedNews~
         - forums : List~Forum~
@@ -110,6 +140,14 @@ classDiagram
         - token : String
         - expiresAt : LocalDateTime
         - createdAt : LocalDateTime
+    }
+
+    class SavedNews {
+        - url : String
+        - title : String
+        - imageUrl : String
+        - source : String
+        - publishedAt : String
     }
 
     class PartyFollow {
@@ -130,7 +168,6 @@ classDiagram
         - dateCreated : LocalDateTime
         - dateUpdated : LocalDateTime
         - viewCount : long
-        - likeCount : int
         - deleted : boolean
         - reported : int
         - replies : List~Reply~
@@ -155,16 +192,23 @@ classDiagram
         - partyName : String
         - actorId : String
         - actorName : String
-        - read : boolean
+        - isRead : boolean
         - createdAt : LocalDateTime
     }
 
     class Report {
         - id : Long
-        - reporterName : String
         - reason : String
         - anonymous : boolean
         - createdAt : LocalDateTime
+    }
+
+    class DebateReminder {
+        - id : Long
+        - debateId : String
+        - debateTitle : String
+        - debateDate : LocalDate
+        - debateTime : String
     }
 
     class Question {
@@ -175,20 +219,10 @@ classDiagram
 
     class PartyPosition {
         - id : Long
-        - position : String
+        - position : Position
         - partyName : String
-        - description : String
     }
 
-    class SavedNews {
-        - url : String
-        - title : String
-        - imageUrl : String
-        - source : String
-        - publishedAt : String
-    }
-
-    %% ===== DATA ENRICHMENT =====
     class WikidataCandidateCache {
         - nameKey : String
         - description : String
@@ -203,8 +237,12 @@ classDiagram
         - spouse : String
         - religion : String
         - ethnicity : String
-        - height : String
-        - nickname : String
+        - occupationsJson : String
+        - positionsHeldJson : String
+        - educatedAtJson : String
+        - notableWorksJson : String
+        - awardsJson : String
+        - languagesJson : String
     }
 
     class WikidataPartyCache {
@@ -212,17 +250,18 @@ classDiagram
         - logoUrl : String
         - websiteUrl : String
         - description : String
+        - ideologiesJson : String
         - politicalPosition : String
         - foundingYear : Integer
         - leader : String
         - headquarters : String
         - wikipediaTitle : String
         - historyText : String
+        - wikipediaUrl : String
         - wikidataFetched : boolean
         - wikipediaFetched : boolean
     }
 
-    %% ===== CORE ELECTION RELATIONSHIPS =====
     Election "1" o-- "0..*" Party           : has
     Election "1" o-- "0..*" Candidate       : has
     Election "1" o-- "0..*" Constituency    : divided into
@@ -244,30 +283,41 @@ classDiagram
 
     PollingStation "1" o-- "0..*" Votes : recorded at
 
-    %% ===== USER COMMUNITY RELATIONSHIPS =====
-    Account "1" o-- "0..*" Forum         : authors
-    Account "1" o-- "0..*" Reply         : authors
-    Account "1" o-- "0..*" RefreshToken  : has
-    Account "1" o-- "0..*" Notification  : receives
-    Account "1" o-- "0..*" PartyFollow   : creates
-    Account "1" o-- "0..*" Report        : files
+    Votes --> Constituency   : constituency
+    Votes --> Municipality   : municipality
+    Votes --> PollingStation : pollingStation
+    Votes --> Party          : party
+    Votes --> Candidate      : candidate
+
+    Account "1" o-- "0..*" Forum          : authors
+    Account "1" o-- "0..*" Reply          : authors
+    Account "1" o-- "0..*" RefreshToken   : has
+    Account "1" o-- "0..*" Notification   : receives
+    Account "1" o-- "0..*" PartyFollow    : creates
+    Account "1" o-- "0..*" DebateReminder : subscribes to
+    Account "1" o-- "0..*" Report         : files
+
+    Account "1" --o "0..*" SavedNews : bookmarks
+
+    RefreshToken --> Account : account
+
+    PartyFollow --> Account  : account
+    PartyFollow --> Party    : party
+    PartyFollow --> Election : election
+
+    UserFollow --> Account : follower
+    UserFollow --> Account : following
 
     Forum "1" o-- "0..*" Reply        : has
     Forum "1" o-- "0..*" Report       : subject of
     Forum "1" o-- "0..*" Notification : triggers
     Forum "0..*" -- "0..*" Account    : likedBy
 
-    Reply "1" o-- "0..*" Report       : subject of
-    Reply "0..*" -- "0..*" Account    : likedBy
-    Reply "0..1" --> "0..1" Reply     : parentReply
-
-    %% ===== JOIN / BRIDGE ENTITIES =====
-    PartyFollow --> Account   : account
-    PartyFollow --> Party     : party
-    PartyFollow --> Election  : election
-
-    UserFollow --> Account : follower
-    UserFollow --> Account : following
+    Reply "1" o-- "0..*" Report    : subject of
+    Reply "0..*" -- "0..*" Account : likedBy
+    Reply "0..1" --> "0..1" Reply  : parentReply
+    Reply --> Forum                : forum
+    Reply --> Account              : author
 
     Notification --> Account : account
     Notification --> Party   : party
@@ -277,13 +327,11 @@ classDiagram
     Report --> Reply   : reply
     Report --> Account : reporter
 
-    RefreshToken --> Account : account
+    DebateReminder --> Account : account
 
-    %% ===== VOTING GUIDE =====
     PartyPosition --> Question : question
     PartyPosition --> Party    : party
 
-    %% ===== DATA ENRICHMENT =====
     Candidate "1" --> "0..1" WikidataCandidateCache : enriched by
     Party "1" --> "0..1" WikidataPartyCache         : enriched by
 ```

@@ -82,6 +82,107 @@ public class EmailService {
              "email/like-notification", ctx);
     }
 
+    /**
+     * Sends an async email to followers when a user they follow creates a new forum.
+     *
+     * @param toEmail     the recipient's email address
+     * @param toName      the recipient's display name
+     * @param authorName  the name of the user who created the forum
+     * @param forumTitle  the title of the new forum
+     * @param forumId     the forum's database ID (used to build the deep link)
+     */
+    @Async
+    public void sendFollowedUserForumNotification(String toEmail, String toName,
+                                                   String authorName, String forumTitle,
+                                                   long forumId) {
+        Context ctx = new Context();
+        ctx.setVariable("recipientName", toName);
+        ctx.setVariable("authorName",    authorName);
+        ctx.setVariable("forumTitle",    forumTitle);
+        ctx.setVariable("forumUrl",      webUrl + "/forums/" + forumId);
+        ctx.setVariable("webUrl",        webUrl);
+
+        send(toEmail,
+             authorName + " plaatste een nieuw forumonderwerp: " + forumTitle,
+             "email/followed-user-forum", ctx);
+    }
+
+    /**
+     * Sends an async email to the reply author when someone replies to their reply.
+     *
+     * @param toEmail     the recipient's email address
+     * @param toName      the recipient's display name
+     * @param replierName the name of the user who replied
+     * @param forumTitle  the title of the forum the reply is in
+     * @param forumId     the forum's database ID
+     */
+    @Async
+    public void sendReplyToReplyNotification(String toEmail, String toName,
+                                              String replierName, String forumTitle,
+                                              long forumId) {
+        Context ctx = new Context();
+        ctx.setVariable("recipientName", toName);
+        ctx.setVariable("replierName",   replierName);
+        ctx.setVariable("forumTitle",    forumTitle);
+        ctx.setVariable("forumUrl",      webUrl + "/forums/" + forumId);
+        ctx.setVariable("webUrl",        webUrl);
+
+        send(toEmail,
+             replierName + " reageerde op jouw reactie in: " + forumTitle,
+             "email/reply-to-reply-notification", ctx);
+    }
+
+    /**
+     * Sends an async email to the reply author when someone likes their reply.
+     *
+     * @param toEmail     the recipient's email address
+     * @param toName      the recipient's display name
+     * @param likerName   the name of the user who liked the reply
+     * @param forumTitle  the title of the forum the reply belongs to
+     * @param forumId     the forum's database ID
+     */
+    @Async
+    public void sendReplyLikeNotification(String toEmail, String toName,
+                                           String likerName, String forumTitle,
+                                           long forumId) {
+        Context ctx = new Context();
+        ctx.setVariable("recipientName", toName);
+        ctx.setVariable("likerName",     likerName);
+        ctx.setVariable("forumTitle",    forumTitle);
+        ctx.setVariable("forumUrl",      webUrl + "/forums/" + forumId);
+        ctx.setVariable("webUrl",        webUrl);
+
+        send(toEmail,
+             likerName + " liket jouw reactie in: " + forumTitle,
+             "email/reply-like-notification", ctx);
+    }
+
+    /**
+     * Sends an async reminder email one day before a subscribed debate.
+     *
+     * @param toEmail      the recipient's email address
+     * @param toName       the recipient's display name
+     * @param debateTitle  the title of the debate
+     * @param debateDate   the date of the debate (formatted Dutch string)
+     * @param debateTime   the start time (may be null)
+     */
+    @Async
+    public void sendDebateReminderNotification(String toEmail, String toName,
+                                                String debateTitle, String debateDate,
+                                                String debateTime) {
+        Context ctx = new Context();
+        ctx.setVariable("recipientName", toName);
+        ctx.setVariable("debateTitle",   debateTitle);
+        ctx.setVariable("debateDate",    debateDate);
+        ctx.setVariable("debateTime",    debateTime != null ? debateTime : "Gehele dag");
+        ctx.setVariable("calendarUrl",   webUrl + "/debattenkalender");
+        ctx.setVariable("webUrl",        webUrl);
+
+        send(toEmail,
+             "Herinnering: morgen — " + debateTitle,
+             "email/debate-reminder", ctx);
+    }
+
     private void send(String to, String subject, String template, Context ctx) {
         try {
             String html = templateEngine.process(template, ctx);

@@ -7,11 +7,11 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
-    mode === 'development' && vueDevTools(),
+    process.env.NODE_ENV === 'development' && vueDevTools(),
     tailwindcss(),
   ],
   resolve: {
@@ -19,4 +19,4 @@ export default defineConfig(({ mode }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
-}))
+})

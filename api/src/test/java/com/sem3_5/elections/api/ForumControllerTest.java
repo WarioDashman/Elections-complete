@@ -164,11 +164,12 @@ class ForumControllerTest {
         @Test
         @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
         void throwsResourceNotFoundForUnknownId() {
-            when(forumService.getForumById(eq("999"), any())).thenReturn(null);
+            when(forumService.getForumById(eq("999"), any()))
+                    .thenThrow(new ResourceNotFoundException("Forum niet gevonden: 999"));
 
             assertThrows(ResourceNotFoundException.class,
                     () -> forumController.getForumById("999", null),
-                    "null service result should throw ResourceNotFoundException");
+                    "service exception should propagate through the controller");
         }
     }
 
@@ -236,11 +237,12 @@ class ForumControllerTest {
         @Test
         @DisplayName("throws ResourceNotFoundException when forum does not exist")
         void throwsResourceNotFoundForUnknownForum() {
-            when(forumService.toggleLike(eq("999"), any())).thenReturn(null);
+            when(forumService.toggleLike(eq("999"), any()))
+                    .thenThrow(new ResourceNotFoundException("Forum niet gevonden: 999"));
 
             assertThrows(ResourceNotFoundException.class,
                     () -> forumController.toggleLike("999", sampleJwt),
-                    "null service result should throw ResourceNotFoundException");
+                    "service exception should propagate through the controller");
         }
     }
 
@@ -276,11 +278,12 @@ class ForumControllerTest {
         @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
         void throwsResourceNotFoundForUnknownId() {
             ForumRequest request = buildRequest("Titel", "Beschrijving", "Politiek", "TK2023");
-            when(forumService.updateForum(eq("999"), any(), any())).thenReturn(null);
+            when(forumService.updateForum(eq("999"), any(), any()))
+                    .thenThrow(new ResourceNotFoundException("Forum niet gevonden: 999"));
 
             assertThrows(ResourceNotFoundException.class,
                     () -> forumController.updateForum("999", request, sampleJwt),
-                    "null service result should throw ResourceNotFoundException");
+                    "service exception should propagate through the controller");
         }
     }
 
@@ -310,11 +313,12 @@ class ForumControllerTest {
         @Test
         @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
         void throwsResourceNotFoundForUnknownId() {
-            when(forumService.deleteForum(eq("999"), any())).thenReturn(null);
+            when(forumService.deleteForum(eq("999"), any()))
+                    .thenThrow(new ResourceNotFoundException("Forum niet gevonden: 999"));
 
             assertThrows(ResourceNotFoundException.class,
                     () -> forumController.deleteForum("999", sampleJwt),
-                    "null service result should throw ResourceNotFoundException");
+                    "service exception should propagate through the controller");
         }
     }
 

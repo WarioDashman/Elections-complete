@@ -66,7 +66,7 @@ const mockCandidateDetail: CandidateDetail = {
     ranking: 1,
     nationalVotes: 50000,
     electionId: 'TK2023',
-
+    description: 'Alice is an experienced politician',
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -205,7 +205,8 @@ describe('candidateService', () => {
             expect(api.get).toHaveBeenCalledWith('/elections/TK2023/candidates/1')
             expect(result).toEqual(mockCandidateDetail)
             expect(result.firstName).toBe('Alice')
-            expect(result.biography).toBe('Alice is an experienced politician')
+            expect(result.description).toBe('Alice is an experienced politician')
+
         })
 
         it('should handle numeric candidate ID', async () => {
@@ -247,8 +248,8 @@ describe('candidateService', () => {
 
             const result = await getCandidateById('TK2023', '1')
 
-            expect(result.biography).toBeDefined()
-            expect(typeof result.biography).toBe('string')
+            expect(result.description).toBeDefined()
+            expect(typeof result.description).toBe('string')
         })
     })
 

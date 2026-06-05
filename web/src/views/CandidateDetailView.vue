@@ -5,6 +5,7 @@ import type { CandidateDetail, TkPersonProfile } from '@/types'
 import { useCandidateStore } from '@/stores/candidateStore'
 import { getTkPersonProfile } from '@/services/tkProfileService'
 import AlertBannerComponent from '@/components/AlertBannerComponent.vue'
+import LoadingComponent from '@/components/LoadingComponent.vue'
 import InfoCardComponent from '@/components/InfoCardComponent.vue'
 import TagListComponent from '@/components/TagListComponent.vue'
 import StatusBadgeComponent from '@/components/StatusBadgeComponent.vue'
@@ -110,8 +111,8 @@ onMounted(async () => {
         </div>
     </div>
 
-    <div v-if="loading" class="max-w-6xl mx-auto px-6 py-8">
-        <AlertBannerComponent variant="loading" />
+    <div v-if="loading" class="max-w-6xl mx-auto px-6">
+        <LoadingComponent size="lg" message="Kandidaat laden…" />
     </div>
     <div v-else-if="error" class="max-w-6xl mx-auto px-6">
         <AlertBannerComponent variant="error" :message="error" />
