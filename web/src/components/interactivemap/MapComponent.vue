@@ -137,8 +137,8 @@ watch(() => props.electionId, loadMap)
 <template>
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
 
-        <div v-if="error" class="text-red-500">
-            Kon de kaart niet laden.
+        <div v-if="error">
+            {{ error }}
         </div>
 
         <div class="relative border rounded-xl overflow-hidden">

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useForumStore } from '@/stores/forumStore'
+import type { Forum } from '@/types'
 
 // Mock the service modules so no real HTTP calls are made
 vi.mock('@/services/forumService', () => ({
@@ -15,22 +16,26 @@ vi.mock('@/services/bookmarkService', () => ({
 import { getForumsPaged } from '@/services/forumService'
 import { getMyBookmarks, toggleForumBookmark } from '@/services/bookmarkService'
 
-const mockForums = [
+const mockForums: Forum[] = [
   {
     id: 1,
     title: 'Test forum',
     description: 'Description',
     type: 'GENERAL',
     electionId: 'TK2023',
-    authorId: 'abc',
-    authorName: 'Test User',
-    authorColor: '#3b82f6',
-    avatarUrl: null,
+    author: {
+      id: 'abc-123',
+      name: 'Test User',
+      email: 'test@example.com',
+      role: 'USER' as any,
+      profileColor: '#3b82f6',
+      avatarUrl: null,
+    },
     dateCreated: '2024-01-01T10:00:00',
+    viewCount: 0,
     likeCount: 3,
     likedByMe: false,
     replyCount: 2,
-    bookmarkedByMe: false,
     partyId: null,
   },
 ]

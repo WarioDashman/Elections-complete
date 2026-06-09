@@ -68,6 +68,11 @@ public class DataLoader implements CommandLineRunner {
         admin.setRole(Role.ADMIN);
         accounts.add(this.accountsRepo.save(admin));
 
+        Account aliAccount = new Account("k.irfaan.k@outlook.com", "AliB");
+        aliAccount.setHashedPassword(encodedPassword);
+        aliAccount.setRole(Role.ADMIN);
+        accounts.add(this.accountsRepo.save(aliAccount));
+
         for (String[] userData : new String[][]{
                 {"user1@hva.nl", "User1"},
                 {"user2@hva.nl", "User2"},

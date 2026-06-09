@@ -14,7 +14,11 @@ vi.mock('vue-router', () => ({
 
 // Mock components
 vi.mock('../src/components/LoadingComponent.vue', () => ({
-    default: { name: 'LoadingComponent', template: '<div class="loading">Loading...</div>' },
+    default: {
+        name: 'LoadingComponent',
+        props: ['message', 'size'],
+        template: '<div class="loading">{{ message ?? \'Laden…\' }}</div>',
+    },
 }))
 
 vi.mock('../src/components/PaginationComponent.vue', () => ({
@@ -28,7 +32,7 @@ vi.mock('../src/components/PaginationComponent.vue', () => ({
 
 // Mock formatters
 vi.mock('../src/utils/formatters', () => ({
-    formatNumber: (num: number) => num.toString(),
+    formatNumber: (num: number | null | undefined) => num != null ? num.toString() : '—',
     candidateDisplayName: (candidate: any, fallback: string) =>
         candidate.firstName && candidate.lastName
             ? `${candidate.firstName} ${candidate.lastName}`
@@ -403,7 +407,7 @@ describe('CandidatesTable.vue', () => {
                 },
                 global: {
                     stubs: {
-                        LoadingComponent: true,
+                        LoadingComponent: { name: 'LoadingComponent', props: ['message', 'size'], template: '<div>{{ message }}</div>' },
                         PaginationComponent: true,
                     },
                 },
@@ -683,7 +687,7 @@ describe('CandidatesTable.vue', () => {
                 },
                 global: {
                     stubs: {
-                        LoadingComponent: true,
+                        LoadingComponent: { name: 'LoadingComponent', props: ['message', 'size'], template: '<div>{{ message }}</div>' },
                         PaginationComponent: true,
                     },
                 },

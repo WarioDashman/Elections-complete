@@ -99,6 +99,7 @@ public class AccountServiceImpl implements AccountService {
         account.setEmailReplies(request.isEmailReplies());
         account.setEmailLikes(request.isEmailLikes());
         account.setEmailNews(request.isEmailNews());
+        account.setEmailFollowed(request.isEmailFollowed());
         return accountRepository.save(account);
     }
 

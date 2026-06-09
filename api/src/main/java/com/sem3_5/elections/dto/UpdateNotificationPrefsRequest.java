@@ -17,4 +17,5 @@ public class UpdateNotificationPrefsRequest {
     private boolean emailReplies;
     private boolean emailLikes;
     private boolean emailNews;
+    private boolean emailFollowed;
 }

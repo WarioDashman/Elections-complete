@@ -193,27 +193,27 @@ class ForumServiceTest {
             verify(forumRepository).save(forum);
         }
 
-        /** A deleted forum should not be returned. */
+        /** A deleted forum should throw ResourceNotFoundException. */
         @Test
-        @DisplayName("returns null for a deleted forum")
-        void returnsNullForDeletedForum() {
+        @DisplayName("throws ResourceNotFoundException for a deleted forum")
+        void throwsForDeletedForum() {
             forum.setDeleted(true);
             when(forumRepository.findById("1")).thenReturn(forum);
 
-            ForumResponse result = forumService.getForumById("1", null);
-
-            assertNull(result, () -> "a deleted forum should not be returned");
+            assertThrows(com.sem3_5.elections.exceptions.ResourceNotFoundException.class,
+                    () -> forumService.getForumById("1", null),
+                    "a deleted forum should throw ResourceNotFoundException");
         }
 
-        /** Returns null when the forum ID does not exist. */
+        /** Throws ResourceNotFoundException when the forum ID does not exist. */
         @Test
-        @DisplayName("returns null when forum ID does not exist")
-        void returnsNullForUnknownId() {
+        @DisplayName("throws ResourceNotFoundException when forum ID does not exist")
+        void throwsForUnknownId() {
             when(forumRepository.findById("999")).thenReturn(null);
 
-            ForumResponse result = forumService.getForumById("999", null);
-
-            assertNull(result, () -> "an unknown id should yield null");
+            assertThrows(com.sem3_5.elections.exceptions.ResourceNotFoundException.class,
+                    () -> forumService.getForumById("999", null),
+                    "an unknown id should throw ResourceNotFoundException");
         }
     }
 
@@ -333,17 +333,17 @@ class ForumServiceTest {
             verify(forumRepository).save(forum);
         }
 
-        /** When the account is not found, nothing should be saved and null is returned. */
+        /** When the account is not found, UnAuthorizedException should be thrown and nothing saved. */
         @Test
-        @DisplayName("returns null and does not save when the account is unknown")
-        void returnsNullAndDoesNotSaveWhenAccountNotFound() {
+        @DisplayName("throws UnAuthorizedException and does not save when the account is unknown")
+        void throwsUnauthorizedAndDoesNotSaveWhenAccountNotFound() {
             ForumRequest request = buildRequest("Test", "Test", "Politiek", "TK2023");
 
             when(accountRepository.findById(accountId.toString())).thenReturn(null);
 
-            ForumResponse result = forumService.createForum(request, jwt);
-
-            assertNull(result, () -> "an unknown account should yield null");
+            assertThrows(com.sem3_5.elections.exceptions.UnAuthorizedException.class,
+                    () -> forumService.createForum(request, jwt),
+                    "an unknown account should throw UnAuthorizedException");
             verify(forumRepository, never()).save(any());
         }
     }
@@ -390,16 +390,16 @@ class ForumServiceTest {
             );
         }
 
-        /** A deleted forum should not accept likes. */
+        /** A deleted forum should throw ResourceNotFoundException, not accept likes. */
         @Test
-        @DisplayName("returns null when the forum has been deleted")
-        void returnsNullForDeletedForum() {
+        @DisplayName("throws ResourceNotFoundException when the forum has been deleted")
+        void throwsForDeletedForum() {
             forum.setDeleted(true);
             when(forumRepository.findById("1")).thenReturn(forum);
 
-            LikeResponse result = forumService.toggleLike("1", jwt);
-
-            assertNull(result, () -> "a deleted forum should not accept likes");
+            assertThrows(com.sem3_5.elections.exceptions.ResourceNotFoundException.class,
+                    () -> forumService.toggleLike("1", jwt),
+                    "a deleted forum should throw ResourceNotFoundException");
         }
     }
 
@@ -442,15 +442,15 @@ class ForumServiceTest {
             verify(forumRepository, never()).save(any());
         }
 
-        /** Returns null when the forum ID does not exist. */
+        /** Throws ResourceNotFoundException when the forum ID does not exist. */
         @Test
-        @DisplayName("returns null when the forum ID does not exist")
-        void returnsNullForUnknownId() {
+        @DisplayName("throws ResourceNotFoundException when the forum ID does not exist")
+        void throwsForUnknownId() {
             when(forumRepository.findById("999")).thenReturn(null);
 
-            ForumResponse result = forumService.deleteForum("999", jwt);
-
-            assertNull(result, () -> "an unknown forum id should yield null");
+            assertThrows(com.sem3_5.elections.exceptions.ResourceNotFoundException.class,
+                    () -> forumService.deleteForum("999", jwt),
+                    "an unknown forum id should throw ResourceNotFoundException");
         }
     }
 

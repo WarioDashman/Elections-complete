@@ -1,0 +1,55 @@
+<EML xmlns="urn:oasis:names:tc:evs:schema:eml" xmlns:kr="http://www.kiesraad.nl/extensions" Id="110a" SchemaVersion="5">
+    <TransactionId>1</TransactionId>
+    <IssueDate>2023-10-13</IssueDate>
+    <kr:CreationDateTime>2023-10-13T17:59:22.402</kr:CreationDateTime>
+    <ElectionEvent>
+        <EventIdentifier />
+        <Election>
+            <ElectionIdentifier Id="TK2023">
+                <ElectionName>Tweede Kamer der Staten-Generaal 2023</ElectionName>
+                <ElectionCategory>TK</ElectionCategory>
+                <kr:ElectionSubcategory>TK</kr:ElectionSubcategory>
+                <kr:ElectionDate>2023-11-22</kr:ElectionDate>
+                <kr:NominationDate>2023-10-09</kr:NominationDate>
+            </ElectionIdentifier>
+            <Contest>
+                <ContestIdentifier Id="alle" />
+                <VotingMethod>SPV</VotingMethod>
+                <MaxVotes />
+            </Contest>
+            <kr:NumberOfSeats>150</kr:NumberOfSeats>
+            <kr:PreferenceThreshold>25</kr:PreferenceThreshold>
+            <kr:ElectionTree>
+                <kr:Region RegionCategory="STAAT">
+                    <kr:RegionName>Nederland</kr:RegionName>
+                </kr:Region>
+                <kr:Region RegionNumber="10" RegionCategory="KIESKRING" SuperiorRegionCategory="STAAT">
+                    <kr:RegionName>Haarlem</kr:RegionName>
+                    <kr:Committee CommitteeCategory="HSB" />
+                </kr:Region>
+                <kr:Region RegionNumber="12" RegionCategory="KIESKRING" SuperiorRegionCategory="STAAT">
+                    <kr:RegionName>'s-Gravenhage</kr:RegionName>
+                    <kr:Committee CommitteeCategory="CSB" CommitteeName="De Kiesraad" />
+                    <kr:Committee CommitteeCategory="HSB" AcceptCentralSubmissions="true" />
+                </kr:Region>
+                <kr:Region RegionNumber="358" RegionCategory="GEMEENTE" SuperiorRegionNumber="10" SuperiorRegionCategory="KIESKRING">
+                    <kr:RegionName>Aalsmeer</kr:RegionName>
+                </kr:Region>
+                <kr:Region RegionNumber="362" RegionCategory="GEMEENTE" SuperiorRegionNumber="10" SuperiorRegionCategory="KIESKRING">
+                    <kr:RegionName>Amstelveen</kr:RegionName>
+                </kr:Region>
+                <kr:Region RegionNumber="453" RegionCategory="GEMEENTE" SuperiorRegionNumber="10" SuperiorRegionCategory="KIESKRING">
+                    <kr:RegionName>Velsen</kr:RegionName>
+                </kr:Region>
+                </kr:ElectionTree>
+            <kr:RegisteredParties>
+                <kr:RegisteredParty>
+                    <kr:RegisteredAppellation>VVD</kr:RegisteredAppellation>
+                </kr:RegisteredParty>
+                <kr:RegisteredParty>
+                    <kr:RegisteredAppellation>D66</kr:RegisteredAppellation>
+                </kr:RegisteredParty>
+                </kr:RegisteredParties>
+        </Election>
+    </ElectionEvent>
+</EML>
