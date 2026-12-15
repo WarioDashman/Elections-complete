@@ -19,6 +19,9 @@ of Applied Sciences (HvA), from February to June 2026.
 The goal was to make complex election data accessible through
 an interactive and user-friendly web application.
 
+## My contribution
+
+My primary responsibility was developing the candidates page.
 My contributions included:
 
 - Developing the candidates page using Vue 3 and TypeScript.
@@ -27,7 +30,8 @@ My contributions included:
 - Working with election data from XML files.
 - Collaborating with team members throughout multiple development sprints.
 
-- ## Challenges and learning outcomes
+
+## Challenges and learning outcomes
 
 One of the main challenges was processing large XML datasets
 and presenting election data in a clear and accessible way.
