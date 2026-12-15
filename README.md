@@ -10,6 +10,35 @@ A web platform for exploring Dutch parliamentary elections. It brings election r
 - Follow political news and debates, and join discussion forums.
 - Create an account to access profile and account features.
 
+## Project background
+
+This application was developed as a collaborative project during
+the Software Engineering programme at the Amsterdam University
+of Applied Sciences (HvA), from February to June 2026.
+
+The goal was to make complex election data accessible through
+an interactive and user-friendly web application.
+
+My contributions included:
+
+- Developing the candidates page using Vue 3 and TypeScript.
+- Implementing search, filtering and sorting functionalities.
+- Displaying candidate information for individual political parties.
+- Working with election data from XML files.
+- Collaborating with team members throughout multiple development sprints.
+
+- ## Challenges and learning outcomes
+
+One of the main challenges was processing large XML datasets
+and presenting election data in a clear and accessible way.
+
+Through collaboration with my team, I gained a better understanding
+of data processing, front-end development and the interaction
+between front-end and back-end components.
+
+This project also helped me improve my problem-solving skills,
+independence and ability to work within a development team.
+
 ## Tech stack
 
 - **Frontend:** Vue 3, TypeScript, Vite, Tailwind CSS
